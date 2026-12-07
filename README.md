@@ -4,7 +4,7 @@
 
 Inspect Windows storage and review a plan before anything changes.
 
-![Version](https://img.shields.io/badge/version-0.9.27-19C8FF)
+![Version](https://img.shields.io/badge/version-0.9.28-19C8FF)
 ![License](https://img.shields.io/badge/license-MIT-5EE0A0)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-F4C96A)
 ![.NET](https://img.shields.io/badge/.NET-10-7C3AED)
@@ -110,7 +110,7 @@ These screens come from the production WPF interface running against PartitionPi
 PartitionPilot supports 64-bit Windows 10 and Windows 11.
 
 1. Open the [latest release](https://github.com/SysAdminDoc/PartitionPilot/releases/latest).
-2. Choose `PartitionPilot-0.9.27-Setup.exe` for normal installation, or download the portable ZIP.
+2. Choose `PartitionPilot-0.9.28-Setup.exe` for normal installation, or download the portable ZIP.
 3. Start in the standard read-only session for inspection. Use **Run as admin** only when a write operation needs elevation.
 
 The current release is not Authenticode-signed because no signing certificate is available. Windows may show SmartScreen the first time it runs. Each release publishes GitHub's server-side digest, and the project also produces SHA-256 manifests during local packaging.
