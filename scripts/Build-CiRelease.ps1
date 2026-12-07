@@ -119,10 +119,16 @@ switch ($Stage) {
         if ($LASTEXITCODE -ne 0) { Write-Warning "vpk download exited with $LASTEXITCODE; packing without a delta." }
         # vpk refuses to pack a version the feed already has. A run before the version bump is a rehearsal
         # of the pipeline, so it packs without the feed (and without a delta) instead of failing.
-        $feedJson = Join-Path $feedDir 'releases.win.json'
+        # vpk download writes only the package files, so their names carry the published versions.
         $published = @()
+        if (Test-Path -LiteralPath $feedDir) {
+            $published += @(Get-ChildItem -LiteralPath $feedDir -File -Filter "$productName-*.nupkg" | ForEach-Object {
+                if ($_.Name -match "^$productName-(?<v>.+)-(full|delta)\.nupkg$") { $Matches['v'] }
+            })
+        }
+        $feedJson = Join-Path $feedDir 'releases.win.json'
         if (Test-Path -LiteralPath $feedJson) {
-            $published = @((Get-Content -LiteralPath $feedJson -Raw | ConvertFrom-Json).Assets | ForEach-Object { [string]$_.Version })
+            $published += @((Get-Content -LiteralPath $feedJson -Raw | ConvertFrom-Json).Assets | ForEach-Object { [string]$_.Version })
         }
         $notOlder = @($published | Where-Object {
             $parsed = $null
