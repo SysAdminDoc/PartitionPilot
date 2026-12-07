@@ -114,8 +114,25 @@ switch ($Stage) {
         if (-not $vpk) { $vpk = Join-Path $env:USERPROFILE '.dotnet\tools\vpk.exe' }
         New-Item -ItemType Directory -Path $packDir -Force | Out-Null
         # The previous full package lets vpk build a delta. A repo with no release yet has none to fetch.
-        & $vpk download github --repoUrl $repoUrl -o $packDir
+        $feedDir = Join-Path $work 'feed'
+        & $vpk download github --repoUrl $repoUrl -o $feedDir
         if ($LASTEXITCODE -ne 0) { Write-Warning "vpk download exited with $LASTEXITCODE; packing without a delta." }
+        # vpk refuses to pack a version the feed already has. A run before the version bump is a rehearsal
+        # of the pipeline, so it packs without the feed (and without a delta) instead of failing.
+        $feedJson = Join-Path $feedDir 'releases.win.json'
+        $published = @()
+        if (Test-Path -LiteralPath $feedJson) {
+            $published = @((Get-Content -LiteralPath $feedJson -Raw | ConvertFrom-Json).Assets | ForEach-Object { [string]$_.Version })
+        }
+        $notOlder = @($published | Where-Object {
+            $parsed = $null
+            -not [version]::TryParse($_, [ref]$parsed) -or $parsed -ge [version]$version
+        })
+        if ($notOlder.Count -gt 0) {
+            Write-Warning "The feed already has $($notOlder[0]), so $version is a rehearsal build: packing without a delta. Bump the version before a real release."
+        } elseif (Test-Path -LiteralPath $feedDir) {
+            Copy-Item -Path (Join-Path $feedDir '*') -Destination $packDir -Recurse -Force
+        }
         # packId and channel are load-bearing: installed copies look for PartitionPilot on the win channel.
         Invoke-Checked $vpk @('pack', '-u', $productName, '-v', $version, '-p', $guiPublish, '-e', 'PartitionPilot.exe',
             '--packTitle', $productName, '--packAuthors', 'SysAdminDoc',
