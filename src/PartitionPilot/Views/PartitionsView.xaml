@@ -285,19 +285,19 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6"
-                                    Visibility="{Binding HasPendingOperations, Converter={StaticResource BoolVis}}">
+                        <WrapPanel Margin="0,0,0,6"
+                                   Visibility="{Binding HasPendingOperations, Converter={StaticResource BoolVis}}">
                             <Button Content="{local:Loc Xaml_ApplyAll}"
                                     Command="{Binding ApplyQueueCommand}"
                                     Style="{StaticResource ActionRailPrimaryButton}"
-                                    Width="100" Margin="0,0,6,0"
+                                    MinWidth="100" Margin="0,0,6,8"
                                     AutomationProperties.Name="{local:Loc Xaml_ApplyAllPendingOperations}"/>
                             <Button Content="{local:Loc ClearAll}"
                                     Command="{Binding ClearQueueCommand}"
                                     Style="{StaticResource ActionRailButton}"
-                                    Width="78"
+                                    MinWidth="78"
                                     AutomationProperties.Name="{local:Loc Xaml_ClearPendingOperations}"/>
-                        </StackPanel>
+                        </WrapPanel>
 
                         <Border Height="1"
                                 Background="{DynamicResource TableRuleBrush}"

@@ -489,7 +489,7 @@
                                 <ListView.View>
                                     <GridView>
                                         <GridViewColumn Header="{local:Loc Xaml_Partition}" Width="140" DisplayMemberBinding="{Binding PartitionDisplay}"/>
-                                        <GridViewColumn Header="{local:Loc Xaml_Letter}" Width="70" DisplayMemberBinding="{Binding LetterDisplay}"/>
+                                        <GridViewColumn Header="{local:Loc Xaml_Letter}" Width="96" DisplayMemberBinding="{Binding LetterDisplay}"/>
                                         <GridViewColumn Header="{local:Loc Xaml_Offset}" Width="150" DisplayMemberBinding="{Binding OffsetDisplay}"/>
                                         <GridViewColumn Header="{local:Loc Xaml_Aligned}" Width="86" DisplayMemberBinding="{Binding AlignedDisplay}"/>
                                         <GridViewColumn Header="{local:Loc Xaml_Status}" Width="320" DisplayMemberBinding="{Binding Status}"/>

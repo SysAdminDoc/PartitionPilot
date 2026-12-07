@@ -142,7 +142,7 @@
                                 <ListView.View>
                                     <GridView>
                                         <GridViewColumn Header="{local:Loc XamlValue}" Width="44" DisplayMemberBinding="{Binding PartitionNumber}"/>
-                                        <GridViewColumn Header="{local:Loc Xaml_Letter}" Width="70" DisplayMemberBinding="{Binding LetterDisplay}"/>
+                                        <GridViewColumn Header="{local:Loc Xaml_Letter}" Width="96" DisplayMemberBinding="{Binding LetterDisplay}"/>
                                         <GridViewColumn Header="{local:Loc Xaml_Type}" Width="110" DisplayMemberBinding="{Binding Type}"/>
                                         <GridViewColumn Header="{local:Loc Xaml_FileSystem}" Width="96" DisplayMemberBinding="{Binding FileSystem}"/>
                                         <GridViewColumn Header="{local:Loc Xaml_Size}" Width="110" DisplayMemberBinding="{Binding SizeText}"/>

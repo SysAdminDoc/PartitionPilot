@@ -3,19 +3,19 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:PartitionPilot"
         Title="{local:Loc Xaml_MergePartitions}"
-        Width="480" Height="340"
+        Width="480" SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         ShowInTaskbar="False"
         Style="{StaticResource DialogWindow}"
         AutomationProperties.Name="{local:Loc Xaml_MergePartitionsDialog}">
-    <Grid Margin="16">
+    <Grid Margin="16" Grid.IsSharedSizeScope="True">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
@@ -26,10 +26,10 @@
 
         <Grid Grid.Row="2" Margin="0,0,0,10">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="120"/>
+                <ColumnDefinition Width="Auto" MinWidth="120" SharedSizeGroup="MergeFieldLabel"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Text="{local:Loc Xaml_PrimaryPartition}" Style="{StaticResource FieldLabelText}" VerticalAlignment="Center"/>
+            <TextBlock Text="{local:Loc Xaml_PrimaryPartition}" Style="{StaticResource FieldLabelText}" VerticalAlignment="Center" Margin="0,0,12,0"/>
             <ComboBox x:Name="PrimaryCombo" Grid.Column="1" Height="34"
                       DisplayMemberPath="PartitionDisplay"
                       SelectionChanged="OnPrimaryChanged"
@@ -38,10 +38,10 @@
 
         <Grid Grid.Row="3" Margin="0,0,0,10">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="120"/>
+                <ColumnDefinition Width="Auto" MinWidth="120" SharedSizeGroup="MergeFieldLabel"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Text="{local:Loc Xaml_PartitionToRemove}" Style="{StaticResource FieldLabelText}" VerticalAlignment="Center"/>
+            <TextBlock Text="{local:Loc Xaml_PartitionToRemove}" Style="{StaticResource FieldLabelText}" VerticalAlignment="Center" Margin="0,0,12,0"/>
             <ComboBox x:Name="SecondaryCombo" Grid.Column="1" Height="34"
                       DisplayMemberPath="PartitionDisplay"
                       AutomationProperties.Name="{local:Loc Xaml_PartitionToRemoveDuringMerge}"/>
@@ -55,9 +55,9 @@
         </Border>
 
         <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="{local:Loc Cancel}" Style="{StaticResource SecondaryButton}" Width="80" IsCancel="True" Margin="0,0,8,0"
+            <Button Content="{local:Loc Cancel}" Style="{StaticResource SecondaryButton}" MinWidth="80" IsCancel="True" Margin="0,0,8,0"
                     AutomationProperties.Name="{local:Loc Xaml_CancelMerge}"/>
-            <Button x:Name="MergeButton" Content="{local:Loc Xaml_QueueMerge}" Style="{StaticResource DangerButton}" Width="108" Click="OnMerge"
+            <Button x:Name="MergeButton" Content="{local:Loc Xaml_QueueMerge}" Style="{StaticResource DangerButton}" MinWidth="108" Click="OnMerge"
                     AutomationProperties.Name="{local:Loc Xaml_ConfirmMerge}"/>
         </StackPanel>
     </Grid>

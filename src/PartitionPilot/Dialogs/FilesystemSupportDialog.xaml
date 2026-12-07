@@ -33,7 +33,7 @@
             </DataGrid>
 
             <Border Style="{StaticResource DialogFooter}" Margin="0,14,0,0">
-                <Button Content="{local:Loc Xaml_Close}" Width="96" Height="34" HorizontalAlignment="Right" IsCancel="True"/>
+                <Button Content="{local:Loc Xaml_Close}" MinWidth="96" Height="34" HorizontalAlignment="Right" IsCancel="True"/>
             </Border>
         </StackPanel>
     </Border>
