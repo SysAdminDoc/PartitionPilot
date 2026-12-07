@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Added a Japanese interface. Pick 日本語 in the language selector, or leave the selector alone on a Japanese Windows install and the app follows it. The translation was contributed by zerofrip in pull request 5 and then checked against the English string by string.
+- The merge dialog no longer cuts off its data-loss warning or its queue button when a translation runs longer than the English. Buttons in every dialog now grow with their labels, and so do Apply all and Clear all in the pending-operations list.
+- Deleting a critical partition no longer tells you to type YES in a box that only has Yes and No buttons.
+
 ## PartitionPilot v0.9.27 (2026-09-12)
 
 - Added one version-free README hero as the first content, with the approved storage-route identity and a real private-desktop product capture.
