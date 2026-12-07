@@ -141,7 +141,7 @@ public class HexViewerViewModel : ViewModelBase
         });
     }
 
-    private async Task ReadSectorAsync()
+    internal async Task ReadSectorAsync()
     {
         var selectedDisk = SelectedDisk;
         if (selectedDisk is null) return;
@@ -153,7 +153,9 @@ public class HexViewerViewModel : ViewModelBase
 
         try
         {
-            var data = await Task.Run(() => ReadRawSector(selectedDisk.Number, sectorLba, logicalSectorSize));
+            var data = await Task.Run(() => _wmiService is SimulatedDiskService
+                ? SimulatedDiskService.ReadSector(selectedDisk, sectorLba, logicalSectorSize)
+                : ReadRawSector(selectedDisk.Number, sectorLba, logicalSectorSize));
             HexText = FormatHexDump(data, DiskGeometry.GetByteOffset(sectorLba, logicalSectorSize));
             StatusText = LocExtension.Format("HexSectorRead", sectorLba, data.Length);
         }

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The hex viewer no longer reads a real disk when the app runs with `--simulate`. It shows made-up sectors for the simulated disks instead, with a boot signature on sector 0 and a GPT header on sector 1, and reading past the end of a simulated disk fails the way a real read would.
+
 ## PartitionPilot v0.9.28 (2026-12-07)
 
 - Added a Japanese interface. Pick 日本語 in the language selector, or leave the selector alone on a Japanese Windows install and the app follows it. zerofrip contributed the translation in pull request 5, and every string was then checked against the English.

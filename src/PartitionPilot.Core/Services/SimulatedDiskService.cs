@@ -91,4 +91,30 @@ public class SimulatedDiskService : IWmiDiskService
 
     public Task<Dictionary<string, (string Health, string Status, bool ReadOnly)>> GetStoragePoolHealthAsync() =>
         Task.FromResult(new Dictionary<string, (string Health, string Status, bool ReadOnly)>());
+
+    /// <summary>
+    /// Sector bytes for the hex viewer under simulation, so it never opens a real disk: an MBR at LBA 0
+    /// (protective on GPT disks), the GPT header signature at LBA 1, zeros elsewhere.
+    /// </summary>
+    public static byte[] ReadSector(DiskInfo disk, long sectorLba, int logicalSectorSize)
+    {
+        logicalSectorSize = DiskGeometry.NormalizeLogicalSectorSize(logicalSectorSize);
+        if (disk.Size > 0 && DiskGeometry.GetByteOffset(sectorLba, logicalSectorSize) >= disk.Size)
+            throw new IOException("The disk read ended before the requested sector.");
+
+        var sector = new byte[logicalSectorSize];
+        bool isGpt = string.Equals(disk.PartitionStyle, "GPT", StringComparison.OrdinalIgnoreCase);
+        if (sectorLba == 0)
+        {
+            sector[0x1BE + 4] = isGpt ? (byte)0xEE : (byte)0x0C; // first entry's type: GPT protective or FAT32 LBA
+            sector[0x1FE] = 0x55;
+            sector[0x1FF] = 0xAA;
+        }
+        else if (sectorLba == 1 && isGpt)
+        {
+            "EFI PART"u8.CopyTo(sector);
+        }
+
+        return sector;
+    }
 }
