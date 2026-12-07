@@ -250,6 +250,22 @@ internal static class Program
             var (width, height, bytes) = Capture(
                 captureTarget, Path.Combine(output, fileName), minimumBytes: 20_000);
             results.Add(new { tab, file = fileName, width, height, bytes });
+
+            // Long tabs keep part of their text below the fold, where a reviewer would never see it.
+            var scrollers = Descendants<System.Windows.Controls.ScrollViewer>(captureTarget)
+                .Where(scroller => scroller.ScrollableHeight > 0)
+                .ToList();
+            if (scrollers.Count == 0)
+                continue;
+
+            foreach (var scroller in scrollers)
+                scroller.ScrollToEnd();
+            await Task.Delay(500);
+            var endName = $"review-tab-{tab + 1}-end.png";
+            var end = Capture(captureTarget, Path.Combine(output, endName), minimumBytes: 20_000);
+            results.Add(new { tab, file = endName, width = end.Width, height = end.Height, bytes = end.Bytes });
+            foreach (var scroller in scrollers)
+                scroller.ScrollToHome();
         }
 
         const long gigabyte = 1L << 30;
