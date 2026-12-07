@@ -60,4 +60,9 @@
   <data name="BitLockerMutationBlockedBody" xml:space="preserve"><value>BitLocker 保護が有効、または状態が不明なため、{1} に対する「{0}」はブロックされました。&#10;&#10;暗号化の状態: {2}&#10;&#10;BitLocker 保護を中断し、必要に応じてボリュームのロックを解除してから、PartitionPilot を更新して再試行してください。</value></data>
   <data name="BitLockerUnlockRequiredBody" xml:space="preserve"><value>「{0}」を実行するには、先に {1} のロックを解除する必要があります。&#10;&#10;暗号化の状態: {2}&#10;&#10;Windows でボリュームのロックを解除し、PartitionPilot を更新してから再試行してください。</value></data>
   <data name="OpCreateImageFrom" xml:space="preserve"><value>{0}: のイメージを作成</value></data>
+  <data name="ApplyProgressStatus" xml:space="preserve"><value>適用中 {0}/{1}: {2}...</value></data>
+  <data name="ApplyFailedTitle" xml:space="preserve"><value>操作に失敗しました</value></data>
+  <data name="ApplyFailedBody" xml:space="preserve"><value>操作に失敗しました: {0}&#10;&#10;{1}&#10;&#10;完了: {2}/{3}、失敗: {4}。失敗した操作とスキップされた操作は、保留中の操作の一覧に残ります。</value></data>
+  <data name="ApplyCompleteTitle" xml:space="preserve"><value>操作が完了しました</value></data>
+  <data name="ApplyCompleteBody" xml:space="preserve"><value>すべての操作を正常に適用しました ({0} 件)。</value></data>
 </root>

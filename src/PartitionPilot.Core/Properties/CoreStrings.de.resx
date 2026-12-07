@@ -60,4 +60,9 @@
   <data name="BitLockerMutationBlockedBody" xml:space="preserve"><value>Der Vorgang „{0}“ ist für {1} blockiert, weil der BitLocker-Schutz aktiv oder sein Status unbekannt ist.&#10;&#10;Verschlüsselungsstatus: {2}&#10;&#10;Halten Sie den BitLocker-Schutz an, entsperren Sie bei Bedarf das Volume, aktualisieren Sie PartitionPilot und versuchen Sie es dann erneut.</value></data>
   <data name="BitLockerUnlockRequiredBody" xml:space="preserve"><value>Für den Vorgang „{0}“ muss {1} zuerst entsperrt werden.&#10;&#10;Verschlüsselungsstatus: {2}&#10;&#10;Entsperren Sie das Volume in Windows, aktualisieren Sie PartitionPilot und versuchen Sie es dann erneut.</value></data>
   <data name="OpCreateImageFrom" xml:space="preserve"><value>Abbild von {0}: erstellen</value></data>
+  <data name="ApplyProgressStatus" xml:space="preserve"><value>Vorgang {0}/{1} wird angewendet: {2}...</value></data>
+  <data name="ApplyFailedTitle" xml:space="preserve"><value>Vorgang fehlgeschlagen</value></data>
+  <data name="ApplyFailedBody" xml:space="preserve"><value>Vorgang fehlgeschlagen: {0}&#10;&#10;{1}&#10;&#10;Abgeschlossen: {2}/{3}, fehlgeschlagen: {4}. Fehlgeschlagene und übersprungene Vorgänge bleiben in der Liste der ausstehenden Vorgänge.</value></data>
+  <data name="ApplyCompleteTitle" xml:space="preserve"><value>Vorgänge abgeschlossen</value></data>
+  <data name="ApplyCompleteBody" xml:space="preserve"><value>Alle Vorgänge wurden erfolgreich angewendet ({0}).</value></data>
 </root>

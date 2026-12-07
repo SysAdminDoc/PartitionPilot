@@ -60,4 +60,9 @@
   <data name="BitLockerMutationBlockedBody" xml:space="preserve"><value>L'opération « {0} » est bloquée pour {1}, car la protection BitLocker est active ou inconnue.&#10;&#10;État du chiffrement : {2}&#10;&#10;Suspendez la protection BitLocker, déverrouillez le volume si nécessaire, actualisez PartitionPilot, puis réessayez.</value></data>
   <data name="BitLockerUnlockRequiredBody" xml:space="preserve"><value>L'opération « {0} » nécessite d'abord le déverrouillage de {1}.&#10;&#10;État du chiffrement : {2}&#10;&#10;Déverrouillez le volume dans Windows, actualisez PartitionPilot, puis réessayez.</value></data>
   <data name="OpCreateImageFrom" xml:space="preserve"><value>Créer une image de {0}:</value></data>
+  <data name="ApplyProgressStatus" xml:space="preserve"><value>Application {0}/{1} : {2}...</value></data>
+  <data name="ApplyFailedTitle" xml:space="preserve"><value>Échec de l'opération</value></data>
+  <data name="ApplyFailedBody" xml:space="preserve"><value>Échec de l'opération : {0}&#10;&#10;{1}&#10;&#10;Terminées : {2}/{3}, en échec : {4}. Les opérations en échec et ignorées restent dans la liste des opérations en attente.</value></data>
+  <data name="ApplyCompleteTitle" xml:space="preserve"><value>Opérations terminées</value></data>
+  <data name="ApplyCompleteBody" xml:space="preserve"><value>Toutes les opérations ont été appliquées ({0}).</value></data>
 </root>

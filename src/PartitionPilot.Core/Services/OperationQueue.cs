@@ -72,7 +72,7 @@ public class OperationQueue
             for (int i = 0; i < snapshot.Count; i++)
             {
                 var op = snapshot[i];
-                setStatus($"Applying {i + 1}/{total}: {op.Description}...");
+                setStatus(CoreStrings.Format("ApplyProgressStatus", i + 1, total, op.Description));
                 log.Log($"Applying operation {i + 1}/{total}: {op.Description}");
 
                 OperationJournalService.UpdateEntry(journal, i, JournalEntryStatus.Applying);
@@ -103,9 +103,8 @@ public class OperationQueue
                     catch (Exception jex) { log.Log($"Journal write failed (non-fatal): {jex.Message}"); }
 
                     dialog.ShowError(
-                        $"Operation failed: {op.Description}\n\n{ex.Message}\n\n" +
-                        $"Completed: {completed}/{total}, Failed: {failed}. Failed and skipped operations remain in the pending queue.",
-                        "Operation Failed");
+                        CoreStrings.Format("ApplyFailedBody", op.Description, ex.Message, completed, total, failed),
+                        CoreStrings.Get("ApplyFailedTitle"));
                     break;
                 }
             }
@@ -120,7 +119,7 @@ public class OperationQueue
             if (failed == 0)
             {
                 log.Log($"All {completed} operation(s) applied successfully.");
-                dialog.ShowInfo($"All {completed} operation(s) applied successfully.", "Operations Complete");
+                dialog.ShowInfo(CoreStrings.Format("ApplyCompleteBody", completed), CoreStrings.Get("ApplyCompleteTitle"));
             }
             else
             {
