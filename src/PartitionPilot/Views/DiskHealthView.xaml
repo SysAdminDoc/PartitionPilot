@@ -18,17 +18,17 @@
                                    Margin="0,2,0,0"/>
                     </StackPanel>
 
+                    <!-- The picker gets its own line: sharing one with six translated buttons squeezed its
+                         star column below the combo's MinWidth, which WPF clips instead of growing. -->
                     <Grid Grid.Row="1">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
 
                         <TextBlock Grid.Column="0"
                                    Text="{local:Loc PhysicalDisk}"
@@ -39,49 +39,47 @@
                                   SelectedItem="{Binding SelectedDisk}"
                                   ItemTemplate="{StaticResource PhysicalDiskInfoComboTemplate}"
                                   MinWidth="420"
+                                  MaxWidth="640"
+                                  HorizontalAlignment="Left"
                                   Height="34"
                                   FontSize="13"
                                   AutomationProperties.Name="{local:Loc Xaml_PhysicalDiskSelector}"/>
-                        <Button Grid.Column="2"
-                                Content="{local:Loc Refresh}"
-                                Command="{Binding RefreshCommand}"
-                                Style="{StaticResource ToolbarButton}"
-                                Margin="10,0,0,0"
-                                AutomationProperties.Name="{local:Loc Xaml_RefreshDiskHealth}"/>
-                        <Button Grid.Column="3"
-                                Content="{Binding MonitorButtonText}"
-                                Command="{Binding ToggleMonitorCommand}"
-                                Style="{StaticResource ToolbarButton}"
-                                Margin="6,0,0,0"
-                                AutomationProperties.Name="{local:Loc Xaml_ToggleTemperatureMonitoring}"/>
-                        <Button Grid.Column="4"
-                                Content="{local:Loc Xaml_ExportReport}"
-                                Command="{Binding ExportReportCommand}"
-                                Style="{StaticResource ToolbarButton}"
-                                Margin="6,0,0,0"
-                                AutomationProperties.Name="{local:Loc Xaml_ExportSMARTDiagnosticReport}"/>
-                        <Button Grid.Column="5"
-                                Content="{local:Loc Xaml_ShortTest}"
-                                Command="{Binding RunShortTestCommand}"
-                                IsEnabled="{Binding CanRunSmartSelfTest}"
-                                Style="{StaticResource ToolbarButton}"
-                                Margin="6,0,0,0"
-                                ToolTip="{Binding SmartSelfTestSupportText}"
-                                AutomationProperties.Name="{local:Loc Xaml_RunSMARTShortSelfTest}"/>
-                        <Button Grid.Column="6"
-                                Content="{local:Loc Xaml_ExtendedTest}"
-                                Command="{Binding RunExtendedTestCommand}"
-                                IsEnabled="{Binding CanRunSmartSelfTest}"
-                                Style="{StaticResource ToolbarButton}"
-                                Margin="6,0,0,0"
-                                ToolTip="{Binding SmartSelfTestSupportText}"
-                                AutomationProperties.Name="{local:Loc Xaml_RunSMARTExtendedSelfTest}"/>
-                        <Button Grid.Column="7"
-                                Content="{Binding PerfButtonText}"
-                                Command="{Binding TogglePerfCountersCommand}"
-                                Style="{StaticResource ToolbarButton}"
-                                Margin="6,0,0,0"
-                                AutomationProperties.Name="{local:Loc Xaml_ToggleDiskIOMonitoring}"/>
+                        <WrapPanel Grid.Row="1" Grid.Column="1" Margin="0,10,0,0">
+                            <Button Content="{local:Loc Refresh}"
+                                    Command="{Binding RefreshCommand}"
+                                    Style="{StaticResource ToolbarButton}"
+                                    Margin="0,0,6,4"
+                                    AutomationProperties.Name="{local:Loc Xaml_RefreshDiskHealth}"/>
+                            <Button Content="{Binding MonitorButtonText}"
+                                    Command="{Binding ToggleMonitorCommand}"
+                                    Style="{StaticResource ToolbarButton}"
+                                    Margin="0,0,6,4"
+                                    AutomationProperties.Name="{local:Loc Xaml_ToggleTemperatureMonitoring}"/>
+                            <Button Content="{local:Loc Xaml_ExportReport}"
+                                    Command="{Binding ExportReportCommand}"
+                                    Style="{StaticResource ToolbarButton}"
+                                    Margin="0,0,6,4"
+                                    AutomationProperties.Name="{local:Loc Xaml_ExportSMARTDiagnosticReport}"/>
+                            <Button Content="{local:Loc Xaml_ShortTest}"
+                                    Command="{Binding RunShortTestCommand}"
+                                    IsEnabled="{Binding CanRunSmartSelfTest}"
+                                    Style="{StaticResource ToolbarButton}"
+                                    Margin="0,0,6,4"
+                                    ToolTip="{Binding SmartSelfTestSupportText}"
+                                    AutomationProperties.Name="{local:Loc Xaml_RunSMARTShortSelfTest}"/>
+                            <Button Content="{local:Loc Xaml_ExtendedTest}"
+                                    Command="{Binding RunExtendedTestCommand}"
+                                    IsEnabled="{Binding CanRunSmartSelfTest}"
+                                    Style="{StaticResource ToolbarButton}"
+                                    Margin="0,0,6,4"
+                                    ToolTip="{Binding SmartSelfTestSupportText}"
+                                    AutomationProperties.Name="{local:Loc Xaml_RunSMARTExtendedSelfTest}"/>
+                            <Button Content="{Binding PerfButtonText}"
+                                    Command="{Binding TogglePerfCountersCommand}"
+                                    Style="{StaticResource ToolbarButton}"
+                                    Margin="0,0,6,4"
+                                    AutomationProperties.Name="{local:Loc Xaml_ToggleDiskIOMonitoring}"/>
+                        </WrapPanel>
                     </Grid>
                 </Grid>
             </Border>
