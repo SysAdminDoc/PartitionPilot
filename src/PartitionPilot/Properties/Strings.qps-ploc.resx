@@ -980,4 +980,5 @@
   <data name="UpdateNoticeKeep" xml:space="preserve"><value>[Check for updates!!]</value></data>
   <data name="UpdateNoticeTurnOff" xml:space="preserve"><value>[Don't check!!]</value></data>
   <data name="UpdateNoticeAutomationName" xml:space="preserve"><value>[Update check privacy notice!!]</value></data>
+  <data name="HexCannotOpenDisk" xml:space="preserve"><value>[Cannot open disk {0}!!]</value></data>
 </root>

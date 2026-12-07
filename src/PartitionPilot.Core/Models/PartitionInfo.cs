@@ -34,10 +34,13 @@ public class PartitionInfo
             if (DriveLetter.HasValue && !string.IsNullOrWhiteSpace(Label))
                 return $"{DriveLetter}: {Label}";
             if (DriveLetter.HasValue)
-                return $"{DriveLetter}: Volume";
-            return string.IsNullOrWhiteSpace(Label) ? $"Partition {PartitionNumber}" : Label;
+                return CoreStrings.Format("PartitionVolumeFallback", DriveLetter);
+            return string.IsNullOrWhiteSpace(Label) ? CoreStrings.Format("PartitionNumberFallback", PartitionNumber) : Label;
         }
     }
+
+    /// <summary>The partition grid shows this through the localized converter, which reads it again after a language switch.</summary>
+    public override string ToString() => PartitionDisplay;
 
     public string SizeText => SizeUtil.Format(Size);
 

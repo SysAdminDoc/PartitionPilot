@@ -101,7 +101,7 @@ public class SnapshotBrowserViewModel : ViewModelBase
         if (plan is null)
             return;
 
-        DiffText = plan.Value.Plan.FormatPlan();
+        DiffText = plan.Value.Plan.FormatPlanDisplay();
         _log.Log($"Previewed restore of snapshot {SelectedSnapshot!.FileName} onto Disk {plan.Value.Disk.Number}.");
     }
 
@@ -112,28 +112,28 @@ public class SnapshotBrowserViewModel : ViewModelBase
             return;
 
         var (plan, disk) = built.Value;
-        DiffText = plan.FormatPlan();
+        DiffText = plan.FormatPlanDisplay();
 
         var blocked = plan.Steps.Where(s => s.RiskLevel == "Blocked").ToList();
         if (blocked.Count > 0)
         {
             _dialog.ShowError(
-                LocExtension.Format("RestoreCannotProceed", string.Join("\n", blocked.Select(b => b.Description))),
+                LocExtension.Format("RestoreCannotProceed", string.Join("\n", blocked.Select(b => b.DescriptionDisplay))),
                 LocExtension.Get("RestoreSnapshotTitle"));
             return;
         }
 
         var identity = disk.ToIdentitySnapshot();
-        var notRecreated = plan.SkippedPartitions.Count == 0
+        var notRecreated = plan.SkippedPartitionsDisplay.Count == 0
             ? ""
-            : LocExtension.Format("RestoreNotRecreatedHeading", string.Join("\n", plan.SkippedPartitions));
+            : LocExtension.Format("RestoreNotRecreatedHeading", string.Join("\n", plan.SkippedPartitionsDisplay));
 
         var prompts = new[]
         {
             new WorkflowPrompt(
                 LocExtension.Get("RestoreSnapshotTitle"),
                 LocExtension.Format("RestoreWarningPrompt",
-                    disk.Number, identity.ConfirmationSummary, plan.FormatPlan(), notRecreated),
+                    disk.Number, identity.ConfirmationSummary, plan.FormatPlanDisplay(), notRecreated),
                 true),
             new WorkflowPrompt(
                 LocExtension.Get("RestoreSnapshotTitle"),

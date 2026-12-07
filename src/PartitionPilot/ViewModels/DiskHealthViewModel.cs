@@ -23,7 +23,9 @@ public class DiskHealthViewModel : ViewModelBase, IDisposable
 
     /// <summary>
     /// The alignment rows show text that Core builds in the interface language, and a ListView reads it once
-    /// per row. Adding the rows again makes the table read it in the language just picked.
+    /// per row. Adding the rows again makes the table read it in the language just picked. The rest of the tab
+    /// (health banner, reason, NVMe warnings, the selected disk's health and media type) is built in getters, so
+    /// one all-properties change makes every binding read it again.
     /// </summary>
     public void RefreshLocalizedText()
     {
@@ -31,6 +33,7 @@ public class DiskHealthViewModel : ViewModelBase, IDisposable
         AlignmentEntries.Clear();
         foreach (var row in rows)
             AlignmentEntries.Add(row);
+        OnPropertyChanged(string.Empty);
     }
 
     private PhysicalDiskInfo? _selectedDisk;
@@ -93,6 +96,7 @@ public class DiskHealthViewModel : ViewModelBase, IDisposable
                 OnPropertyChanged(nameof(HasSmartAdvisories));
                 OnPropertyChanged(nameof(SmartAdvisories));
                 OnPropertyChanged(nameof(SmartMetadataVersionText));
+                OnPropertyChanged(nameof(HealthLevel));
                 OnPropertyChanged(nameof(HealthStatusText));
                 OnPropertyChanged(nameof(HealthReasonText));
             }
@@ -191,7 +195,7 @@ public class DiskHealthViewModel : ViewModelBase, IDisposable
     {
         get
         {
-            var flags = Smart?.CriticalWarningFlags ?? new();
+            var flags = Smart?.CriticalWarningFlagsDisplay ?? new();
             return flags.Count > 0 ? string.Join(", ", flags) : LocExtension.Get("CriticalWarningNone");
         }
     }
@@ -298,6 +302,9 @@ public class DiskHealthViewModel : ViewModelBase, IDisposable
         _ => LocExtension.Format("HistoryMany", HistoryCount)
     };
 
+    /// <summary>The health level as data, for the banner colors. <see cref="HealthStatusText"/> is translated, so it can't drive a trigger.</summary>
+    public HealthStatus HealthLevel => Smart?.Health ?? HealthStatus.Unknown;
+
     public string HealthStatusText => Smart?.Health switch
     {
         HealthStatus.Good => LocExtension.Get("Good"),
@@ -306,7 +313,7 @@ public class DiskHealthViewModel : ViewModelBase, IDisposable
         _ => LocExtension.Get("Unknown")
     };
 
-    public string HealthReasonText => Smart?.HealthReason ?? LocExtension.Get("NoSmartData");
+    public string HealthReasonText => Smart?.HealthReasonDisplay ?? LocExtension.Get("NoSmartData");
 
     private bool _isMonitoring;
     public bool IsMonitoring

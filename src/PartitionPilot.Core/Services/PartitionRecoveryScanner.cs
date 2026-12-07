@@ -217,7 +217,7 @@ public static class PartitionRecoveryScanner
             IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_NO_BUFFERING, IntPtr.Zero);
 
         if (handle.IsInvalid)
-            throw new Win32Exception(Marshal.GetLastWin32Error(), $"Cannot open disk {diskNumber} for read-only scan");
+            throw new Win32Exception(Marshal.GetLastWin32Error(), CoreStrings.Format("RecoveryCannotOpenDisk", diskNumber));
 
         return options.Mode == RecoveryScanMode.Deep
             ? ScanDeep(handle, diskNumber, diskSize, log, options, statePath, progress, ct)

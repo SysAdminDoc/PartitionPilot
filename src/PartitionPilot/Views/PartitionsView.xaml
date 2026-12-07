@@ -132,7 +132,14 @@
                             </ListView.ContextMenu>
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="{local:Loc Xaml_Partition}" Width="180" DisplayMemberBinding="{Binding PartitionDisplay}"/>
+                                    <GridViewColumn Header="{local:Loc Xaml_Partition}" Width="180">
+                                        <GridViewColumn.DisplayMemberBinding>
+                                            <MultiBinding Converter="{StaticResource LocalizedValue}">
+                                                <Binding/>
+                                                <Binding Source="{x:Static local:LocalizationSource.Instance}" Path="[Ready]"/>
+                                            </MultiBinding>
+                                        </GridViewColumn.DisplayMemberBinding>
+                                    </GridViewColumn>
                                     <GridViewColumn Header="{local:Loc Xaml_Type}" Width="104" DisplayMemberBinding="{Binding Type}"/>
                                     <GridViewColumn Header="{local:Loc Xaml_FileSystem}" Width="112" DisplayMemberBinding="{Binding FileSystemDisplay}"/>
                                     <GridViewColumn Header="{local:Loc Capacity}" Width="108" DisplayMemberBinding="{Binding SizeText}"/>

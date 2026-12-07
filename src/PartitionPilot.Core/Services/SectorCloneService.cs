@@ -98,17 +98,17 @@ public static class SectorCloneService
     public static void ValidateClone(DiskInfo source, DiskInfo destination)
     {
         if (source.Number == destination.Number)
-            throw new InvalidOperationException("Source and destination cannot be the same disk.");
+            throw new InvalidOperationException(CoreStrings.Get("CloneSameDisk"));
 
         if (destination.Size < source.Size)
             throw new InvalidOperationException(
-                $"Destination disk ({SizeUtil.Format(destination.Size)}) is smaller than source ({SizeUtil.Format(source.Size)}).");
+                CoreStrings.Format("CloneDestinationTooSmall", SizeUtil.Format(destination.Size), SizeUtil.Format(source.Size)));
 
         if (source.IsPooled)
-            throw new InvalidOperationException("Cannot clone from a Storage Spaces pooled disk.");
+            throw new InvalidOperationException(CoreStrings.Get("CloneFromPooled"));
 
         if (destination.IsPooled)
-            throw new InvalidOperationException("Cannot clone to a Storage Spaces pooled disk.");
+            throw new InvalidOperationException(CoreStrings.Get("CloneToPooled"));
     }
 
     public static async Task<SectorCloneResult> CloneAsync(int sourceDiskNumber, int destDiskNumber, long sourceSize,
@@ -126,12 +126,12 @@ public static class SectorCloneService
         using var sourceHandle = CreateFileW(sourcePath, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
             IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_NO_BUFFERING, IntPtr.Zero);
         if (sourceHandle.IsInvalid)
-            throw new Win32Exception(Marshal.GetLastWin32Error(), $"Cannot open source disk {sourceDiskNumber}");
+            throw new Win32Exception(Marshal.GetLastWin32Error(), CoreStrings.Format("CloneCannotOpenSource", sourceDiskNumber));
 
         using var destHandle = CreateFileW(destPath, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
             IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_NO_BUFFERING | FILE_FLAG_WRITE_THROUGH, IntPtr.Zero);
         if (destHandle.IsInvalid)
-            throw new Win32Exception(Marshal.GetLastWin32Error(), $"Cannot open destination disk {destDiskNumber}");
+            throw new Win32Exception(Marshal.GetLastWin32Error(), CoreStrings.Format("CloneCannotOpenDestination", destDiskNumber));
 
         DeviceIoControl(destHandle, FSCTL_LOCK_VOLUME, IntPtr.Zero, 0, IntPtr.Zero, 0, out _, IntPtr.Zero);
         DeviceIoControl(destHandle, FSCTL_DISMOUNT_VOLUME, IntPtr.Zero, 0, IntPtr.Zero, 0, out _, IntPtr.Zero);
@@ -194,7 +194,7 @@ public static class SectorCloneService
                     FILE_FLAG_WRITE_THROUGH, IntPtr.Zero);
                 if (handle.IsInvalid)
                     throw new Win32Exception(Marshal.GetLastWin32Error(),
-                        $"Cannot reopen destination disk {destDiskNumber} to repair its GPT");
+                        CoreStrings.Format("CloneCannotReopenForGpt", destDiskNumber));
 
                 using var stream = new FileStream(handle, FileAccess.ReadWrite, sectorSize);
                 return GptRepairService.RelocateBackupHeader(
@@ -220,12 +220,12 @@ public static class SectorCloneService
         using var sourceHandle = CreateFileW(sourcePath, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
             IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_NO_BUFFERING, IntPtr.Zero);
         if (sourceHandle.IsInvalid)
-            throw new Win32Exception(Marshal.GetLastWin32Error(), $"Cannot open source disk {sourceDiskNumber} for verification");
+            throw new Win32Exception(Marshal.GetLastWin32Error(), CoreStrings.Format("CloneCannotOpenSourceForVerify", sourceDiskNumber));
 
         using var destHandle = CreateFileW(destPath, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
             IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_NO_BUFFERING, IntPtr.Zero);
         if (destHandle.IsInvalid)
-            throw new Win32Exception(Marshal.GetLastWin32Error(), $"Cannot open destination disk {destDiskNumber} for verification");
+            throw new Win32Exception(Marshal.GetLastWin32Error(), CoreStrings.Format("CloneCannotOpenDestinationForVerify", destDiskNumber));
 
         return await Task.Run(() => VerifyLoop(sourceHandle, destHandle, totalBytes, progress, ct), ct);
     }
@@ -264,9 +264,9 @@ public static class SectorCloneService
                 {
                     if (!readOk)
                         throw new Win32Exception(Marshal.GetLastWin32Error(),
-                            $"Read failed at offset {copied} during sector clone");
+                            CoreStrings.Format("CloneReadFailed", copied));
                     throw new InvalidOperationException(
-                        $"Source returned zero bytes at offset {copied} of {totalBytes} — clone incomplete");
+                        CoreStrings.Format("CloneSourceZeroBytes", copied, totalBytes));
                 }
 
                 badSectors.Add(copied);
@@ -274,7 +274,7 @@ public static class SectorCloneService
 
                 if (!WriteFile(dest, zeroBuffer!, toRead, out _, IntPtr.Zero))
                     throw new Win32Exception(Marshal.GetLastWin32Error(),
-                        $"Write of zero-fill failed at offset {copied} during rescue clone");
+                        CoreStrings.Format("CloneZeroFillFailed", copied));
 
                 copied += toRead;
                 ReportProgress(progress, copied, totalBytes, sw, ref lastReport, "Copying");
@@ -300,10 +300,10 @@ public static class SectorCloneService
 
                 if (!ok)
                     throw new Win32Exception(Marshal.GetLastWin32Error(),
-                        $"Write failed at offset {copied + written} during sector clone");
+                        CoreStrings.Format("CloneWriteFailed", copied + written));
                 if (bytesWritten == 0)
                     throw new InvalidOperationException(
-                        $"Write returned zero bytes at offset {copied + written} — clone incomplete");
+                        CoreStrings.Format("CloneWriteZeroBytes", copied + written));
                 written += bytesWritten;
             }
 
@@ -313,7 +313,7 @@ public static class SectorCloneService
 
         if (copied != totalBytes)
             throw new InvalidOperationException(
-                $"Sector clone incomplete: copied {copied} of {totalBytes} bytes");
+                CoreStrings.Format("CloneIncomplete", copied, totalBytes));
 
         progress?.Report(new SectorCloneProgress
         {
@@ -346,11 +346,11 @@ public static class SectorCloneService
 
             if (!ReadFile(source, sourceBuffer, toRead, out int srcRead, IntPtr.Zero) || srcRead == 0)
                 throw new Win32Exception(Marshal.GetLastWin32Error(),
-                    $"Source read failed during verification at offset {verified}");
+                    CoreStrings.Format("CloneVerifySourceReadFailed", verified));
 
             if (!ReadFile(dest, destBuffer, toRead, out int dstRead, IntPtr.Zero) || dstRead == 0)
                 throw new Win32Exception(Marshal.GetLastWin32Error(),
-                    $"Destination read failed during verification at offset {verified}");
+                    CoreStrings.Format("CloneVerifyDestinationReadFailed", verified));
 
             if (srcRead != dstRead)
                 mismatches++;

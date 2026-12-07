@@ -70,4 +70,110 @@
   <data name="AlignmentStatusAligned" xml:space="preserve"><value>Alineada (4K)</value></data>
   <data name="AlignmentStatusMisaligned" xml:space="preserve"><value>Desalineada (el desplazamiento {0} no está alineado a 4K)</value></data>
   <data name="SimulationRefused" xml:space="preserve"><value>Esta es una sesión simulada, así que no se ejecutó nada ni se tocó ningún disco.</value></data>
+  <data name="HealthReasonWearCritical" xml:space="preserve"><value>Indicador de desgaste del SSD al {0} %, cerca del límite de desgaste estimado</value></data>
+  <data name="HealthReasonTemperatureCritical" xml:space="preserve"><value>Temperatura críticamente alta ({0} °C)</value></data>
+  <data name="HealthReasonReallocatedCritical" xml:space="preserve"><value>Crítico: {0} sectores reasignados</value></data>
+  <data name="HealthReasonSpareCritical" xml:space="preserve"><value>Reserva disponible NVMe críticamente baja ({0} %)</value></data>
+  <data name="HealthReasonWearWarning" xml:space="preserve"><value>Indicador de desgaste del SSD al {0} %, conviene planificar su sustitución</value></data>
+  <data name="HealthReasonTemperatureWarning" xml:space="preserve"><value>Temperatura elevada ({0} °C)</value></data>
+  <data name="HealthReasonReallocatedWarning" xml:space="preserve"><value>Advertencia: {0} sector(es) reasignado(s), un primer indicio de deterioro de la superficie</value></data>
+  <data name="HealthReasonPendingWarning" xml:space="preserve"><value>Advertencia: {0} sector(es) pendiente(s) a la espera de reasignación</value></data>
+  <data name="HealthReasonSpareWarning" xml:space="preserve"><value>La reserva disponible NVMe se está agotando ({0} %)</value></data>
+  <data name="HealthReasonMediaErrors" xml:space="preserve"><value>Errores de medio NVMe detectados ({0})</value></data>
+  <data name="HealthReasonReadErrors" xml:space="preserve"><value>Errores de lectura no corregidos detectados ({0})</value></data>
+  <data name="HealthReasonWriteErrors" xml:space="preserve"><value>Errores de escritura no corregidos detectados ({0})</value></data>
+  <data name="HealthReasonNoSmart" xml:space="preserve"><value>No hay datos SMART disponibles para esta unidad</value></data>
+  <data name="HealthReasonNormal" xml:space="preserve"><value>Todos los atributos supervisados están dentro del rango normal</value></data>
+  <data name="NvmeWarningSpareLow" xml:space="preserve"><value>Reserva disponible baja</value></data>
+  <data name="NvmeWarningTemperature" xml:space="preserve"><value>Umbral de temperatura superado</value></data>
+  <data name="NvmeWarningReliability" xml:space="preserve"><value>Fiabilidad degradada</value></data>
+  <data name="NvmeWarningReadOnly" xml:space="preserve"><value>Modo de solo lectura</value></data>
+  <data name="NvmeWarningVolatileBackup" xml:space="preserve"><value>Error en la copia de seguridad de la memoria volátil</value></data>
+  <data name="IdentitySummary" xml:space="preserve"><value>Disco {0}: {1} ({2}, {3})</value></data>
+  <data name="IdentityStableUnavailable" xml:space="preserve"><value>Identidad estable: no disponible</value></data>
+  <data name="IdentityStable" xml:space="preserve"><value>Identidad estable: {0}</value></data>
+  <data name="IdentityNotConnected" xml:space="preserve"><value>El disco {0} no está conectado actualmente</value></data>
+  <data name="IdentityNumberChanged" xml:space="preserve"><value>el número de disco cambió de {0} a {1}</value></data>
+  <data name="IdentitySizeChanged" xml:space="preserve"><value>el tamaño cambió de {0} a {1}</value></data>
+  <data name="IdentityFieldMissing" xml:space="preserve"><value>falta {0}, se esperaba {1}</value></data>
+  <data name="IdentityFieldChanged" xml:space="preserve"><value>{0} cambió de {1} a {2}</value></data>
+  <data name="IdentityNoLongerStable" xml:space="preserve"><value>el disco actual ya no informa de una identidad estable</value></data>
+  <data name="IdentityChanged" xml:space="preserve"><value>La identidad del disco de destino cambió: {0}. Actualice los discos y vuelva a poner la operación en cola.</value></data>
+  <data name="DiskDisplay" xml:space="preserve"><value>Disco {0}: {1}  ({2}, {3})</value></data>
+  <data name="DiskDisplayPooled" xml:space="preserve"><value>Disco {0}: {1}  ({2}, {3}, grupo: {4})</value></data>
+  <data name="PartitionVolumeFallback" xml:space="preserve"><value>{0}: Volumen</value></data>
+  <data name="PartitionNumberFallback" xml:space="preserve"><value>Partición {0}</value></data>
+  <data name="ImageSelectSource" xml:space="preserve"><value>Seleccione un volumen de origen antes de crear una imagen.</value></data>
+  <data name="ImageChooseDestination" xml:space="preserve"><value>Elija una ruta de destino antes de crear una imagen.</value></data>
+  <data name="ImageDestinationNotFullyQualified" xml:space="preserve"><value>Elija una ruta de destino completa.</value></data>
+  <data name="ImageDestinationInvalid" xml:space="preserve"><value>La ruta de destino no es válida: {0}</value></data>
+  <data name="ImageChooseFileType" xml:space="preserve"><value>Elija un archivo de destino .wim o .vhdx.</value></data>
+  <data name="ImageDestinationUnavailable" xml:space="preserve"><value>La unidad o el recurso compartido de destino no está disponible.</value></data>
+  <data name="ImageCreateFolderFirst" xml:space="preserve"><value>Cree la carpeta de destino antes de iniciar la captura de la imagen.</value></data>
+  <data name="ImageFileExists" xml:space="preserve"><value>Elija una nueva ruta para la imagen o elimine primero el archivo existente.</value></data>
+  <data name="ImageDestinationInsideSource" xml:space="preserve"><value>Elija un destino fuera del volumen de origen. Capturar un volumen dentro de sí mismo no es seguro.</value></data>
+  <data name="ImageFreeSpaceUnreadable" xml:space="preserve"><value>No se pudo leer el espacio libre del destino: {0}</value></data>
+  <data name="ImageNotEnoughSpace" xml:space="preserve"><value>El destino tiene {0} libres, pero la imagen puede necesitar hasta {1}.</value></data>
+  <data name="RecoveryCannotOpenDisk" xml:space="preserve"><value>No se puede abrir el disco {0} para un análisis de solo lectura</value></data>
+  <data name="SanitizeNeedsWindows11" xml:space="preserve"><value>Sanitize de NVMe requiere Windows 11 o posterior.</value></data>
+  <data name="SanitizeSelectDisk" xml:space="preserve"><value>Seleccione un disco antes de usar Sanitize de NVMe.</value></data>
+  <data name="SanitizeCannotVerify" xml:space="preserve"><value>No se pudo verificar que el disco {0} sea un disco físico NVMe.</value></data>
+  <data name="SanitizeNotNvme" xml:space="preserve"><value>El disco {0} es {1}, no NVMe.</value></data>
+  <data name="SanitizeReady" xml:space="preserve"><value>El disco {0} es un disco NVMe y se puede comprobar antes de Sanitize.</value></data>
+  <data name="SanitizeCannotOpen" xml:space="preserve"><value>No se puede abrir {0} para Sanitize (error de Win32 {1}). Asegúrese de que la aplicación se ejecuta como administrador.</value></data>
+  <data name="SanitizeFailed" xml:space="preserve"><value>Sanitize de NVMe falló (error de Win32 {0}). Es posible que la unidad no admita este método.</value></data>
+  <data name="PlanStepCount" xml:space="preserve"><value>Plan: {0} paso(s)</value></data>
+  <data name="PlanNoChanges" xml:space="preserve"><value>No hace falta ningún cambio.</value></data>
+  <data name="PlanRisk" xml:space="preserve"><value>Riesgo: {0}</value></data>
+  <data name="PlanActionBlocked" xml:space="preserve"><value>Bloqueado</value></data>
+  <data name="PlanActionClear" xml:space="preserve"><value>Limpiar</value></data>
+  <data name="PlanActionInitialize" xml:space="preserve"><value>Inicializar</value></data>
+  <data name="PlanActionCreate" xml:space="preserve"><value>Crear</value></data>
+  <data name="PlanRiskBlocked" xml:space="preserve"><value>Bloqueado</value></data>
+  <data name="PlanRiskDestructive" xml:space="preserve"><value>Destructivo</value></data>
+  <data name="PlanClearDisk" xml:space="preserve"><value>Limpiar el disco {0} (quitar {1} partición(es) existente(s))</value></data>
+  <data name="PlanInitializeDisk" xml:space="preserve"><value>Inicializar el disco {0} como {1}</value></data>
+  <data name="PlanInitializeRawDisk" xml:space="preserve"><value>Inicializar el disco RAW {0} como {1}</value></data>
+  <data name="PlanCreateMaxSize" xml:space="preserve"><value>Crear una partición {0} del tamaño máximo</value></data>
+  <data name="PlanCreateSized" xml:space="preserve"><value>Crear una partición {1} de {0} MB</value></data>
+  <data name="RestorePlanNotRecreated" xml:space="preserve"><value>No recreado por este plan:</value></data>
+  <data name="RestoreRecreatedEmpty" xml:space="preserve"><value>La partición {0} ({1}, {2}) se vuelve a crear vacía. Restaurar el diseño no restaura su contenido, así que repare después los archivos de arranque o restaure desde una imagen.</value></data>
+  <data name="RestoreRoleBoot" xml:space="preserve"><value>Arranque</value></data>
+  <data name="RestoreRoleSystem" xml:space="preserve"><value>Sistema</value></data>
+  <data name="RestoreRoleRecovery" xml:space="preserve"><value>Recuperación</value></data>
+  <data name="RestoreNoPartitions" xml:space="preserve"><value>La instantánea no registra particiones, así que no hay ningún diseño que restaurar.</value></data>
+  <data name="RestoreDifferentDisk" xml:space="preserve"><value>La instantánea se tomó de un disco distinto del disco {0}: {1}. La restauración se bloqueó antes de cambiar la tabla de particiones.</value></data>
+  <data name="RestoreNoFilesystem" xml:space="preserve"><value>La instantánea no registra un sistema de archivos para {0}. Recrear esas particiones obligaría a adivinar un formato, y adivinar NTFS para una partición del sistema EFI deja el disco sin poder arrancar. Vuelva a tomar la instantánea desde una sesión con privilegios de administrador e inténtelo de nuevo.</value></data>
+  <data name="RestorePartitionRef" xml:space="preserve"><value>partición {0} ({1}, {2})</value></data>
+  <data name="RestoreNonPositiveSize" xml:space="preserve"><value>La partición {0} de la instantánea registra un tamaño no positivo.</value></data>
+  <data name="RestoreNonPositiveOffset" xml:space="preserve"><value>La partición {0} de la instantánea registra un desplazamiento no positivo.</value></data>
+  <data name="RestoreOffsetNotWholeKb" xml:space="preserve"><value>La partición {0} de la instantánea empieza en el desplazamiento de bytes {1}, que no es un número entero de kilobytes. DiskPart no puede reproducir ese desplazamiento con exactitud, así que la restauración se bloquea en lugar de mover la partición sin avisar.</value></data>
+  <data name="DiskHealthHealthy" xml:space="preserve"><value>En buen estado</value></data>
+  <data name="DiskHealthWarning" xml:space="preserve"><value>Advertencia</value></data>
+  <data name="DiskHealthUnhealthy" xml:space="preserve"><value>En mal estado</value></data>
+  <data name="DiskHealthUnknown" xml:space="preserve"><value>Desconocido</value></data>
+  <data name="PhysicalDiskDisplay" xml:space="preserve"><value>{0} ({1}, {2}, {3}), {4}</value></data>
+  <data name="VolumeNoLetter" xml:space="preserve"><value>Sin letra</value></data>
+  <data name="VolumeLocalLabel" xml:space="preserve"><value>Volumen local</value></data>
+  <data name="VolumeUnknownSize" xml:space="preserve"><value>tamaño desconocido</value></data>
+  <data name="VolumeFree" xml:space="preserve"><value>{0} libres</value></data>
+  <data name="VolumeFreeUnknown" xml:space="preserve"><value>espacio libre desconocido</value></data>
+  <data name="VolumeDisplay" xml:space="preserve"><value>{0} {1} ({2} de {3}, {4}{5})</value></data>
+  <data name="CloneSameDisk" xml:space="preserve"><value>El origen y el destino no pueden ser el mismo disco.</value></data>
+  <data name="CloneDestinationTooSmall" xml:space="preserve"><value>El disco de destino ({0}) es más pequeño que el origen ({1}).</value></data>
+  <data name="CloneFromPooled" xml:space="preserve"><value>No se puede clonar desde un disco de un grupo de Espacios de almacenamiento.</value></data>
+  <data name="CloneToPooled" xml:space="preserve"><value>No se puede clonar en un disco de un grupo de Espacios de almacenamiento.</value></data>
+  <data name="CloneCannotOpenSource" xml:space="preserve"><value>No se puede abrir el disco de origen {0}</value></data>
+  <data name="CloneCannotOpenDestination" xml:space="preserve"><value>No se puede abrir el disco de destino {0}</value></data>
+  <data name="CloneCannotReopenForGpt" xml:space="preserve"><value>No se puede volver a abrir el disco de destino {0} para reparar su GPT</value></data>
+  <data name="CloneCannotOpenSourceForVerify" xml:space="preserve"><value>No se puede abrir el disco de origen {0} para la verificación</value></data>
+  <data name="CloneCannotOpenDestinationForVerify" xml:space="preserve"><value>No se puede abrir el disco de destino {0} para la verificación</value></data>
+  <data name="CloneReadFailed" xml:space="preserve"><value>Error de lectura en el desplazamiento {0} durante la clonación por sectores</value></data>
+  <data name="CloneSourceZeroBytes" xml:space="preserve"><value>El origen devolvió cero bytes en el desplazamiento {0} de {1}, así que la clonación está incompleta</value></data>
+  <data name="CloneZeroFillFailed" xml:space="preserve"><value>Error al escribir el relleno de ceros en el desplazamiento {0} durante la clonación de rescate</value></data>
+  <data name="CloneWriteFailed" xml:space="preserve"><value>Error de escritura en el desplazamiento {0} durante la clonación por sectores</value></data>
+  <data name="CloneWriteZeroBytes" xml:space="preserve"><value>La escritura devolvió cero bytes en el desplazamiento {0}, así que la clonación está incompleta</value></data>
+  <data name="CloneIncomplete" xml:space="preserve"><value>Clonación por sectores incompleta: se copiaron {0} de {1} bytes</value></data>
+  <data name="CloneVerifySourceReadFailed" xml:space="preserve"><value>Error de lectura del origen durante la verificación en el desplazamiento {0}</value></data>
+  <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>Error de lectura del destino durante la verificación en el desplazamiento {0}</value></data>
 </root>

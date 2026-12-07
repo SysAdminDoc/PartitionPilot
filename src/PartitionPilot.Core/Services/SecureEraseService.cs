@@ -52,30 +52,30 @@ public static class SecureEraseService
     {
         if (!osSupportsNvmeSanitize)
         {
-            reason = "NVMe sanitize requires Windows 11 or later.";
+            reason = CoreStrings.Get("SanitizeNeedsWindows11");
             return false;
         }
 
         if (disk is null)
         {
-            reason = "Select a disk before using NVMe sanitize.";
+            reason = CoreStrings.Get("SanitizeSelectDisk");
             return false;
         }
 
         var physicalDisk = FindPhysicalDisk(disk, physicalDisks);
         if (physicalDisk is null)
         {
-            reason = $"Could not verify Disk {disk.Number} as an NVMe physical disk.";
+            reason = CoreStrings.Format("SanitizeCannotVerify", disk.Number);
             return false;
         }
 
         if (!physicalDisk.BusType.Equals("NVMe", StringComparison.OrdinalIgnoreCase))
         {
-            reason = $"Disk {disk.Number} is {physicalDisk.BusType}, not NVMe.";
+            reason = CoreStrings.Format("SanitizeNotNvme", disk.Number, physicalDisk.BusType);
             return false;
         }
 
-        reason = $"Disk {disk.Number} is an NVMe disk and can be preflighted for sanitize.";
+        reason = CoreStrings.Format("SanitizeReady", disk.Number);
         return true;
     }
 
@@ -185,7 +185,7 @@ public static class SecureEraseService
         {
             var err = Marshal.GetLastWin32Error();
             throw new InvalidOperationException(
-                $"Cannot open {devicePath} for sanitize (Win32 error {err}). Ensure the app is running as administrator.");
+                CoreStrings.Format("SanitizeCannotOpen", devicePath, err));
         }
 
         uint sanitizeMethod = method == SanitizeMethod.CryptoErase
@@ -200,7 +200,7 @@ public static class SecureEraseService
         {
             var err = Marshal.GetLastWin32Error();
             throw new InvalidOperationException(
-                $"NVMe sanitize failed (Win32 error {err}). The drive may not support this sanitize method.");
+                CoreStrings.Format("SanitizeFailed", err));
         }
 
         log?.Log($"NVMe sanitize ({method}) completed on disk {diskNumber}.");

@@ -70,4 +70,110 @@
   <data name="AlignmentStatusAligned" xml:space="preserve"><value>アライメント済み (4K)</value></data>
   <data name="AlignmentStatusMisaligned" xml:space="preserve"><value>アライメント不一致 (オフセット {0} は 4K 境界にありません)</value></data>
   <data name="SimulationRefused" xml:space="preserve"><value>これはシミュレーション セッションのため、何も実行されず、ディスクにも一切触れていません。</value></data>
+  <data name="HealthReasonWearCritical" xml:space="preserve"><value>SSD の摩耗指標が {0}% に達し、推定摩耗限界に近づいています</value></data>
+  <data name="HealthReasonTemperatureCritical" xml:space="preserve"><value>温度が危険なほど高くなっています ({0} °C)</value></data>
+  <data name="HealthReasonReallocatedCritical" xml:space="preserve"><value>危険: 再割り当て済みセクターが {0} 個あります</value></data>
+  <data name="HealthReasonSpareCritical" xml:space="preserve"><value>NVMe 利用可能スペアが危険なほど少なくなっています ({0}%)</value></data>
+  <data name="HealthReasonWearWarning" xml:space="preserve"><value>SSD の摩耗指標が {0}% に達しました。交換の計画を立ててください</value></data>
+  <data name="HealthReasonTemperatureWarning" xml:space="preserve"><value>温度が高くなっています ({0} °C)</value></data>
+  <data name="HealthReasonReallocatedWarning" xml:space="preserve"><value>警告: 再割り当て済みセクターが {0} 個あります。表面劣化の初期兆候です</value></data>
+  <data name="HealthReasonPendingWarning" xml:space="preserve"><value>警告: 再割り当てを待っている保留中のセクターが {0} 個あります</value></data>
+  <data name="HealthReasonSpareWarning" xml:space="preserve"><value>NVMe 利用可能スペアが少なくなっています ({0}%)</value></data>
+  <data name="HealthReasonMediaErrors" xml:space="preserve"><value>NVMe メディアエラーを検出しました ({0})</value></data>
+  <data name="HealthReasonReadErrors" xml:space="preserve"><value>訂正されていない読み取りエラーを検出しました ({0})</value></data>
+  <data name="HealthReasonWriteErrors" xml:space="preserve"><value>訂正されていない書き込みエラーを検出しました ({0})</value></data>
+  <data name="HealthReasonNoSmart" xml:space="preserve"><value>このドライブの SMART データはありません</value></data>
+  <data name="HealthReasonNormal" xml:space="preserve"><value>監視対象のすべての属性が正常範囲内です</value></data>
+  <data name="NvmeWarningSpareLow" xml:space="preserve"><value>利用可能スペアの不足</value></data>
+  <data name="NvmeWarningTemperature" xml:space="preserve"><value>温度しきい値の超過</value></data>
+  <data name="NvmeWarningReliability" xml:space="preserve"><value>信頼性の低下</value></data>
+  <data name="NvmeWarningReadOnly" xml:space="preserve"><value>読み取り専用モード</value></data>
+  <data name="NvmeWarningVolatileBackup" xml:space="preserve"><value>揮発性メモリのバックアップの失敗</value></data>
+  <data name="IdentitySummary" xml:space="preserve"><value>ディスク {0}: {1} ({2}, {3})</value></data>
+  <data name="IdentityStableUnavailable" xml:space="preserve"><value>固定 ID: 取得できません</value></data>
+  <data name="IdentityStable" xml:space="preserve"><value>固定 ID: {0}</value></data>
+  <data name="IdentityNotConnected" xml:space="preserve"><value>ディスク {0} は現在接続されていません</value></data>
+  <data name="IdentityNumberChanged" xml:space="preserve"><value>ディスク番号が {0} から {1} に変わりました</value></data>
+  <data name="IdentitySizeChanged" xml:space="preserve"><value>サイズが {0} から {1} に変わりました</value></data>
+  <data name="IdentityFieldMissing" xml:space="preserve"><value>{0} がありません (想定値: {1})</value></data>
+  <data name="IdentityFieldChanged" xml:space="preserve"><value>{0} が {1} から {2} に変わりました</value></data>
+  <data name="IdentityNoLongerStable" xml:space="preserve"><value>現在のディスクが固定 ID を報告しなくなりました</value></data>
+  <data name="IdentityChanged" xml:space="preserve"><value>対象ディスクの ID が変わりました: {0}。ディスクを更新してから、操作をもう一度キューに追加してください。</value></data>
+  <data name="DiskDisplay" xml:space="preserve"><value>ディスク {0}: {1}  ({2}, {3})</value></data>
+  <data name="DiskDisplayPooled" xml:space="preserve"><value>ディスク {0}: {1}  ({2}, {3}, プール: {4})</value></data>
+  <data name="PartitionVolumeFallback" xml:space="preserve"><value>{0}: ボリューム</value></data>
+  <data name="PartitionNumberFallback" xml:space="preserve"><value>パーティション {0}</value></data>
+  <data name="ImageSelectSource" xml:space="preserve"><value>イメージを作成する前に、ソース ボリュームを選択してください。</value></data>
+  <data name="ImageChooseDestination" xml:space="preserve"><value>イメージを作成する前に、保存先のパスを選択してください。</value></data>
+  <data name="ImageDestinationNotFullyQualified" xml:space="preserve"><value>保存先は完全なパスで指定してください。</value></data>
+  <data name="ImageDestinationInvalid" xml:space="preserve"><value>保存先のパスが無効です: {0}</value></data>
+  <data name="ImageChooseFileType" xml:space="preserve"><value>保存先には .wim または .vhdx ファイルを指定してください。</value></data>
+  <data name="ImageDestinationUnavailable" xml:space="preserve"><value>保存先のドライブまたは共有フォルダーを使用できません。</value></data>
+  <data name="ImageCreateFolderFirst" xml:space="preserve"><value>イメージのキャプチャを開始する前に、保存先フォルダーを作成してください。</value></data>
+  <data name="ImageFileExists" xml:space="preserve"><value>新しいイメージのパスを選ぶか、先に既存のファイルを削除してください。</value></data>
+  <data name="ImageDestinationInsideSource" xml:space="preserve"><value>ソース ボリュームの外にある保存先を選んでください。ボリュームをそれ自体の中にキャプチャするのは安全ではありません。</value></data>
+  <data name="ImageFreeSpaceUnreadable" xml:space="preserve"><value>保存先の空き容量を読み取れませんでした: {0}</value></data>
+  <data name="ImageNotEnoughSpace" xml:space="preserve"><value>保存先の空き容量は {0} ですが、イメージには最大 {1} 必要になる場合があります。</value></data>
+  <data name="RecoveryCannotOpenDisk" xml:space="preserve"><value>読み取り専用スキャンのためにディスク {0} を開けません</value></data>
+  <data name="SanitizeNeedsWindows11" xml:space="preserve"><value>NVMe サニタイズには Windows 11 以降が必要です。</value></data>
+  <data name="SanitizeSelectDisk" xml:space="preserve"><value>NVMe サニタイズを使う前に、ディスクを選択してください。</value></data>
+  <data name="SanitizeCannotVerify" xml:space="preserve"><value>ディスク {0} が NVMe 物理ディスクであることを確認できませんでした。</value></data>
+  <data name="SanitizeNotNvme" xml:space="preserve"><value>ディスク {0} は NVMe ではなく {1} です。</value></data>
+  <data name="SanitizeReady" xml:space="preserve"><value>ディスク {0} は NVMe ディスクなので、サニタイズの事前チェックができます。</value></data>
+  <data name="SanitizeCannotOpen" xml:space="preserve"><value>サニタイズのために {0} を開けません (Win32 エラー {1})。アプリを管理者として実行していることを確認してください。</value></data>
+  <data name="SanitizeFailed" xml:space="preserve"><value>NVMe サニタイズに失敗しました (Win32 エラー {0})。ドライブがこのサニタイズ方式に対応していない可能性があります。</value></data>
+  <data name="PlanStepCount" xml:space="preserve"><value>計画: {0} ステップ</value></data>
+  <data name="PlanNoChanges" xml:space="preserve"><value>変更は必要ありません。</value></data>
+  <data name="PlanRisk" xml:space="preserve"><value>リスク: {0}</value></data>
+  <data name="PlanActionBlocked" xml:space="preserve"><value>ブロック</value></data>
+  <data name="PlanActionClear" xml:space="preserve"><value>消去</value></data>
+  <data name="PlanActionInitialize" xml:space="preserve"><value>初期化</value></data>
+  <data name="PlanActionCreate" xml:space="preserve"><value>作成</value></data>
+  <data name="PlanRiskBlocked" xml:space="preserve"><value>ブロック</value></data>
+  <data name="PlanRiskDestructive" xml:space="preserve"><value>破壊的</value></data>
+  <data name="PlanClearDisk" xml:space="preserve"><value>ディスク {0} を消去 (既存のパーティション {1} 個を削除)</value></data>
+  <data name="PlanInitializeDisk" xml:space="preserve"><value>ディスク {0} を {1} として初期化</value></data>
+  <data name="PlanInitializeRawDisk" xml:space="preserve"><value>RAW ディスク {0} を {1} として初期化</value></data>
+  <data name="PlanCreateMaxSize" xml:space="preserve"><value>最大サイズの {0} パーティションを作成</value></data>
+  <data name="PlanCreateSized" xml:space="preserve"><value>{0} MB の {1} パーティションを作成</value></data>
+  <data name="RestorePlanNotRecreated" xml:space="preserve"><value>この計画では再作成されないもの:</value></data>
+  <data name="RestoreRecreatedEmpty" xml:space="preserve"><value>パーティション {0} ({1}, {2}) は空の状態で再作成されます。レイアウトの再現では中身は戻らないため、後でブート ファイルを修復するか、イメージから復元してください。</value></data>
+  <data name="RestoreRoleBoot" xml:space="preserve"><value>ブート</value></data>
+  <data name="RestoreRoleSystem" xml:space="preserve"><value>システム</value></data>
+  <data name="RestoreRoleRecovery" xml:space="preserve"><value>回復</value></data>
+  <data name="RestoreNoPartitions" xml:space="preserve"><value>スナップショットにパーティションが記録されていないため、復元するレイアウトがありません。</value></data>
+  <data name="RestoreDifferentDisk" xml:space="preserve"><value>スナップショットはディスク {0} とは別のディスクから取得されています: {1}。パーティション テーブルを変更する前に復元を止めました。</value></data>
+  <data name="RestoreNoFilesystem" xml:space="preserve"><value>スナップショットに {0} のファイル システムが記録されていません。これらのパーティションを再作成するには形式を推測する必要があり、EFI システム パーティションを NTFS と推測するとディスクが起動しなくなります。管理者として実行したセッションでスナップショットを取り直してから、もう一度お試しください。</value></data>
+  <data name="RestorePartitionRef" xml:space="preserve"><value>パーティション {0} ({1}, {2})</value></data>
+  <data name="RestoreNonPositiveSize" xml:space="preserve"><value>スナップショットのパーティション {0} のサイズが 0 以下です。</value></data>
+  <data name="RestoreNonPositiveOffset" xml:space="preserve"><value>スナップショットのパーティション {0} のオフセットが 0 以下です。</value></data>
+  <data name="RestoreOffsetNotWholeKb" xml:space="preserve"><value>スナップショットのパーティション {0} はバイト オフセット {1} から始まっており、キロバイト単位の整数ではありません。DiskPart はこのオフセットを正確に再現できないため、パーティションを黙って移動する代わりに復元を止めます。</value></data>
+  <data name="DiskHealthHealthy" xml:space="preserve"><value>正常</value></data>
+  <data name="DiskHealthWarning" xml:space="preserve"><value>警告</value></data>
+  <data name="DiskHealthUnhealthy" xml:space="preserve"><value>異常</value></data>
+  <data name="DiskHealthUnknown" xml:space="preserve"><value>不明</value></data>
+  <data name="PhysicalDiskDisplay" xml:space="preserve"><value>{0} ({1}、{2}、{3})、{4}</value></data>
+  <data name="VolumeNoLetter" xml:space="preserve"><value>ドライブ文字なし</value></data>
+  <data name="VolumeLocalLabel" xml:space="preserve"><value>ローカル ボリューム</value></data>
+  <data name="VolumeUnknownSize" xml:space="preserve"><value>サイズ不明</value></data>
+  <data name="VolumeFree" xml:space="preserve"><value>空き {0}</value></data>
+  <data name="VolumeFreeUnknown" xml:space="preserve"><value>空き容量不明</value></data>
+  <data name="VolumeDisplay" xml:space="preserve"><value>{0} {1} ({2} / {3}、{4}{5})</value></data>
+  <data name="CloneSameDisk" xml:space="preserve"><value>ソースとコピー先に同じディスクは指定できません。</value></data>
+  <data name="CloneDestinationTooSmall" xml:space="preserve"><value>コピー先ディスク ({0}) がソース ({1}) より小さいです。</value></data>
+  <data name="CloneFromPooled" xml:space="preserve"><value>記憶域スペース プールのディスクからはクローンできません。</value></data>
+  <data name="CloneToPooled" xml:space="preserve"><value>記憶域スペース プールのディスクにはクローンできません。</value></data>
+  <data name="CloneCannotOpenSource" xml:space="preserve"><value>ソース ディスク {0} を開けません</value></data>
+  <data name="CloneCannotOpenDestination" xml:space="preserve"><value>コピー先ディスク {0} を開けません</value></data>
+  <data name="CloneCannotReopenForGpt" xml:space="preserve"><value>GPT を修復するためにコピー先ディスク {0} を再度開くことができません</value></data>
+  <data name="CloneCannotOpenSourceForVerify" xml:space="preserve"><value>検証のためにソース ディスク {0} を開けません</value></data>
+  <data name="CloneCannotOpenDestinationForVerify" xml:space="preserve"><value>検証のためにコピー先ディスク {0} を開けません</value></data>
+  <data name="CloneReadFailed" xml:space="preserve"><value>セクター クローン中にオフセット {0} で読み取りに失敗しました</value></data>
+  <data name="CloneSourceZeroBytes" xml:space="preserve"><value>ソースがオフセット {0} / {1} で 0 バイトを返したため、クローンは不完全です</value></data>
+  <data name="CloneZeroFillFailed" xml:space="preserve"><value>レスキュー クローン中にオフセット {0} でゼロ埋めの書き込みに失敗しました</value></data>
+  <data name="CloneWriteFailed" xml:space="preserve"><value>セクター クローン中にオフセット {0} で書き込みに失敗しました</value></data>
+  <data name="CloneWriteZeroBytes" xml:space="preserve"><value>オフセット {0} で書き込みが 0 バイトを返したため、クローンは不完全です</value></data>
+  <data name="CloneIncomplete" xml:space="preserve"><value>セクター クローンが不完全です: {1} バイト中 {0} バイトをコピーしました</value></data>
+  <data name="CloneVerifySourceReadFailed" xml:space="preserve"><value>検証中にオフセット {0} でソースの読み取りに失敗しました</value></data>
+  <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>検証中にオフセット {0} でコピー先の読み取りに失敗しました</value></data>
 </root>

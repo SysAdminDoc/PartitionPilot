@@ -138,13 +138,13 @@
                             <TextBlock Grid.Row="2" Grid.Column="0" Text="{local:Loc Firmware}" Style="{StaticResource FieldLabelText}" Margin="0,3"/>
                             <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedDisk.FirmwareVersion}" Margin="0,3"/>
                             <TextBlock Grid.Row="3" Grid.Column="0" Text="{local:Loc MediaType}" Style="{StaticResource FieldLabelText}" Margin="0,3"/>
-                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedDisk.MediaType}" Margin="0,3"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedDisk.MediaTypeDisplay}" Margin="0,3"/>
                             <TextBlock Grid.Row="4" Grid.Column="0" Text="{local:Loc BusType}" Style="{StaticResource FieldLabelText}" Margin="0,3"/>
                             <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SelectedDisk.BusType}" Margin="0,3"/>
                             <TextBlock Grid.Row="5" Grid.Column="0" Text="{local:Loc Capacity}" Style="{StaticResource FieldLabelText}" Margin="0,3"/>
                             <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding DiskSizeText}" Margin="0,3"/>
                             <TextBlock Grid.Row="6" Grid.Column="0" Text="{local:Loc Health}" Style="{StaticResource FieldLabelText}" Margin="0,3"/>
-                            <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding SelectedDisk.HealthStatus}" FontWeight="SemiBold" Margin="0,3"/>
+                            <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding SelectedDisk.HealthStatusDisplay}" FontWeight="SemiBold" Margin="0,3"/>
                             <TextBlock Grid.Row="7" Grid.Column="0" Text="{local:Loc SectorSizes}" Style="{StaticResource FieldLabelText}" Margin="0,3"/>
                             <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding SectorSizeText}" Margin="0,3"/>
                         </Grid>
@@ -161,15 +161,15 @@
                                     <DataTrigger Binding="{Binding SelectedDisk}" Value="{x:Null}">
                                         <Setter Property="Visibility" Value="Collapsed"/>
                                     </DataTrigger>
-                                    <DataTrigger Binding="{Binding HealthStatusText}" Value="Good">
+                                    <DataTrigger Binding="{Binding HealthLevel}" Value="Good">
                                         <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}"/>
                                         <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}"/>
                                     </DataTrigger>
-                                    <DataTrigger Binding="{Binding HealthStatusText}" Value="Warning">
+                                    <DataTrigger Binding="{Binding HealthLevel}" Value="Warning">
                                         <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}"/>
                                         <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
                                     </DataTrigger>
-                                    <DataTrigger Binding="{Binding HealthStatusText}" Value="Critical">
+                                    <DataTrigger Binding="{Binding HealthLevel}" Value="Critical">
                                         <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}"/>
                                         <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}"/>
                                     </DataTrigger>

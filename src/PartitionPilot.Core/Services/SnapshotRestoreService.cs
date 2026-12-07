@@ -5,6 +5,10 @@ public sealed record SnapshotRestorePlan(
     List<LayoutDiffEntry> Steps,
     IReadOnlyList<string> SkippedPartitions)
 {
+    /// <summary><see cref="SkippedPartitions"/> in the interface language, for the window.</summary>
+    public IReadOnlyList<string> SkippedPartitionsDisplay { get; init; } = SkippedPartitions;
+
+    /// <summary>English plan for pp.exe.</summary>
     public string FormatPlan()
     {
         var plan = LayoutDiffService.FormatPlan(Steps);
@@ -12,7 +16,18 @@ public sealed record SnapshotRestorePlan(
             return plan;
 
         var skipped = string.Join("\n", SkippedPartitions.Select(s => $"  - {s}"));
-        return $"{plan}\nNot recreated by this plan:\n{skipped}\n";
+        return $"{plan}\n{CoreStrings.English("RestorePlanNotRecreated")}\n{skipped}\n";
+    }
+
+    /// <summary>The plan in the interface language, for the window.</summary>
+    public string FormatPlanDisplay()
+    {
+        var plan = LayoutDiffService.FormatPlanDisplay(Steps);
+        if (SkippedPartitionsDisplay.Count == 0)
+            return plan;
+
+        var skipped = string.Join("\n", SkippedPartitionsDisplay.Select(s => $"  - {s}"));
+        return $"{plan}\n{CoreStrings.Get("RestorePlanNotRecreated")}\n{skipped}\n";
     }
 }
 
@@ -37,7 +52,7 @@ public static class SnapshotRestoreService
         ArgumentNullException.ThrowIfNull(snapshot);
 
         if (snapshot.Partitions.Count == 0)
-            throw new ArgumentException("Snapshot records no partitions, so there is no layout to restore.", nameof(snapshot));
+            throw new ArgumentException(CoreStrings.Get("RestoreNoPartitions"), nameof(snapshot));
 
         AssertEveryPartitionRecordsAFilesystem(snapshot);
 
@@ -70,7 +85,10 @@ public static class SnapshotRestoreService
         AssertTargetMatches(snapshot, disk);
 
         var steps = LayoutDiffService.ComputeDiff(spec, disk, currentPartitions, allowDestructiveReplace: true);
-        return new SnapshotRestorePlan(spec, steps, DescribeUnrecoverableContent(snapshot));
+        return new SnapshotRestorePlan(spec, steps, DescribeUnrecoverableContent(snapshot, CoreStrings.English))
+        {
+            SkippedPartitionsDisplay = DescribeUnrecoverableContent(snapshot, CoreStrings.Format)
+        };
     }
 
     /// <summary>
@@ -83,9 +101,7 @@ public static class SnapshotRestoreService
         ArgumentNullException.ThrowIfNull(disk);
 
         if (!snapshot.EffectiveDiskIdentity.Matches(disk, out var mismatch))
-            throw new InvalidOperationException(
-                $"Snapshot was captured from a different disk than Disk {disk.Number}: {mismatch}. " +
-                "Restore blocked before any partition table change.");
+            throw new InvalidOperationException(CoreStrings.Format("RestoreDifferentDisk", disk.Number, mismatch));
     }
 
     /// <summary>
@@ -100,16 +116,13 @@ public static class SnapshotRestoreService
     {
         var missing = snapshot.Partitions
             .Where(p => string.IsNullOrWhiteSpace(p.FileSystem))
-            .Select(p => $"partition {p.PartitionNumber} ({p.SizeText}, {p.Type})")
+            .Select(p => CoreStrings.Format("RestorePartitionRef", p.PartitionNumber, p.SizeText, p.Type))
             .ToList();
 
         if (missing.Count == 0)
             return;
 
-        throw new ArgumentException(
-            $"Snapshot does not record a filesystem for {string.Join(", ", missing)}. " +
-            "Recreating those partitions would have to guess a format, and guessing NTFS for an EFI System " +
-            "Partition leaves the disk unbootable. Recapture the snapshot from an elevated session and retry.");
+        throw new ArgumentException(CoreStrings.Format("RestoreNoFilesystem", string.Join(", ", missing)));
     }
 
     private const long BytesPerMebibyte = 1024L * 1024L;
@@ -117,9 +130,9 @@ public static class SnapshotRestoreService
     private static PartitionSpec ToPartitionSpec(PartitionSnapshotPartition partition)
     {
         if (partition.Size <= 0)
-            throw new ArgumentException($"Snapshot partition {partition.PartitionNumber} records a non-positive size.");
+            throw new ArgumentException(CoreStrings.Format("RestoreNonPositiveSize", partition.PartitionNumber));
         if (partition.Offset <= 0)
-            throw new ArgumentException($"Snapshot partition {partition.PartitionNumber} records a non-positive offset.");
+            throw new ArgumentException(CoreStrings.Format("RestoreNonPositiveOffset", partition.PartitionNumber));
 
         // DiskPart takes whole megabytes. Rounding up rather than down keeps a partition from coming back
         // smaller than the data it held; a partition under 1 MiB would otherwise floor to 0 and be
@@ -128,10 +141,7 @@ public static class SnapshotRestoreService
         var sizeMb = (partition.Size + BytesPerMebibyte - 1) / BytesPerMebibyte;
 
         if (partition.Offset % 1024 != 0)
-            throw new ArgumentException(
-                $"Snapshot partition {partition.PartitionNumber} starts at byte offset {partition.Offset}, " +
-                "which is not a whole number of kilobytes. DiskPart cannot reproduce that offset exactly, " +
-                "so the restore is blocked rather than silently moving the partition.");
+            throw new ArgumentException(CoreStrings.Format("RestoreOffsetNotWholeKb", partition.PartitionNumber, partition.Offset));
 
         return new PartitionSpec
         {
@@ -144,7 +154,8 @@ public static class SnapshotRestoreService
         };
     }
 
-    private static List<string> DescribeUnrecoverableContent(PartitionSnapshot snapshot)
+    /// <param name="text">Resource lookup: <see cref="CoreStrings.English"/> for pp.exe, <see cref="CoreStrings.Format"/> for the window.</param>
+    private static List<string> DescribeUnrecoverableContent(PartitionSnapshot snapshot, Func<string, object?[], string> text)
     {
         var warnings = new List<string>();
 
@@ -155,11 +166,12 @@ public static class SnapshotRestoreService
             if (partition.IsSystem) roles.Add("System");
             if (partition.Type.Contains("Recovery", StringComparison.OrdinalIgnoreCase)) roles.Add("Recovery");
 
-            var matched = roles.Where(r => ContentBearingRoles.Contains(r, StringComparer.Ordinal)).ToList();
+            var matched = roles
+                .Where(r => ContentBearingRoles.Contains(r, StringComparer.Ordinal))
+                .Select(r => text("RestoreRole" + r, []))
+                .ToList();
             if (matched.Count > 0)
-                warnings.Add(
-                    $"Partition {partition.PartitionNumber} ({string.Join("/", matched)}, {partition.SizeText}) is recreated empty — " +
-                    "its contents are not restored by a layout replay. Repair boot files afterwards or restore from an image.");
+                warnings.Add(text("RestoreRecreatedEmpty", [partition.PartitionNumber, string.Join("/", matched), partition.SizeText]));
         }
 
         return warnings;

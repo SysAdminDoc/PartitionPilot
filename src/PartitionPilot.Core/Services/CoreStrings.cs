@@ -43,4 +43,25 @@ public static class CoreStrings
             return template;
         }
     }
+
+    /// <summary>
+    /// The English text for a key, whatever the interface language. pp.exe's output and JSON and the HTML
+    /// health report stay English so support can read them, while the window shows the localized twin of the
+    /// same key, so both come from one resource entry.
+    /// </summary>
+    public static string English(string key, params object?[] args)
+    {
+        var template = string.IsNullOrEmpty(key)
+            ? ""
+            : Resources.GetString(key, CultureInfo.InvariantCulture) ?? $"[{key}]";
+
+        try
+        {
+            return string.Format(CultureInfo.InvariantCulture, template, args);
+        }
+        catch (FormatException)
+        {
+            return template;
+        }
+    }
 }

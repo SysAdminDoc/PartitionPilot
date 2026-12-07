@@ -179,7 +179,7 @@ public class HexViewerViewModel : ViewModelBase
             IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_NO_BUFFERING, IntPtr.Zero);
 
         if (handle.IsInvalid)
-            throw new Win32Exception(Marshal.GetLastWin32Error(), $"Cannot open disk {diskNumber}");
+            throw new Win32Exception(Marshal.GetLastWin32Error(), LocExtension.Format("HexCannotOpenDisk", diskNumber));
 
         logicalSectorSize = DiskGeometry.NormalizeLogicalSectorSize(logicalSectorSize);
         long byteOffset = DiskGeometry.GetByteOffset(sectorLba, logicalSectorSize);

@@ -70,4 +70,110 @@
   <data name="AlignmentStatusAligned" xml:space="preserve"><value>Aligned (4K)</value></data>
   <data name="AlignmentStatusMisaligned" xml:space="preserve"><value>Misaligned (offset {0} not 4K-aligned)</value></data>
   <data name="SimulationRefused" xml:space="preserve"><value>This is a simulated session, so nothing was run and no disk was touched.</value></data>
+  <data name="HealthReasonWearCritical" xml:space="preserve"><value>SSD wear indicator at {0}%, close to the estimated wear limit</value></data>
+  <data name="HealthReasonTemperatureCritical" xml:space="preserve"><value>Temperature critically high ({0} °C)</value></data>
+  <data name="HealthReasonReallocatedCritical" xml:space="preserve"><value>Critical: {0} reallocated sectors</value></data>
+  <data name="HealthReasonSpareCritical" xml:space="preserve"><value>NVMe available spare critically low ({0}%)</value></data>
+  <data name="HealthReasonWearWarning" xml:space="preserve"><value>SSD wear indicator at {0}%, time to plan a replacement</value></data>
+  <data name="HealthReasonTemperatureWarning" xml:space="preserve"><value>Temperature elevated ({0} °C)</value></data>
+  <data name="HealthReasonReallocatedWarning" xml:space="preserve"><value>Warning: {0} reallocated sector(s), an early sign of surface degradation</value></data>
+  <data name="HealthReasonPendingWarning" xml:space="preserve"><value>Warning: {0} pending sector(s) waiting for reallocation</value></data>
+  <data name="HealthReasonSpareWarning" xml:space="preserve"><value>NVMe available spare getting low ({0}%)</value></data>
+  <data name="HealthReasonMediaErrors" xml:space="preserve"><value>NVMe media errors detected ({0})</value></data>
+  <data name="HealthReasonReadErrors" xml:space="preserve"><value>Uncorrected read errors detected ({0})</value></data>
+  <data name="HealthReasonWriteErrors" xml:space="preserve"><value>Uncorrected write errors detected ({0})</value></data>
+  <data name="HealthReasonNoSmart" xml:space="preserve"><value>SMART data not available for this drive</value></data>
+  <data name="HealthReasonNormal" xml:space="preserve"><value>All monitored attributes within normal range</value></data>
+  <data name="NvmeWarningSpareLow" xml:space="preserve"><value>Available spare low</value></data>
+  <data name="NvmeWarningTemperature" xml:space="preserve"><value>Temperature threshold exceeded</value></data>
+  <data name="NvmeWarningReliability" xml:space="preserve"><value>Reliability degraded</value></data>
+  <data name="NvmeWarningReadOnly" xml:space="preserve"><value>Read-only mode</value></data>
+  <data name="NvmeWarningVolatileBackup" xml:space="preserve"><value>Volatile memory backup failed</value></data>
+  <data name="IdentitySummary" xml:space="preserve"><value>Disk {0}: {1} ({2}, {3})</value></data>
+  <data name="IdentityStableUnavailable" xml:space="preserve"><value>Stable identity: unavailable</value></data>
+  <data name="IdentityStable" xml:space="preserve"><value>Stable identity: {0}</value></data>
+  <data name="IdentityNotConnected" xml:space="preserve"><value>Disk {0} is not currently connected</value></data>
+  <data name="IdentityNumberChanged" xml:space="preserve"><value>disk number changed from {0} to {1}</value></data>
+  <data name="IdentitySizeChanged" xml:space="preserve"><value>size changed from {0} to {1}</value></data>
+  <data name="IdentityFieldMissing" xml:space="preserve"><value>{0} missing; expected {1}</value></data>
+  <data name="IdentityFieldChanged" xml:space="preserve"><value>{0} changed from {1} to {2}</value></data>
+  <data name="IdentityNoLongerStable" xml:space="preserve"><value>current disk no longer reports a stable identity</value></data>
+  <data name="IdentityChanged" xml:space="preserve"><value>Target disk identity changed: {0}. Refresh disks and requeue the operation.</value></data>
+  <data name="DiskDisplay" xml:space="preserve"><value>Disk {0}: {1}  ({2}, {3})</value></data>
+  <data name="DiskDisplayPooled" xml:space="preserve"><value>Disk {0}: {1}  ({2}, {3}, Pool: {4})</value></data>
+  <data name="PartitionVolumeFallback" xml:space="preserve"><value>{0}: Volume</value></data>
+  <data name="PartitionNumberFallback" xml:space="preserve"><value>Partition {0}</value></data>
+  <data name="ImageSelectSource" xml:space="preserve"><value>Select a source volume before creating an image.</value></data>
+  <data name="ImageChooseDestination" xml:space="preserve"><value>Choose a destination path before creating an image.</value></data>
+  <data name="ImageDestinationNotFullyQualified" xml:space="preserve"><value>Choose a fully qualified destination path.</value></data>
+  <data name="ImageDestinationInvalid" xml:space="preserve"><value>The destination path is invalid: {0}</value></data>
+  <data name="ImageChooseFileType" xml:space="preserve"><value>Choose a .wim or .vhdx destination file.</value></data>
+  <data name="ImageDestinationUnavailable" xml:space="preserve"><value>The destination drive or share is not available.</value></data>
+  <data name="ImageCreateFolderFirst" xml:space="preserve"><value>Create the destination folder before starting the image capture.</value></data>
+  <data name="ImageFileExists" xml:space="preserve"><value>Choose a new image path or delete the existing file first.</value></data>
+  <data name="ImageDestinationInsideSource" xml:space="preserve"><value>Choose a destination outside the source volume. Capturing a volume into itself is unsafe.</value></data>
+  <data name="ImageFreeSpaceUnreadable" xml:space="preserve"><value>Could not read free space for the destination: {0}</value></data>
+  <data name="ImageNotEnoughSpace" xml:space="preserve"><value>The destination has {0} free, but the image may require up to {1}.</value></data>
+  <data name="RecoveryCannotOpenDisk" xml:space="preserve"><value>Cannot open disk {0} for read-only scan</value></data>
+  <data name="SanitizeNeedsWindows11" xml:space="preserve"><value>NVMe sanitize requires Windows 11 or later.</value></data>
+  <data name="SanitizeSelectDisk" xml:space="preserve"><value>Select a disk before using NVMe sanitize.</value></data>
+  <data name="SanitizeCannotVerify" xml:space="preserve"><value>Could not verify Disk {0} as an NVMe physical disk.</value></data>
+  <data name="SanitizeNotNvme" xml:space="preserve"><value>Disk {0} is {1}, not NVMe.</value></data>
+  <data name="SanitizeReady" xml:space="preserve"><value>Disk {0} is an NVMe disk and can be preflighted for sanitize.</value></data>
+  <data name="SanitizeCannotOpen" xml:space="preserve"><value>Cannot open {0} for sanitize (Win32 error {1}). Make sure the app is running as administrator.</value></data>
+  <data name="SanitizeFailed" xml:space="preserve"><value>NVMe sanitize failed (Win32 error {0}). The drive may not support this sanitize method.</value></data>
+  <data name="PlanStepCount" xml:space="preserve"><value>Plan: {0} step(s)</value></data>
+  <data name="PlanNoChanges" xml:space="preserve"><value>No changes needed.</value></data>
+  <data name="PlanRisk" xml:space="preserve"><value>Risk: {0}</value></data>
+  <data name="PlanActionBlocked" xml:space="preserve"><value>Blocked</value></data>
+  <data name="PlanActionClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="PlanActionInitialize" xml:space="preserve"><value>Initialize</value></data>
+  <data name="PlanActionCreate" xml:space="preserve"><value>Create</value></data>
+  <data name="PlanRiskBlocked" xml:space="preserve"><value>Blocked</value></data>
+  <data name="PlanRiskDestructive" xml:space="preserve"><value>Destructive</value></data>
+  <data name="PlanClearDisk" xml:space="preserve"><value>Clear Disk {0} (remove {1} existing partition(s))</value></data>
+  <data name="PlanInitializeDisk" xml:space="preserve"><value>Initialize Disk {0} as {1}</value></data>
+  <data name="PlanInitializeRawDisk" xml:space="preserve"><value>Initialize RAW Disk {0} as {1}</value></data>
+  <data name="PlanCreateMaxSize" xml:space="preserve"><value>Create max-size {0} partition</value></data>
+  <data name="PlanCreateSized" xml:space="preserve"><value>Create {0} MB {1} partition</value></data>
+  <data name="RestorePlanNotRecreated" xml:space="preserve"><value>Not recreated by this plan:</value></data>
+  <data name="RestoreRecreatedEmpty" xml:space="preserve"><value>Partition {0} ({1}, {2}) is recreated empty. A layout replay doesn't restore its contents, so repair the boot files afterwards or restore from an image.</value></data>
+  <data name="RestoreRoleBoot" xml:space="preserve"><value>Boot</value></data>
+  <data name="RestoreRoleSystem" xml:space="preserve"><value>System</value></data>
+  <data name="RestoreRoleRecovery" xml:space="preserve"><value>Recovery</value></data>
+  <data name="RestoreNoPartitions" xml:space="preserve"><value>Snapshot records no partitions, so there is no layout to restore.</value></data>
+  <data name="RestoreDifferentDisk" xml:space="preserve"><value>Snapshot was captured from a different disk than Disk {0}: {1}. Restore blocked before any partition table change.</value></data>
+  <data name="RestoreNoFilesystem" xml:space="preserve"><value>Snapshot does not record a filesystem for {0}. Recreating those partitions would have to guess a format, and guessing NTFS for an EFI System Partition leaves the disk unbootable. Recapture the snapshot from an elevated session and retry.</value></data>
+  <data name="RestorePartitionRef" xml:space="preserve"><value>partition {0} ({1}, {2})</value></data>
+  <data name="RestoreNonPositiveSize" xml:space="preserve"><value>Snapshot partition {0} records a non-positive size.</value></data>
+  <data name="RestoreNonPositiveOffset" xml:space="preserve"><value>Snapshot partition {0} records a non-positive offset.</value></data>
+  <data name="RestoreOffsetNotWholeKb" xml:space="preserve"><value>Snapshot partition {0} starts at byte offset {1}, which is not a whole number of kilobytes. DiskPart cannot reproduce that offset exactly, so the restore is blocked rather than silently moving the partition.</value></data>
+  <data name="DiskHealthHealthy" xml:space="preserve"><value>Healthy</value></data>
+  <data name="DiskHealthWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="DiskHealthUnhealthy" xml:space="preserve"><value>Unhealthy</value></data>
+  <data name="DiskHealthUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="PhysicalDiskDisplay" xml:space="preserve"><value>{0} ({1}, {2}, {3}), {4}</value></data>
+  <data name="VolumeNoLetter" xml:space="preserve"><value>No letter</value></data>
+  <data name="VolumeLocalLabel" xml:space="preserve"><value>Local volume</value></data>
+  <data name="VolumeUnknownSize" xml:space="preserve"><value>unknown size</value></data>
+  <data name="VolumeFree" xml:space="preserve"><value>{0} free</value></data>
+  <data name="VolumeFreeUnknown" xml:space="preserve"><value>free space unknown</value></data>
+  <data name="VolumeDisplay" xml:space="preserve"><value>{0} {1} ({2} of {3}, {4}{5})</value></data>
+  <data name="CloneSameDisk" xml:space="preserve"><value>Source and destination can't be the same disk.</value></data>
+  <data name="CloneDestinationTooSmall" xml:space="preserve"><value>Destination disk ({0}) is smaller than source ({1}).</value></data>
+  <data name="CloneFromPooled" xml:space="preserve"><value>Can't clone from a Storage Spaces pooled disk.</value></data>
+  <data name="CloneToPooled" xml:space="preserve"><value>Can't clone to a Storage Spaces pooled disk.</value></data>
+  <data name="CloneCannotOpenSource" xml:space="preserve"><value>Cannot open source disk {0}</value></data>
+  <data name="CloneCannotOpenDestination" xml:space="preserve"><value>Cannot open destination disk {0}</value></data>
+  <data name="CloneCannotReopenForGpt" xml:space="preserve"><value>Cannot reopen destination disk {0} to repair its GPT</value></data>
+  <data name="CloneCannotOpenSourceForVerify" xml:space="preserve"><value>Cannot open source disk {0} for verification</value></data>
+  <data name="CloneCannotOpenDestinationForVerify" xml:space="preserve"><value>Cannot open destination disk {0} for verification</value></data>
+  <data name="CloneReadFailed" xml:space="preserve"><value>Read failed at offset {0} during sector clone</value></data>
+  <data name="CloneSourceZeroBytes" xml:space="preserve"><value>Source returned zero bytes at offset {0} of {1}, so the clone is incomplete</value></data>
+  <data name="CloneZeroFillFailed" xml:space="preserve"><value>Write of zero-fill failed at offset {0} during rescue clone</value></data>
+  <data name="CloneWriteFailed" xml:space="preserve"><value>Write failed at offset {0} during sector clone</value></data>
+  <data name="CloneWriteZeroBytes" xml:space="preserve"><value>Write returned zero bytes at offset {0}, so the clone is incomplete</value></data>
+  <data name="CloneIncomplete" xml:space="preserve"><value>Sector clone incomplete: copied {0} of {1} bytes</value></data>
+  <data name="CloneVerifySourceReadFailed" xml:space="preserve"><value>Source read failed during verification at offset {0}</value></data>
+  <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>Destination read failed during verification at offset {0}</value></data>
 </root>

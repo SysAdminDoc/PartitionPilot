@@ -28,8 +28,12 @@ public class DiskInfo
                                      !string.IsNullOrWhiteSpace(Path);
     [JsonIgnore]
     public string DisplayText => IsPooled
-        ? $"Disk {Number}: {FriendlyName}  ({SizeUtil.Format(Size)}, {PartitionStyle}, Pool: {StoragePoolName})"
-        : $"Disk {Number}: {FriendlyName}  ({SizeUtil.Format(Size)}, {PartitionStyle})";
+        ? CoreStrings.Format("DiskDisplayPooled", Number, FriendlyName, SizeUtil.Format(Size), PartitionStyle, StoragePoolName)
+        : CoreStrings.Format("DiskDisplay", Number, FriendlyName, SizeUtil.Format(Size), PartitionStyle);
+
+    /// <summary>The disk pickers show this through the localized converter, which reads it again after a language switch.</summary>
+    public override string ToString() => DisplayText;
+
     [JsonIgnore]
     public string IdentitySummary => ToIdentitySnapshot().StableIdentityText;
     [JsonIgnore]
@@ -55,7 +59,7 @@ public class DiskIdentitySnapshot
                                      !string.IsNullOrWhiteSpace(Path);
 
     [JsonIgnore]
-    public string Summary => $"Disk {DiskNumber}: {FriendlyName} ({SizeUtil.Format(Size)}, {PartitionStyle})";
+    public string Summary => CoreStrings.Format("IdentitySummary", DiskNumber, FriendlyName, SizeUtil.Format(Size), PartitionStyle);
 
     [JsonIgnore]
     public string StableIdentityText
@@ -69,8 +73,8 @@ public class DiskIdentitySnapshot
             AddPart(parts, "Bus", BusType);
             AddPart(parts, "Location", Location);
             return parts.Count == 0
-                ? "Stable identity: unavailable"
-                : $"Stable identity: {string.Join("; ", parts)}";
+                ? CoreStrings.Get("IdentityStableUnavailable")
+                : CoreStrings.Format("IdentityStable", string.Join("; ", parts));
         }
     }
 
@@ -98,21 +102,21 @@ public class DiskIdentitySnapshot
     {
         if (currentDisk is null)
         {
-            mismatch = $"Disk {DiskNumber} is not currently connected.";
+            mismatch = CoreStrings.Format("IdentityNotConnected", DiskNumber);
             return false;
         }
 
         var mismatches = new List<string>();
         if (DiskNumber != currentDisk.Number)
-            mismatches.Add($"disk number changed from {DiskNumber} to {currentDisk.Number}");
+            mismatches.Add(CoreStrings.Format("IdentityNumberChanged", DiskNumber, currentDisk.Number));
         if (Size > 0 && currentDisk.Size > 0 && Size != currentDisk.Size)
-            mismatches.Add($"size changed from {SizeUtil.Format(Size)} to {SizeUtil.Format(currentDisk.Size)}");
+            mismatches.Add(CoreStrings.Format("IdentitySizeChanged", SizeUtil.Format(Size), SizeUtil.Format(currentDisk.Size)));
         CompareStableField(mismatches, "UniqueId", UniqueId, currentDisk.UniqueId);
         CompareStableField(mismatches, "Serial", SerialNumber, currentDisk.SerialNumber);
         CompareStableField(mismatches, "Path", Path, currentDisk.Path);
 
         if (HasStableIdentity && !currentDisk.HasStableIdentity)
-            mismatches.Add("current disk no longer reports a stable identity");
+            mismatches.Add(CoreStrings.Get("IdentityNoLongerStable"));
 
         if (mismatches.Count == 0)
         {
@@ -129,7 +133,7 @@ public class DiskIdentitySnapshot
         var disks = await wmiService.GetDisksAsync();
         var current = disks.FirstOrDefault(d => d.Number == DiskNumber);
         if (!Matches(current, out var mismatch))
-            throw new InvalidOperationException($"Target disk identity changed: {mismatch}. Refresh disks and requeue the operation.");
+            throw new InvalidOperationException(CoreStrings.Format("IdentityChanged", mismatch));
     }
 
     private static void AddPart(List<string> parts, string label, string value)
@@ -145,12 +149,12 @@ public class DiskIdentitySnapshot
 
         if (string.IsNullOrWhiteSpace(actual))
         {
-            mismatches.Add($"{label} missing; expected {TrimForDisplay(expected)}");
+            mismatches.Add(CoreStrings.Format("IdentityFieldMissing", label, TrimForDisplay(expected)));
             return;
         }
 
         if (!string.Equals(expected.Trim(), actual.Trim(), StringComparison.OrdinalIgnoreCase))
-            mismatches.Add($"{label} changed from {TrimForDisplay(expected)} to {TrimForDisplay(actual)}");
+            mismatches.Add(CoreStrings.Format("IdentityFieldChanged", label, TrimForDisplay(expected), TrimForDisplay(actual)));
     }
 
     private static string TrimForDisplay(string value)

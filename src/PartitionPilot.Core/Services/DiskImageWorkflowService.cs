@@ -34,14 +34,14 @@ public static class DiskImageWorkflowService
         Func<string, long> getAvailableFreeSpace)
     {
         if (sourceDrive == default)
-            throw new InvalidOperationException("Select a source volume before creating an image.");
+            throw new InvalidOperationException(CoreStrings.Get("ImageSelectSource"));
 
         if (string.IsNullOrWhiteSpace(imagePath))
-            throw new InvalidOperationException("Choose a destination path before creating an image.");
+            throw new InvalidOperationException(CoreStrings.Get("ImageChooseDestination"));
 
         var trimmedPath = imagePath.Trim();
         if (!Path.IsPathFullyQualified(trimmedPath))
-            throw new InvalidOperationException("Choose a fully qualified destination path.");
+            throw new InvalidOperationException(CoreStrings.Get("ImageDestinationNotFullyQualified"));
 
         string fullPath;
         try
@@ -50,28 +50,28 @@ public static class DiskImageWorkflowService
         }
         catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
         {
-            throw new InvalidOperationException($"The destination path is invalid: {ex.Message}", ex);
+            throw new InvalidOperationException(CoreStrings.Format("ImageDestinationInvalid", ex.Message), ex);
         }
 
         var extension = Path.GetExtension(fullPath).ToLowerInvariant();
         if (extension is not ".wim" and not ".vhdx")
-            throw new InvalidOperationException("Choose a .wim or .vhdx destination file.");
+            throw new InvalidOperationException(CoreStrings.Get("ImageChooseFileType"));
 
         var root = Path.GetPathRoot(fullPath);
         if (string.IsNullOrWhiteSpace(root) || !directoryExists(root))
-            throw new InvalidOperationException("The destination drive or share is not available.");
+            throw new InvalidOperationException(CoreStrings.Get("ImageDestinationUnavailable"));
 
         var parent = Path.GetDirectoryName(fullPath);
         if (string.IsNullOrWhiteSpace(parent) || !directoryExists(parent))
-            throw new InvalidOperationException("Create the destination folder before starting the image capture.");
+            throw new InvalidOperationException(CoreStrings.Get("ImageCreateFolderFirst"));
 
         if (fileExists(fullPath))
-            throw new InvalidOperationException("Choose a new image path or delete the existing file first.");
+            throw new InvalidOperationException(CoreStrings.Get("ImageFileExists"));
 
         if (TryGetDriveLetter(root) is { } destinationDrive &&
             char.ToUpperInvariant(destinationDrive) == char.ToUpperInvariant(sourceDrive))
         {
-            throw new InvalidOperationException("Choose a destination outside the source volume; capturing a volume into itself is unsafe.");
+            throw new InvalidOperationException(CoreStrings.Get("ImageDestinationInsideSource"));
         }
 
         long availableBytes;
@@ -81,13 +81,13 @@ public static class DiskImageWorkflowService
         }
         catch (Exception ex)
         {
-            throw new InvalidOperationException($"Could not read free space for the destination: {ex.Message}", ex);
+            throw new InvalidOperationException(CoreStrings.Format("ImageFreeSpaceUnreadable", ex.Message), ex);
         }
 
         if (estimatedRequiredBytes > 0 && availableBytes < estimatedRequiredBytes)
         {
             throw new InvalidOperationException(
-                $"The destination has {SizeUtil.Format(availableBytes)} free, but the image may require up to {SizeUtil.Format(estimatedRequiredBytes)}.");
+                CoreStrings.Format("ImageNotEnoughSpace", SizeUtil.Format(availableBytes), SizeUtil.Format(estimatedRequiredBytes)));
         }
 
         return new ImageDestinationPreflight(fullPath, root, Math.Max(estimatedRequiredBytes, 0), availableBytes);

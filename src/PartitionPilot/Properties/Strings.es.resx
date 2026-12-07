@@ -980,4 +980,5 @@
   <data name="UpdateNoticeKeep" xml:space="preserve"><value>Buscar actualizaciones</value></data>
   <data name="UpdateNoticeTurnOff" xml:space="preserve"><value>No buscar</value></data>
   <data name="UpdateNoticeAutomationName" xml:space="preserve"><value>Aviso de privacidad de la búsqueda de actualizaciones</value></data>
+  <data name="HexCannotOpenDisk" xml:space="preserve"><value>No se puede abrir el disco {0}</value></data>
 </root>

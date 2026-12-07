@@ -1,12 +1,23 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
 namespace PartitionPilot;
 
 public class LayoutDiffEntry
 {
+    private string? _descriptionDisplay;
+
     public string Action { get; set; } = "";
+    /// <summary>English step text for pp.exe JSON, the console and the log.</summary>
     public string Description { get; set; } = "";
+    /// <summary>The same step in the interface language, for the window.</summary>
+    [JsonIgnore]
+    public string DescriptionDisplay
+    {
+        get => _descriptionDisplay ?? Description;
+        set => _descriptionDisplay = value;
+    }
     public string DiskpartScript { get; set; } = "";
     public string RiskLevel { get; set; } = "Normal";
 }
@@ -49,29 +60,26 @@ public static class LayoutDiffService
                 return diff;
             }
 
-            diff.Add(new LayoutDiffEntry
+            diff.Add(Describe(new LayoutDiffEntry
             {
                 Action = "Clear",
-                Description = $"Clear Disk {disk.Number} (remove {currentPartitions.Count} existing partition(s))",
                 DiskpartScript = $"select disk {disk.Number}\nclean",
                 RiskLevel = "Destructive"
-            });
+            }, "PlanClearDisk", disk.Number, currentPartitions.Count));
 
-            diff.Add(new LayoutDiffEntry
+            diff.Add(Describe(new LayoutDiffEntry
             {
                 Action = "Initialize",
-                Description = $"Initialize Disk {disk.Number} as {normalized.Style}",
                 DiskpartScript = $"select disk {disk.Number}\nconvert {normalized.Style.ToLowerInvariant()}"
-            });
+            }, "PlanInitializeDisk", disk.Number, normalized.Style));
         }
         else if (needsInitialize)
         {
-            diff.Add(new LayoutDiffEntry
+            diff.Add(Describe(new LayoutDiffEntry
             {
                 Action = "Initialize",
-                Description = $"Initialize RAW Disk {disk.Number} as {normalized.Style}",
                 DiskpartScript = $"select disk {disk.Number}\nconvert {normalized.Style.ToLowerInvariant()}"
-            });
+            }, "PlanInitializeRawDisk", disk.Number, normalized.Style));
         }
 
         var createStartIndex = hasPartitions && !allowDestructiveReplace
@@ -85,17 +93,32 @@ public static class LayoutDiffService
             var offsetClause = part.OffsetKB.HasValue ? $" offset={part.OffsetKB.Value.ToString(CultureInfo.InvariantCulture)}" : "";
             var letterClause = part.DriveLetter.HasValue ? $"\nassign letter={part.DriveLetter.Value}" : "\nassign";
 
-            diff.Add(new LayoutDiffEntry
+            var create = new LayoutDiffEntry
             {
                 Action = "Create",
-                Description = $"Create{(part.UseMaximumSize ? " max-size" : $" {part.SizeMB} MB")} {part.FileSystem} partition" +
-                    (part.Label.Length > 0 ? $" \"{part.Label}\"" : "") +
-                    (part.DriveLetter.HasValue ? $" ({part.DriveLetter}:)" : ""),
                 DiskpartScript = $"select disk {disk.Number}\ncreate partition primary{sizeClause}{offsetClause}\nformat fs={part.FileSystem}{(part.Label.Length > 0 ? $" label=\"{part.Label}\"" : "")} quick{letterClause}"
-            });
+            };
+            if (part.UseMaximumSize)
+                Describe(create, "PlanCreateMaxSize", part.FileSystem);
+            else
+                Describe(create, "PlanCreateSized", part.SizeMB, part.FileSystem);
+
+            var suffix = (part.Label.Length > 0 ? $" \"{part.Label}\"" : "") +
+                (part.DriveLetter.HasValue ? $" ({part.DriveLetter}:)" : "");
+            create.Description += suffix;
+            create.DescriptionDisplay += suffix;
+            diff.Add(create);
         }
 
         return diff;
+    }
+
+    /// <summary>Fills a step's English description and its interface-language twin from one resource key.</summary>
+    private static LayoutDiffEntry Describe(LayoutDiffEntry entry, string key, params object?[] args)
+    {
+        entry.Description = CoreStrings.English(key, args);
+        entry.DescriptionDisplay = CoreStrings.Format(key, args);
+        return entry;
     }
 
     public static string FormatPlan(List<LayoutDiffEntry> diff)
@@ -118,6 +141,44 @@ public static class LayoutDiffService
         }
         return sb.ToString();
     }
+
+    /// <summary>The plan in the interface language, for the window. <see cref="FormatPlan"/> stays English for pp.exe.</summary>
+    public static string FormatPlanDisplay(List<LayoutDiffEntry> diff)
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine(CoreStrings.Format("PlanStepCount", diff.Count));
+        sb.AppendLine(new string('-', 50));
+        if (diff.Count == 0)
+        {
+            sb.AppendLine("  " + CoreStrings.Get("PlanNoChanges"));
+            return sb.ToString();
+        }
+
+        for (int i = 0; i < diff.Count; i++)
+        {
+            var d = diff[i];
+            sb.AppendLine($"  {i + 1}. [{ActionDisplay(d.Action)}] {d.DescriptionDisplay}");
+            if (d.RiskLevel != "Normal")
+                sb.AppendLine("     " + CoreStrings.Format("PlanRisk", RiskDisplay(d.RiskLevel)));
+        }
+        return sb.ToString();
+    }
+
+    private static string ActionDisplay(string action) => action switch
+    {
+        "Blocked" => CoreStrings.Get("PlanActionBlocked"),
+        "Clear" => CoreStrings.Get("PlanActionClear"),
+        "Initialize" => CoreStrings.Get("PlanActionInitialize"),
+        "Create" => CoreStrings.Get("PlanActionCreate"),
+        _ => action
+    };
+
+    private static string RiskDisplay(string risk) => risk switch
+    {
+        "Blocked" => CoreStrings.Get("PlanRiskBlocked"),
+        "Destructive" => CoreStrings.Get("PlanRiskDestructive"),
+        _ => risk
+    };
 
     public static void Validate(PartitionLayoutSpec spec) => _ = ValidateAndNormalize(spec);
 

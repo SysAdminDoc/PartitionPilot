@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace PartitionPilot;
 
 public enum HealthStatus { Good, Warning, Critical, Unknown }
@@ -60,20 +62,23 @@ public class SmartData
     public string MetadataVersion => SmartAttributeMetadataService.MetadataVersion;
     public IReadOnlyList<SmartAdvisory> Advisories => SmartAttributeMetadataService.BuildAdvisories(this);
 
-    public List<string> CriticalWarningFlags
+    /// <summary>English flag names, kept for pp.exe and the HTML report. The window shows <see cref="CriticalWarningFlagsDisplay"/>.</summary>
+    public List<string> CriticalWarningFlags => CriticalWarningKeys().Select(key => CoreStrings.English(key)).ToList();
+
+    [JsonIgnore]
+    public List<string> CriticalWarningFlagsDisplay => CriticalWarningKeys().Select(CoreStrings.Get).ToList();
+
+    private List<string> CriticalWarningKeys()
     {
-        get
-        {
-            if (NvmeCriticalWarning is null or 0) return new();
-            var flags = new List<string>();
-            var w = NvmeCriticalWarning.Value;
-            if ((w & 0x01) != 0) flags.Add("Available spare low");
-            if ((w & 0x02) != 0) flags.Add("Temperature threshold exceeded");
-            if ((w & 0x04) != 0) flags.Add("Reliability degraded");
-            if ((w & 0x08) != 0) flags.Add("Read-only mode");
-            if ((w & 0x10) != 0) flags.Add("Volatile memory backup failed");
-            return flags;
-        }
+        var keys = new List<string>();
+        if (NvmeCriticalWarning is null or 0) return keys;
+        var w = NvmeCriticalWarning.Value;
+        if ((w & 0x01) != 0) keys.Add("NvmeWarningSpareLow");
+        if ((w & 0x02) != 0) keys.Add("NvmeWarningTemperature");
+        if ((w & 0x04) != 0) keys.Add("NvmeWarningReliability");
+        if ((w & 0x08) != 0) keys.Add("NvmeWarningReadOnly");
+        if ((w & 0x10) != 0) keys.Add("NvmeWarningVolatileBackup");
+        return keys;
     }
 
     public HealthStatus Health
@@ -100,26 +105,43 @@ public class SmartData
         }
     }
 
+    /// <summary>English reason, kept for pp.exe and the HTML report. The window shows <see cref="HealthReasonDisplay"/>.</summary>
     public string HealthReason
     {
         get
         {
-            if (Wear is not null && Wear >= 95) return $"SSD wear indicator at {Wear}% — nearing estimated wear limit";
-            if (Temperature is not null && Temperature >= 65) return $"Temperature critically high ({Temperature} C)";
-            if (ReallocatedSectors is not null && ReallocatedSectors > 100) return $"Critical: {ReallocatedSectors} reallocated sectors";
-            if (NvmeAvailableSpare is not null && NvmeAvailableSpare <= 5) return $"NVMe available spare critically low ({NvmeAvailableSpare}%)";
-            if (Wear is not null && Wear >= 85) return $"SSD wear indicator at {Wear}% — consider replacement planning";
-            if (Temperature is not null && Temperature >= 55) return $"Temperature elevated ({Temperature} C)";
-            if (ReallocatedSectors is not null && ReallocatedSectors > 0) return $"Warning: {ReallocatedSectors} reallocated sector(s) — early sign of surface degradation";
-            if (PendingSectors is not null && PendingSectors > 0) return $"Warning: {PendingSectors} pending sector(s) — awaiting reallocation";
-            if (NvmeAvailableSpare is not null && NvmeAvailableSpare <= 20) return $"NVMe available spare getting low ({NvmeAvailableSpare}%)";
-            if (NvmeMediaErrors is not null && NvmeMediaErrors > 0) return $"NVMe media errors detected ({NvmeMediaErrors})";
-            if (ReadErrorsTotal is not null && ReadErrorsTotal > 0 && ReadErrorsCorrected != ReadErrorsTotal)
-                return $"Uncorrected read errors detected ({ReadErrorsTotal - (ReadErrorsCorrected ?? 0)})";
-            if (WriteErrorsTotal is not null && WriteErrorsTotal > 0 && WriteErrorsCorrected != WriteErrorsTotal)
-                return $"Uncorrected write errors detected ({WriteErrorsTotal - (WriteErrorsCorrected ?? 0)})";
-            if (Health == HealthStatus.Unknown) return "SMART data not available for this drive";
-            return "All monitored attributes within normal range";
+            var (key, args) = HealthReasonParts();
+            return CoreStrings.English(key, args);
         }
+    }
+
+    [JsonIgnore]
+    public string HealthReasonDisplay
+    {
+        get
+        {
+            var (key, args) = HealthReasonParts();
+            return CoreStrings.Format(key, args);
+        }
+    }
+
+    private (string Key, object?[] Args) HealthReasonParts()
+    {
+        if (Wear is not null && Wear >= 95) return ("HealthReasonWearCritical", [Wear]);
+        if (Temperature is not null && Temperature >= 65) return ("HealthReasonTemperatureCritical", [Temperature]);
+        if (ReallocatedSectors is not null && ReallocatedSectors > 100) return ("HealthReasonReallocatedCritical", [ReallocatedSectors]);
+        if (NvmeAvailableSpare is not null && NvmeAvailableSpare <= 5) return ("HealthReasonSpareCritical", [NvmeAvailableSpare]);
+        if (Wear is not null && Wear >= 85) return ("HealthReasonWearWarning", [Wear]);
+        if (Temperature is not null && Temperature >= 55) return ("HealthReasonTemperatureWarning", [Temperature]);
+        if (ReallocatedSectors is not null && ReallocatedSectors > 0) return ("HealthReasonReallocatedWarning", [ReallocatedSectors]);
+        if (PendingSectors is not null && PendingSectors > 0) return ("HealthReasonPendingWarning", [PendingSectors]);
+        if (NvmeAvailableSpare is not null && NvmeAvailableSpare <= 20) return ("HealthReasonSpareWarning", [NvmeAvailableSpare]);
+        if (NvmeMediaErrors is not null && NvmeMediaErrors > 0) return ("HealthReasonMediaErrors", [NvmeMediaErrors]);
+        if (ReadErrorsTotal is not null && ReadErrorsTotal > 0 && ReadErrorsCorrected != ReadErrorsTotal)
+            return ("HealthReasonReadErrors", [ReadErrorsTotal - (ReadErrorsCorrected ?? 0)]);
+        if (WriteErrorsTotal is not null && WriteErrorsTotal > 0 && WriteErrorsCorrected != WriteErrorsTotal)
+            return ("HealthReasonWriteErrors", [WriteErrorsTotal - (WriteErrorsCorrected ?? 0)]);
+        if (Health == HealthStatus.Unknown) return ("HealthReasonNoSmart", []);
+        return ("HealthReasonNormal", []);
     }
 }

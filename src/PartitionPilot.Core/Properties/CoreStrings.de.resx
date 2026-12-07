@@ -70,4 +70,110 @@
   <data name="AlignmentStatusAligned" xml:space="preserve"><value>Ausgerichtet (4K)</value></data>
   <data name="AlignmentStatusMisaligned" xml:space="preserve"><value>Nicht ausgerichtet (Offset {0} liegt nicht auf einer 4K-Grenze)</value></data>
   <data name="SimulationRefused" xml:space="preserve"><value>Dies ist eine simulierte Sitzung. Es wurde nichts ausgeführt und kein Datenträger berührt.</value></data>
+  <data name="HealthReasonWearCritical" xml:space="preserve"><value>SSD-Verschleißanzeige bei {0} %, nahe an der geschätzten Verschleißgrenze</value></data>
+  <data name="HealthReasonTemperatureCritical" xml:space="preserve"><value>Temperatur kritisch hoch ({0} °C)</value></data>
+  <data name="HealthReasonReallocatedCritical" xml:space="preserve"><value>Kritisch: {0} neu zugewiesene Sektoren</value></data>
+  <data name="HealthReasonSpareCritical" xml:space="preserve"><value>Verfügbare NVMe-Reserve kritisch niedrig ({0} %)</value></data>
+  <data name="HealthReasonWearWarning" xml:space="preserve"><value>SSD-Verschleißanzeige bei {0} %, Zeit, einen Austausch zu planen</value></data>
+  <data name="HealthReasonTemperatureWarning" xml:space="preserve"><value>Temperatur erhöht ({0} °C)</value></data>
+  <data name="HealthReasonReallocatedWarning" xml:space="preserve"><value>Warnung: {0} neu zugewiesene(r) Sektor(en), ein frühes Zeichen für Oberflächenverschleiß</value></data>
+  <data name="HealthReasonPendingWarning" xml:space="preserve"><value>Warnung: {0} ausstehende(r) Sektor(en) warten auf Neuzuweisung</value></data>
+  <data name="HealthReasonSpareWarning" xml:space="preserve"><value>Verfügbare NVMe-Reserve wird knapp ({0} %)</value></data>
+  <data name="HealthReasonMediaErrors" xml:space="preserve"><value>NVMe-Medienfehler erkannt ({0})</value></data>
+  <data name="HealthReasonReadErrors" xml:space="preserve"><value>Nicht korrigierte Lesefehler erkannt ({0})</value></data>
+  <data name="HealthReasonWriteErrors" xml:space="preserve"><value>Nicht korrigierte Schreibfehler erkannt ({0})</value></data>
+  <data name="HealthReasonNoSmart" xml:space="preserve"><value>Für dieses Laufwerk sind keine SMART-Daten verfügbar</value></data>
+  <data name="HealthReasonNormal" xml:space="preserve"><value>Alle überwachten Attribute im normalen Bereich</value></data>
+  <data name="NvmeWarningSpareLow" xml:space="preserve"><value>Verfügbare Reserve niedrig</value></data>
+  <data name="NvmeWarningTemperature" xml:space="preserve"><value>Temperaturschwelle überschritten</value></data>
+  <data name="NvmeWarningReliability" xml:space="preserve"><value>Zuverlässigkeit beeinträchtigt</value></data>
+  <data name="NvmeWarningReadOnly" xml:space="preserve"><value>Schreibgeschützter Modus</value></data>
+  <data name="NvmeWarningVolatileBackup" xml:space="preserve"><value>Sicherung des flüchtigen Speichers fehlgeschlagen</value></data>
+  <data name="IdentitySummary" xml:space="preserve"><value>Datenträger {0}: {1} ({2}, {3})</value></data>
+  <data name="IdentityStableUnavailable" xml:space="preserve"><value>Stabile Kennung: nicht verfügbar</value></data>
+  <data name="IdentityStable" xml:space="preserve"><value>Stabile Kennung: {0}</value></data>
+  <data name="IdentityNotConnected" xml:space="preserve"><value>Datenträger {0} ist derzeit nicht verbunden</value></data>
+  <data name="IdentityNumberChanged" xml:space="preserve"><value>Datenträgernummer von {0} zu {1} geändert</value></data>
+  <data name="IdentitySizeChanged" xml:space="preserve"><value>Größe von {0} zu {1} geändert</value></data>
+  <data name="IdentityFieldMissing" xml:space="preserve"><value>{0} fehlt, erwartet: {1}</value></data>
+  <data name="IdentityFieldChanged" xml:space="preserve"><value>{0} von {1} zu {2} geändert</value></data>
+  <data name="IdentityNoLongerStable" xml:space="preserve"><value>der aktuelle Datenträger meldet keine stabile Kennung mehr</value></data>
+  <data name="IdentityChanged" xml:space="preserve"><value>Die Kennung des Zieldatenträgers hat sich geändert: {0}. Aktualisieren Sie die Datenträger und stellen Sie den Vorgang erneut in die Warteschlange.</value></data>
+  <data name="DiskDisplay" xml:space="preserve"><value>Datenträger {0}: {1}  ({2}, {3})</value></data>
+  <data name="DiskDisplayPooled" xml:space="preserve"><value>Datenträger {0}: {1}  ({2}, {3}, Speicherpool: {4})</value></data>
+  <data name="PartitionVolumeFallback" xml:space="preserve"><value>{0}: Volume</value></data>
+  <data name="PartitionNumberFallback" xml:space="preserve"><value>Partition {0}</value></data>
+  <data name="ImageSelectSource" xml:space="preserve"><value>Wählen Sie ein Quellvolume aus, bevor Sie ein Image erstellen.</value></data>
+  <data name="ImageChooseDestination" xml:space="preserve"><value>Wählen Sie einen Zielpfad aus, bevor Sie ein Image erstellen.</value></data>
+  <data name="ImageDestinationNotFullyQualified" xml:space="preserve"><value>Wählen Sie einen vollständigen Zielpfad aus.</value></data>
+  <data name="ImageDestinationInvalid" xml:space="preserve"><value>Der Zielpfad ist ungültig: {0}</value></data>
+  <data name="ImageChooseFileType" xml:space="preserve"><value>Wählen Sie eine .wim- oder .vhdx-Zieldatei aus.</value></data>
+  <data name="ImageDestinationUnavailable" xml:space="preserve"><value>Das Ziellaufwerk oder die Zielfreigabe ist nicht verfügbar.</value></data>
+  <data name="ImageCreateFolderFirst" xml:space="preserve"><value>Erstellen Sie den Zielordner, bevor Sie die Image-Erstellung starten.</value></data>
+  <data name="ImageFileExists" xml:space="preserve"><value>Wählen Sie einen neuen Image-Pfad, oder löschen Sie zuerst die vorhandene Datei.</value></data>
+  <data name="ImageDestinationInsideSource" xml:space="preserve"><value>Wählen Sie ein Ziel außerhalb des Quellvolumes. Ein Volume in sich selbst zu sichern, ist nicht sicher.</value></data>
+  <data name="ImageFreeSpaceUnreadable" xml:space="preserve"><value>Der freie Speicherplatz am Ziel konnte nicht gelesen werden: {0}</value></data>
+  <data name="ImageNotEnoughSpace" xml:space="preserve"><value>Am Ziel sind {0} frei, das Image kann aber bis zu {1} benötigen.</value></data>
+  <data name="RecoveryCannotOpenDisk" xml:space="preserve"><value>Datenträger {0} kann nicht für einen schreibgeschützten Scan geöffnet werden</value></data>
+  <data name="SanitizeNeedsWindows11" xml:space="preserve"><value>NVMe-Sanitize erfordert Windows 11 oder höher.</value></data>
+  <data name="SanitizeSelectDisk" xml:space="preserve"><value>Wählen Sie einen Datenträger aus, bevor Sie NVMe-Sanitize verwenden.</value></data>
+  <data name="SanitizeCannotVerify" xml:space="preserve"><value>Datenträger {0} konnte nicht als physischer NVMe-Datenträger bestätigt werden.</value></data>
+  <data name="SanitizeNotNvme" xml:space="preserve"><value>Datenträger {0} ist {1}, nicht NVMe.</value></data>
+  <data name="SanitizeReady" xml:space="preserve"><value>Datenträger {0} ist ein NVMe-Datenträger und kann für NVMe-Sanitize vorgeprüft werden.</value></data>
+  <data name="SanitizeCannotOpen" xml:space="preserve"><value>{0} kann nicht für NVMe-Sanitize geöffnet werden (Win32-Fehler {1}). Stellen Sie sicher, dass die App als Administrator ausgeführt wird.</value></data>
+  <data name="SanitizeFailed" xml:space="preserve"><value>NVMe-Sanitize ist fehlgeschlagen (Win32-Fehler {0}). Das Laufwerk unterstützt diese Sanitize-Methode möglicherweise nicht.</value></data>
+  <data name="PlanStepCount" xml:space="preserve"><value>Plan: {0} Schritt(e)</value></data>
+  <data name="PlanNoChanges" xml:space="preserve"><value>Keine Änderungen nötig.</value></data>
+  <data name="PlanRisk" xml:space="preserve"><value>Risiko: {0}</value></data>
+  <data name="PlanActionBlocked" xml:space="preserve"><value>Blockiert</value></data>
+  <data name="PlanActionClear" xml:space="preserve"><value>Leeren</value></data>
+  <data name="PlanActionInitialize" xml:space="preserve"><value>Initialisieren</value></data>
+  <data name="PlanActionCreate" xml:space="preserve"><value>Erstellen</value></data>
+  <data name="PlanRiskBlocked" xml:space="preserve"><value>Blockiert</value></data>
+  <data name="PlanRiskDestructive" xml:space="preserve"><value>Zerstörend</value></data>
+  <data name="PlanClearDisk" xml:space="preserve"><value>Datenträger {0} leeren ({1} vorhandene Partition(en) entfernen)</value></data>
+  <data name="PlanInitializeDisk" xml:space="preserve"><value>Datenträger {0} als {1} initialisieren</value></data>
+  <data name="PlanInitializeRawDisk" xml:space="preserve"><value>RAW-Datenträger {0} als {1} initialisieren</value></data>
+  <data name="PlanCreateMaxSize" xml:space="preserve"><value>{0}-Partition mit maximaler Größe erstellen</value></data>
+  <data name="PlanCreateSized" xml:space="preserve"><value>{1}-Partition mit {0} MB erstellen</value></data>
+  <data name="RestorePlanNotRecreated" xml:space="preserve"><value>Von diesem Plan nicht neu erstellt:</value></data>
+  <data name="RestoreRecreatedEmpty" xml:space="preserve"><value>Partition {0} ({1}, {2}) wird leer neu erstellt. Das Wiederherstellen des Layouts stellt ihren Inhalt nicht wieder her. Reparieren Sie danach die Startdateien, oder stellen Sie aus einem Image wieder her.</value></data>
+  <data name="RestoreRoleBoot" xml:space="preserve"><value>Start</value></data>
+  <data name="RestoreRoleSystem" xml:space="preserve"><value>System</value></data>
+  <data name="RestoreRoleRecovery" xml:space="preserve"><value>Wiederherstellung</value></data>
+  <data name="RestoreNoPartitions" xml:space="preserve"><value>Der Snapshot enthält keine Partitionen, daher gibt es kein Layout zum Wiederherstellen.</value></data>
+  <data name="RestoreDifferentDisk" xml:space="preserve"><value>Der Snapshot stammt von einem anderen Datenträger als Datenträger {0}: {1}. Die Wiederherstellung wurde vor jeder Änderung der Partitionstabelle gestoppt.</value></data>
+  <data name="RestoreNoFilesystem" xml:space="preserve"><value>Der Snapshot enthält kein Dateisystem für {0}. Diese Partitionen neu zu erstellen, hieße ein Format zu raten, und NTFS für eine EFI-Systempartition macht den Datenträger unbootbar. Erstellen Sie den Snapshot in einer Sitzung mit Administratorrechten neu, und versuchen Sie es erneut.</value></data>
+  <data name="RestorePartitionRef" xml:space="preserve"><value>Partition {0} ({1}, {2})</value></data>
+  <data name="RestoreNonPositiveSize" xml:space="preserve"><value>Die Snapshot-Partition {0} hat keine positive Größe.</value></data>
+  <data name="RestoreNonPositiveOffset" xml:space="preserve"><value>Die Snapshot-Partition {0} hat keinen positiven Offset.</value></data>
+  <data name="RestoreOffsetNotWholeKb" xml:space="preserve"><value>Die Snapshot-Partition {0} beginnt bei Byte-Offset {1}, also nicht bei einer ganzen Zahl von Kilobytes. DiskPart kann diesen Offset nicht exakt nachbilden, daher wird die Wiederherstellung gestoppt, statt die Partition stillschweigend zu verschieben.</value></data>
+  <data name="DiskHealthHealthy" xml:space="preserve"><value>Fehlerfrei</value></data>
+  <data name="DiskHealthWarning" xml:space="preserve"><value>Warnung</value></data>
+  <data name="DiskHealthUnhealthy" xml:space="preserve"><value>Fehlerhaft</value></data>
+  <data name="DiskHealthUnknown" xml:space="preserve"><value>Unbekannt</value></data>
+  <data name="PhysicalDiskDisplay" xml:space="preserve"><value>{0} ({1}, {2}, {3}), {4}</value></data>
+  <data name="VolumeNoLetter" xml:space="preserve"><value>Kein Buchstabe</value></data>
+  <data name="VolumeLocalLabel" xml:space="preserve"><value>Lokales Volume</value></data>
+  <data name="VolumeUnknownSize" xml:space="preserve"><value>unbekannte Größe</value></data>
+  <data name="VolumeFree" xml:space="preserve"><value>{0} frei</value></data>
+  <data name="VolumeFreeUnknown" xml:space="preserve"><value>freier Speicher unbekannt</value></data>
+  <data name="VolumeDisplay" xml:space="preserve"><value>{0} {1} ({2} von {3}, {4}{5})</value></data>
+  <data name="CloneSameDisk" xml:space="preserve"><value>Quelle und Ziel dürfen nicht derselbe Datenträger sein.</value></data>
+  <data name="CloneDestinationTooSmall" xml:space="preserve"><value>Der Zieldatenträger ({0}) ist kleiner als die Quelle ({1}).</value></data>
+  <data name="CloneFromPooled" xml:space="preserve"><value>Von einem Datenträger in einem Speicherpool (Speicherplätze) kann nicht geklont werden.</value></data>
+  <data name="CloneToPooled" xml:space="preserve"><value>Auf einen Datenträger in einem Speicherpool (Speicherplätze) kann nicht geklont werden.</value></data>
+  <data name="CloneCannotOpenSource" xml:space="preserve"><value>Quelldatenträger {0} kann nicht geöffnet werden</value></data>
+  <data name="CloneCannotOpenDestination" xml:space="preserve"><value>Zieldatenträger {0} kann nicht geöffnet werden</value></data>
+  <data name="CloneCannotReopenForGpt" xml:space="preserve"><value>Zieldatenträger {0} kann zum Reparieren der GPT nicht erneut geöffnet werden</value></data>
+  <data name="CloneCannotOpenSourceForVerify" xml:space="preserve"><value>Quelldatenträger {0} kann für die Überprüfung nicht geöffnet werden</value></data>
+  <data name="CloneCannotOpenDestinationForVerify" xml:space="preserve"><value>Zieldatenträger {0} kann für die Überprüfung nicht geöffnet werden</value></data>
+  <data name="CloneReadFailed" xml:space="preserve"><value>Lesen beim Sektorklonen an Offset {0} fehlgeschlagen</value></data>
+  <data name="CloneSourceZeroBytes" xml:space="preserve"><value>Die Quelle hat an Offset {0} von {1} null Bytes geliefert, der Klon ist daher unvollständig</value></data>
+  <data name="CloneZeroFillFailed" xml:space="preserve"><value>Schreiben der Nullfüllung an Offset {0} beim Rettungsklonen fehlgeschlagen</value></data>
+  <data name="CloneWriteFailed" xml:space="preserve"><value>Schreiben beim Sektorklonen an Offset {0} fehlgeschlagen</value></data>
+  <data name="CloneWriteZeroBytes" xml:space="preserve"><value>Schreiben hat an Offset {0} null Bytes geliefert, der Klon ist daher unvollständig</value></data>
+  <data name="CloneIncomplete" xml:space="preserve"><value>Sektorklonen unvollständig: {0} von {1} Bytes kopiert</value></data>
+  <data name="CloneVerifySourceReadFailed" xml:space="preserve"><value>Lesen der Quelle bei der Überprüfung an Offset {0} fehlgeschlagen</value></data>
+  <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>Lesen des Ziels bei der Überprüfung an Offset {0} fehlgeschlagen</value></data>
 </root>
