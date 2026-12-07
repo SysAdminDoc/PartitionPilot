@@ -361,6 +361,7 @@ public partial class MainViewModel : ViewModelBase
             var psi = new System.Diagnostics.ProcessStartInfo
             {
                 FileName = exePath,
+                Arguments = ElevatedRelaunchArguments(App.IsSimulationMode),
                 UseShellExecute = true,
                 Verb = "runas"
             };
@@ -369,6 +370,9 @@ public partial class MainViewModel : ViewModelBase
         }
         catch { }
     }
+
+    // A simulated session stays simulated after elevation; dropping the flag would reopen it on the real disks.
+    internal static string ElevatedRelaunchArguments(bool isSimulation) => isSimulation ? "--simulate" : "";
 
     internal static string DetectElevationContextKey(bool isAdmin)
     {

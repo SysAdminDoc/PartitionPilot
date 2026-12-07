@@ -69,4 +69,5 @@
   <data name="AlignmentOffsetBytes" xml:space="preserve"><value>{0} Byte</value></data>
   <data name="AlignmentStatusAligned" xml:space="preserve"><value>Ausgerichtet (4K)</value></data>
   <data name="AlignmentStatusMisaligned" xml:space="preserve"><value>Nicht ausgerichtet (Offset {0} liegt nicht auf einer 4K-Grenze)</value></data>
+  <data name="SimulationRefused" xml:space="preserve"><value>Dies ist eine simulierte Sitzung. Es wurde nichts ausgeführt und kein Datenträger berührt.</value></data>
 </root>

@@ -173,6 +173,7 @@ public class HexViewerViewModel : ViewModelBase
 
     private static byte[] ReadRawSector(int diskNumber, long sectorLba, int logicalSectorSize)
     {
+        SimulationGuard.ThrowIfActive();
         var path = $"\\\\.\\PhysicalDrive{diskNumber}";
         using var handle = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
             IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_NO_BUFFERING, IntPtr.Zero);

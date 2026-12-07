@@ -90,6 +90,7 @@ public static class SecureEraseService
 
     public static async Task ExecuteMultiPassWipeAsync(int diskNumber, int passCount, ProcessRunner runner, IActivityLog log, CancellationToken ct)
     {
+        SimulationGuard.ThrowIfActive();
         var passes = passCount switch
         {
             7 => new[] { 0x00, 0xFF, 0x00, 0xFF, 0x00, 0xFF, -1 },
@@ -171,6 +172,7 @@ public static class SecureEraseService
 
     public static void ExecuteNvmeSanitize(int diskNumber, SanitizeMethod method, IActivityLog? log = null)
     {
+        SimulationGuard.ThrowIfActive();
         var devicePath = $@"\\.\PhysicalDrive{diskNumber}";
         log?.Log($"Opening {devicePath} for NVMe sanitize ({method})...");
 

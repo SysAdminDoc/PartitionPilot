@@ -69,4 +69,5 @@
   <data name="AlignmentOffsetBytes" xml:space="preserve"><value>{0} bytes</value></data>
   <data name="AlignmentStatusAligned" xml:space="preserve"><value>Alineada (4K)</value></data>
   <data name="AlignmentStatusMisaligned" xml:space="preserve"><value>Desalineada (el desplazamiento {0} no está alineado a 4K)</value></data>
+  <data name="SimulationRefused" xml:space="preserve"><value>Esta es una sesión simulada, así que no se ejecutó nada ni se tocó ningún disco.</value></data>
 </root>

@@ -12,6 +12,7 @@ public class ProcessRunner : IProcessRunner
 
     public async Task<string> RunDiskpartAsync(string script, IActivityLog? log = null, CancellationToken ct = default)
     {
+        SimulationGuard.ThrowIfActive();
         var tempFile = Path.Combine(Path.GetTempPath(), $"pp_diskpart_{Guid.NewGuid():N}.txt");
         var record = new OperationRecord
         {
@@ -48,6 +49,7 @@ public class ProcessRunner : IProcessRunner
 
     public async Task<string> RunPowerShellAsync(string command, IActivityLog? log = null, CancellationToken ct = default)
     {
+        SimulationGuard.ThrowIfActive();
         var record = new OperationRecord
         {
             CommandKind = "powershell",
@@ -95,6 +97,7 @@ public class ProcessRunner : IProcessRunner
     public async Task<string> RunExeAsync(string fileName, string arguments, IActivityLog? log = null,
         bool ignoreStderrOnSuccess = false, CancellationToken ct = default)
     {
+        SimulationGuard.ThrowIfActive();
         log?.Log($"Run: {fileName} {arguments}");
 
         var psi = new ProcessStartInfo

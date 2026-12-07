@@ -4,7 +4,12 @@ namespace PartitionPilot;
 
 public partial class App : Application
 {
-    public static bool IsSimulationMode { get; private set; }
+    // Backed by the Core guard, so every process start and raw disk handle refuses in a simulated session.
+    public static bool IsSimulationMode
+    {
+        get => SimulationGuard.IsActive;
+        private set => SimulationGuard.IsActive = value;
+    }
 
     protected override void OnStartup(StartupEventArgs e)
     {

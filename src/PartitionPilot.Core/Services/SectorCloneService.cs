@@ -116,6 +116,7 @@ public static class SectorCloneService
         IActivityLog log, IProgress<SectorCloneProgress>? progress = null, CancellationToken ct = default,
         bool rescue = false, bool verify = true)
     {
+        SimulationGuard.ThrowIfActive();
         var sourcePath = $"\\\\.\\PhysicalDrive{sourceDiskNumber}";
         var destPath = $"\\\\.\\PhysicalDrive{destDiskNumber}";
         var result = new SectorCloneResult { TotalBytes = sourceSize };
@@ -212,6 +213,7 @@ public static class SectorCloneService
     public static async Task<VerifyResult> VerifyAsync(int sourceDiskNumber, int destDiskNumber, long totalBytes,
         IActivityLog log, IProgress<SectorCloneProgress>? progress = null, CancellationToken ct = default)
     {
+        SimulationGuard.ThrowIfActive();
         var sourcePath = $"\\\\.\\PhysicalDrive{sourceDiskNumber}";
         var destPath = $"\\\\.\\PhysicalDrive{destDiskNumber}";
 

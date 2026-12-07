@@ -69,6 +69,7 @@ public static class NvmeHealthService
     /// </summary>
     public static bool EnrichSmartData(SmartData data, int diskNumber, IActivityLog? log = null)
     {
+        if (SimulationGuard.IsActive) return false;
         var path = $"\\\\.\\PhysicalDrive{diskNumber}";
         using var handle = CreateFileW(path, NO_ACCESS, FILE_SHARE_READ | FILE_SHARE_WRITE,
             IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);

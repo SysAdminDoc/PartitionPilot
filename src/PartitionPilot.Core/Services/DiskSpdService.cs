@@ -24,6 +24,7 @@ public static class DiskSpdService
 
     public static async Task EnsureAvailableAsync(IActivityLog log, CancellationToken ct)
     {
+        SimulationGuard.ThrowIfActive();
         if (IsAvailable) return;
         if (File.Exists(DiskSpdExe))
             log.Log("Existing DiskSpd executable did not match the expected hash. Reinstalling...");
@@ -80,6 +81,7 @@ public static class DiskSpdService
     public static async Task<BenchmarkResult> RunProfilesAsync(
         char driveLetter, IActivityLog log, IProgress<string> progress, CancellationToken ct)
     {
+        SimulationGuard.ThrowIfActive();
         var testFile = Path.Combine($"{driveLetter}:\\", $"pp_diskspd_{Guid.NewGuid():N}.dat");
         var result = new BenchmarkResult();
         var output = new StringBuilder();

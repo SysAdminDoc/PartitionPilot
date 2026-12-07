@@ -100,7 +100,7 @@ public class DiskUsageViewModel : ViewModelBase
         });
     }
 
-    private async Task ScanAsync()
+    internal async Task ScanAsync()
     {
         if (SelectedDrive == default) return;
 
@@ -117,6 +117,8 @@ public class DiskUsageViewModel : ViewModelBase
 
         try
         {
+            // The folder walk below reads the real drive with that letter, and no low-level guard covers it.
+            SimulationGuard.ThrowIfActive();
             _log.Log($"Starting disk usage scan on {SelectedDrive}:\\...");
             var rootPath = $"{SelectedDrive}:\\";
 

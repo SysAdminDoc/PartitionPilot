@@ -69,4 +69,5 @@
   <data name="AlignmentOffsetBytes" xml:space="preserve"><value>{0} bytes</value></data>
   <data name="AlignmentStatusAligned" xml:space="preserve"><value>Aligned (4K)</value></data>
   <data name="AlignmentStatusMisaligned" xml:space="preserve"><value>Misaligned (offset {0} not 4K-aligned)</value></data>
+  <data name="SimulationRefused" xml:space="preserve"><value>This is a simulated session, so nothing was run and no disk was touched.</value></data>
 </root>

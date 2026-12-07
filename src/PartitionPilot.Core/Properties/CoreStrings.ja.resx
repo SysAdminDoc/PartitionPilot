@@ -69,4 +69,5 @@
   <data name="AlignmentOffsetBytes" xml:space="preserve"><value>{0} バイト</value></data>
   <data name="AlignmentStatusAligned" xml:space="preserve"><value>アライメント済み (4K)</value></data>
   <data name="AlignmentStatusMisaligned" xml:space="preserve"><value>アライメント不一致 (オフセット {0} は 4K 境界にありません)</value></data>
+  <data name="SimulationRefused" xml:space="preserve"><value>これはシミュレーション セッションのため、何も実行されず、ディスクにも一切触れていません。</value></data>
 </root>

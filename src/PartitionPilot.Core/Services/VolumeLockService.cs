@@ -28,6 +28,7 @@ public static class VolumeLockService
 
     public static VolumeLock? TryLock(char driveLetter, IActivityLog? log = null)
     {
+        SimulationGuard.ThrowIfActive();
         driveLetter = char.ToUpperInvariant(driveLetter);
         var volumePath = $@"\\.\{driveLetter}:";
 

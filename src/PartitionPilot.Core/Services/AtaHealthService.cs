@@ -93,6 +93,7 @@ public static class AtaHealthService
         SmartData data, int diskNumber, int logicalSectorSize = DiskGeometry.DefaultLogicalSectorSize,
         IActivityLog? log = null)
     {
+        if (SimulationGuard.IsActive) return false;
         var sectorSize = DiskGeometry.NormalizeLogicalSectorSize(logicalSectorSize);
 
         var path = $"\\\\.\\PhysicalDrive{diskNumber}";

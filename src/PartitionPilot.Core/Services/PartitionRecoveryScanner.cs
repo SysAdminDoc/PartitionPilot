@@ -104,6 +104,7 @@ public static class PartitionRecoveryScanner
     public static async Task<RecoveryScanResult> ScanAsync(int diskNumber, long diskSize,
         IActivityLog log, RecoveryScanOptions? options, IProgress<double>? progress = null, CancellationToken ct = default)
     {
+        SimulationGuard.ThrowIfActive();
         options ??= new RecoveryScanOptions();
         var statePath = options.Mode == RecoveryScanMode.Deep
             ? ResolveResumeStatePath(diskNumber, options.ResumeStatePath)

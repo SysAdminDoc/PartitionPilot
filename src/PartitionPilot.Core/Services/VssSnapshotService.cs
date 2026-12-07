@@ -55,6 +55,7 @@ public sealed class WmiShadowCopyProvider : IShadowCopyProvider
 
     private static ShadowCopyCreateResult Create(char volumeLetter)
     {
+        SimulationGuard.ThrowIfActive();
         using var shadowCopyClass = new ManagementClass(
             new ManagementScope(CimScope), new ManagementPath("Win32_ShadowCopy"), null);
 

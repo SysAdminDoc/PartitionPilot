@@ -48,6 +48,7 @@ public static class MftScanner
 
     public static List<FolderSizeInfo> ScanVolume(char driveLetter, int topN = 30, CancellationToken ct = default)
     {
+        SimulationGuard.ThrowIfActive();
         var volumePath = $"\\\\.\\{driveLetter}:";
         using var handle = CreateFileW(volumePath, 0, FILE_SHARE_READ | FILE_SHARE_WRITE,
             IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, IntPtr.Zero);
