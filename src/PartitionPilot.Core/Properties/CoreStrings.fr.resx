@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="0" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter</value></resheader>
+
+  <data name="WipeFreeSpaceTitle" xml:space="preserve"><value>Confirmer l'effacement de l'espace libre</value></data>
+  <data name="WipeFreeSpaceBody" xml:space="preserve"><value>Effacer l'espace libre de {0}: ?&#10;{1}&#10;Les fichiers existants restent en place. Les données précédemment supprimées qui se trouvent dans l'espace libre seront écrasées.</value></data>
+  <data name="WipeEncryptionLine" xml:space="preserve"><value>&#10;Chiffrement : {0}&#10;</value></data>
+  <data name="WipeDisk1Title" xml:space="preserve"><value>Effacement du disque : confirmation 1 sur 3</value></data>
+  <data name="WipeDisk1Body" xml:space="preserve"><value>AVERTISSEMENT : vous êtes sur le point d'effacer :&#10;{0}&#10;&#10;TOUTES LES DONNÉES DE CE DISQUE SERONT DÉFINITIVEMENT DÉTRUITES.&#10;&#10;Continuer ?</value></data>
+  <data name="WipeDisk2Title" xml:space="preserve"><value>Effacement du disque : confirmation 2 sur 3</value></data>
+  <data name="WipeDisk2Body" xml:space="preserve"><value>Êtes-vous absolument sûr de vouloir effacer le disque {0} ?&#10;&#10;Cible :&#10;{1}&#10;Taille : {2}&#10;Mode : {3}&#10;&#10;Cette opération est IRRÉVERSIBLE.</value></data>
+  <data name="WipeDiskFinalTitle" xml:space="preserve"><value>Effacement du disque : confirmation FINALE</value></data>
+  <data name="WipeDiskFinalBody" xml:space="preserve"><value>DERNIER AVERTISSEMENT : cliquez sur Oui pour lancer immédiatement l'effacement du disque.</value></data>
+  <data name="DodWipe1Title" xml:space="preserve"><value>Effacement DoD en {0} passes : confirmation 1 sur 2</value></data>
+  <data name="DodWipe1Body" xml:space="preserve"><value>Cible de l'EFFACEMENT DoD 5220.22-M EN {0} PASSES :&#10;{1}&#10;&#10;Taille : {2}&#10;&#10;TOUTES LES DONNÉES SERONT DÉFINITIVEMENT DÉTRUITES par plusieurs passes d'écrasement.&#10;&#10;Continuer ?</value></data>
+  <data name="DodWipeFinalTitle" xml:space="preserve"><value>Effacement DoD en {0} passes : confirmation FINALE</value></data>
+  <data name="DodWipeFinalBody" xml:space="preserve"><value>DERNIER AVERTISSEMENT : l'effacement en {0} passes va écrire {0} fois sur la totalité du disque. Cela peut prendre des heures sur les disques de grande capacité. Cliquez sur Oui pour commencer.</value></data>
+  <data name="NvmeSanitize1Title" xml:space="preserve"><value>Sanitize NVMe : confirmation 1 sur 2</value></data>
+  <data name="NvmeSanitize1Body" xml:space="preserve"><value>Cible de l'EFFACEMENT NVMe PAR LE MICROLOGICIEL :&#10;{0}&#10;&#10;Méthode : {1}&#10;&#10;Cette opération envoie une commande sanitize de niveau micrologiciel directement au contrôleur du disque. TOUTES LES DONNÉES SERONT DÉFINITIVEMENT ET IRRÉVERSIBLEMENT DÉTRUITES.&#10;&#10;Une fois lancée, cette opération ne peut pas être annulée.</value></data>
+  <data name="NvmeSanitizeFinalTitle" xml:space="preserve"><value>Sanitize NVMe : confirmation FINALE</value></data>
+  <data name="NvmeSanitizeFinalBody" xml:space="preserve"><value>DERNIER AVERTISSEMENT : le sanitize NVMe est une opération matérielle qui efface TOUTES les données, y compris celles des zones de surprovisionnement et des secteurs réalloués.&#10;&#10;Continuer ?</value></data>
+  <data name="SectorClone1Title" xml:space="preserve"><value>Confirmer le clonage secteur par secteur</value></data>
+  <data name="SectorClone1Body" xml:space="preserve"><value>AVERTISSEMENT : cette opération va écraser TOUTES les données du disque de destination par une copie secteur par secteur.&#10;&#10;Source :&#10;{0}&#10;&#10;Destination :&#10;{1}&#10;&#10;Cette opération est irréversible. Continuer ?</value></data>
+  <data name="SectorCloneFinalTitle" xml:space="preserve"><value>Confirmer le clonage</value></data>
+  <data name="SectorCloneFinalBody" xml:space="preserve"><value>CONFIRMATION FINALE : toutes les données du disque de destination seront définitivement écrasées par une copie brute des secteurs.</value></data>
+  <data name="BitLockerDestructiveBody" xml:space="preserve"><value>L'opération « {0} » va cibler des données protégées par BitLocker :&#10;{1}&#10;&#10;Cela peut détruire définitivement le contenu chiffré, les métadonnées de récupération et toutes les données protégées par des clés de récupération. Ne continuez que si des sauvegardes et les clés de récupération sont disponibles.</value></data>
+  <data name="BitLockerDestructiveFallbackTarget" xml:space="preserve"><value>Données protégées par BitLocker</value></data>
+  <data name="BitLockerTargetLine" xml:space="preserve"><value>  - {0}</value></data>
+  <data name="BitLockerPartitionLabel" xml:space="preserve"><value>Partition {0}</value></data>
+  <data name="SectorCloneCompleteBody" xml:space="preserve"><value>Clonage secteur par secteur terminé.&#10;&#10;Disque {0} -&gt; disque {1}&#10;{2}&#10;&#10;{3}</value></data>
+  <data name="BitLockerNotReported" xml:space="preserve"><value>BitLocker : non signalé</value></data>
+  <data name="BitLockerMutationBlockedBody" xml:space="preserve"><value>L'opération « {0} » est bloquée pour {1}, car la protection BitLocker est active ou inconnue.&#10;&#10;État du chiffrement : {2}&#10;&#10;Suspendez la protection BitLocker, déverrouillez le volume si nécessaire, actualisez PartitionPilot, puis réessayez.</value></data>
+  <data name="BitLockerUnlockRequiredBody" xml:space="preserve"><value>L'opération « {0} » nécessite d'abord le déverrouillage de {1}.&#10;&#10;État du chiffrement : {2}&#10;&#10;Déverrouillez le volume dans Windows, actualisez PartitionPilot, puis réessayez.</value></data>
+</root>

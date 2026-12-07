@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="0" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter</value></resheader>
+
+  <data name="WipeFreeSpaceTitle" xml:space="preserve"><value>空き領域の消去の確認</value></data>
+  <data name="WipeFreeSpaceBody" xml:space="preserve"><value>{0}: の空き領域を消去しますか?&#10;{1}&#10;既存のファイルはそのまま残ります。空き領域に残っている削除済みデータは上書きされます。</value></data>
+  <data name="WipeEncryptionLine" xml:space="preserve"><value>&#10;暗号化: {0}&#10;</value></data>
+  <data name="WipeDisk1Title" xml:space="preserve"><value>ディスクの消去 -- 確認 1/3</value></data>
+  <data name="WipeDisk1Body" xml:space="preserve"><value>警告: 次のディスクを消去しようとしています:&#10;{0}&#10;&#10;このディスクのすべてのデータが完全に破棄されます。&#10;&#10;続行しますか?</value></data>
+  <data name="WipeDisk2Title" xml:space="preserve"><value>ディスクの消去 -- 確認 2/3</value></data>
+  <data name="WipeDisk2Body" xml:space="preserve"><value>ディスク {0} を本当に消去してもよろしいですか?&#10;&#10;対象:&#10;{1}&#10;サイズ: {2}&#10;モード: {3}&#10;&#10;この操作は元に戻せません。</value></data>
+  <data name="WipeDiskFinalTitle" xml:space="preserve"><value>ディスクの消去 -- 最終確認</value></data>
+  <data name="WipeDiskFinalBody" xml:space="preserve"><value>最終警告: [はい] をクリックすると、ディスクの消去がただちに開始されます。</value></data>
+  <data name="DodWipe1Title" xml:space="preserve"><value>DoD {0} パス消去 -- 確認 1/2</value></data>
+  <data name="DodWipe1Body" xml:space="preserve"><value>DoD 5220.22-M {0} パス消去の対象:&#10;{1}&#10;&#10;サイズ: {2}&#10;&#10;複数回の上書きにより、すべてのデータが完全に破棄されます。&#10;&#10;続行しますか?</value></data>
+  <data name="DodWipeFinalTitle" xml:space="preserve"><value>DoD {0} パス消去 -- 最終確認</value></data>
+  <data name="DodWipeFinalBody" xml:space="preserve"><value>最終警告: {0} パス消去では、ディスク全体に {0} 回書き込みます。大容量ドライブでは数時間かかる場合があります。[はい] をクリックすると開始されます。</value></data>
+  <data name="NvmeSanitize1Title" xml:space="preserve"><value>NVMe サニタイズ -- 確認 1/2</value></data>
+  <data name="NvmeSanitize1Body" xml:space="preserve"><value>NVMe ファームウェアによる消去の対象:&#10;{0}&#10;&#10;方法: {1}&#10;&#10;ファームウェアレベルのサニタイズ コマンドをドライブ コントローラーに直接送信します。すべてのデータが完全に破棄され、元に戻すことはできません。&#10;&#10;この操作は、開始するとキャンセルできません。</value></data>
+  <data name="NvmeSanitizeFinalTitle" xml:space="preserve"><value>NVMe サニタイズ -- 最終確認</value></data>
+  <data name="NvmeSanitizeFinalBody" xml:space="preserve"><value>最終警告: NVMe サニタイズはハードウェアレベルの操作で、オーバープロビジョニング領域や再割り当て済みセクターのデータを含む、すべてのデータを消去します。&#10;&#10;続行しますか?</value></data>
+  <data name="SectorClone1Title" xml:space="preserve"><value>セクタークローンの確認</value></data>
+  <data name="SectorClone1Body" xml:space="preserve"><value>警告: コピー先ディスクのすべてのデータが、セクター単位のコピーで上書きされます。&#10;&#10;ソース:&#10;{0}&#10;&#10;コピー先:&#10;{1}&#10;&#10;この操作は元に戻せません。続行しますか?</value></data>
+  <data name="SectorCloneFinalTitle" xml:space="preserve"><value>クローンの確認</value></data>
+  <data name="SectorCloneFinalBody" xml:space="preserve"><value>最終確認: コピー先ディスクのすべてのデータが、RAW セクター コピーで完全に上書きされます。</value></data>
+  <data name="BitLockerDestructiveBody" xml:space="preserve"><value>「{0}」は、BitLocker で保護された次のデータを対象にします:&#10;{1}&#10;&#10;暗号化された内容、回復メタデータ、回復キーで保護されたデータが完全に破棄される可能性があります。バックアップと回復キーが手元にある場合にのみ続行してください。</value></data>
+  <data name="BitLockerDestructiveFallbackTarget" xml:space="preserve"><value>BitLocker で保護されたデータ</value></data>
+  <data name="BitLockerTargetLine" xml:space="preserve"><value>  - {0}</value></data>
+  <data name="BitLockerPartitionLabel" xml:space="preserve"><value>パーティション {0}</value></data>
+  <data name="SectorCloneCompleteBody" xml:space="preserve"><value>セクタークローンが完了しました。&#10;&#10;ディスク {0} -&gt; ディスク {1}&#10;{2}&#10;&#10;{3}</value></data>
+  <data name="BitLockerNotReported" xml:space="preserve"><value>BitLocker: 報告なし</value></data>
+  <data name="BitLockerMutationBlockedBody" xml:space="preserve"><value>BitLocker 保護が有効、または状態が不明なため、{1} に対する「{0}」はブロックされました。&#10;&#10;暗号化の状態: {2}&#10;&#10;BitLocker 保護を中断し、必要に応じてボリュームのロックを解除してから、PartitionPilot を更新して再試行してください。</value></data>
+  <data name="BitLockerUnlockRequiredBody" xml:space="preserve"><value>「{0}」を実行するには、先に {1} のロックを解除する必要があります。&#10;&#10;暗号化の状態: {2}&#10;&#10;Windows でボリュームのロックを解除し、PartitionPilot を更新してから再試行してください。</value></data>
+</root>

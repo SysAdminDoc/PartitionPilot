@@ -205,13 +205,49 @@ public class CoreStringsTests
         }
     }
 
+    /// <summary>
+    /// Every language the app offers gets its own wipe confirmations, with the disk still named in them. A
+    /// language whose Core file is missing would show the three English prompts inside a translated window.
+    /// </summary>
+    [Theory]
+    [InlineData("de-DE")]
+    [InlineData("es-ES")]
+    [InlineData("fr-FR")]
+    [InlineData("ja-JP")]
+    public void FullDiskPrompts_AreTranslatedInEveryLanguageTheAppOffers(string cultureName)
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            var english = WipeWorkflowService.BuildFullDiskPrompts(Identity, "Quick", 512);
+
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(cultureName);
+            var translated = WipeWorkflowService.BuildFullDiskPrompts(Identity, "Quick", 512);
+
+            Assert.Equal(english.Count, translated.Count);
+            for (var i = 0; i < english.Count; i++)
+            {
+                Assert.NotEqual(english[i].Title, translated[i].Title);
+                Assert.NotEqual(english[i].Message, translated[i].Message);
+            }
+
+            Assert.Contains(Identity.ConfirmationSummary, translated[0].Message);
+            Assert.Contains(Identity.ConfirmationSummary, translated[1].Message);
+            Assert.Contains("Quick", translated[1].Message);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+    }
+
     [Fact]
     public void Get_FallsBackToEnglishForACultureWithNoTranslation()
     {
         var previous = CultureInfo.CurrentUICulture;
         try
         {
-            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ja-JP");
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("it-IT");
 
             Assert.Equal("Confirm Clone", CoreStrings.Get("SectorCloneFinalTitle"));
         }
@@ -233,24 +269,33 @@ public class CoreStringsTests
         Assert.Equal(CoreStrings.Get("WipeDisk2Body"), CoreStrings.Format("WipeDisk2Body"));
     }
 
-    [Fact]
-    public void PseudoLocale_HasEveryEnglishKeyWithMatchingPlaceholders()
+    /// <summary>
+    /// A translation that drops a placeholder drops the disk name or the size from a destructive prompt, and a
+    /// missing key falls back to English in the middle of a translated one.
+    /// </summary>
+    [Theory]
+    [InlineData("CoreStrings.qps-ploc.resx")]
+    [InlineData("CoreStrings.de.resx")]
+    [InlineData("CoreStrings.es.resx")]
+    [InlineData("CoreStrings.fr.resx")]
+    [InlineData("CoreStrings.ja.resx")]
+    public void EveryLanguage_HasEveryEnglishKeyWithMatchingPlaceholders(string fileName)
     {
         var english = ReadResources("CoreStrings.resx");
-        var pseudo = ReadResources("CoreStrings.qps-ploc.resx");
+        var translated = ReadResources(fileName);
 
-        var missing = english.Keys.Where(k => !pseudo.ContainsKey(k)).Order().ToList();
-        Assert.True(missing.Count == 0, "Pseudo-locale is missing: " + string.Join(", ", missing));
+        var missing = english.Keys.Where(k => !translated.ContainsKey(k)).Order().ToList();
+        Assert.True(missing.Count == 0, fileName + " is missing: " + string.Join(", ", missing));
 
-        var extra = pseudo.Keys.Where(k => !english.ContainsKey(k)).Order().ToList();
-        Assert.True(extra.Count == 0, "Pseudo-locale has keys English does not: " + string.Join(", ", extra));
+        var extra = translated.Keys.Where(k => !english.ContainsKey(k)).Order().ToList();
+        Assert.True(extra.Count == 0, fileName + " has keys English does not: " + string.Join(", ", extra));
 
         var mismatched = english
-            .Where(pair => !Placeholders(pair.Value).SetEquals(Placeholders(pseudo[pair.Key])))
+            .Where(pair => !Placeholders(pair.Value).SetEquals(Placeholders(translated[pair.Key])))
             .Select(pair => pair.Key)
             .ToList();
 
-        Assert.True(mismatched.Count == 0, "Placeholder mismatch on: " + string.Join(", ", mismatched));
+        Assert.True(mismatched.Count == 0, fileName + " placeholder mismatch on: " + string.Join(", ", mismatched));
     }
 
     /// <summary>

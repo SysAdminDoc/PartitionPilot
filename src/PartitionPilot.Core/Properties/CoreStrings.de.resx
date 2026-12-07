@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="0" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter</value></resheader>
+
+  <data name="WipeFreeSpaceTitle" xml:space="preserve"><value>Löschen des freien Speichers bestätigen</value></data>
+  <data name="WipeFreeSpaceBody" xml:space="preserve"><value>Freien Speicher auf {0}: löschen?&#10;{1}&#10;Vorhandene Dateien bleiben erhalten. Zuvor gelöschte Daten im freien Speicher werden überschrieben.</value></data>
+  <data name="WipeEncryptionLine" xml:space="preserve"><value>&#10;Verschlüsselung: {0}&#10;</value></data>
+  <data name="WipeDisk1Title" xml:space="preserve"><value>Datenträger löschen (Bestätigung 1 von 3)</value></data>
+  <data name="WipeDisk1Body" xml:space="preserve"><value>WARNUNG: Sie sind dabei, Folgendes zu löschen:&#10;{0}&#10;&#10;ALLE DATEN AUF DIESEM DATENTRÄGER WERDEN UNWIDERRUFLICH ZERSTÖRT.&#10;&#10;Fortfahren?</value></data>
+  <data name="WipeDisk2Title" xml:space="preserve"><value>Datenträger löschen (Bestätigung 2 von 3)</value></data>
+  <data name="WipeDisk2Body" xml:space="preserve"><value>Sind Sie absolut sicher, dass Sie Datenträger {0} löschen möchten?&#10;&#10;Ziel:&#10;{1}&#10;Größe: {2}&#10;Modus: {3}&#10;&#10;Dies kann NICHT rückgängig gemacht werden.</value></data>
+  <data name="WipeDiskFinalTitle" xml:space="preserve"><value>Datenträger löschen (LETZTE Bestätigung)</value></data>
+  <data name="WipeDiskFinalBody" xml:space="preserve"><value>LETZTE WARNUNG: Klicken Sie auf „Ja“, um das Löschen des Datenträgers sofort zu starten.</value></data>
+  <data name="DodWipe1Title" xml:space="preserve"><value>DoD-Löschung mit {0} Durchgängen (Bestätigung 1 von 2)</value></data>
+  <data name="DodWipe1Body" xml:space="preserve"><value>Ziel der LÖSCHUNG MIT {0} DURCHGÄNGEN nach DoD 5220.22-M:&#10;{1}&#10;&#10;Größe: {2}&#10;&#10;ALLE DATEN WERDEN durch mehrfaches Überschreiben UNWIDERRUFLICH ZERSTÖRT.&#10;&#10;Fortfahren?</value></data>
+  <data name="DodWipeFinalTitle" xml:space="preserve"><value>DoD-Löschung mit {0} Durchgängen (LETZTE Bestätigung)</value></data>
+  <data name="DodWipeFinalBody" xml:space="preserve"><value>LETZTE WARNUNG: Die Löschung mit {0} Durchgängen beschreibt den gesamten Datenträger {0}-mal. Auf großen Laufwerken kann dies Stunden dauern. Klicken Sie auf „Ja“, um zu beginnen.</value></data>
+  <data name="NvmeSanitize1Title" xml:space="preserve"><value>NVMe-Sanitize (Bestätigung 1 von 2)</value></data>
+  <data name="NvmeSanitize1Body" xml:space="preserve"><value>Ziel der NVMe-LÖSCHUNG PER FIRMWARE:&#10;{0}&#10;&#10;Methode: {1}&#10;&#10;Dadurch wird ein Sanitize-Befehl auf Firmwareebene direkt an den Laufwerkcontroller gesendet. ALLE DATEN WERDEN DAUERHAFT UND UNWIDERRUFLICH ZERSTÖRT.&#10;&#10;Dieser Vorgang kann nach dem Start nicht abgebrochen werden.</value></data>
+  <data name="NvmeSanitizeFinalTitle" xml:space="preserve"><value>NVMe-Sanitize (LETZTE Bestätigung)</value></data>
+  <data name="NvmeSanitizeFinalBody" xml:space="preserve"><value>LETZTE WARNUNG: NVMe-Sanitize ist ein Vorgang auf Hardwareebene, der ALLE Daten löscht, einschließlich der Daten in Over-Provisioning-Bereichen und umgelagerten Sektoren.&#10;&#10;Fortfahren?</value></data>
+  <data name="SectorClone1Title" xml:space="preserve"><value>Sektorklonen bestätigen</value></data>
+  <data name="SectorClone1Body" xml:space="preserve"><value>WARNUNG: Dadurch werden ALLE Daten auf dem Zieldatenträger mit einer sektorweisen Kopie überschrieben.&#10;&#10;Quelle:&#10;{0}&#10;&#10;Ziel:&#10;{1}&#10;&#10;Dieser Vorgang kann nicht rückgängig gemacht werden. Fortfahren?</value></data>
+  <data name="SectorCloneFinalTitle" xml:space="preserve"><value>Klonen bestätigen</value></data>
+  <data name="SectorCloneFinalBody" xml:space="preserve"><value>LETZTE BESTÄTIGUNG: Alle Daten auf dem Zieldatenträger werden unwiderruflich mit einer Rohsektorkopie überschrieben.</value></data>
+  <data name="BitLockerDestructiveBody" xml:space="preserve"><value>Der Vorgang „{0}“ betrifft BitLocker-geschützte Daten:&#10;{1}&#10;&#10;Dadurch können verschlüsselte Inhalte, Wiederherstellungsmetadaten und alle durch Wiederherstellungsschlüssel geschützten Daten unwiderruflich zerstört werden. Fahren Sie nur fort, wenn Sicherungen und Wiederherstellungsschlüssel verfügbar sind.</value></data>
+  <data name="BitLockerDestructiveFallbackTarget" xml:space="preserve"><value>BitLocker-geschützte Daten</value></data>
+  <data name="BitLockerTargetLine" xml:space="preserve"><value>  - {0}</value></data>
+  <data name="BitLockerPartitionLabel" xml:space="preserve"><value>Partition {0}</value></data>
+  <data name="SectorCloneCompleteBody" xml:space="preserve"><value>Sektorklonen abgeschlossen.&#10;&#10;Datenträger {0} -&gt; Datenträger {1}&#10;{2}&#10;&#10;{3}</value></data>
+  <data name="BitLockerNotReported" xml:space="preserve"><value>BitLocker: Nicht gemeldet</value></data>
+  <data name="BitLockerMutationBlockedBody" xml:space="preserve"><value>Der Vorgang „{0}“ ist für {1} blockiert, weil der BitLocker-Schutz aktiv oder sein Status unbekannt ist.&#10;&#10;Verschlüsselungsstatus: {2}&#10;&#10;Halten Sie den BitLocker-Schutz an, entsperren Sie bei Bedarf das Volume, aktualisieren Sie PartitionPilot und versuchen Sie es dann erneut.</value></data>
+  <data name="BitLockerUnlockRequiredBody" xml:space="preserve"><value>Für den Vorgang „{0}“ muss {1} zuerst entsperrt werden.&#10;&#10;Verschlüsselungsstatus: {2}&#10;&#10;Entsperren Sie das Volume in Windows, aktualisieren Sie PartitionPilot und versuchen Sie es dann erneut.</value></data>
+</root>

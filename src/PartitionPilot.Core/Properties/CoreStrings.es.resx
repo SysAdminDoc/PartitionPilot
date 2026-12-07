@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="0" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter</value></resheader>
+
+  <data name="WipeFreeSpaceTitle" xml:space="preserve"><value>Confirmar el borrado del espacio libre</value></data>
+  <data name="WipeFreeSpaceBody" xml:space="preserve"><value>¿Borrar el espacio libre de {0}:?&#10;{1}&#10;Los archivos existentes se conservan. Los datos eliminados anteriormente que haya en el espacio libre se sobrescribirán.</value></data>
+  <data name="WipeEncryptionLine" xml:space="preserve"><value>&#10;Cifrado: {0}&#10;</value></data>
+  <data name="WipeDisk1Title" xml:space="preserve"><value>Borrar disco -- Confirmación 1 de 3</value></data>
+  <data name="WipeDisk1Body" xml:space="preserve"><value>ADVERTENCIA: está a punto de borrar:&#10;{0}&#10;&#10;TODOS LOS DATOS DE ESTE DISCO SE DESTRUIRÁN DE FORMA PERMANENTE.&#10;&#10;¿Continuar?</value></data>
+  <data name="WipeDisk2Title" xml:space="preserve"><value>Borrar disco -- Confirmación 2 de 3</value></data>
+  <data name="WipeDisk2Body" xml:space="preserve"><value>¿Está completamente seguro de que desea borrar el disco {0}?&#10;&#10;Destino:&#10;{1}&#10;Tamaño: {2}&#10;Modo: {3}&#10;&#10;Esto NO se puede deshacer.</value></data>
+  <data name="WipeDiskFinalTitle" xml:space="preserve"><value>Borrar disco -- Confirmación FINAL</value></data>
+  <data name="WipeDiskFinalBody" xml:space="preserve"><value>ADVERTENCIA FINAL: haga clic en «Sí» para empezar a borrar el disco de inmediato.</value></data>
+  <data name="DodWipe1Title" xml:space="preserve"><value>Borrado DoD de {0} pasadas -- Confirmación 1 de 2</value></data>
+  <data name="DodWipe1Body" xml:space="preserve"><value>Destino del BORRADO DoD 5220.22-M DE {0} PASADAS:&#10;{1}&#10;&#10;Tamaño: {2}&#10;&#10;TODOS LOS DATOS SE DESTRUIRÁN DE FORMA PERMANENTE mediante varias pasadas de sobrescritura.&#10;&#10;¿Continuar?</value></data>
+  <data name="DodWipeFinalTitle" xml:space="preserve"><value>Borrado DoD de {0} pasadas -- Confirmación FINAL</value></data>
+  <data name="DodWipeFinalBody" xml:space="preserve"><value>ADVERTENCIA FINAL: el borrado de {0} pasadas escribirá todo el disco {0} veces. En unidades grandes puede tardar horas. Haga clic en «Sí» para empezar.</value></data>
+  <data name="NvmeSanitize1Title" xml:space="preserve"><value>Sanitize de NVMe -- Confirmación 1 de 2</value></data>
+  <data name="NvmeSanitize1Body" xml:space="preserve"><value>Destino del BORRADO POR FIRMWARE NVMe:&#10;{0}&#10;&#10;Método: {1}&#10;&#10;Esto envía un comando Sanitize a nivel de firmware directamente al controlador de la unidad. TODOS LOS DATOS SE DESTRUIRÁN DE FORMA PERMANENTE E IRREVERSIBLE.&#10;&#10;Esta operación no se puede cancelar una vez iniciada.</value></data>
+  <data name="NvmeSanitizeFinalTitle" xml:space="preserve"><value>Sanitize de NVMe -- Confirmación FINAL</value></data>
+  <data name="NvmeSanitizeFinalBody" xml:space="preserve"><value>ADVERTENCIA FINAL: el Sanitize de NVMe es una operación a nivel de hardware que borra TODOS los datos, incluidos los de los sectores sobreaprovisionados y reasignados.&#10;&#10;¿Continuar?</value></data>
+  <data name="SectorClone1Title" xml:space="preserve"><value>Confirmar la clonación por sectores</value></data>
+  <data name="SectorClone1Body" xml:space="preserve"><value>ADVERTENCIA: se sobrescribirán TODOS los datos del disco de destino con una copia sector a sector.&#10;&#10;Origen:&#10;{0}&#10;&#10;Destino:&#10;{1}&#10;&#10;Esta operación no se puede deshacer. ¿Continuar?</value></data>
+  <data name="SectorCloneFinalTitle" xml:space="preserve"><value>Confirmar la clonación</value></data>
+  <data name="SectorCloneFinalBody" xml:space="preserve"><value>CONFIRMACIÓN FINAL: todos los datos del disco de destino se sobrescribirán de forma permanente con una copia de sectores en bruto.</value></data>
+  <data name="BitLockerDestructiveBody" xml:space="preserve"><value>La operación «{0}» afectará a datos protegidos por BitLocker:&#10;{1}&#10;&#10;Esto puede destruir de forma permanente el contenido cifrado, los metadatos de recuperación y cualquier dato protegido por claves de recuperación. Continúe solo si dispone de copias de seguridad y de las claves de recuperación.</value></data>
+  <data name="BitLockerDestructiveFallbackTarget" xml:space="preserve"><value>Datos protegidos por BitLocker</value></data>
+  <data name="BitLockerTargetLine" xml:space="preserve"><value>  - {0}</value></data>
+  <data name="BitLockerPartitionLabel" xml:space="preserve"><value>Partición {0}</value></data>
+  <data name="SectorCloneCompleteBody" xml:space="preserve"><value>Clonación por sectores completada.&#10;&#10;Disco {0} -&gt; Disco {1}&#10;{2}&#10;&#10;{3}</value></data>
+  <data name="BitLockerNotReported" xml:space="preserve"><value>BitLocker: no notificado</value></data>
+  <data name="BitLockerMutationBlockedBody" xml:space="preserve"><value>La operación «{0}» está bloqueada en {1} porque la protección de BitLocker está activa o su estado es desconocido.&#10;&#10;Estado de cifrado: {2}&#10;&#10;Suspenda la protección de BitLocker, desbloquee el volumen si es necesario, actualice PartitionPilot y vuelva a intentarlo.</value></data>
+  <data name="BitLockerUnlockRequiredBody" xml:space="preserve"><value>La operación «{0}» requiere desbloquear primero {1}.&#10;&#10;Estado de cifrado: {2}&#10;&#10;Desbloquee el volumen en Windows, actualice PartitionPilot y vuelva a intentarlo.</value></data>
+</root>
