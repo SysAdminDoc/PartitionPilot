@@ -1322,7 +1322,7 @@ public class ToolsViewModel : ViewModelBase
 
     // ──────────────────────── Benchmark ────────────────────────
 
-    private async Task RunBenchmarkAsync(char driveLetter)
+    internal async Task RunBenchmarkAsync(char driveLetter)
     {
         if (driveLetter == default) return;
 
@@ -1349,7 +1349,9 @@ public class ToolsViewModel : ViewModelBase
                 result = await DiskSpdService.RunProfilesAsync(driveLetter, _log, progress, ct);
                 _log.Log("DiskSpd benchmark complete.");
             }
-            catch (Exception dsEx) when (dsEx is not OperationCanceledException)
+            // A simulated session's refusal is the answer, not a reason to try the built-in benchmark,
+            // which writes a test file to the real drive with that letter.
+            catch (Exception dsEx) when (dsEx is not OperationCanceledException and not SimulationModeException)
             {
                 _log.Log($"DiskSpd unavailable ({dsEx.Message}), falling back to built-in benchmark.");
                 progress.Report(LocExtension.Get("BenchDiskSpdUnavailable"));
@@ -1410,8 +1412,9 @@ public class ToolsViewModel : ViewModelBase
         }
     }
 
-    private BenchmarkResult RunBenchmarkCore(char driveLetter, IProgress<string> progress, CancellationToken ct)
+    internal BenchmarkResult RunBenchmarkCore(char driveLetter, IProgress<string> progress, CancellationToken ct)
     {
+        SimulationGuard.ThrowIfActive();
         const int fileSizeMB = 256;
         const int blockSize = 1024 * 1024; // 1 MB
         const int totalBlocks = fileSizeMB;

@@ -476,6 +476,17 @@ public class DiskCloningViewModel : ViewModelBase
         if (imageManifestValidation is null)
             return;
 
+        // The restore itself is refused further down in a simulated session. Stop here instead, before an
+        // encrypted image is decrypted in full into the real temp folder.
+        if (SimulationGuard.IsActive)
+        {
+            _log.Log("Image restore refused: simulated session.");
+            _dialog.ShowError(
+                LocExtension.Format("ImageRestoreFailed", CoreStrings.Get("SimulationRefused")),
+                LocExtension.Get("RestoreErrorTitle"));
+            return;
+        }
+
         if (ImageEncryptionService.IsEncryptedImage(restorePath))
         {
             var password = PromptForInput(LocExtension.Get("DecryptPasswordPrompt"), LocExtension.Get("DecryptImageTitle"));

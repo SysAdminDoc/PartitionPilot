@@ -51,6 +51,14 @@ public class SmartHistoryService
 
     public async Task RecordAsync(string deviceId, SmartData data)
     {
+        // A simulated disk shares its number with a real one, so its made-up readings would land in that
+        // disk's real history and skew its trend alerts.
+        if (SimulationGuard.IsActive)
+        {
+            _log?.Log("Simulated session: SMART reading not added to the history.");
+            return;
+        }
+
         var reading = SmartReading.FromSmartData(data);
         var readings = await LoadReadingsAsync(deviceId);
         readings.Add(reading);
@@ -414,7 +422,7 @@ public class SmartHistoryService
         return sb.ToString();
     }
 
-    private static string GetFilePath(string deviceId) =>
+    internal static string GetFilePath(string deviceId) =>
         Path.Combine(HistoryDir, $"device_{SanitizeDeviceId(deviceId)}.json");
 
     private static string SanitizeDeviceId(string id) =>

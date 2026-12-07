@@ -73,6 +73,16 @@ public class PartitionTableBackup
         bool requireSuccess,
         CancellationToken ct = default)
     {
+        // A simulated session describes made-up disks. Saving them would put fake layouts in the real
+        // backup folder and, through the per-disk limit, push out real snapshots of the same disk number.
+        if (SimulationGuard.IsActive)
+        {
+            if (requireSuccess)
+                throw new SimulationModeException();
+            _log.Log("Simulated session: no partition table snapshot saved.");
+            return null;
+        }
+
         string? path = null;
         try
         {

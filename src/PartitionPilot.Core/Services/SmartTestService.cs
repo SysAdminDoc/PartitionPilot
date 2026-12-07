@@ -57,6 +57,9 @@ public static class SmartTestService
     public static async Task<SmartTestResult> StartTestAsync(
         PhysicalDiskInfo disk, SmartTestType testType, IProcessRunner runner, IActivityLog log)
     {
+        // Refuse before the smartctl probe, which would report the refusal as "smartctl not available"
+        // and tell the user to install it.
+        SimulationGuard.ThrowIfActive();
         var capability = await GetSelfTestCapabilityAsync(disk, runner, log);
         if (!capability.CanRunSelfTest)
         {

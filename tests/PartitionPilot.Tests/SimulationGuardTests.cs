@@ -68,11 +68,101 @@ public sealed class SimulationGuardTests : IDisposable
     }
 
     [Fact]
+    public async Task ProcessRunner_RefusesBeforeWritingAScriptOrLoggingACommand()
+    {
+        var runner = new ProcessRunner();
+
+        var ct = TestContext.Current.CancellationToken;
+        await Assert.ThrowsAsync<SimulationModeException>(() => runner.RunDiskpartAsync("list disk", _log, ct));
+        await Assert.ThrowsAsync<SimulationModeException>(() => runner.RunPowerShellAsync("Get-Disk", _log, ct));
+
+        Assert.Equal("", _log.FullText);
+    }
+
+    [Fact]
+    public async Task MultiPassWipe_RefusesBeforeAnnouncingTheWipe()
+    {
+        await Assert.ThrowsAsync<SimulationModeException>(() =>
+            SecureEraseService.ExecuteMultiPassWipeAsync(250, 3, new ProcessRunner(), _log, CancellationToken.None));
+
+        Assert.Equal("", _log.FullText);
+    }
+
+    [Fact]
     public void HealthReaders_ReportNoDataWithoutOpeningADisk()
     {
-        // Disk 0 exists everywhere; unelevated, the NVMe health query on it normally succeeds.
-        Assert.False(NvmeHealthService.EnrichSmartData(new SmartData(), 0));
-        Assert.False(AtaHealthService.EnrichSmartData(new SmartData(), 0));
+        // Disk 0 exists everywhere. Only a reader that answers for it with the guard off can show the guard working.
+        SimulationGuard.IsActive = false;
+        var nvmeAnswers = NvmeHealthService.EnrichSmartData(new SmartData(), 0);
+        var ataAnswers = AtaHealthService.EnrichSmartData(new SmartData(), 0);
+        SimulationGuard.IsActive = true;
+        Assert.SkipWhen(!nvmeAnswers && !ataAnswers, "Neither health reader answers for disk 0 on this PC.");
+
+        if (nvmeAnswers)
+            Assert.False(NvmeHealthService.EnrichSmartData(new SmartData(), 0));
+        if (ataAnswers)
+            Assert.False(AtaHealthService.EnrichSmartData(new SmartData(), 0));
+    }
+
+    [Fact]
+    public async Task SelfTest_IsRefusedInsteadOfReportedAsMissingSmartctl()
+    {
+        await Assert.ThrowsAsync<SimulationModeException>(() => SmartTestService.StartTestAsync(
+            new PhysicalDiskInfo { DeviceId = "250" }, SmartTestType.Short, new ProcessRunner(), _log));
+    }
+
+    [Fact]
+    public async Task Benchmark_RefusesWithoutFallingBackToTheBuiltInWriteTest()
+    {
+        var viewModel = new ToolsViewModel(new SimulatedDiskService(), new ProcessRunner(), _log, new NullDialogService());
+
+        Assert.Throws<SimulationModeException>(() =>
+            viewModel.RunBenchmarkCore('Z', new Progress<string>(), CancellationToken.None));
+        await viewModel.RunBenchmarkAsync('Z');
+
+        Assert.Equal(
+            LocExtension.Format("BenchmarkFailed", CoreStrings.Get("SimulationRefused")),
+            viewModel.BenchmarkResults);
+        Assert.DoesNotContain("falling back", _log.FullText);
+    }
+
+    [Fact]
+    public async Task PartitionTableSnapshots_OfSimulatedDisksStayOutOfTheBackupFolder()
+    {
+        var backupDir = Path.Combine(_dir, "backups");
+        Directory.CreateDirectory(backupDir);
+        var realSnapshot = Path.Combine(backupDir, "disk0_20260101_000000.json");
+        File.WriteAllText(realSnapshot, "{}");
+        var backup = new PartitionTableBackup(new SimulatedDiskService(), _log, backupDir);
+
+        await backup.SaveSnapshotAsync(0);
+        await Assert.ThrowsAsync<SimulationModeException>(() =>
+            backup.SaveSnapshotForDestructiveOperationAsync(0, "Format", TestContext.Current.CancellationToken));
+
+        Assert.Equal(new[] { realSnapshot }, Directory.GetFiles(backupDir));
+        Assert.Equal("{}", File.ReadAllText(realSnapshot));
+    }
+
+    [Fact]
+    public async Task SmartReadings_OfSimulatedDisksStayOutOfTheHistory()
+    {
+        // The history folder is the real one, so the device ID is one no real disk has.
+        var deviceId = $"pp-simguard-{Guid.NewGuid():N}";
+        var history = new SmartHistoryService(_log);
+        try
+        {
+            await history.RecordAsync(deviceId, new SmartData { Temperature = 40 });
+
+            SimulationGuard.IsActive = false;
+            Assert.Empty(await history.GetHistoryAsync(deviceId));
+        }
+        finally
+        {
+            SimulationGuard.IsActive = false;
+            var leftover = SmartHistoryService.GetFilePath(deviceId);
+            if (File.Exists(leftover))
+                File.Delete(leftover);
+        }
     }
 
     [Fact]
@@ -103,5 +193,15 @@ public sealed class SimulationGuardTests : IDisposable
     {
         Assert.Equal("--simulate", MainViewModel.ElevatedRelaunchArguments(isSimulation: true));
         Assert.Equal("", MainViewModel.ElevatedRelaunchArguments(isSimulation: false));
+    }
+
+    private sealed class NullDialogService : IDialogService
+    {
+        public void ShowInfo(string message, string title) { }
+        public void ShowWarning(string message, string title) { }
+        public void ShowError(string message, string title) { }
+        public bool Confirm(string message, string title) => true;
+        public bool ConfirmWarning(string message, string title) => true;
+        public bool ConfirmDanger(string message, string title) => true;
     }
 }
