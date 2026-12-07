@@ -5,6 +5,11 @@
 - Added a Japanese interface. Pick 日本語 in the language selector, or leave the selector alone on a Japanese Windows install and the app follows it. The translation was contributed by zerofrip in pull request 5 and then checked against the English string by string.
 - The merge dialog no longer cuts off its data-loss warning or its queue button when a translation runs longer than the English. Buttons in every dialog now grow with their labels, and so do Apply all and Clear all in the pending-operations list.
 - Deleting a critical partition no longer tells you to type YES in a box that only has Yes and No buttons.
+- German, Spanish and French are complete now. About 360 strings that still showed up in English in those languages are translated, and the older translations were checked against the English one by one. That fixed several that read wrong, like the French Remove button and the BitLocker titles in Spanish.
+- The wipe, clone, sanitize and BitLocker confirmations now appear in German, Spanish, French and Japanese. Before, they stayed in English whatever language you picked.
+- More of the window follows your language. The pending-operations and log counters, the operation type under each queued entry and the tags in the summary before Apply All used to stay in English. So did the 4K alignment table on the Health tab, the warning you get when a wipe or clone target changes, and the messages shown while the queue applies.
+- The delete confirmation now tells you to click Apply All, which is the button that's actually there.
+- The disk picker on the Health tab sits on its own line now. With translated buttons next to it, it used to shrink until only the first few words of the disk name showed.
 
 ## PartitionPilot v0.9.27 (2026-09-12)
 
