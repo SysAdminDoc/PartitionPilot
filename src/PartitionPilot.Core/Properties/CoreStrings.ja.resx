@@ -65,4 +65,8 @@
   <data name="ApplyFailedBody" xml:space="preserve"><value>操作に失敗しました: {0}&#10;&#10;{1}&#10;&#10;完了: {2}/{3}、失敗: {4}。失敗した操作とスキップされた操作は、保留中の操作の一覧に残ります。</value></data>
   <data name="ApplyCompleteTitle" xml:space="preserve"><value>操作が完了しました</value></data>
   <data name="ApplyCompleteBody" xml:space="preserve"><value>すべての操作を正常に適用しました ({0} 件)。</value></data>
+  <data name="AlignmentPartition" xml:space="preserve"><value>ディスク {0}、パーティション {1}</value></data>
+  <data name="AlignmentOffsetBytes" xml:space="preserve"><value>{0} バイト</value></data>
+  <data name="AlignmentStatusAligned" xml:space="preserve"><value>アライメント済み (4K)</value></data>
+  <data name="AlignmentStatusMisaligned" xml:space="preserve"><value>アライメント不一致 (オフセット {0} は 4K 境界にありません)</value></data>
 </root>

@@ -65,4 +65,8 @@
   <data name="ApplyFailedBody" xml:space="preserve"><value>Vorgang fehlgeschlagen: {0}&#10;&#10;{1}&#10;&#10;Abgeschlossen: {2}/{3}, fehlgeschlagen: {4}. Fehlgeschlagene und übersprungene Vorgänge bleiben in der Liste der ausstehenden Vorgänge.</value></data>
   <data name="ApplyCompleteTitle" xml:space="preserve"><value>Vorgänge abgeschlossen</value></data>
   <data name="ApplyCompleteBody" xml:space="preserve"><value>Alle Vorgänge wurden erfolgreich angewendet ({0}).</value></data>
+  <data name="AlignmentPartition" xml:space="preserve"><value>Datenträger {0}, Partition {1}</value></data>
+  <data name="AlignmentOffsetBytes" xml:space="preserve"><value>{0} Byte</value></data>
+  <data name="AlignmentStatusAligned" xml:space="preserve"><value>Ausgerichtet (4K)</value></data>
+  <data name="AlignmentStatusMisaligned" xml:space="preserve"><value>Nicht ausgerichtet (Offset {0} liegt nicht auf einer 4K-Grenze)</value></data>
 </root>

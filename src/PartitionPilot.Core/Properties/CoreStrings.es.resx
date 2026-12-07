@@ -65,4 +65,8 @@
   <data name="ApplyFailedBody" xml:space="preserve"><value>Error en la operación: {0}&#10;&#10;{1}&#10;&#10;Completadas: {2}/{3}, con error: {4}. Las operaciones con error y las omitidas siguen en la lista de operaciones pendientes.</value></data>
   <data name="ApplyCompleteTitle" xml:space="preserve"><value>Operaciones completadas</value></data>
   <data name="ApplyCompleteBody" xml:space="preserve"><value>Todas las operaciones se aplicaron correctamente ({0}).</value></data>
+  <data name="AlignmentPartition" xml:space="preserve"><value>Disco {0}, partición {1}</value></data>
+  <data name="AlignmentOffsetBytes" xml:space="preserve"><value>{0} bytes</value></data>
+  <data name="AlignmentStatusAligned" xml:space="preserve"><value>Alineada (4K)</value></data>
+  <data name="AlignmentStatusMisaligned" xml:space="preserve"><value>Desalineada (el desplazamiento {0} no está alineado a 4K)</value></data>
 </root>

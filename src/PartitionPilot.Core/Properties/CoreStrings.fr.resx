@@ -65,4 +65,8 @@
   <data name="ApplyFailedBody" xml:space="preserve"><value>Échec de l'opération : {0}&#10;&#10;{1}&#10;&#10;Terminées : {2}/{3}, en échec : {4}. Les opérations en échec et ignorées restent dans la liste des opérations en attente.</value></data>
   <data name="ApplyCompleteTitle" xml:space="preserve"><value>Opérations terminées</value></data>
   <data name="ApplyCompleteBody" xml:space="preserve"><value>Toutes les opérations ont été appliquées ({0}).</value></data>
+  <data name="AlignmentPartition" xml:space="preserve"><value>Disque {0}, partition {1}</value></data>
+  <data name="AlignmentOffsetBytes" xml:space="preserve"><value>{0} octets</value></data>
+  <data name="AlignmentStatusAligned" xml:space="preserve"><value>Alignée (4K)</value></data>
+  <data name="AlignmentStatusMisaligned" xml:space="preserve"><value>Mal alignée (décalage {0} non aligné sur 4K)</value></data>
 </root>

@@ -270,6 +270,65 @@ public class CoreStringsTests
         }
     }
 
+    private static readonly AlignmentInfo AlignedRow = new()
+    {
+        DiskNumber = 0, PartitionNumber = 3, DriveLetter = 'C', Offset = 1_048_576, IsAligned = true, Status = "Aligned (4K)"
+    };
+
+    private static readonly AlignmentInfo MisalignedRow = new()
+    {
+        DiskNumber = 1, PartitionNumber = 1, Offset = 32_256, IsAligned = false,
+        Status = "Misaligned (offset 32256 not 4K-aligned)"
+    };
+
+    [Fact]
+    public void AlignmentRows_ReproduceTheEnglishTextTheyReplaced()
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+
+            Assert.Equal("Disk 0, Partition 3", AlignedRow.PartitionDisplay);
+            Assert.Equal($"{1_048_576L:N0} bytes", AlignedRow.OffsetDisplay);
+            Assert.Equal(AlignedRow.Status, AlignedRow.StatusDisplay);
+            Assert.Equal(MisalignedRow.Status, MisalignedRow.StatusDisplay);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+    }
+
+    /// <summary>
+    /// The 4K alignment table on the Health tab printed "Disk 0, Partition 3", "1,048,576 bytes" and
+    /// "Aligned (4K)" from Core in every language, right beside a translated Aligned column.
+    /// </summary>
+    [Theory]
+    [InlineData("de-DE", "Datenträger 0, Partition 3")]
+    [InlineData("es-ES", "Disco 0, partición 3")]
+    [InlineData("fr-FR", "Disque 0, partition 3")]
+    [InlineData("ja-JP", "ディスク 0、パーティション 3")]
+    public void AlignmentRows_FollowTheInterfaceLanguage(string cultureName, string expectedPartition)
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(cultureName);
+
+            Assert.Equal(expectedPartition, AlignedRow.PartitionDisplay);
+            Assert.Contains(1_048_576L.ToString("N0"), AlignedRow.OffsetDisplay);
+            Assert.NotEqual(AlignedRow.Status, AlignedRow.StatusDisplay);
+            Assert.Contains("4K", AlignedRow.StatusDisplay);
+            Assert.DoesNotContain("Misaligned", MisalignedRow.StatusDisplay);
+            Assert.Contains("32256", MisalignedRow.StatusDisplay);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+    }
+
     [Fact]
     public void Get_FallsBackToEnglishForACultureWithNoTranslation()
     {

@@ -386,6 +386,7 @@ public partial class MainViewModel : ViewModelBase
             OnPropertyChanged(label);
         Log.RefreshLocalizedText();
         Partitions.RefreshLocalizedText();
+        DiskHealth.RefreshLocalizedText();
     }
 
     public static string GetVersionText() => $"PartitionPilot v{UpdateService.GetCurrentVersion()}";

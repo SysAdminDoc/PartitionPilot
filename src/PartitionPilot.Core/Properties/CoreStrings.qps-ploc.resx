@@ -65,4 +65,8 @@
   <data name="ApplyFailedBody" xml:space="preserve"><value>[Operation failed: {0}&#10;&#10;{1}&#10;&#10;Completed: {2}/{3}, Failed: {4}. Failed and skipped operations remain in the pending queue.!!!]</value></data>
   <data name="ApplyCompleteTitle" xml:space="preserve"><value>[Operations Complete!!!]</value></data>
   <data name="ApplyCompleteBody" xml:space="preserve"><value>[All {0} operation(s) applied successfully.!!!]</value></data>
+  <data name="AlignmentPartition" xml:space="preserve"><value>[Disk {0}, Partition {1}!!!]</value></data>
+  <data name="AlignmentOffsetBytes" xml:space="preserve"><value>[{0} bytes!!]</value></data>
+  <data name="AlignmentStatusAligned" xml:space="preserve"><value>[Aligned (4K)!!]</value></data>
+  <data name="AlignmentStatusMisaligned" xml:space="preserve"><value>[Misaligned (offset {0} not 4K-aligned)!!!]</value></data>
 </root>

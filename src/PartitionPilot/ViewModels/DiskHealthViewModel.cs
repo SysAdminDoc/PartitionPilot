@@ -21,6 +21,18 @@ public class DiskHealthViewModel : ViewModelBase, IDisposable
     public ObservableCollection<AlignmentInfo> AlignmentEntries { get; } = new();
     public ObservableCollection<TemperatureAlert> TemperatureAlerts { get; } = new();
 
+    /// <summary>
+    /// The alignment rows show text that Core builds in the interface language, and a ListView reads it once
+    /// per row. Adding the rows again makes the table read it in the language just picked.
+    /// </summary>
+    public void RefreshLocalizedText()
+    {
+        var rows = AlignmentEntries.ToList();
+        AlignmentEntries.Clear();
+        foreach (var row in rows)
+            AlignmentEntries.Add(row);
+    }
+
     private PhysicalDiskInfo? _selectedDisk;
     public PhysicalDiskInfo? SelectedDisk
     {
