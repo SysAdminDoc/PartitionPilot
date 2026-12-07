@@ -450,7 +450,7 @@
   <data name="DiskInitializedTitle" xml:space="preserve"><value>Datenträger initialisiert</value></data>
   <data name="InitializeDiskFailed" xml:space="preserve"><value>Datenträger konnte nicht initialisiert werden:&#10;{0}</value></data>
   <data name="InitializeErrorTitle" xml:space="preserve"><value>Initialisierungsfehler</value></data>
-  <data name="DeleteCriticalPrompt" xml:space="preserve"><value>KRITISCH: Partition {0} ist eine {1}-Partition{2}.&#10;&#10;Das Löschen kann dazu führen, dass das System nicht mehr startet.&#10;&#10;Ziel:&#10;{3}&#10;&#10;Buchstabe: {4}, Größe: {5}{6}&#10;&#10;Geben Sie YES ein, um diese destruktive Aktion zu bestätigen.</value></data>
+  <data name="DeleteCriticalPrompt" xml:space="preserve"><value>KRITISCH: Partition {0} ist eine {1}-Partition{2}.&#10;&#10;Das Löschen kann dazu führen, dass das System nicht mehr startet.&#10;&#10;Ziel:&#10;{3}&#10;&#10;Buchstabe: {4}, Größe: {5}{6}&#10;&#10;Diese Aktion ist destruktiv. Fahren Sie nur fort, wenn Sie sicher sind.</value></data>
   <data name="DeleteCriticalTitle" xml:space="preserve"><value>Kritische Partition löschen</value></data>
   <data name="PartitionFlagBoot" xml:space="preserve"><value> (Start)</value></data>
   <data name="PartitionFlagSystem" xml:space="preserve"><value> (System)</value></data>

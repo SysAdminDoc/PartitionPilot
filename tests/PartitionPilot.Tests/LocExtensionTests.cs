@@ -181,7 +181,7 @@ public class LocExtensionTests
         Assert.Equal(
             "CRITICAL: Partition 2 is a Recovery partition (Boot).\n\n" +
             "Deleting it may make the system unbootable.\n\nTarget:\nsummary\n\n" +
-            "Letter: E:, Size: 100 GB\n\nType YES to confirm this destructive action.",
+            "Letter: E:, Size: 100 GB\n\nThis action is destructive. Continue only if you are sure.",
             LocExtension.Format("DeleteCriticalPrompt", 2, "Recovery",
                 LocExtension.Get("PartitionFlagBoot"), "summary", "E:", "100 GB", ""));
 

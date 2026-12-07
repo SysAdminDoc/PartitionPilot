@@ -450,7 +450,7 @@
   <data name="DiskInitializedTitle" xml:space="preserve"><value>Disco inicializado</value></data>
   <data name="InitializeDiskFailed" xml:space="preserve"><value>No se pudo inicializar el disco:&#10;{0}</value></data>
   <data name="InitializeErrorTitle" xml:space="preserve"><value>Error de inicialización</value></data>
-  <data name="DeleteCriticalPrompt" xml:space="preserve"><value>CRÍTICO: la partición {0} es una partición {1}{2}.&#10;&#10;Eliminarla puede impedir que el sistema arranque.&#10;&#10;Destino:&#10;{3}&#10;&#10;Letra: {4}, Tamaño: {5}{6}&#10;&#10;Escriba YES para confirmar esta acción destructiva.</value></data>
+  <data name="DeleteCriticalPrompt" xml:space="preserve"><value>CRÍTICO: la partición {0} es una partición {1}{2}.&#10;&#10;Eliminarla puede impedir que el sistema arranque.&#10;&#10;Destino:&#10;{3}&#10;&#10;Letra: {4}, Tamaño: {5}{6}&#10;&#10;Esta acción es destructiva. Continúe solo si está seguro.</value></data>
   <data name="DeleteCriticalTitle" xml:space="preserve"><value>Eliminar partición crítica</value></data>
   <data name="PartitionFlagBoot" xml:space="preserve"><value> (Arranque)</value></data>
   <data name="PartitionFlagSystem" xml:space="preserve"><value> (Sistema)</value></data>

@@ -541,7 +541,7 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
 
 ドライブ文字: {4}、サイズ: {5}{6}
 
-この破壊的な操作を確認するには YES と入力してください。</value></data>
+この操作は破壊的です。確実な場合にのみ続行してください。</value></data>
   <data name="DeleteCriticalTitle" xml:space="preserve"><value>重要なパーティションの削除</value></data>
   <data name="PartitionFlagBoot" xml:space="preserve"><value> (ブート)</value></data>
   <data name="PartitionFlagSystem" xml:space="preserve"><value> (システム)</value></data>

@@ -450,7 +450,7 @@
   <data name="DiskInitializedTitle" xml:space="preserve"><value>[Disk Initialized!!]</value></data>
   <data name="InitializeDiskFailed" xml:space="preserve"><value>[Failed to initialize disk:&#10;{0}!!]</value></data>
   <data name="InitializeErrorTitle" xml:space="preserve"><value>[Initialize Error!!]</value></data>
-  <data name="DeleteCriticalPrompt" xml:space="preserve"><value>[CRITICAL: Partition {0} is a {1} partition{2}.&#10;&#10;Deleting it may make the system unbootable.&#10;&#10;Target:&#10;{3}&#10;&#10;Letter: {4}, Size: {5}{6}&#10;&#10;Type YES to confirm this destructive action.!!!]</value></data>
+  <data name="DeleteCriticalPrompt" xml:space="preserve"><value>[CRITICAL: Partition {0} is a {1} partition{2}.&#10;&#10;Deleting it may make the system unbootable.&#10;&#10;Target:&#10;{3}&#10;&#10;Letter: {4}, Size: {5}{6}&#10;&#10;This action is destructive. Continue only if you are sure.!!!]</value></data>
   <data name="DeleteCriticalTitle" xml:space="preserve"><value>[Delete Critical Partition!!]</value></data>
   <data name="PartitionFlagBoot" xml:space="preserve"><value>[ (Boot)!!]</value></data>
   <data name="PartitionFlagSystem" xml:space="preserve"><value>[ (System)!!]</value></data>
