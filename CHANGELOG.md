@@ -4,6 +4,7 @@
 
 - The hex viewer no longer reads a real disk when the app runs with `--simulate`. It shows made-up sectors for the simulated disks instead, with a boot signature on sector 0 and a GPT header on sector 1, and reading past the end of a simulated disk fails the way a real read would.
 - Simulation mode (`--simulate`) can't change a real disk anymore. Applying a queued operation, wiping, cloning, sanitizing, scanning for lost partitions, benchmarking or taking a disk image used to run the real command against the disk that had the same number as the simulated one, and with administrator rights that meant real data loss. Every one of those now stops before it starts anything and says the session is simulated. Disk Usage won't scan your real drive in simulation either, and Run as admin keeps a simulated session simulated.
+- The radio buttons on the Disk Images and Tools tabs have space between them now. Before, each label ran right into the next button.
 - The test suite no longer checks README wording, the README hero image's hash or the design archive. Those tests failed on doc edits while the app was fine.
 
 ## PartitionPilot v0.9.28 (2026-12-07)

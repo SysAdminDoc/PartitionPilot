@@ -87,9 +87,9 @@
                                       Margin="0,0,0,10"
                                       AutomationProperties.Name="{local:Loc Xaml_FilesystemCheckVolumeSelector}"/>
                             <WrapPanel Margin="0,0,0,10">
-                                <RadioButton Content="{local:Loc Scan}" IsChecked="{Binding CheckIsScan}"/>
-                                <RadioButton Content="{local:Loc Xaml_SpotFix}" IsChecked="{Binding CheckIsSpotFix}"/>
-                                <RadioButton Content="{local:Loc Xaml_OfflineRepair}" IsChecked="{Binding CheckIsOffline}"/>
+                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Scan}" IsChecked="{Binding CheckIsScan}"/>
+                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_SpotFix}" IsChecked="{Binding CheckIsSpotFix}"/>
+                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_OfflineRepair}" IsChecked="{Binding CheckIsOffline}"/>
                             </WrapPanel>
                             <Button Content="{local:Loc Xaml_RunCheck}"
                                     Style="{StaticResource PrimaryButton}"
@@ -111,9 +111,9 @@
                                       Margin="0,0,0,10"
                                       AutomationProperties.Name="{local:Loc Xaml_OptimizeVolumeSelector}"/>
                             <WrapPanel Margin="0,0,0,10">
-                                <RadioButton Content="{local:Loc Xaml_Analyze}" IsChecked="{Binding OptIsAnalyze}"/>
-                                <RadioButton Content="{local:Loc Xaml_Defrag}" IsChecked="{Binding OptIsDefrag}"/>
-                                <RadioButton Content="{local:Loc Xaml_TRIM}" IsChecked="{Binding OptIsTrim}"/>
+                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_Analyze}" IsChecked="{Binding OptIsAnalyze}"/>
+                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_Defrag}" IsChecked="{Binding OptIsDefrag}"/>
+                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_TRIM}" IsChecked="{Binding OptIsTrim}"/>
                             </WrapPanel>
                             <Button Content="{local:Loc Xaml_RunOptimize}"
                                     Style="{StaticResource PrimaryButton}"
@@ -129,28 +129,28 @@
                                        Style="{StaticResource CaptionText}"
                                        Margin="0,0,0,10"/>
                             <WrapPanel Margin="0,0,0,10">
-                                <RadioButton Content="{local:Loc Xaml_FreeSpace}"
+                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_FreeSpace}"
                                              GroupName="WipeMode"
                                              IsChecked="{Binding WipeIsFreeSpace}"
                                              AutomationProperties.Name="{local:Loc Xaml_WipeFreeSpaceOnly}"/>
-                                <RadioButton Content="{local:Loc Xaml_EntireDisk}"
+                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_EntireDisk}"
                                              GroupName="WipeMode"
                                              IsChecked="{Binding WipeIsFullDisk}"
                                              Foreground="{DynamicResource DangerBrush}"
                                              AutomationProperties.Name="{local:Loc Xaml_WipeEntireDisk}"/>
-                                <RadioButton Content="{local:Loc Xaml_DoD3Pass}"
+                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_DoD3Pass}"
                                              GroupName="WipeMode"
                                              IsChecked="{Binding WipeIsDod3Pass}"
                                              Foreground="{DynamicResource DangerBrush}"
                                              ToolTip="{local:Loc Xaml_DoD522022M3PassOverwriteZerosOnesRandom}"
                                              AutomationProperties.Name="{local:Loc Xaml_DoD3PassWipe}"/>
-                                <RadioButton Content="{local:Loc Xaml_DoD7Pass}"
+                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_DoD7Pass}"
                                              GroupName="WipeMode"
                                              IsChecked="{Binding WipeIsDod7Pass}"
                                              Foreground="{DynamicResource DangerBrush}"
                                              ToolTip="{local:Loc Xaml_DoD522022M7PassOverwrite}"
                                              AutomationProperties.Name="{local:Loc Xaml_DoD7PassWipe}"/>
-                                <RadioButton Content="{local:Loc Xaml_NVMeFirmwareErase}"
+                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_NVMeFirmwareErase}"
                                              GroupName="WipeMode"
                                              IsChecked="{Binding WipeIsNvmeSanitize}"
                                              IsEnabled="{Binding IsNvmeSanitizeAvailable}"

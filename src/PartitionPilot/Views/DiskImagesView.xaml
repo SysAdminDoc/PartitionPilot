@@ -145,11 +145,11 @@
                             </DockPanel>
 
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <RadioButton Content="{local:Loc Xaml_Dynamic}"
+                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_Dynamic}"
                                              GroupName="VhdType"
                                              IsChecked="{Binding VhdIsDynamic}"
                                              AutomationProperties.Name="{local:Loc Xaml_CreateADynamicallyExpandingVHD}"/>
-                                <RadioButton Content="{local:Loc Xaml_Fixed}"
+                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_Fixed}"
                                              GroupName="VhdType"
                                              IsChecked="{Binding VhdIsFixed}"
                                              AutomationProperties.Name="{local:Loc Xaml_CreateAFixedSizeVHD}"/>
