@@ -9,6 +9,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using PartitionPilot;
+using PartitionPilot.Dialogs;
 
 namespace PartitionPilot.MarketingCapture;
 
@@ -35,12 +36,23 @@ internal static class Program
         SetBestDpiAwareness();
         var output = Path.GetFullPath(GetOption(args, "--output") ??
             Path.Combine(Environment.CurrentDirectory, "assets", "screenshots"));
+        var language = GetOption(args, "--language") ?? string.Empty;
+        if (LanguageService.Resolve(language) is null)
+        {
+            var known = string.Join(", ", LanguageService.Available.Select(l => l.Code.Length == 0 ? "en" : l.Code));
+            Console.Error.WriteLine($"Unknown language '{language}'. Use one of: {known}.");
+            return 3;
+        }
+
+        // Review mode is for translators and layout checks: every tab and every dialog in the chosen
+        // language, written beside the four marketing views instead of replacing them.
+        var review = args.Contains("--review", StringComparer.OrdinalIgnoreCase);
         return args.Contains("--worker", StringComparer.OrdinalIgnoreCase)
-            ? RunWorker(output)
-            : RunOnPrivateDesktop(output);
+            ? RunWorker(output, language, review)
+            : RunOnPrivateDesktop(output, language, review);
     }
 
-    private static int RunOnPrivateDesktop(string output)
+    private static int RunOnPrivateDesktop(string output, string language, bool review)
     {
         Directory.CreateDirectory(output);
         var desktopName = $"PartitionPilotCapture_{Environment.ProcessId}_{DateTime.UtcNow.Ticks}";
@@ -59,6 +71,10 @@ internal static class Program
             var worker = Environment.ProcessPath ??
                 throw new InvalidOperationException("Could not resolve the capture executable.");
             var commandLine = new StringBuilder($"\"{worker}\" --worker --output \"{output}\"");
+            if (language.Length > 0)
+                commandLine.Append($" --language \"{language}\"");
+            if (review)
+                commandLine.Append(" --review");
             var startup = new StartupInfo
             {
                 Size = Marshal.SizeOf<StartupInfo>(),
@@ -104,7 +120,7 @@ internal static class Program
         }
     }
 
-    private static int RunWorker(string output)
+    private static int RunWorker(string output, string language, bool review)
     {
         if (string.Equals(GetCurrentDesktopName(), "Default", StringComparison.OrdinalIgnoreCase))
         {
@@ -117,7 +133,7 @@ internal static class Program
         File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "settings.txt"), "dark\n");
         File.WriteAllText(
             Path.Combine(AppContext.BaseDirectory, "shell.json"),
-            """
+            $$"""
             {
               "WindowLeft": 0,
               "WindowTop": 0,
@@ -127,7 +143,7 @@ internal static class Program
               "SelectedTabIndex": 0,
               "ActivityLogHeight": 184,
               "ActivityLogCollapsed": true,
-              "Language": ""
+              "Language": {{JsonSerializer.Serialize(language)}}
             }
             """);
 
@@ -146,7 +162,7 @@ internal static class Program
         {
             Source = new Uri("pack://application:,,,/PartitionPilot;component/Themes/AppStyles.xaml")
         });
-        LanguageService.LoadAndApply("");
+        LanguageService.LoadAndApply(language);
 
         var exitCode = 0;
         var window = new MainWindow
@@ -162,7 +178,7 @@ internal static class Program
         {
             try
             {
-                await CaptureViewsAsync(window, output);
+                await CaptureViewsAsync(window, output, review);
             }
             catch (Exception ex)
             {
@@ -179,7 +195,7 @@ internal static class Program
         return exitCode;
     }
 
-    private static async Task CaptureViewsAsync(MainWindow window, string output)
+    private static async Task CaptureViewsAsync(MainWindow window, string output, bool review)
     {
         if (window.DataContext is not MainViewModel viewModel)
             throw new InvalidOperationException("The production window did not expose its view model.");
@@ -199,10 +215,14 @@ internal static class Program
             results.Add(new { tab, file = fileName, width, height, bytes });
         }
 
+        if (review)
+            await CaptureReviewAsync(window, viewModel, captureTarget, output, results);
+
         var report = JsonSerializer.Serialize(
             new
             {
                 version = MainViewModel.GetVersionText(),
+                language = LanguageService.Current.Code.Length == 0 ? "en" : LanguageService.Current.Code,
                 isolatedDesktop = true,
                 simulatedData = true,
                 screenshots = results
@@ -214,12 +234,123 @@ internal static class Program
         File.Delete(Path.Combine(output, "capture-error.txt"));
     }
 
-    private static (int Width, int Height, long Bytes) Capture(FrameworkElement visual, string destination)
+    private static async Task CaptureReviewAsync(
+        MainWindow window,
+        MainViewModel viewModel,
+        FrameworkElement captureTarget,
+        string output,
+        List<object> results)
+    {
+        for (var tab = 0; tab < 8; tab++)
+        {
+            viewModel.SelectedTabIndex = tab;
+            await Task.Delay(tab == 2 ? 2200 : 1400);
+            var fileName = $"review-tab-{tab + 1}.png";
+            // Sparse tabs compress far below the marketing views, so the blank-image floor is lower here.
+            var (width, height, bytes) = Capture(
+                captureTarget, Path.Combine(output, fileName), minimumBytes: 20_000);
+            results.Add(new { tab, file = fileName, width, height, bytes });
+        }
+
+        const long gigabyte = 1L << 30;
+        char[] letters = ['E', 'F', 'G'];
+        (string Name, Func<Window> Create)[] dialogs =
+        [
+            ("create", () => new CreatePartitionDialog(120, letters)),
+            ("format", () => new FormatPartitionDialog('E', "NTFS", 64 * gigabyte)),
+            ("resize", () => new ResizePartitionDialog('E', 64 * gigabyte, 20 * gigabyte, 96 * gigabyte)),
+            ("split", () => new SplitPartitionDialog('E', 64 * gigabyte, 20 * gigabyte, 40, letters)),
+            ("change-letter", () => new ChangeLetterDialog('E', letters)),
+            ("merge", () => new MergePartitionDialog(viewModel.Partitions.Partitions)),
+            ("filesystem-support", () => new FilesystemSupportDialog()),
+            ("password", () => new PasswordPromptDialog(
+                LocExtension.Get("DecryptPasswordPrompt"), LocExtension.Get("Password")))
+        ];
+        foreach (var (name, create) in dialogs)
+        {
+            var dialog = create();
+            dialog.Owner = window;
+            dialog.ShowInTaskbar = false;
+            dialog.WindowStartupLocation = WindowStartupLocation.Manual;
+            dialog.Left = 40;
+            dialog.Top = 40;
+            dialog.Show();
+            try
+            {
+                await Task.Delay(600);
+                var fileName = $"review-dialog-{name}.png";
+                // The window's own root visual, not its content: content carries a margin that would
+                // shift the render, and only the root shows what the window bounds actually clip.
+                var root = VisualTreeHelper.GetChildrenCount(dialog) > 0
+                    ? VisualTreeHelper.GetChild(dialog, 0) as FrameworkElement
+                    : null;
+                var (width, height, bytes) = Capture(
+                    root ?? dialog,
+                    Path.Combine(output, fileName),
+                    minimumWidth: 200,
+                    minimumHeight: 100,
+                    minimumBytes: 2_000);
+                results.Add(new { dialog = name, file = fileName, width, height, bytes });
+            }
+            finally
+            {
+                dialog.Close();
+            }
+        }
+
+        // The Apply all and Clear all buttons only exist while something is queued. This entry is
+        // display only: it is never applied, and it is dropped again right after the shot.
+        viewModel.SelectedTabIndex = 0;
+        viewModel.Partitions.Queue.Enqueue(new PendingOperation
+        {
+            Type = PendingOperationType.Format,
+            Description = LocExtension.Format("QueueDescFormat", 'E', "NTFS"),
+            DiskTarget = LocExtension.Format("VolumeTargetFallback", 'E'),
+            RiskLevel = "Destructive"
+        });
+        try
+        {
+            await Task.Delay(1400);
+            // The queue sits at the bottom of the action rail, below the fold at this window size.
+            foreach (var scroller in Descendants<System.Windows.Controls.ScrollViewer>(captureTarget))
+            {
+                if (scroller.ScrollableHeight > 0)
+                    scroller.ScrollToEnd();
+            }
+            await Task.Delay(500);
+            var (width, height, bytes) = Capture(
+                captureTarget, Path.Combine(output, "review-queue.png"), minimumBytes: 20_000);
+            results.Add(new { tab = 0, file = "review-queue.png", width, height, bytes });
+        }
+        finally
+        {
+            viewModel.Partitions.Queue.Clear();
+        }
+    }
+
+    private static IEnumerable<T> Descendants<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, index);
+            if (child is T match)
+                yield return match;
+            foreach (var nested in Descendants<T>(child))
+                yield return nested;
+        }
+    }
+
+    private static (int Width, int Height, long Bytes) Capture(
+        FrameworkElement visual,
+        string destination,
+        int minimumWidth = 1200,
+        int minimumHeight = 760,
+        long minimumBytes = 80_000)
     {
         visual.UpdateLayout();
         var width = Math.Max(1, (int)Math.Ceiling(visual.ActualWidth));
         var height = Math.Max(1, (int)Math.Ceiling(visual.ActualHeight));
-        if (width < 1200 || height < 760)
+        if (width < minimumWidth || height < minimumHeight)
             throw new InvalidOperationException($"Unexpected capture size {width}x{height}.");
 
         var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
@@ -229,7 +360,7 @@ internal static class Program
         using (var stream = File.Create(destination))
             encoder.Save(stream);
         var bytes = new FileInfo(destination).Length;
-        if (bytes < 80_000)
+        if (bytes < minimumBytes)
             throw new InvalidOperationException($"{Path.GetFileName(destination)} appears blank or incomplete.");
         return (width, height, bytes);
     }
