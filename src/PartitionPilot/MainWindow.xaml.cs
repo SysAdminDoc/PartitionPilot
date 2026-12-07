@@ -141,17 +141,18 @@ public partial class MainWindow : Window
 
         var collapsed = rowActivityLog.Height.Value <= 0;
 
-        ShellSettingsService.Save(new ShellSettings
+        // Update, not Save: the file also holds the update-check choice, which the window doesn't own.
+        ShellSettingsService.Update(settings =>
         {
-            WindowLeft = bounds.Left,
-            WindowTop = bounds.Top,
-            WindowWidth = bounds.Width,
-            WindowHeight = bounds.Height,
-            WindowMaximized = WindowState == WindowState.Maximized,
-            SelectedTabIndex = (DataContext as MainViewModel)?.SelectedTabIndex ?? 0,
-            ActivityLogHeight = collapsed ? _restoredActivityLogHeight : rowActivityLog.Height.Value,
-            ActivityLogCollapsed = collapsed,
-            Language = LanguageService.Current.Code
+            settings.WindowLeft = bounds.Left;
+            settings.WindowTop = bounds.Top;
+            settings.WindowWidth = bounds.Width;
+            settings.WindowHeight = bounds.Height;
+            settings.WindowMaximized = WindowState == WindowState.Maximized;
+            settings.SelectedTabIndex = (DataContext as MainViewModel)?.SelectedTabIndex ?? 0;
+            settings.ActivityLogHeight = collapsed ? _restoredActivityLogHeight : rowActivityLog.Height.Value;
+            settings.ActivityLogCollapsed = collapsed;
+            settings.Language = LanguageService.Current.Code;
         }, (DataContext as MainViewModel)?.Log);
     }
 

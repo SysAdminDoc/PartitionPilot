@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policyDefinitionResources xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                           revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <displayName>PartitionPilot</displayName>
+  <description>Settings for PartitionPilot.</description>
+  <resources>
+    <stringTable>
+      <string id="PartitionPilot">PartitionPilot</string>
+      <string id="CheckForUpdates">Check for updates when PartitionPilot starts</string>
+      <string id="CheckForUpdates_Help">When PartitionPilot opens, it asks GitHub whether a newer release is out and, for installed copies, downloads it to apply on the next restart.
+
+Enabled: the check always runs, and users can't turn it off.
+Disabled: the check never runs, and users can't turn it on.
+Not configured: each user decides with the "Check for updates" switch in the app.
+
+The computer setting wins over the user setting.</string>
+    </stringTable>
+  </resources>
+</policyDefinitionResources>

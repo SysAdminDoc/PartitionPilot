@@ -973,4 +973,11 @@
   <data name="WipeTargetChangedTitle" xml:space="preserve"><value>La cible de l'effacement a changé</value></data>
   <data name="Initialize" xml:space="preserve"><value>Initialiser</value></data>
   <data name="RiskDestructive" xml:space="preserve"><value>Destructrice</value></data>
+  <data name="CheckForUpdatesLabel" xml:space="preserve"><value>Rechercher les mises à jour</value></data>
+  <data name="CheckForUpdatesTooltip" xml:space="preserve"><value>Demander à GitHub s'il existe une version plus récente à chaque démarrage de PartitionPilot</value></data>
+  <data name="CheckForUpdatesPolicyTooltip" xml:space="preserve"><value>Défini par votre administrateur via une stratégie de groupe</value></data>
+  <data name="UpdateNoticeText" xml:space="preserve"><value>PartitionPilot doit-il demander à GitHub s'il existe une version plus récente à chaque démarrage ? Les copies installées la téléchargent depuis GitHub. Aucune information sur votre PC ou ses disques n'est envoyée.</value></data>
+  <data name="UpdateNoticeKeep" xml:space="preserve"><value>Rechercher les mises à jour</value></data>
+  <data name="UpdateNoticeTurnOff" xml:space="preserve"><value>Ne pas rechercher</value></data>
+  <data name="UpdateNoticeAutomationName" xml:space="preserve"><value>Avis de confidentialité de la recherche de mises à jour</value></data>
 </root>

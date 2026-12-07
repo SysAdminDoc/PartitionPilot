@@ -1,0 +1,130 @@
+name: Signed release build
+
+# The one build workflow in this repo, started by hand at release time and never on push.
+# SignPath Foundation signs only files built on GitHub-hosted runners, so a signed release's files come
+# from here; releases are still published by hand afterwards.
+# Two signing requests, because Velopack packs the app before Setup exists:
+#   1. PartitionPilot.exe and pp.exe, straight from dotnet publish (packaging/signpath/app.xml).
+#   2. The Setup program vpk builds around the signed app (packaging/signpath/setup.xml).
+# The update packages and releases.win.json are made from the signed app and never change after vpk
+# writes their checksums, so nothing inside them is re-signed.
+# Signing waits until the SIGNPATH_* repository variables and the SIGNPATH_API_TOKEN secret exist;
+# before that, a run builds the same files unsigned. SIGNPATH_SIGNING_POLICY_SLUG picks the certificate:
+# test-signing (SignPath's test certificate) until the SignPath Foundation certificate is issued, then
+# release-signing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sign:
+        description: Send the build to SignPath for signing (each request still needs a manual approval there)
+        type: boolean
+        default: true
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: signed-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # GitHub-hosted only. SignPath rejects open source builds that ran on self-hosted runners.
+    runs-on: windows-latest
+    timeout-minutes: 300
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      SIGN: ${{ inputs.sign && vars.SIGNPATH_ORGANIZATION_ID != '' }}
+      POLICY: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The SDK decides which .NET runtime the self-contained app carries. Keep it on the band the
+      # System.* pins and the ILLink pin in Directory.Build.targets name, and move all three together.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.404
+
+      - name: Install vpk 1.2.0
+        shell: pwsh
+        run: dotnet tool install --global vpk --version 1.2.0
+
+      - name: Publish the app and the CLI
+        id: app
+        shell: pwsh
+        run: ./scripts/Build-CiRelease.ps1 -Stage App
+
+      - name: Upload unsigned app files
+        id: upload-app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-unsigned
+          path: ${{ steps.app.outputs.dir }}
+          if-no-files-found: error
+
+      - name: Sign the app files with SignPath (waits for manual approval)
+        if: env.SIGN == 'true'
+        uses: SignPath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_APP_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ steps.upload-app.outputs.artifact-id }}
+          parameters: |
+            version: ${{ toJSON(steps.app.outputs.version) }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 14400
+          output-artifact-directory: signed-app
+
+      - name: Pack with Velopack
+        id: pack
+        shell: pwsh
+        run: |
+          $appDir = if ($env:SIGN -eq 'true') { 'signed-app' } else { '${{ steps.app.outputs.dir }}' }
+          ./scripts/Build-CiRelease.ps1 -Stage Pack -AppDir $appDir
+
+      - name: Upload unsigned Setup
+        id: upload-setup
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: setup-unsigned
+          path: ${{ steps.pack.outputs.setup-dir }}
+          if-no-files-found: error
+
+      - name: Sign Setup with SignPath (waits for manual approval)
+        if: env.SIGN == 'true'
+        uses: SignPath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_SETUP_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ steps.upload-setup.outputs.artifact-id }}
+          parameters: |
+            version: ${{ toJSON(steps.app.outputs.version) }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 14400
+          output-artifact-directory: signed-setup
+
+      - name: Check signatures and collect the release files
+        id: collect
+        shell: pwsh
+        run: |
+          $setupDir = if ($env:SIGN -eq 'true') { 'signed-setup' } else { '${{ steps.pack.outputs.setup-dir }}' }
+          ./scripts/Build-CiRelease.ps1 -Stage Collect -SetupDir $setupDir -RequireSignature:($env:SIGN -eq 'true') -TestSigned:($env:POLICY -eq 'test-signing')
+
+      - name: Upload the release files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          # Test-signed files never ship, so they get their own name.
+          name: ${{ env.SIGN != 'true' && 'release-files-unsigned' || (env.POLICY == 'test-signing' && 'release-files-test-signed' || 'release-files-signed') }}
+          path: ${{ steps.collect.outputs.dir }}
+          if-no-files-found: error

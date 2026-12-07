@@ -20,6 +20,7 @@ public partial class MainViewModel : ViewModelBase
     public DiskUsageViewModel DiskUsage { get; }
     public DiskCloningViewModel DiskCloning { get; }
     public HexViewerViewModel HexViewer { get; }
+    public UpdateCheckViewModel Updates { get; }
 
     private string _statusText = LocExtension.Get("Ready");
     public string StatusText
@@ -125,6 +126,9 @@ public partial class MainViewModel : ViewModelBase
         DiskUsage = new DiskUsageViewModel(_wmiService, Log);
         DiskCloning = new DiskCloningViewModel(_processRunner, _wmiService, Log, _dialog);
         HexViewer = new HexViewerViewModel(_wmiService, Log);
+        Updates = new UpdateCheckViewModel(
+            UpdateCheckSettings.Current(ShellSettingsService.Load().CheckForUpdates),
+            App.IsSimulationMode, Log, CheckForUpdateAsync);
 
         TabChangedCommand = new AsyncRelayCommand(OnTabChangedAsync);
         ExportLogCommand = new WpfRelayCommand(_ => ExportLog());
@@ -138,8 +142,7 @@ public partial class MainViewModel : ViewModelBase
         LanguageService.LanguageChanged += OnLanguageChanged;
 
         Log.Log("PartitionPilot ready.");
-        if (!App.IsSimulationMode)
-            _ = CheckForUpdateAsync();
+        Updates.Start();
         _ = Partitions.LoadDisksAsync();
     }
 
@@ -391,6 +394,7 @@ public partial class MainViewModel : ViewModelBase
         Log.RefreshLocalizedText();
         Partitions.RefreshLocalizedText();
         DiskHealth.RefreshLocalizedText();
+        Updates.RefreshLocalizedText();
     }
 
     public static string GetVersionText() => $"PartitionPilot v{UpdateService.GetCurrentVersion()}";

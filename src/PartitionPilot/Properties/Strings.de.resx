@@ -973,4 +973,11 @@
   <data name="WipeTargetChangedTitle" xml:space="preserve"><value>Löschziel hat sich geändert</value></data>
   <data name="Initialize" xml:space="preserve"><value>Initialisieren</value></data>
   <data name="RiskDestructive" xml:space="preserve"><value>Destruktiv</value></data>
+  <data name="CheckForUpdatesLabel" xml:space="preserve"><value>Nach Updates suchen</value></data>
+  <data name="CheckForUpdatesTooltip" xml:space="preserve"><value>Bei jedem Start von PartitionPilot bei GitHub nach einer neueren Version fragen</value></data>
+  <data name="CheckForUpdatesPolicyTooltip" xml:space="preserve"><value>Von Ihrem Administrator per Gruppenrichtlinie festgelegt</value></data>
+  <data name="UpdateNoticeText" xml:space="preserve"><value>Soll PartitionPilot bei jedem Start bei GitHub nach einer neueren Version fragen? Installierte Kopien laden sie von dort herunter. Über Ihren PC und seine Datenträger wird nichts gesendet.</value></data>
+  <data name="UpdateNoticeKeep" xml:space="preserve"><value>Nach Updates suchen</value></data>
+  <data name="UpdateNoticeTurnOff" xml:space="preserve"><value>Nicht suchen</value></data>
+  <data name="UpdateNoticeAutomationName" xml:space="preserve"><value>Datenschutzhinweis zur Updatesuche</value></data>
 </root>

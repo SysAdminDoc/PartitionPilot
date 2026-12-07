@@ -1115,4 +1115,11 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="WipeTargetChangedTitle" xml:space="preserve"><value>消去の対象が変更されました</value></data>
   <data name="Initialize" xml:space="preserve"><value>初期化</value></data>
   <data name="RiskDestructive" xml:space="preserve"><value>破壊的</value></data>
+  <data name="CheckForUpdatesLabel" xml:space="preserve"><value>更新を確認</value></data>
+  <data name="CheckForUpdatesTooltip" xml:space="preserve"><value>PartitionPilot の起動時に GitHub で新しいリリースを確認します</value></data>
+  <data name="CheckForUpdatesPolicyTooltip" xml:space="preserve"><value>管理者がグループ ポリシーで設定しています</value></data>
+  <data name="UpdateNoticeText" xml:space="preserve"><value>PartitionPilot の起動時に毎回、GitHub で新しいリリースを確認しますか? インストール版はそこから更新をダウンロードします。PC やディスクに関する情報は送信されません。</value></data>
+  <data name="UpdateNoticeKeep" xml:space="preserve"><value>更新を確認する</value></data>
+  <data name="UpdateNoticeTurnOff" xml:space="preserve"><value>確認しない</value></data>
+  <data name="UpdateNoticeAutomationName" xml:space="preserve"><value>更新確認のプライバシー通知</value></data>
 </root>

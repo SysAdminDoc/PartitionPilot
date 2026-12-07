@@ -1,5 +1,10 @@
 <Project>
   <PropertyGroup>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- SignPath Foundation signs only files whose product name is the project's name and whose product
+         version is the same plain release number on every file, so pp.exe and the DLLs carry them too.
+         Without the second line the SDK appends +<commit> to the product version. -->
+    <Product>PartitionPilot</Product>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 </Project>

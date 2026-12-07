@@ -16,6 +16,7 @@ public partial class App : Application
         base.OnStartup(e);
 
         IsSimulationMode = e.Args.Contains("--simulate", StringComparer.OrdinalIgnoreCase);
+        UpdateCheckSettings.ApplyStartupArguments(e.Args);
 
         // Before the first window is built, so the shell's XAML resolves in the right language rather
         // than rendering in English and switching a moment later.

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration for the first signing request in .github/workflows/release-signed.yml.
+  This copy is the source of truth: paste it into the SignPath project (slug in the
+  SIGNPATH_APP_CONFIGURATION_SLUG repository variable) whenever it changes.
+  The artifact holds the two executables dotnet publish makes: the app (a single-file bundle) and the
+  pp.exe command-line tool. Velopack then packs the signed app, so the update packages carry it.
+  SignPath Foundation requires every signed file to carry the project's product name and the same
+  product version (Directory.Build.props sets both for every project).
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file-set product-name="PartitionPilot" product-version="${version}">
+      <include path="PartitionPilot.exe" />
+      <include path="pp.exe" />
+      <for-each>
+        <authenticode-sign />
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>

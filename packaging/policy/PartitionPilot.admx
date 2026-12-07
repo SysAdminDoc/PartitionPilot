@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Group Policy template for PartitionPilot. Copy this file to C:\Windows\PolicyDefinitions (or the domain's
+  central store) and en-US\PartitionPilot.adml to the en-US folder beside it.
+  The app reads Software\Policies\SysAdminDoc\PartitionPilot under HKLM first, then HKCU.
+-->
+<policyDefinitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <policyNamespaces>
+    <target prefix="partitionpilot" namespace="SysAdminDoc.Policies.PartitionPilot" />
+    <using prefix="windows" namespace="Microsoft.Policies.Windows" />
+  </policyNamespaces>
+  <resources minRequiredRevision="1.0" />
+  <categories>
+    <category name="PartitionPilot" displayName="$(string.PartitionPilot)" />
+  </categories>
+  <policies>
+    <policy name="CheckForUpdates" class="Both" displayName="$(string.CheckForUpdates)"
+            explainText="$(string.CheckForUpdates_Help)" key="Software\Policies\SysAdminDoc\PartitionPilot"
+            valueName="CheckForUpdates">
+      <parentCategory ref="PartitionPilot" />
+      <supportedOn ref="windows:SUPPORTED_Windows_10_0" />
+      <enabledValue>
+        <decimal value="1" />
+      </enabledValue>
+      <disabledValue>
+        <decimal value="0" />
+      </disabledValue>
+    </policy>
+  </policies>
+</policyDefinitions>

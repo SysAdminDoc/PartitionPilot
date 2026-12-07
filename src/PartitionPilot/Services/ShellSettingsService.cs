@@ -20,6 +20,12 @@ public sealed class ShellSettings
     /// chosen, in which case the operating system's language is used.
     /// </summary>
     public string? Language { get; set; }
+
+    /// <summary>
+    /// The user's answer to "check for updates when PartitionPilot starts". Null means they haven't
+    /// answered yet. A CheckForUpdates policy value overrides it (<see cref="UpdateCheckSettings"/>).
+    /// </summary>
+    public bool? CheckForUpdates { get; set; }
 }
 
 /// <summary>
@@ -33,6 +39,9 @@ public sealed class ShellSettings
 public static class ShellSettingsService
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+
+    /// <summary>Overrides the settings folder, for tests. Null means the normal location.</summary>
+    internal static string? DirectoryOverride { get; set; }
 
     private static string SettingsPath => Path.Combine(ResolveDirectory(), "shell.json");
 
@@ -64,8 +73,17 @@ public static class ShellSettingsService
         }
         catch (Exception ex)
         {
-            log?.Log($"Window layout could not be saved: {ex.Message}");
+            log?.Log($"Settings could not be saved: {ex.Message}");
         }
+    }
+
+    /// <summary>Changes one stored value and keeps the rest of the file as it was.</summary>
+    public static void Update(Action<ShellSettings> change, IActivityLog? log = null)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        var settings = Load();
+        change(settings);
+        Save(settings, log);
     }
 
     /// <summary>
@@ -94,6 +112,9 @@ public static class ShellSettingsService
 
     private static string ResolveDirectory()
     {
+        if (DirectoryOverride is { } overridden)
+            return overridden;
+
         var exeDir = AppContext.BaseDirectory;
         if (File.Exists(Path.Combine(exeDir, "portable.txt")))
             return exeDir;

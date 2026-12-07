@@ -973,4 +973,11 @@
   <data name="WipeTargetChangedTitle" xml:space="preserve"><value>El destino del borrado ha cambiado</value></data>
   <data name="Initialize" xml:space="preserve"><value>Inicializar</value></data>
   <data name="RiskDestructive" xml:space="preserve"><value>Destructiva</value></data>
+  <data name="CheckForUpdatesLabel" xml:space="preserve"><value>Buscar actualizaciones</value></data>
+  <data name="CheckForUpdatesTooltip" xml:space="preserve"><value>Preguntar a GitHub por una versión más reciente cada vez que se inicia PartitionPilot</value></data>
+  <data name="CheckForUpdatesPolicyTooltip" xml:space="preserve"><value>Establecido por su administrador mediante una directiva de grupo</value></data>
+  <data name="UpdateNoticeText" xml:space="preserve"><value>¿Quiere que PartitionPilot pregunte a GitHub por una versión más reciente cada vez que se inicie? Las copias instaladas la descargan desde allí. No se envía nada sobre su PC ni sus discos.</value></data>
+  <data name="UpdateNoticeKeep" xml:space="preserve"><value>Buscar actualizaciones</value></data>
+  <data name="UpdateNoticeTurnOff" xml:space="preserve"><value>No buscar</value></data>
+  <data name="UpdateNoticeAutomationName" xml:space="preserve"><value>Aviso de privacidad de la búsqueda de actualizaciones</value></data>
 </root>

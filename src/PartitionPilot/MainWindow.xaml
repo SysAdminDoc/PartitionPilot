@@ -114,6 +114,14 @@
                               SelectionChanged="OnLanguageSelected"
                               ToolTip="{local:Loc SelectLanguageTooltip}"
                               AutomationProperties.Name="{local:Loc SelectLanguageAutomationName}"/>
+                    <CheckBox Content="{local:Loc CheckForUpdatesLabel}"
+                              IsChecked="{Binding Updates.IsOn, Mode=TwoWay}"
+                              IsEnabled="{Binding Updates.CanChange}"
+                              VerticalAlignment="Center"
+                              Margin="0,0,12,0"
+                              ToolTip="{Binding Updates.ToolTip}"
+                              ToolTipService.ShowOnDisabled="True"
+                              AutomationProperties.Name="{local:Loc CheckForUpdatesLabel}"/>
                     <Button Content="{local:Loc Elevate}"
                             Command="{Binding ElevateCommand}"
                             Style="{StaticResource CommandBarButton}"
@@ -130,44 +138,66 @@
                 BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="0,0,0,1"
                 Padding="18,12">
-            <UniformGrid Columns="4">
-                <Border Style="{StaticResource StatusTile}">
-                    <StackPanel>
-                        <TextBlock Text="{Binding AdminSessionText}" Style="{StaticResource SectionTitleText}"/>
-                        <TextBlock Text="{Binding AdminSessionDetail}"
-                                   Style="{StaticResource CaptionText}"
-                                   Margin="0,2,0,0"/>
-                    </StackPanel>
+            <StackPanel>
+                <!-- Asked once, before the first update check. The Velopack installer has no page to ask on. -->
+                <Border Style="{StaticResource NoticePanel}"
+                        Visibility="{Binding Updates.ShowNotice, Converter={StaticResource BoolVis}}"
+                        AutomationProperties.Name="{local:Loc UpdateNoticeAutomationName}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="{local:Loc UpdateNoticeKeep}"
+                                    Command="{Binding Updates.KeepCommand}"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Margin="0,0,8,0"/>
+                            <Button Content="{local:Loc UpdateNoticeTurnOff}"
+                                    Command="{Binding Updates.TurnOffCommand}"
+                                    Style="{StaticResource SecondaryButton}"/>
+                        </StackPanel>
+                        <TextBlock Text="{local:Loc UpdateNoticeText}"
+                                   TextWrapping="Wrap"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,16,0"/>
+                    </DockPanel>
                 </Border>
+                <UniformGrid Columns="4">
+                    <Border Style="{StaticResource StatusTile}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding AdminSessionText}" Style="{StaticResource SectionTitleText}"/>
+                            <TextBlock Text="{Binding AdminSessionDetail}"
+                                       Style="{StaticResource CaptionText}"
+                                       Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
 
-                <Border Style="{StaticResource StatusTile}">
-                    <StackPanel>
-                        <TextBlock Text="{Binding SessionStateText}" Style="{StaticResource SectionTitleText}"/>
-                        <TextBlock Text="{Binding SessionStateDetail}"
-                                   Style="{StaticResource CaptionText}"
-                                   Margin="0,2,0,0"
-                                   TextTrimming="CharacterEllipsis"/>
-                    </StackPanel>
-                </Border>
+                    <Border Style="{StaticResource StatusTile}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding SessionStateText}" Style="{StaticResource SectionTitleText}"/>
+                            <TextBlock Text="{Binding SessionStateDetail}"
+                                       Style="{StaticResource CaptionText}"
+                                       Margin="0,2,0,0"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Border>
 
-                <Border Style="{StaticResource StatusTile}">
-                    <StackPanel>
-                        <TextBlock Text="{local:Loc ActivityLog}" Style="{StaticResource SectionTitleText}"/>
-                        <TextBlock Text="{Binding Log.EntryCountText}"
-                                   Style="{StaticResource CaptionText}"
-                                   Margin="0,2,0,0"/>
-                    </StackPanel>
-                </Border>
+                    <Border Style="{StaticResource StatusTile}">
+                        <StackPanel>
+                            <TextBlock Text="{local:Loc ActivityLog}" Style="{StaticResource SectionTitleText}"/>
+                            <TextBlock Text="{Binding Log.EntryCountText}"
+                                       Style="{StaticResource CaptionText}"
+                                       Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
 
-                <Border Style="{StaticResource StatusTile}" Margin="0">
-                    <StackPanel>
-                        <TextBlock Text="{local:Loc StorageConsole}" Style="{StaticResource SectionTitleText}"/>
-                        <TextBlock Text="{local:Loc StorageConsoleEngines}"
-                                   Style="{StaticResource CaptionText}"
-                                   Margin="0,2,0,0"/>
-                    </StackPanel>
-                </Border>
-            </UniformGrid>
+                    <Border Style="{StaticResource StatusTile}" Margin="0">
+                        <StackPanel>
+                            <TextBlock Text="{local:Loc StorageConsole}" Style="{StaticResource SectionTitleText}"/>
+                            <TextBlock Text="{local:Loc StorageConsoleEngines}"
+                                       Style="{StaticResource CaptionText}"
+                                       Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+            </StackPanel>
         </Border>
 
         <TabControl Grid.Row="2"

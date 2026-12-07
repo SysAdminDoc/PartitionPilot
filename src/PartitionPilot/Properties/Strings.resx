@@ -973,4 +973,11 @@
   <data name="WipeTargetChangedTitle" xml:space="preserve"><value>Wipe Target Changed</value></data>
   <data name="Initialize" xml:space="preserve"><value>Initialize</value></data>
   <data name="RiskDestructive" xml:space="preserve"><value>Destructive</value></data>
+  <data name="CheckForUpdatesLabel" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="CheckForUpdatesTooltip" xml:space="preserve"><value>Ask GitHub for a newer release each time PartitionPilot starts</value></data>
+  <data name="CheckForUpdatesPolicyTooltip" xml:space="preserve"><value>Set by your administrator through Group Policy</value></data>
+  <data name="UpdateNoticeText" xml:space="preserve"><value>Should PartitionPilot ask GitHub for a newer release each time it starts? Installed copies download it from there. Nothing about your PC or its disks is sent.</value></data>
+  <data name="UpdateNoticeKeep" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="UpdateNoticeTurnOff" xml:space="preserve"><value>Don't check</value></data>
+  <data name="UpdateNoticeAutomationName" xml:space="preserve"><value>Update check privacy notice</value></data>
 </root>

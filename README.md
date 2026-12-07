@@ -113,7 +113,27 @@ PartitionPilot supports 64-bit Windows 10 and Windows 11.
 2. Choose `PartitionPilot-0.9.28-Setup.exe` for normal installation, or download the portable ZIP.
 3. Start in the standard read-only session for inspection. Use **Run as admin** only when a write operation needs elevation.
 
-The current release is not Authenticode-signed because no signing certificate is available. Windows may show SmartScreen the first time it runs. Each release publishes GitHub's server-side digest, and the project also produces SHA-256 manifests during local packaging.
+The current release is not Authenticode-signed yet (see the [code signing policy](#code-signing-policy)). Windows may show SmartScreen the first time it runs. Each release publishes GitHub's server-side digest, and the project also produces SHA-256 manifests during local packaging.
+
+### Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+Signing is being set up, so releases stay unsigned until the first signed one ships. After that, every signed file is built from this repository on GitHub's own runners by [the release workflow](.github/workflows/release-signed.yml), with the signing rules in [packaging/signpath](packaging/signpath/), and each release is approved by hand before it's signed.
+
+- Committers and reviewers: [SysAdminDoc](https://github.com/SysAdminDoc)
+- Approvers: [SysAdminDoc](https://github.com/SysAdminDoc)
+
+### Privacy
+
+PartitionPilot doesn't collect telemetry or analytics, and it never gives your PC an ID. Only two things in it go online:
+
+- When the desktop app opens, it asks GitHub whether a newer release is out. An installed copy then downloads the new version from GitHub and applies it the next time it restarts. A portable copy only says that an update exists. The first time you open it, a bar at the top asks whether to do this at all, and nothing goes out until you answer.
+- The first benchmark, in the app or with `pp benchmark`, downloads Microsoft's DiskSpd from its GitHub release page.
+
+Neither request carries anything about your PC or its disks. Logs and support bundles stay on your PC as files you can share yourself, and the `pp` command-line tool never checks for updates.
+
+You can turn the update check off with the **Check for updates** switch in the app's top bar. Managed PCs can set it for everyone with the `CheckForUpdates` policy, either from the Group Policy template in [packaging/policy](packaging/policy/) or as a DWORD under `HKLM\SOFTWARE\Policies\SysAdminDoc\PartitionPilot` (0 turns it off, 1 keeps it on). A policy value locks the switch.
 
 ### What the installer includes
 
