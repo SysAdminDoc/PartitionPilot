@@ -19,10 +19,12 @@ public class ViewModelMessageLocalizationTests
 
     /// <summary>
     /// Calls whose arguments are shown to the operator verbatim, including the helpers that write the shell
-    /// status line and the benchmark progress channel.
+    /// status line and the benchmark progress channel, and the disk identity check, whose title argument
+    /// heads the error box it raises when the target changed.
     /// </summary>
     private static readonly Regex DialogCallPattern = new(
-        @"(?<!\w)(ShowError|ShowInfo|ShowWarning|Confirm|ConfirmDanger|ConfirmWarning|WorkflowPrompt|SetStatus)\s*\(",
+        @"(?<!\w)(ShowError|ShowInfo|ShowWarning|Confirm|ConfirmDanger|ConfirmWarning|WorkflowPrompt|SetStatus|" +
+        @"VerifyDiskIdentityBeforeExecuteAsync)\s*\(",
         RegexOptions.Compiled);
 
     /// <summary>
@@ -107,6 +109,7 @@ public class ViewModelMessageLocalizationTests
     [InlineData("new Capability { Detail = \"Checking smartctl support...\" };")]
     [InlineData("new Audit { Remediation = \"Refresh disks and rerun the audit.\" };")]
     [InlineData("this.StatusText = \"Loading disk health data...\";")]
+    [InlineData("if (!await DestructiveWorkflowGuard.VerifyDiskIdentityBeforeExecuteAsync(\n        identity, \"Wipe Target Changed\", _wmiService, _log, _dialog))\n    return;")]
     public void Scanner_FlagsAnEnglishLiteral(string source)
     {
         Assert.NotEmpty(FindLiterals(source, "Sample.cs"));

@@ -59,4 +59,5 @@
   <data name="BitLockerNotReported" xml:space="preserve"><value>[BitLocker: Not reported!!!]</value></data>
   <data name="BitLockerMutationBlockedBody" xml:space="preserve"><value>[{0} is blocked for {1} because BitLocker protection is active or unknown.&#10;&#10;Encryption state: {2}&#10;&#10;Suspend BitLocker protection, unlock the volume if needed, refresh PartitionPilot, then retry.!!!]</value></data>
   <data name="BitLockerUnlockRequiredBody" xml:space="preserve"><value>[{0} requires {1} to be unlocked first.&#10;&#10;Encryption state: {2}&#10;&#10;Unlock the volume in Windows, refresh PartitionPilot, then retry.!!!]</value></data>
+  <data name="OpCreateImageFrom" xml:space="preserve"><value>[Create an image from {0}:!!!]</value></data>
 </root>

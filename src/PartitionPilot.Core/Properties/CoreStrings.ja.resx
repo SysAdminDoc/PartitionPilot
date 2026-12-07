@@ -59,4 +59,5 @@
   <data name="BitLockerNotReported" xml:space="preserve"><value>BitLocker: 報告なし</value></data>
   <data name="BitLockerMutationBlockedBody" xml:space="preserve"><value>BitLocker 保護が有効、または状態が不明なため、{1} に対する「{0}」はブロックされました。&#10;&#10;暗号化の状態: {2}&#10;&#10;BitLocker 保護を中断し、必要に応じてボリュームのロックを解除してから、PartitionPilot を更新して再試行してください。</value></data>
   <data name="BitLockerUnlockRequiredBody" xml:space="preserve"><value>「{0}」を実行するには、先に {1} のロックを解除する必要があります。&#10;&#10;暗号化の状態: {2}&#10;&#10;Windows でボリュームのロックを解除し、PartitionPilot を更新してから再試行してください。</value></data>
+  <data name="OpCreateImageFrom" xml:space="preserve"><value>{0}: のイメージを作成</value></data>
 </root>

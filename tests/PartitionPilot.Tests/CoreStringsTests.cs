@@ -241,6 +241,35 @@ public class CoreStringsTests
         }
     }
 
+    /// <summary>
+    /// Imaging a locked BitLocker volume is refused with a message that names the operation. The name was
+    /// an English literal, so the translated sentence carried "Create an image from E:" in the middle.
+    /// </summary>
+    [Theory]
+    [InlineData("de-DE")]
+    [InlineData("es-ES")]
+    [InlineData("fr-FR")]
+    [InlineData("ja-JP")]
+    public void CaptureGuard_NamesTheOperationInTheInterfaceLanguage(string cultureName)
+    {
+        var previous = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(cultureName);
+
+            var ex = Assert.Throws<InvalidOperationException>(() =>
+                DiskImageWorkflowService.GuardSourceVolumeForCapture(
+                    'e', new Dictionary<char, string> { ['E'] = "Locked" }));
+
+            Assert.DoesNotContain("Create an image from", ex.Message);
+            Assert.Contains("E:", ex.Message);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+    }
+
     [Fact]
     public void Get_FallsBackToEnglishForACultureWithNoTranslation()
     {

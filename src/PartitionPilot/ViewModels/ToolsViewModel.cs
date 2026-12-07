@@ -931,7 +931,7 @@ public class ToolsViewModel : ViewModelBase
             return;
 
         if (!await DestructiveWorkflowGuard.VerifyDiskIdentityBeforeExecuteAsync(
-                diskIdentity, "NVMe Sanitize Target Changed", _wmiService, _log, _dialog))
+                diskIdentity, LocExtension.Get("NvmeSanitizeTargetChangedTitle"), _wmiService, _log, _dialog))
             return;
 
         var ct = BeginOperation(LocExtension.Format("StatusNvmeSanitize", method, SelectedWipeDrive.Number));
@@ -989,7 +989,7 @@ public class ToolsViewModel : ViewModelBase
             return;
 
         if (!await DestructiveWorkflowGuard.VerifyDiskIdentityBeforeExecuteAsync(
-                diskIdentity, "DoD Wipe Target Changed", _wmiService, _log, _dialog))
+                diskIdentity, LocExtension.Get("DodWipeTargetChangedTitle"), _wmiService, _log, _dialog))
             return;
 
         var ct = BeginOperation(LocExtension.Format("StatusDodWipe", passCount, SelectedWipeDrive.Number));
@@ -1070,7 +1070,7 @@ public class ToolsViewModel : ViewModelBase
             return;
 
         if (!await DestructiveWorkflowGuard.VerifyDiskIdentityBeforeExecuteAsync(
-                diskIdentity, "Wipe Target Changed", _wmiService, _log, _dialog))
+                diskIdentity, LocExtension.Get("WipeTargetChangedTitle"), _wmiService, _log, _dialog))
             return;
 
         var ct = BeginOperation(LocExtension.Format("StatusWipingDisk", SelectedWipeDrive.Number));

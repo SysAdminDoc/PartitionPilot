@@ -961,4 +961,16 @@
   <data name="Xaml_Working" xml:space="preserve"><value>Wird ausgeführt</value></data>
   <data name="Xaml_WorkingWithDiskImages" xml:space="preserve"><value>Datenträgerabbilder werden verarbeitet</value></data>
   <data name="XamlValue" xml:space="preserve"><value>Nr.</value></data>
+  <data name="PendingOperationsOne" xml:space="preserve"><value>1 ausstehender Vorgang</value></data>
+  <data name="PendingOperationsMany" xml:space="preserve"><value>{0} ausstehende Vorgänge</value></data>
+  <data name="LogEntriesOne" xml:space="preserve"><value>1 Eintrag</value></data>
+  <data name="LogEntriesMany" xml:space="preserve"><value>{0} Einträge</value></data>
+  <data name="RestoreTargetChangedTitle" xml:space="preserve"><value>Wiederherstellungsziel hat sich geändert</value></data>
+  <data name="CloneSourceChangedTitle" xml:space="preserve"><value>Klonquelle hat sich geändert</value></data>
+  <data name="CloneDestinationChangedTitle" xml:space="preserve"><value>Klonziel hat sich geändert</value></data>
+  <data name="NvmeSanitizeTargetChangedTitle" xml:space="preserve"><value>Ziel für NVMe-Sanitize hat sich geändert</value></data>
+  <data name="DodWipeTargetChangedTitle" xml:space="preserve"><value>Ziel der DoD-Löschung hat sich geändert</value></data>
+  <data name="WipeTargetChangedTitle" xml:space="preserve"><value>Löschziel hat sich geändert</value></data>
+  <data name="Initialize" xml:space="preserve"><value>Initialisieren</value></data>
+  <data name="RiskDestructive" xml:space="preserve"><value>Destruktiv</value></data>
 </root>

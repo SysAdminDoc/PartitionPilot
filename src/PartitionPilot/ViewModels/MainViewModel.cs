@@ -384,6 +384,8 @@ public partial class MainViewModel : ViewModelBase
         ThemeLabel = ThemeService.GetLabel();
         foreach (var label in LocalizedLabels)
             OnPropertyChanged(label);
+        Log.RefreshLocalizedText();
+        Partitions.RefreshLocalizedText();
     }
 
     public static string GetVersionText() => $"PartitionPilot v{UpdateService.GetCurrentVersion()}";

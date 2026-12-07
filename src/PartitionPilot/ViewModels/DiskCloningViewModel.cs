@@ -507,7 +507,7 @@ public class DiskCloningViewModel : ViewModelBase
         }
 
         if (!await DestructiveWorkflowGuard.VerifyDiskIdentityBeforeExecuteAsync(
-                targetIdentity, "Restore Target Changed", _wmiService, _log, _dialog))
+                targetIdentity, LocExtension.Get("RestoreTargetChangedTitle"), _wmiService, _log, _dialog))
             return;
 
         _cts?.Cancel();
@@ -656,10 +656,10 @@ public class DiskCloningViewModel : ViewModelBase
             return;
 
         if (!await DestructiveWorkflowGuard.VerifyDiskIdentityBeforeExecuteAsync(
-                sourceIdentity, "Clone Source Changed", _wmiService, _log, _dialog))
+                sourceIdentity, LocExtension.Get("CloneSourceChangedTitle"), _wmiService, _log, _dialog))
             return;
         if (!await DestructiveWorkflowGuard.VerifyDiskIdentityBeforeExecuteAsync(
-                destIdentity, "Clone Destination Changed", _wmiService, _log, _dialog))
+                destIdentity, LocExtension.Get("CloneDestinationChangedTitle"), _wmiService, _log, _dialog))
             return;
 
         _cts?.Cancel();

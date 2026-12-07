@@ -79,8 +79,89 @@ public class ShellLabelLocalizationTests : IDisposable
         Assert.Empty(offenders);
     }
 
+    [Fact]
+    public void PendingOperationCount_FollowsTheInterfaceLanguage()
+    {
+        // The counter above the queue was built in the core library, so every translated window still
+        // read "1 pending operation".
+        var partitions = new PartitionsViewModel(
+            new SimulatedDiskService(), new ProcessRunner(), new ActivityLog(), new SilentDialog(), action => action());
+
+        LanguageService.Apply(English);
+        Assert.Equal("No pending operations", partitions.PendingCountText);
+        partitions.Queue.Enqueue(new PendingOperation { Type = PendingOperationType.Format });
+        Assert.Equal("1 pending operation", partitions.PendingCountText);
+        partitions.Queue.Enqueue(new PendingOperation { Type = PendingOperationType.Delete });
+        Assert.Equal("2 pending operations", partitions.PendingCountText);
+
+        foreach (var language in Translations)
+        {
+            LanguageService.Apply(language);
+
+            Assert.NotEqual("2 pending operations", partitions.PendingCountText);
+            Assert.Contains("2", partitions.PendingCountText);
+        }
+
+        partitions.Queue.Remove(partitions.Queue.Pending[0]);
+        foreach (var language in Translations)
+        {
+            LanguageService.Apply(language);
+
+            Assert.NotEqual("1 pending operation", partitions.PendingCountText);
+            Assert.Contains("1", partitions.PendingCountText);
+        }
+    }
+
+    [Fact]
+    public void LogEntryCount_FollowsTheInterfaceLanguage()
+    {
+        var log = new ActivityLog();
+
+        LanguageService.Apply(English);
+        log.Log("first");
+        Assert.Equal("1 entry", log.EntryCountText);
+        log.Log("second");
+        Assert.Equal("2 entries", log.EntryCountText);
+
+        foreach (var language in Translations)
+        {
+            LanguageService.Apply(language);
+
+            Assert.NotEqual("2 entries", log.EntryCountText);
+            Assert.Contains("2", log.EntryCountText);
+        }
+    }
+
+    [Fact]
+    public void EveryQueuedOperationType_HasALabelInEveryShippedLanguage()
+    {
+        // The queue shows the operation type under each entry and in the summary before Apply All. The
+        // label is looked up by the enum member's name, so a new member needs a resource of that name.
+        foreach (var language in LanguageService.Available)
+        {
+            LanguageService.Apply(language);
+
+            foreach (var type in Enum.GetValues<PendingOperationType>())
+                Assert.NotEqual($"[{type}]", LocExtension.Get(type.ToString()));
+        }
+    }
+
     private static AppLanguage English => LanguageService.Resolve("")!;
     private static AppLanguage German => LanguageService.Resolve("de")!;
+
+    /// <summary>Every shipped language that is not the built-in English.</summary>
+    private static IEnumerable<AppLanguage> Translations =>
+        LanguageService.Available.Where(language => language.Code.Length > 0);
+
+    private sealed class SilentDialog : IDialogService
+    {
+        public void ShowInfo(string message, string title) { }
+        public void ShowWarning(string message, string title) { }
+        public void ShowError(string message, string title) { }
+        public bool Confirm(string message, string title) => true;
+        public bool ConfirmWarning(string message, string title) => true;
+        public bool ConfirmDanger(string message, string title) => true;
+    }
 
     private static string RepoRoot()
     {

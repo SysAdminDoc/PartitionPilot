@@ -175,7 +175,7 @@ public class LocExtensionTests
         Assert.Equal(
             "Delete partition 2 on Disk 1?\nTarget:\nsummary\n\nLetter: E:, Size: 100 GB\n\n" +
             "ALL DATA ON THIS PARTITION WILL BE LOST.\n\n" +
-            "The deletion will be queued and applied when you click Apply.",
+            "The deletion will be queued and applied when you click Apply All.",
             LocExtension.Format("ConfirmDeletePrompt", 2, 1, "summary", "E:", "100 GB", ""));
 
         Assert.Equal(

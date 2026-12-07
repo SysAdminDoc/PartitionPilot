@@ -455,7 +455,7 @@
   <data name="PartitionFlagBoot" xml:space="preserve"><value> (Démarrage)</value></data>
   <data name="PartitionFlagSystem" xml:space="preserve"><value> (Système)</value></data>
   <data name="EncryptionLine" xml:space="preserve"><value>&#10;Chiffrement : {0}</value></data>
-  <data name="ConfirmDeletePrompt" xml:space="preserve"><value>Supprimer la partition {0} du disque {1} ?&#10;Cible :&#10;{2}&#10;&#10;Lettre : {3}, Taille : {4}{5}&#10;&#10;TOUTES LES DONNÉES DE CETTE PARTITION SERONT PERDUES.&#10;&#10;La suppression sera mise en file d'attente et appliquée lorsque vous cliquerez sur « Appliquer ».</value></data>
+  <data name="ConfirmDeletePrompt" xml:space="preserve"><value>Supprimer la partition {0} du disque {1} ?&#10;Cible :&#10;{2}&#10;&#10;Lettre : {3}, Taille : {4}{5}&#10;&#10;TOUTES LES DONNÉES DE CETTE PARTITION SERONT PERDUES.&#10;&#10;La suppression sera mise en file d'attente et appliquée lorsque vous cliquerez sur « Tout appliquer ».</value></data>
   <data name="ConfirmDeleteTitle" xml:space="preserve"><value>Confirmer la suppression</value></data>
   <data name="ExtendWarningRecovery" xml:space="preserve"><value>Il s'agit d'une partition de récupération. L'environnement de récupération devra peut-être être déplacé au préalable.</value></data>
   <data name="ExtendWarningPagefile" xml:space="preserve"><value>Cette partition contient le fichier d'échange de Windows. Vous devrez peut-être le désactiver temporairement.</value></data>
@@ -961,4 +961,16 @@
   <data name="Xaml_Working" xml:space="preserve"><value>Traitement en cours</value></data>
   <data name="Xaml_WorkingWithDiskImages" xml:space="preserve"><value>Traitement des images disque</value></data>
   <data name="XamlValue" xml:space="preserve"><value>#</value></data>
+  <data name="PendingOperationsOne" xml:space="preserve"><value>1 opération en attente</value></data>
+  <data name="PendingOperationsMany" xml:space="preserve"><value>{0} opérations en attente</value></data>
+  <data name="LogEntriesOne" xml:space="preserve"><value>1 entrée</value></data>
+  <data name="LogEntriesMany" xml:space="preserve"><value>{0} entrées</value></data>
+  <data name="RestoreTargetChangedTitle" xml:space="preserve"><value>La cible de la restauration a changé</value></data>
+  <data name="CloneSourceChangedTitle" xml:space="preserve"><value>La source du clonage a changé</value></data>
+  <data name="CloneDestinationChangedTitle" xml:space="preserve"><value>La destination du clonage a changé</value></data>
+  <data name="NvmeSanitizeTargetChangedTitle" xml:space="preserve"><value>La cible du sanitize NVMe a changé</value></data>
+  <data name="DodWipeTargetChangedTitle" xml:space="preserve"><value>La cible de l'effacement DoD a changé</value></data>
+  <data name="WipeTargetChangedTitle" xml:space="preserve"><value>La cible de l'effacement a changé</value></data>
+  <data name="Initialize" xml:space="preserve"><value>Initialiser</value></data>
+  <data name="RiskDestructive" xml:space="preserve"><value>Destructrice</value></data>
 </root>

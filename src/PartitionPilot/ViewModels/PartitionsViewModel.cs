@@ -121,7 +121,15 @@ public class PartitionsViewModel : ViewModelBase
 
     public bool IsSelectedDiskRaw => SelectedDisk?.IsRaw == true;
     public bool HasPendingOperations => Queue.HasPending;
-    public string PendingCountText => Queue.SummaryText;
+    public string PendingCountText => Queue.Count switch
+    {
+        0 => LocExtension.Get("NoPendingOperations"),
+        1 => LocExtension.Get("PendingOperationsOne"),
+        var count => LocExtension.Format("PendingOperationsMany", count)
+    };
+
+    /// <summary>Re-reads the counter after the interface language changes.</summary>
+    public void RefreshLocalizedText() => OnPropertyChanged(nameof(PendingCountText));
 
     // Commands
     public ICommand RefreshCommand { get; }
@@ -791,7 +799,7 @@ public class PartitionsViewModel : ViewModelBase
         await LoadDisksAsync();
     }
 
-    private string BuildImpactPreview()
+    internal string BuildImpactPreview()
     {
         var ops = Queue.Pending.ToList();
         var sb = new System.Text.StringBuilder();
@@ -827,8 +835,9 @@ public class PartitionsViewModel : ViewModelBase
         for (int i = 0; i < ops.Count; i++)
         {
             var op = ops[i];
-            var risk = op.RiskLevel != "Normal" ? $" [{op.RiskLevel}]" : "";
-            sb.AppendLine($"  {i + 1}. [{op.TypeDisplay}]{risk} {op.Description}");
+            var riskLabel = op.RiskLevel == "Destructive" ? LocExtension.Get("RiskDestructive") : op.RiskLevel;
+            var risk = op.RiskLevel != "Normal" ? $" [{riskLabel}]" : "";
+            sb.AppendLine($"  {i + 1}. [{LocalizedValueConverter.Translate(op.Type)}]{risk} {op.Description}");
         }
 
         sb.AppendLine();

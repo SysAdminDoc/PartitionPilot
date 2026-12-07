@@ -59,4 +59,5 @@
   <data name="BitLockerNotReported" xml:space="preserve"><value>BitLocker: no notificado</value></data>
   <data name="BitLockerMutationBlockedBody" xml:space="preserve"><value>La operación «{0}» está bloqueada en {1} porque la protección de BitLocker está activa o su estado es desconocido.&#10;&#10;Estado de cifrado: {2}&#10;&#10;Suspenda la protección de BitLocker, desbloquee el volumen si es necesario, actualice PartitionPilot y vuelva a intentarlo.</value></data>
   <data name="BitLockerUnlockRequiredBody" xml:space="preserve"><value>La operación «{0}» requiere desbloquear primero {1}.&#10;&#10;Estado de cifrado: {2}&#10;&#10;Desbloquee el volumen en Windows, actualice PartitionPilot y vuelva a intentarlo.</value></data>
+  <data name="OpCreateImageFrom" xml:space="preserve"><value>Crear una imagen de {0}:</value></data>
 </root>

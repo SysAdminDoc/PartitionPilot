@@ -455,7 +455,7 @@
   <data name="PartitionFlagBoot" xml:space="preserve"><value> (Arranque)</value></data>
   <data name="PartitionFlagSystem" xml:space="preserve"><value> (Sistema)</value></data>
   <data name="EncryptionLine" xml:space="preserve"><value>&#10;Cifrado: {0}</value></data>
-  <data name="ConfirmDeletePrompt" xml:space="preserve"><value>¿Eliminar la partición {0} del disco {1}?&#10;Destino:&#10;{2}&#10;&#10;Letra: {3}, Tamaño: {4}{5}&#10;&#10;SE PERDERÁN TODOS LOS DATOS DE ESTA PARTICIÓN.&#10;&#10;La eliminación se pondrá en cola y se aplicará cuando haga clic en «Aplicar».</value></data>
+  <data name="ConfirmDeletePrompt" xml:space="preserve"><value>¿Eliminar la partición {0} del disco {1}?&#10;Destino:&#10;{2}&#10;&#10;Letra: {3}, Tamaño: {4}{5}&#10;&#10;SE PERDERÁN TODOS LOS DATOS DE ESTA PARTICIÓN.&#10;&#10;La eliminación se pondrá en cola y se aplicará cuando haga clic en «Aplicar todo».</value></data>
   <data name="ConfirmDeleteTitle" xml:space="preserve"><value>Confirmar eliminación</value></data>
   <data name="ExtendWarningRecovery" xml:space="preserve"><value>Esta es una partición de recuperación. Puede que primero haya que mover el entorno de recuperación.</value></data>
   <data name="ExtendWarningPagefile" xml:space="preserve"><value>Esta partición contiene el archivo de paginación de Windows. Puede que tenga que desactivarlo temporalmente.</value></data>
@@ -961,4 +961,16 @@
   <data name="Xaml_Working" xml:space="preserve"><value>Procesando</value></data>
   <data name="Xaml_WorkingWithDiskImages" xml:space="preserve"><value>Procesando imágenes de disco</value></data>
   <data name="XamlValue" xml:space="preserve"><value>#</value></data>
+  <data name="PendingOperationsOne" xml:space="preserve"><value>1 operación pendiente</value></data>
+  <data name="PendingOperationsMany" xml:space="preserve"><value>{0} operaciones pendientes</value></data>
+  <data name="LogEntriesOne" xml:space="preserve"><value>1 entrada</value></data>
+  <data name="LogEntriesMany" xml:space="preserve"><value>{0} entradas</value></data>
+  <data name="RestoreTargetChangedTitle" xml:space="preserve"><value>El destino de la restauración ha cambiado</value></data>
+  <data name="CloneSourceChangedTitle" xml:space="preserve"><value>El origen de la clonación ha cambiado</value></data>
+  <data name="CloneDestinationChangedTitle" xml:space="preserve"><value>El destino de la clonación ha cambiado</value></data>
+  <data name="NvmeSanitizeTargetChangedTitle" xml:space="preserve"><value>El destino del Sanitize de NVMe ha cambiado</value></data>
+  <data name="DodWipeTargetChangedTitle" xml:space="preserve"><value>El destino del borrado DoD ha cambiado</value></data>
+  <data name="WipeTargetChangedTitle" xml:space="preserve"><value>El destino del borrado ha cambiado</value></data>
+  <data name="Initialize" xml:space="preserve"><value>Inicializar</value></data>
+  <data name="RiskDestructive" xml:space="preserve"><value>Destructiva</value></data>
 </root>

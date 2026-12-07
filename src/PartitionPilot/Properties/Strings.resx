@@ -455,7 +455,7 @@
   <data name="PartitionFlagBoot" xml:space="preserve"><value> (Boot)</value></data>
   <data name="PartitionFlagSystem" xml:space="preserve"><value> (System)</value></data>
   <data name="EncryptionLine" xml:space="preserve"><value>&#10;Encryption: {0}</value></data>
-  <data name="ConfirmDeletePrompt" xml:space="preserve"><value>Delete partition {0} on Disk {1}?&#10;Target:&#10;{2}&#10;&#10;Letter: {3}, Size: {4}{5}&#10;&#10;ALL DATA ON THIS PARTITION WILL BE LOST.&#10;&#10;The deletion will be queued and applied when you click Apply.</value></data>
+  <data name="ConfirmDeletePrompt" xml:space="preserve"><value>Delete partition {0} on Disk {1}?&#10;Target:&#10;{2}&#10;&#10;Letter: {3}, Size: {4}{5}&#10;&#10;ALL DATA ON THIS PARTITION WILL BE LOST.&#10;&#10;The deletion will be queued and applied when you click Apply All.</value></data>
   <data name="ConfirmDeleteTitle" xml:space="preserve"><value>Confirm Delete</value></data>
   <data name="ExtendWarningRecovery" xml:space="preserve"><value>This is a Recovery partition. The recovery environment may need to be moved first.</value></data>
   <data name="ExtendWarningPagefile" xml:space="preserve"><value>This partition contains the Windows pagefile. You may need to temporarily disable it.</value></data>
@@ -961,4 +961,16 @@
   <data name="Xaml_Working" xml:space="preserve"><value>Working</value></data>
   <data name="Xaml_WorkingWithDiskImages" xml:space="preserve"><value>Working with disk images</value></data>
   <data name="XamlValue" xml:space="preserve"><value>#</value></data>
+  <data name="PendingOperationsOne" xml:space="preserve"><value>1 pending operation</value></data>
+  <data name="PendingOperationsMany" xml:space="preserve"><value>{0} pending operations</value></data>
+  <data name="LogEntriesOne" xml:space="preserve"><value>1 entry</value></data>
+  <data name="LogEntriesMany" xml:space="preserve"><value>{0} entries</value></data>
+  <data name="RestoreTargetChangedTitle" xml:space="preserve"><value>Restore Target Changed</value></data>
+  <data name="CloneSourceChangedTitle" xml:space="preserve"><value>Clone Source Changed</value></data>
+  <data name="CloneDestinationChangedTitle" xml:space="preserve"><value>Clone Destination Changed</value></data>
+  <data name="NvmeSanitizeTargetChangedTitle" xml:space="preserve"><value>NVMe Sanitize Target Changed</value></data>
+  <data name="DodWipeTargetChangedTitle" xml:space="preserve"><value>DoD Wipe Target Changed</value></data>
+  <data name="WipeTargetChangedTitle" xml:space="preserve"><value>Wipe Target Changed</value></data>
+  <data name="Initialize" xml:space="preserve"><value>Initialize</value></data>
+  <data name="RiskDestructive" xml:space="preserve"><value>Destructive</value></data>
 </root>

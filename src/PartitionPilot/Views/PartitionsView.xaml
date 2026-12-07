@@ -264,9 +264,15 @@
                                                            ToolTip="{Binding Description}"
                                                            AutomationProperties.Name="{Binding Description}"/>
                                                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                                    <TextBlock Text="{Binding TypeDisplay}"
-                                                               Style="{StaticResource TinyLabelText}"
-                                                               Margin="0,0,8,0"/>
+                                                    <TextBlock Style="{StaticResource TinyLabelText}"
+                                                               Margin="0,0,8,0">
+                                                        <TextBlock.Text>
+                                                            <MultiBinding Converter="{StaticResource LocalizedValue}">
+                                                                <Binding Path="Type"/>
+                                                                <Binding Source="{x:Static local:LocalizationSource.Instance}" Path="[Ready]"/>
+                                                            </MultiBinding>
+                                                        </TextBlock.Text>
+                                                    </TextBlock>
                                                     <TextBlock Text="{Binding DiskTarget}"
                                                                Style="{StaticResource TinyLabelText}"
                                                                TextTrimming="CharacterEllipsis"/>

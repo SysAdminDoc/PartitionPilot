@@ -41,7 +41,12 @@ public class ActivityLog : INotifyPropertyChanged, IActivityLog
     public ICommand ClearCommand { get; }
 
     public string FullText => _sb.ToString();
-    public string EntryCountText => Entries.Count == 1 ? "1 entry" : $"{Entries.Count} entries";
+    public string EntryCountText => Entries.Count == 1
+        ? LocExtension.Get("LogEntriesOne")
+        : LocExtension.Format("LogEntriesMany", Entries.Count);
+
+    /// <summary>Re-reads the counter after the interface language changes.</summary>
+    public void RefreshLocalizedText() => NotifyChanged(nameof(EntryCountText));
 
     private string _selectedLevelFilter = AllFilter;
     public string SelectedLevelFilter

@@ -555,7 +555,7 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
 
 このパーティションのすべてのデータが失われます。
 
-削除はキューに追加され、[適用] をクリックすると実行されます。</value></data>
+削除はキューに追加され、[すべて適用] をクリックすると実行されます。</value></data>
   <data name="ConfirmDeleteTitle" xml:space="preserve"><value>削除の確認</value></data>
   <data name="ExtendWarningRecovery" xml:space="preserve"><value>これは回復パーティションです。先に回復環境を移動する必要がある場合があります。</value></data>
   <data name="ExtendWarningPagefile" xml:space="preserve"><value>このパーティションには Windows のページ ファイルがあります。一時的に無効にする必要がある場合があります。</value></data>
@@ -1103,4 +1103,16 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="Xaml_Working" xml:space="preserve"><value>処理中</value></data>
   <data name="Xaml_WorkingWithDiskImages" xml:space="preserve"><value>ディスクイメージを操作する</value></data>
   <data name="XamlValue" xml:space="preserve"><value>#</value></data>
+  <data name="PendingOperationsOne" xml:space="preserve"><value>保留中の操作 1 件</value></data>
+  <data name="PendingOperationsMany" xml:space="preserve"><value>保留中の操作 {0} 件</value></data>
+  <data name="LogEntriesOne" xml:space="preserve"><value>1 件のエントリ</value></data>
+  <data name="LogEntriesMany" xml:space="preserve"><value>{0} 件のエントリ</value></data>
+  <data name="RestoreTargetChangedTitle" xml:space="preserve"><value>復元先が変更されました</value></data>
+  <data name="CloneSourceChangedTitle" xml:space="preserve"><value>クローン元が変更されました</value></data>
+  <data name="CloneDestinationChangedTitle" xml:space="preserve"><value>クローン先が変更されました</value></data>
+  <data name="NvmeSanitizeTargetChangedTitle" xml:space="preserve"><value>NVMe サニタイズの対象が変更されました</value></data>
+  <data name="DodWipeTargetChangedTitle" xml:space="preserve"><value>DoD 消去の対象が変更されました</value></data>
+  <data name="WipeTargetChangedTitle" xml:space="preserve"><value>消去の対象が変更されました</value></data>
+  <data name="Initialize" xml:space="preserve"><value>初期化</value></data>
+  <data name="RiskDestructive" xml:space="preserve"><value>破壊的</value></data>
 </root>

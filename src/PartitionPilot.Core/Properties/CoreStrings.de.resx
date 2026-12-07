@@ -59,4 +59,5 @@
   <data name="BitLockerNotReported" xml:space="preserve"><value>BitLocker: Nicht gemeldet</value></data>
   <data name="BitLockerMutationBlockedBody" xml:space="preserve"><value>Der Vorgang „{0}“ ist für {1} blockiert, weil der BitLocker-Schutz aktiv oder sein Status unbekannt ist.&#10;&#10;Verschlüsselungsstatus: {2}&#10;&#10;Halten Sie den BitLocker-Schutz an, entsperren Sie bei Bedarf das Volume, aktualisieren Sie PartitionPilot und versuchen Sie es dann erneut.</value></data>
   <data name="BitLockerUnlockRequiredBody" xml:space="preserve"><value>Für den Vorgang „{0}“ muss {1} zuerst entsperrt werden.&#10;&#10;Verschlüsselungsstatus: {2}&#10;&#10;Entsperren Sie das Volume in Windows, aktualisieren Sie PartitionPilot und versuchen Sie es dann erneut.</value></data>
+  <data name="OpCreateImageFrom" xml:space="preserve"><value>Abbild von {0}: erstellen</value></data>
 </root>

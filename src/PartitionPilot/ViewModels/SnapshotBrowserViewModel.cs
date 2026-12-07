@@ -155,7 +155,7 @@ public class SnapshotBrowserViewModel : ViewModelBase
             foreach (var step in plan.Steps)
             {
                 if (!await DestructiveWorkflowGuard.VerifyDiskIdentityBeforeExecuteAsync(
-                        identity, "Restore Snapshot", _wmiService, _log, _dialog))
+                        identity, LocExtension.Get("RestoreSnapshotTitle"), _wmiService, _log, _dialog))
                 {
                     ReportInterruptedRestore(disk.Number, destructiveStepsRun);
                     return;

@@ -26,7 +26,6 @@ public class PendingOperation
     public Func<Task> ValidateTarget { get; init; } = () => Task.CompletedTask;
     public Func<Task> Execute { get; init; } = () => Task.CompletedTask;
 
-    public string TypeDisplay => Type.ToString();
     public string RiskDisplay => RiskLevel;
 }
 
@@ -37,13 +36,6 @@ public class OperationQueue
     public bool HasPending => Pending.Count > 0;
 
     public int Count => Pending.Count;
-
-    public string SummaryText => Pending.Count switch
-    {
-        0 => "No pending operations",
-        1 => "1 pending operation",
-        _ => $"{Pending.Count} pending operations"
-    };
 
     public void Enqueue(PendingOperation op)
     {

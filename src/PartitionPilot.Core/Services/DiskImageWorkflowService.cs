@@ -102,7 +102,8 @@ public static class DiskImageWorkflowService
             return;
 
         throw new InvalidOperationException(
-            BitLockerPreflight.BuildUnlockRequiredMessage($"Create an image from {key}:", $"{key}:", status));
+            BitLockerPreflight.BuildUnlockRequiredMessage(
+                CoreStrings.Format("OpCreateImageFrom", key), $"{key}:", status));
     }
 
     private static char? TryGetDriveLetter(string root) =>
