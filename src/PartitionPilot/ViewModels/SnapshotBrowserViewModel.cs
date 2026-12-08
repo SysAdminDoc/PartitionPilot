@@ -105,7 +105,7 @@ public class SnapshotBrowserViewModel : ViewModelBase
         _log.Log($"Previewed restore of snapshot {SelectedSnapshot!.FileName} onto Disk {plan.Value.Disk.Number}.");
     }
 
-    private async Task RestoreAsync()
+    internal async Task RestoreAsync()
     {
         var built = await BuildRestorePlanAsync();
         if (built is null)
@@ -120,6 +120,15 @@ public class SnapshotBrowserViewModel : ViewModelBase
             _dialog.ShowError(
                 LocExtension.Format("RestoreCannotProceed", string.Join("\n", blocked.Select(b => b.DescriptionDisplay))),
                 LocExtension.Get("RestoreSnapshotTitle"));
+            return;
+        }
+
+        // A simulated session can preview the plan. Running it is refused here, before the warnings, rather
+        // than at the first DiskPart step, where the failure text says the disk may already be cleared.
+        if (SimulationGuard.IsActive)
+        {
+            _log.Log("Snapshot restore refused: simulated session.");
+            _dialog.ShowError(CoreStrings.Get("SimulationRefused"), LocExtension.Get("RestoreSnapshotTitle"));
             return;
         }
 

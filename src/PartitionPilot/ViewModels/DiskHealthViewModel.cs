@@ -11,6 +11,8 @@ public class DiskHealthViewModel : ViewModelBase, IDisposable
     private readonly IWmiDiskService _wmiService;
     private readonly IProcessRunner _runner;
     private readonly ActivityLog _log;
+    private readonly IDialogService? _dialog;
+    private readonly Dictionary<string, double> _simulatedRatedTbw = new();
     private readonly SmartHistoryService _history = new();
     private readonly TemperatureMonitorService _tempMonitor;
     private readonly DiskPerfCounterService _perfCounters = new();
@@ -250,6 +252,13 @@ public class DiskHealthViewModel : ViewModelBase, IDisposable
     private void LoadRatedTbw()
     {
         if (SelectedDisk is null) return;
+        // Simulated disks share their numbers with real ones, so the saved rating belongs to a real disk.
+        if (SimulationGuard.IsActive)
+        {
+            _ratedTbwTB = _simulatedRatedTbw.GetValueOrDefault(SelectedDisk.DeviceId);
+            return;
+        }
+
         var path = GetRatedTbwPath(SelectedDisk.DeviceId);
         if (File.Exists(path) && double.TryParse(File.ReadAllText(path).Trim(), out var val))
             _ratedTbwTB = val;
@@ -260,6 +269,12 @@ public class DiskHealthViewModel : ViewModelBase, IDisposable
     private void SaveRatedTbw()
     {
         if (SelectedDisk is null) return;
+        if (SimulationGuard.IsActive)
+        {
+            _simulatedRatedTbw[SelectedDisk.DeviceId] = _ratedTbwTB;
+            return;
+        }
+
         var dir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
             "PartitionPilot", "settings");
@@ -267,7 +282,7 @@ public class DiskHealthViewModel : ViewModelBase, IDisposable
         File.WriteAllText(GetRatedTbwPath(SelectedDisk.DeviceId), _ratedTbwTB.ToString("F0"));
     }
 
-    private static string GetRatedTbwPath(string deviceId)
+    internal static string GetRatedTbwPath(string deviceId)
     {
         var safeId = string.Concat(deviceId.Where(char.IsLetterOrDigit));
         return Path.Combine(
@@ -410,11 +425,12 @@ public class DiskHealthViewModel : ViewModelBase, IDisposable
         }
     }
 
-    public DiskHealthViewModel(IWmiDiskService wmiService, IProcessRunner runner, ActivityLog log)
+    public DiskHealthViewModel(IWmiDiskService wmiService, IProcessRunner runner, ActivityLog log, IDialogService? dialog = null)
     {
         _wmiService = wmiService;
         _runner = runner;
         _log = log;
+        _dialog = dialog;
         _tempMonitor = new TemperatureMonitorService(wmiService, log);
 
         _tempMonitor.AlertRaised += OnTemperatureAlert;
@@ -478,9 +494,18 @@ public class DiskHealthViewModel : ViewModelBase, IDisposable
         });
     }
 
-    private async Task ExportReportAsync()
+    internal async Task ExportReportAsync()
     {
         if (SelectedDisk is null || Smart is null) return;
+
+        // The report would pair made-up readings with the history of the real disk that has the same number,
+        // land in the real reports folder and open a browser.
+        if (SimulationGuard.IsActive)
+        {
+            _log.Log("SMART report export refused: simulated session.");
+            _dialog?.ShowError(CoreStrings.Get("SimulationRefused"), LocExtension.Get("Xaml_ExportReport"));
+            return;
+        }
 
         var deviceId = SelectedDisk.DeviceId;
         var readings = await _history.GetHistoryAsync(deviceId);

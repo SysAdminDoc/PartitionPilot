@@ -262,13 +262,15 @@ public class DiskCloningViewModel : ViewModelBase
         if (dlg.ShowDialog() == true) RestoreImagePath = dlg.FileName;
     }
 
-    private async Task CreateImageAsync()
+    internal async Task CreateImageAsync()
     {
         if (SelectedSourceDrive == default || string.IsNullOrWhiteSpace(ImagePath)) return;
 
         ImageDestinationPreflight preflight;
         try
         {
+            // Refused here rather than at the shadow copy, where the fallback would offer a live capture instead.
+            SimulationGuard.ThrowIfActive();
             GuardSourceVolumeForImageCapture(SelectedSourceDrive);
             preflight = PreflightSelectedImageDestination();
         }
@@ -446,7 +448,7 @@ public class DiskCloningViewModel : ViewModelBase
         }
     }
 
-    private async Task RestoreImageAsync()
+    internal async Task RestoreImageAsync()
     {
         if (SelectedTargetDisk is null || string.IsNullOrWhiteSpace(RestoreImagePath)) return;
         var targetIdentity = SelectedTargetDisk.ToIdentitySnapshot();

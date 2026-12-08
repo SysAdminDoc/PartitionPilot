@@ -35,9 +35,15 @@ public class OperationJournal
     public List<JournalEntry> Entries { get; set; } = new();
 }
 
+/// <summary>
+/// Crash journals for queued operations. A simulated session keeps its journal in memory only: the real
+/// folder holds the real machine's journals, and saving, discarding or purging them would change real files.
+/// </summary>
 public static class OperationJournalService
 {
-    private static readonly string JournalDir = ResolveJournalDir();
+    // Resolved on first use, because resolving creates the folder and a simulated session never gets that far.
+    private static readonly Lazy<string> JournalDirPath = new(ResolveJournalDir);
+    private static string JournalDir => JournalDirPath.Value;
     private static readonly JsonSerializerOptions JsonOpts = new()
     {
         PropertyNameCaseInsensitive = true,
@@ -89,6 +95,7 @@ public static class OperationJournalService
 
     public static async Task SaveAsync(OperationJournal journal)
     {
+        if (SimulationGuard.IsActive) return;
         Directory.CreateDirectory(JournalDir);
         var path = GetJournalPath(journal.Id);
         var json = JsonSerializer.Serialize(journal, JsonOpts);
@@ -121,7 +128,9 @@ public static class OperationJournalService
     public static async Task<List<OperationJournal>> LoadInterruptedJournalsAsync()
     {
         var interrupted = new List<OperationJournal>();
-        if (!Directory.Exists(JournalDir)) return interrupted;
+        // The real machine's interrupted work has nothing to do with the simulated disks, and showing it
+        // would lead straight to discarding it.
+        if (SimulationGuard.IsActive || !Directory.Exists(JournalDir)) return interrupted;
 
         foreach (var file in Directory.EnumerateFiles(JournalDir, "journal_*.json"))
         {
@@ -143,6 +152,7 @@ public static class OperationJournalService
 
     public static async Task DiscardJournalAsync(string journalId)
     {
+        if (SimulationGuard.IsActive) return;
         var path = GetJournalPath(journalId);
         if (!File.Exists(path)) return;
 
@@ -165,7 +175,7 @@ public static class OperationJournalService
 
     public static void PurgeOldJournals(int maxAgeDays = 30)
     {
-        if (!Directory.Exists(JournalDir)) return;
+        if (SimulationGuard.IsActive || !Directory.Exists(JournalDir)) return;
         var cutoff = DateTime.UtcNow.AddDays(-maxAgeDays);
         foreach (var file in Directory.EnumerateFiles(JournalDir, "journal_*.json"))
         {

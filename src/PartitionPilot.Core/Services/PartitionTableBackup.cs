@@ -247,8 +247,12 @@ public class PartitionTableBackup
 
     public async Task<List<PartitionSnapshot>> ListSnapshotsAsync()
     {
-        Directory.CreateDirectory(_backupDir);
         var snapshots = new List<PartitionSnapshot>();
+        // A simulated session reads the real snapshots but changes nothing in their folder.
+        if (!SimulationGuard.IsActive)
+            Directory.CreateDirectory(_backupDir);
+        else if (!Directory.Exists(_backupDir))
+            return snapshots;
 
         foreach (var file in Directory.EnumerateFiles(_backupDir, "*.json").OrderByDescending(File.GetCreationTimeUtc))
         {
@@ -267,7 +271,7 @@ public class PartitionTableBackup
             }
             catch (JsonException jex)
             {
-                _log.Log($"Corrupt snapshot quarantined {Path.GetFileName(file)}: {jex.Message}");
+                _log.Log($"Corrupt snapshot {Path.GetFileName(file)}: {jex.Message}");
                 QuarantineCorruptFile(file, jex.Message);
             }
             catch (Exception ex)
@@ -284,6 +288,12 @@ public class PartitionTableBackup
 
     private void QuarantineCorruptFile(string path, string reason)
     {
+        if (SimulationGuard.IsActive)
+        {
+            _log.Log($"Simulated session: corrupt file {Path.GetFileName(path)} left in place ({reason}).");
+            return;
+        }
+
         try
         {
             var corruptPath = path + ".corrupt";

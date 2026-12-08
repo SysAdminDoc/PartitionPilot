@@ -900,7 +900,7 @@ public class ToolsViewModel : ViewModelBase
         }
     }
 
-    private async Task RunNvmeSanitizeAsync()
+    internal async Task RunNvmeSanitizeAsync()
     {
         if (SelectedWipeDrive is null) return;
         var diskIdentity = SelectedWipeDrive.ToIdentitySnapshot();
@@ -954,6 +954,12 @@ public class ToolsViewModel : ViewModelBase
         catch (OperationCanceledException)
         {
             _log.Log("NVMe sanitize cancelled.");
+        }
+        catch (SimulationModeException ex)
+        {
+            // The usual failure text blames the drive's sanitize support, which says nothing about a simulation.
+            _log.Log($"NVMe sanitize refused: {ex.Message}");
+            _dialog.ShowError(ex.Message, LocExtension.Get("SanitizeErrorTitle"));
         }
         catch (Exception ex)
         {
