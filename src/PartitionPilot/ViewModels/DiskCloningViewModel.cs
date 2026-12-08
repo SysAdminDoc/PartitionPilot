@@ -9,7 +9,7 @@ namespace PartitionPilot;
 
 public class DiskCloningViewModel : ViewModelBase
 {
-    private readonly ProcessRunner _processRunner;
+    private readonly IProcessRunner _processRunner;
     private readonly IWmiDiskService _wmiService;
     private readonly ActivityLog _log;
     private readonly IDialogService _dialog;
@@ -17,6 +17,9 @@ public class DiskCloningViewModel : ViewModelBase
     private readonly IShadowCopyProvider _shadowCopyProvider = new WmiShadowCopyProvider();
     private readonly Dictionary<char, VolumeInfo> _volumeByLetter = new();
     private readonly Dictionary<char, string> _sourceBitLockerByLetter = new();
+
+    /// <summary>Asks for an image password (message, title). Tests answer without a window.</summary>
+    internal Func<string, string, string?> PromptForPassword { get; set; } = PromptForInput;
 
     public ObservableCollection<DiskInfo> AllDisks { get; } = new();
     public ObservableCollection<char> DriveLetters { get; } = new();
@@ -186,7 +189,7 @@ public class DiskCloningViewModel : ViewModelBase
     public ICommand CancelCommand { get; }
     public ICommand RefreshCommand { get; }
 
-    public DiskCloningViewModel(ProcessRunner processRunner, IWmiDiskService wmiService, ActivityLog log, IDialogService dialog)
+    public DiskCloningViewModel(IProcessRunner processRunner, IWmiDiskService wmiService, ActivityLog log, IDialogService dialog)
     {
         _processRunner = processRunner;
         _wmiService = wmiService;
@@ -407,7 +410,7 @@ public class DiskCloningViewModel : ViewModelBase
             if (EncryptImage)
             {
                 StatusText = LocExtension.Get("StatusEncryptingImage");
-                var password = PromptForInput(LocExtension.Get("EncryptPasswordPrompt"), LocExtension.Get("EncryptImageTitle"));
+                var password = PromptForPassword(LocExtension.Get("EncryptPasswordPrompt"), LocExtension.Get("EncryptImageTitle"));
                 if (string.IsNullOrEmpty(password))
                 {
                     _log.Log("Image encryption skipped — no password provided.");
@@ -489,9 +492,13 @@ public class DiskCloningViewModel : ViewModelBase
             return;
         }
 
+        // The decrypted copy is the image without its encryption, so it goes on every way out of this
+        // method: a declined hash prompt, a decrypt that fails after writing part of it, a changed target,
+        // a failed or finished restore.
+        using var decryptedCopy = new DecryptedImageCopy(_log);
         if (ImageEncryptionService.IsEncryptedImage(restorePath))
         {
-            var password = PromptForInput(LocExtension.Get("DecryptPasswordPrompt"), LocExtension.Get("DecryptImageTitle"));
+            var password = PromptForPassword(LocExtension.Get("DecryptPasswordPrompt"), LocExtension.Get("DecryptImageTitle"));
             if (string.IsNullOrEmpty(password))
             {
                 _dialog.ShowWarning(
@@ -502,6 +509,7 @@ public class DiskCloningViewModel : ViewModelBase
             tempDecrypted = Path.Combine(Path.GetTempPath(), "PartitionPilot",
                 Path.GetFileNameWithoutExtension(Path.GetFileNameWithoutExtension(restorePath)) +
                 Path.GetExtension(Path.GetFileNameWithoutExtension(restorePath)));
+            decryptedCopy.FilePath = tempDecrypted;
             Directory.CreateDirectory(Path.GetDirectoryName(tempDecrypted)!);
             try
             {
@@ -535,10 +543,6 @@ public class DiskCloningViewModel : ViewModelBase
         {
             await using var cleanup = new OperationCleanupScope(_log);
             await targetIdentity.VerifyCurrentAsync(_wmiService);
-            if (tempDecrypted is not null)
-                cleanup.Register("Delete temporary decrypted image",
-                    () => { try { File.Delete(tempDecrypted); } catch { } return Task.CompletedTask; },
-                    $"Delete {tempDecrypted}");
 
             var ext = Path.GetExtension(restorePath).ToLowerInvariant();
             var diskNum = SelectedTargetDisk.Number;
@@ -898,4 +902,24 @@ public class DiskCloningViewModel : ViewModelBase
         return dialog.ShowDialog() == true ? dialog.Password : null;
     }
 
+    /// <summary>Deletes the decrypted copy of an encrypted image when the restore that made it ends.</summary>
+    private sealed class DecryptedImageCopy(ActivityLog log) : IDisposable
+    {
+        public string? FilePath { get; set; }
+
+        public void Dispose()
+        {
+            if (FilePath is null || !File.Exists(FilePath))
+                return;
+            try
+            {
+                File.Delete(FilePath);
+                log.Log("Temporary decrypted image deleted.");
+            }
+            catch (Exception ex)
+            {
+                log.Log($"Could not delete the temporary decrypted image {FilePath}: {ex.Message}. It holds the image unencrypted, so delete it by hand.");
+            }
+        }
+    }
 }
