@@ -981,4 +981,6 @@
   <data name="UpdateNoticeTurnOff" xml:space="preserve"><value>Nicht suchen</value></data>
   <data name="UpdateNoticeAutomationName" xml:space="preserve"><value>Datenschutzhinweis zur Updatesuche</value></data>
   <data name="HexCannotOpenDisk" xml:space="preserve"><value>Datenträger {0} kann nicht geöffnet werden</value></data>
+  <data name="HexSeekFailed" xml:space="preserve"><value>Dieser Sektor konnte nicht angesteuert werden</value></data>
+  <data name="HexNoData" xml:space="preserve"><value>Der Datenträger hat keine Daten geliefert</value></data>
 </root>

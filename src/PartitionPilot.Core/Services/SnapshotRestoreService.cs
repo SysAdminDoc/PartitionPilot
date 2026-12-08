@@ -6,6 +6,7 @@ public sealed record SnapshotRestorePlan(
     IReadOnlyList<string> SkippedPartitions)
 {
     /// <summary><see cref="SkippedPartitions"/> in the interface language, for the window.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
     public IReadOnlyList<string> SkippedPartitionsDisplay { get; init; } = SkippedPartitions;
 
     /// <summary>English plan for pp.exe.</summary>
@@ -52,7 +53,8 @@ public static class SnapshotRestoreService
         ArgumentNullException.ThrowIfNull(snapshot);
 
         if (snapshot.Partitions.Count == 0)
-            throw new ArgumentException(CoreStrings.Get("RestoreNoPartitions"), nameof(snapshot));
+            // No parameter name: ArgumentException appends "(Parameter 'snapshot')" in English to the message the window shows.
+            throw new ArgumentException(CoreStrings.Get("RestoreNoPartitions"));
 
         AssertEveryPartitionRecordsAFilesystem(snapshot);
 

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PartitionPilot;
@@ -15,6 +16,17 @@ if (args.Length == 0)
 
 var command = args[0].ToLowerInvariant();
 var json = args.Contains("--json", StringComparer.OrdinalIgnoreCase);
+
+// Plain output follows the Windows display language, like the confirmations. JSON is for scripts, so every
+// value in it (disk names, identity text, error messages, size text such as "465.66 GB") reads the same
+// whatever language and number format Windows uses.
+if (json)
+{
+    CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
+    CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+    CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+    CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+}
 
 try
 {

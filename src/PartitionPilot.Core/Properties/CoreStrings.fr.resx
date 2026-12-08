@@ -176,4 +176,6 @@
   <data name="CloneIncomplete" xml:space="preserve"><value>Clonage secteur par secteur incomplet : {0} octets copiés sur {1}</value></data>
   <data name="CloneVerifySourceReadFailed" xml:space="preserve"><value>Échec de la lecture de la source pendant la vérification au décalage {0}</value></data>
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>Échec de la lecture de la destination pendant la vérification au décalage {0}</value></data>
+  <data name="WipeNoDriveLetter" xml:space="preserve"><value>Impossible d'attribuer une lettre de lecteur pour les passes d'effacement.</value></data>
+  <data name="SectorReadEndedEarly" xml:space="preserve"><value>La lecture s'est arrêtée avant le secteur demandé.</value></data>
 </root>

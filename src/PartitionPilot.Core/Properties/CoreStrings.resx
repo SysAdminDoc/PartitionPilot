@@ -176,4 +176,6 @@
   <data name="CloneIncomplete" xml:space="preserve"><value>Sector clone incomplete: copied {0} of {1} bytes</value></data>
   <data name="CloneVerifySourceReadFailed" xml:space="preserve"><value>Source read failed during verification at offset {0}</value></data>
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>Destination read failed during verification at offset {0}</value></data>
+  <data name="WipeNoDriveLetter" xml:space="preserve"><value>Couldn't assign a drive letter for the wipe passes.</value></data>
+  <data name="SectorReadEndedEarly" xml:space="preserve"><value>The read ended before the requested sector.</value></data>
 </root>

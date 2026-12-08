@@ -100,7 +100,7 @@ public class SimulatedDiskService : IWmiDiskService
     {
         logicalSectorSize = DiskGeometry.NormalizeLogicalSectorSize(logicalSectorSize);
         if (disk.Size > 0 && DiskGeometry.GetByteOffset(sectorLba, logicalSectorSize) >= disk.Size)
-            throw new IOException("The disk read ended before the requested sector.");
+            throw new IOException(CoreStrings.Get("SectorReadEndedEarly"));
 
         var sector = new byte[logicalSectorSize];
         bool isGpt = string.Equals(disk.PartitionStyle, "GPT", StringComparison.OrdinalIgnoreCase);

@@ -176,4 +176,6 @@
   <data name="CloneIncomplete" xml:space="preserve"><value>Sektorklonen unvollständig: {0} von {1} Bytes kopiert</value></data>
   <data name="CloneVerifySourceReadFailed" xml:space="preserve"><value>Lesen der Quelle bei der Überprüfung an Offset {0} fehlgeschlagen</value></data>
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>Lesen des Ziels bei der Überprüfung an Offset {0} fehlgeschlagen</value></data>
+  <data name="WipeNoDriveLetter" xml:space="preserve"><value>Für die Löschdurchgänge konnte kein Laufwerksbuchstabe zugewiesen werden.</value></data>
+  <data name="SectorReadEndedEarly" xml:space="preserve"><value>Der Lesevorgang endete vor dem angeforderten Sektor.</value></data>
 </root>

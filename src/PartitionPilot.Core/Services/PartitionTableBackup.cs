@@ -314,7 +314,11 @@ public class PartitionTableBackup
         return BuildDiff(snapshot, current);
     }
 
-    public static string BuildDiff(PartitionSnapshot snapshot, IReadOnlyCollection<PartitionInfo> currentPartitions)
+    /// <summary>English comparison text. The headings are English literals, so the names inside are built in English too.</summary>
+    public static string BuildDiff(PartitionSnapshot snapshot, IReadOnlyCollection<PartitionInfo> currentPartitions) =>
+        CoreStrings.InEnglish(() => BuildDiffText(snapshot, currentPartitions));
+
+    private static string BuildDiffText(PartitionSnapshot snapshot, IReadOnlyCollection<PartitionInfo> currentPartitions)
     {
         var lines = new List<string>
         {
@@ -365,6 +369,16 @@ public class PartitionTableBackup
 
     public async Task<string> BuildRecoveryPlanAsync(PartitionSnapshot snapshot)
     {
+        List<DiskInfo> currentDisks;
+        try { currentDisks = await _wmiService.GetDisksAsync(); }
+        catch { currentDisks = new List<DiskInfo>(); }
+
+        return CoreStrings.InEnglish(() => BuildRecoveryPlanText(snapshot, currentDisks));
+    }
+
+    /// <summary>The recovery plan is a support file, so it is English throughout, identity mismatch text included.</summary>
+    internal static string BuildRecoveryPlanText(PartitionSnapshot snapshot, List<DiskInfo> currentDisks)
+    {
         var lines = new List<string>
         {
             "# PartitionPilot Recovery Plan",
@@ -373,10 +387,6 @@ public class PartitionTableBackup
             $"# Target Disk: {snapshot.DiskSummary}",
             ""
         };
-
-        List<DiskInfo> currentDisks;
-        try { currentDisks = await _wmiService.GetDisksAsync(); }
-        catch { currentDisks = new List<DiskInfo>(); }
 
         var currentDisk = currentDisks.FirstOrDefault(d => d.Number == snapshot.DiskNumber);
         var mismatches = new List<string>();
@@ -422,7 +432,10 @@ public class PartitionTableBackup
         return string.Join(Environment.NewLine, lines);
     }
 
-    public static string BuildRecoveryCommands(PartitionSnapshot snapshot)
+    public static string BuildRecoveryCommands(PartitionSnapshot snapshot) =>
+        CoreStrings.InEnglish(() => BuildRecoveryCommandsText(snapshot));
+
+    private static string BuildRecoveryCommandsText(PartitionSnapshot snapshot)
     {
         var lines = new List<string>
         {

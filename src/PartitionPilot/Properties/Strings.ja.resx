@@ -1123,4 +1123,6 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="UpdateNoticeTurnOff" xml:space="preserve"><value>確認しない</value></data>
   <data name="UpdateNoticeAutomationName" xml:space="preserve"><value>更新確認のプライバシー通知</value></data>
   <data name="HexCannotOpenDisk" xml:space="preserve"><value>ディスク {0} を開けません</value></data>
+  <data name="HexSeekFailed" xml:space="preserve"><value>そのセクターに移動できませんでした</value></data>
+  <data name="HexNoData" xml:space="preserve"><value>ディスクからデータが返されませんでした</value></data>
 </root>

@@ -400,9 +400,7 @@ public class PartitionsViewModel : ViewModelBase
                 });
             }
 
-            string label = part.DriveLetter.HasValue
-                ? $"{part.DriveLetter}: {(!string.IsNullOrWhiteSpace(part.Label) ? part.Label : "Volume")}"
-                : part.PartitionDisplay;
+            string label = part.PartitionDisplay;
 
             segments.Add(new DiskBarSegment
             {

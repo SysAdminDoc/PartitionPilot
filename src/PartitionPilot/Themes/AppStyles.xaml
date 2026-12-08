@@ -732,6 +732,31 @@
         <Setter Property="Margin" Value="0,0,0,12"/>
     </Style>
 
+    <!-- Health tab banner. The colors follow DiskHealthViewModel.HealthLevel, an enum, never the status text,
+         which is translated: comparing the text only ever matched in English. -->
+    <Style x:Key="HealthBannerPanel" TargetType="Border" BasedOn="{StaticResource NoticePanel}">
+        <Setter Property="Visibility" Value="Visible"/>
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding SelectedDisk}" Value="{x:Null}">
+                <Setter Property="Visibility" Value="Collapsed"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding HealthLevel}" Value="Good">
+                <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding HealthLevel}" Value="Warning">
+                <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding HealthLevel}" Value="Critical">
+                <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
     <Style x:Key="WarningNoticePanel" TargetType="Border" BasedOn="{StaticResource NoticePanel}">
         <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>

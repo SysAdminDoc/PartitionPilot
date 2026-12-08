@@ -176,4 +176,6 @@
   <data name="CloneIncomplete" xml:space="preserve"><value>セクター クローンが不完全です: {1} バイト中 {0} バイトをコピーしました</value></data>
   <data name="CloneVerifySourceReadFailed" xml:space="preserve"><value>検証中にオフセット {0} でソースの読み取りに失敗しました</value></data>
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>検証中にオフセット {0} でコピー先の読み取りに失敗しました</value></data>
+  <data name="WipeNoDriveLetter" xml:space="preserve"><value>消去パス用のドライブ文字を割り当てられませんでした。</value></data>
+  <data name="SectorReadEndedEarly" xml:space="preserve"><value>要求したセクターの前で読み取りが終了しました。</value></data>
 </root>

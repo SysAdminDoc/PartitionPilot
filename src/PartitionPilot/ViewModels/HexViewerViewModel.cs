@@ -189,13 +189,13 @@ public class HexViewerViewModel : ViewModelBase
 
         var readBuffer = new byte[bufferAlignment];
         if (!SetFilePointerEx(handle, alignedOffset, out _, 0))
-            throw new Win32Exception(Marshal.GetLastWin32Error(), "Seek failed");
+            throw new Win32Exception(Marshal.GetLastWin32Error(), LocExtension.Get("HexSeekFailed"));
 
         if (!ReadFile(handle, readBuffer, readBuffer.Length, out int bytesRead, IntPtr.Zero) || bytesRead == 0)
-            throw new Win32Exception(Marshal.GetLastWin32Error(), "Read failed");
+            throw new Win32Exception(Marshal.GetLastWin32Error(), LocExtension.Get("HexNoData"));
 
         if (bytesRead <= offsetInBuffer)
-            throw new IOException("The disk read ended before the requested sector.");
+            throw new IOException(CoreStrings.Get("SectorReadEndedEarly"));
 
         var result = new byte[Math.Min(logicalSectorSize, bytesRead - offsetInBuffer)];
         Buffer.BlockCopy(readBuffer, offsetInBuffer, result, 0, result.Length);

@@ -88,7 +88,7 @@ public static class SecureEraseService
                    p.FriendlyName.Equals(disk.FriendlyName, StringComparison.OrdinalIgnoreCase));
     }
 
-    public static async Task ExecuteMultiPassWipeAsync(int diskNumber, int passCount, ProcessRunner runner, IActivityLog log, CancellationToken ct)
+    public static async Task ExecuteMultiPassWipeAsync(int diskNumber, int passCount, IProcessRunner runner, IActivityLog log, CancellationToken ct)
     {
         SimulationGuard.ThrowIfActive();
         var passes = passCount switch
@@ -112,7 +112,7 @@ public static class SecureEraseService
         var letterResult = (await runner.RunPowerShellAsync(letterCmd, log, ct)).Trim();
 
         if (string.IsNullOrEmpty(letterResult) || !char.IsLetter(letterResult[0]))
-            throw new InvalidOperationException("Could not assign a drive letter for wipe passes.");
+            throw new InvalidOperationException(CoreStrings.Get("WipeNoDriveLetter"));
 
         var driveLetter = letterResult[0];
         var tempPath = $"{driveLetter}:\\pp_wipe_{Guid.NewGuid():N}.tmp";

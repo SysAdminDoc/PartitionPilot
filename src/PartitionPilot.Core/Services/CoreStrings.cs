@@ -12,6 +12,12 @@ namespace PartitionPilot;
 /// when the user picks a language and which the CLI leaves at whatever the operating system reports. Both
 /// therefore satisfy the lookup without Core knowing which one is calling.
 /// </para>
+/// <para>
+/// Model display members (disk, volume and partition names, identity text) translate in place through
+/// these lookups. Text that has to stay English whatever the language is built inside
+/// <see cref="InEnglish{T}"/>: pp.exe's JSON, and the files a user saves or copies for support (the
+/// recovery plan, the snapshot comparison, the recovery notes).
+/// </para>
 /// </summary>
 public static class CoreStrings
 {
@@ -45,9 +51,33 @@ public static class CoreStrings
     }
 
     /// <summary>
-    /// The English text for a key, whatever the interface language. pp.exe's output and JSON and the HTML
-    /// health report stay English so support can read them, while the window shows the localized twin of the
-    /// same key, so both come from one resource entry.
+    /// Runs a synchronous text build with the English resources and invariant number and date formats, then
+    /// puts the thread's cultures back. Model display members translate in place, so a support file built
+    /// from them would otherwise mix English headings with translated names, and sizes and dates would follow
+    /// the PC's format (465,66 GB on a German one). The build must not await: the cultures are only switched
+    /// for the code that runs inside the call.
+    /// </summary>
+    public static T InEnglish<T>(Func<T> build)
+    {
+        var previousUi = CultureInfo.CurrentUICulture;
+        var previous = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        try
+        {
+            return build();
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previousUi;
+            CultureInfo.CurrentCulture = previous;
+        }
+    }
+
+    /// <summary>
+    /// The English text for a key, whatever the interface language. Members that must stay English for
+    /// pp.exe and support files use this, while the window shows the localized twin of the same key, so both
+    /// come from one resource entry.
     /// </summary>
     public static string English(string key, params object?[] args)
     {

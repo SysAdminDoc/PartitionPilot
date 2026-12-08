@@ -176,4 +176,6 @@
   <data name="CloneIncomplete" xml:space="preserve"><value>Clonación por sectores incompleta: se copiaron {0} de {1} bytes</value></data>
   <data name="CloneVerifySourceReadFailed" xml:space="preserve"><value>Error de lectura del origen durante la verificación en el desplazamiento {0}</value></data>
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>Error de lectura del destino durante la verificación en el desplazamiento {0}</value></data>
+  <data name="WipeNoDriveLetter" xml:space="preserve"><value>No se pudo asignar una letra de unidad para las pasadas de borrado.</value></data>
+  <data name="SectorReadEndedEarly" xml:space="preserve"><value>La lectura terminó antes del sector solicitado.</value></data>
 </root>

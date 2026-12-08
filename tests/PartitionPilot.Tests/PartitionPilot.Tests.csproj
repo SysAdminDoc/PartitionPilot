@@ -16,6 +16,11 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <!-- Runs the suite in en-US whatever the machine's language. Tests that compare English text
+         would otherwise fail on a translated Windows; the localization tests set their own cultures. -->
+    <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\PartitionPilot\PartitionPilot.csproj" />
     <ProjectReference Include="..\..\src\PartitionPilot.Cli\PartitionPilot.Cli.csproj" />
   </ItemGroup>
