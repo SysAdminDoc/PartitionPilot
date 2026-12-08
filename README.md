@@ -1,4 +1,4 @@
-![PartitionPilot guarded Windows disk management workspace](assets/marketing/readme-hero.png)
+![PartitionPilot header: a disk layout drawn like a plan, with a new partition outlined in the free space before it's created](assets/marketing/readme-hero.png)
 
 # PartitionPilot
 

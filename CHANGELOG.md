@@ -10,6 +10,7 @@
 - The Health tab's banner turns green, yellow or red again in German, Spanish, French and Japanese. It matched the English status words, so in a translated window it kept the plain panel color even for a failing disk.
 - You can turn off the update check now. The top bar has a Check for updates switch, and the first time the app opens a bar asks before it contacts GitHub at all. On managed PCs the `CheckForUpdates` Group Policy value (template in `packaging/policy`) sets it for everyone and locks the switch. Starting the app once with `--no-update-check` stores it as off, which suits scripted installs. The README has a new Privacy section that lists everything the app sends over the network.
 - Added a release workflow that builds the installer and update packages on GitHub's own runners, so releases can be signed through SignPath Foundation once the project is accepted.
+- New README header and social card. They show a disk layout drawn like a plan, with the new partition outlined in the free space, instead of the old slogan panel with a cropped screenshot.
 - Building from source no longer depends on having the exact .NET SDK patch the lock files were made with. A newer or older 10.0 SDK restores the same packages instead of failing in locked mode or rewriting the lock files.
 - The test suite no longer checks README wording, the README hero image's hash or the design archive. Those tests failed on doc edits while the app was fine.
 
