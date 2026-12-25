@@ -7,30 +7,30 @@
     {
       "tab": 0,
       "file": "01-partition-workspace.png",
-      "width": 1440,
+      "width": 1426,
       "height": 863,
-      "bytes": 87288
+      "bytes": 34271
     },
     {
       "tab": 2,
       "file": "02-disk-health.png",
-      "width": 1440,
+      "width": 1426,
       "height": 863,
-      "bytes": 74864
+      "bytes": 28460
     },
     {
       "tab": 3,
       "file": "03-maintenance-tools.png",
-      "width": 1440,
+      "width": 1426,
       "height": 863,
-      "bytes": 81504
+      "bytes": 32036
     },
     {
       "tab": 6,
       "file": "04-imaging-and-cloning.png",
-      "width": 1440,
+      "width": 1426,
       "height": 863,
-      "bytes": 77007
+      "bytes": 31019
     }
   ]
 }

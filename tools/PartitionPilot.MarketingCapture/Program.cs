@@ -440,6 +440,12 @@ internal static class Program
             throw new InvalidOperationException($"Unexpected capture size {width}x{height}.");
 
         var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        // The window paints its background itself, outside its content, so rendering the content alone
+        // leaves those pixels transparent, and on a light page the pale navigation labels vanish into white.
+        var backdrop = new DrawingVisual();
+        using (var context = backdrop.RenderOpen())
+            context.DrawRectangle(BackdropBrush(visual), null, new Rect(0, 0, width, height));
+        bitmap.Render(backdrop);
         bitmap.Render(visual);
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
@@ -449,6 +455,14 @@ internal static class Program
         if (bytes < minimumBytes)
             throw new InvalidOperationException($"{Path.GetFileName(destination)} appears blank or incomplete.");
         return (width, height, bytes);
+    }
+
+    private static Brush BackdropBrush(FrameworkElement visual)
+    {
+        var brush = (visual as Window ?? Window.GetWindow(visual))?.Background;
+        if (brush is not SolidColorBrush { Color.A: 255 })
+            brush = visual.TryFindResource("WindowBgBrush") as Brush;
+        return brush is SolidColorBrush { Color.A: 255 } ? brush : Brushes.Black;
     }
 
     private static async Task WaitUntilAsync(Func<bool> condition, TimeSpan timeout)
