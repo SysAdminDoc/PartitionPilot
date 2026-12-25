@@ -178,4 +178,7 @@
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>検証中にオフセット {0} でコピー先の読み取りに失敗しました</value></data>
   <data name="WipeNoDriveLetter" xml:space="preserve"><value>消去パス用のドライブ文字を割り当てられませんでした。</value></data>
   <data name="SectorReadEndedEarly" xml:space="preserve"><value>要求したセクターの前で読み取りが終了しました。</value></data>
+  <data name="BootRepairDiskNotFound" xml:space="preserve"><value>{0}: があるディスクが見つからなかったため、ブート修復は何も変更していません。</value></data>
+  <data name="BootRepairNoEsp" xml:space="preserve"><value>{1}: があるディスク {0} には EFI システム パーティションがありません。ブート修復は何も変更しておらず、別のディスクにブート ファイルを書き込むこともありません。</value></data>
+  <data name="BootRepairEspNotMounted" xml:space="preserve"><value>ディスク {0} の EFI システム パーティションに一時的なドライブ文字を割り当てられなかったため、ブート修復は何も変更していません。</value></data>
 </root>

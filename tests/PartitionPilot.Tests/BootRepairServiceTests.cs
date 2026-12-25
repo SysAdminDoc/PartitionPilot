@@ -1,0 +1,88 @@
+namespace PartitionPilot.Tests;
+
+[Collection(LocalizationCollection.Name)]
+public sealed class BootRepairServiceTests
+{
+    private const string EspFilter = "$_.GptType -eq '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}'";
+
+    [Fact]
+    public async Task Uefi_UsesTheEspOnTheWindowsVolumesOwnDisk()
+    {
+        // Disk 0 carries another Windows install whose ESP is already mounted at Z:. D: is on disk 1.
+        var runner = new TwoDiskRunner(espOnDisk1: true);
+        var log = new Lines();
+
+        BootRepairResult result;
+        await using (var cleanup = new OperationCleanupScope(log))
+            result = await BootRepairService.RunAsync(runner, 'd', cleanup, log, TestContext.Current.CancellationToken);
+
+        Assert.Equal(@"D:\Windows /s S: /f UEFI", result.BcdbootArguments);
+        Assert.Equal(("bcdboot", @"D:\Windows /s S: /f UEFI"), Assert.Single(runner.Started));
+        Assert.All(runner.Scripts.Where(script => script.Contains("PartitionAccessPath")),
+            script => Assert.Contains("-DiskNumber 1 -PartitionNumber 2", script));
+        Assert.Equal(
+            @"Remove-PartitionAccessPath -DiskNumber 1 -PartitionNumber 2 -AccessPath 'S:\'",
+            runner.Scripts[^1]);
+    }
+
+    [Fact]
+    public async Task Uefi_WithNoEspOnThatDisk_StopsBeforeChangingAnything()
+    {
+        var runner = new TwoDiskRunner(espOnDisk1: false);
+        var log = new Lines();
+
+        await using var cleanup = new OperationCleanupScope(log);
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => BootRepairService.RunAsync(runner, 'D', cleanup, log, TestContext.Current.CancellationToken));
+
+        Assert.Equal(CoreStrings.Format("BootRepairNoEsp", 1, 'D'), error.Message);
+        Assert.Empty(runner.Started);
+        Assert.DoesNotContain(runner.Scripts, script => script.Contains("Add-PartitionAccessPath"));
+    }
+
+    /// <summary>
+    /// Disk 0 has an ESP mounted at Z: (partition 1). Disk 1 holds D: and, when asked for, an ESP with no
+    /// letter as partition 2. A query that isn't limited to one disk sees disk 0's ESP first.
+    /// </summary>
+    private sealed class TwoDiskRunner(bool espOnDisk1) : IProcessRunner
+    {
+        public List<string> Scripts { get; } = new();
+        public List<(string File, string Arguments)> Started { get; } = new();
+
+        public Task<string> RunPowerShellAsync(string command, IActivityLog? log = null, CancellationToken ct = default)
+        {
+            Scripts.Add(command);
+            if (command == "$env:firmware_type")
+                return Task.FromResult("UEFI\r\n");
+            if (command == "(Get-Partition -DriveLetter 'D').DiskNumber")
+                return Task.FromResult("1\r\n");
+            if (command.StartsWith("Add-PartitionAccessPath -DiskNumber 1 -PartitionNumber 2 ", StringComparison.Ordinal))
+                return Task.FromResult("S\r\n");
+            if (command.StartsWith("Remove-PartitionAccessPath ", StringComparison.Ordinal))
+                return Task.FromResult("");
+            if (command.Contains(EspFilter, StringComparison.Ordinal))
+            {
+                if (command.Contains("Get-Partition -DiskNumber 1 |", StringComparison.Ordinal))
+                    return Task.FromResult(espOnDisk1 ? "2|\r\n" : "\r\n");
+                return Task.FromResult(command.Contains("\"$($esp.PartitionNumber)|", StringComparison.Ordinal) ? "1|Z\r\n" : "Z\r\n");
+            }
+
+            throw new InvalidOperationException($"Unexpected PowerShell command: {command}");
+        }
+
+        public Task<string> RunExeAsync(string fileName, string arguments, IActivityLog? log = null,
+            bool ignoreStderrOnSuccess = false, CancellationToken ct = default)
+        {
+            Started.Add((fileName, arguments));
+            return Task.FromResult("Boot files successfully created.\r\n");
+        }
+
+        public Task<string> RunDiskpartAsync(string script, IActivityLog? log = null, CancellationToken ct = default) =>
+            throw new InvalidOperationException("Boot repair doesn't run diskpart.");
+    }
+
+    private sealed class Lines : IActivityLog
+    {
+        public void Log(string message) { }
+    }
+}

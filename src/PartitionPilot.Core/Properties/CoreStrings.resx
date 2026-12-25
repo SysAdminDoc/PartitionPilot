@@ -178,4 +178,7 @@
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>Destination read failed during verification at offset {0}</value></data>
   <data name="WipeNoDriveLetter" xml:space="preserve"><value>Couldn't assign a drive letter for the wipe passes.</value></data>
   <data name="SectorReadEndedEarly" xml:space="preserve"><value>The read ended before the requested sector.</value></data>
+  <data name="BootRepairDiskNotFound" xml:space="preserve"><value>Couldn't find the disk that holds {0}:, so boot repair changed nothing.</value></data>
+  <data name="BootRepairNoEsp" xml:space="preserve"><value>Disk {0}, which holds {1}:, has no EFI System Partition. Boot repair changed nothing, and it never writes boot files to another disk.</value></data>
+  <data name="BootRepairEspNotMounted" xml:space="preserve"><value>Couldn't give the EFI System Partition on disk {0} a temporary drive letter, so boot repair changed nothing.</value></data>
 </root>

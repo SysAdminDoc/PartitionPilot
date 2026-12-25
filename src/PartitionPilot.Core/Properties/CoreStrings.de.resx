@@ -178,4 +178,7 @@
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>Lesen des Ziels bei der Überprüfung an Offset {0} fehlgeschlagen</value></data>
   <data name="WipeNoDriveLetter" xml:space="preserve"><value>Für die Löschdurchgänge konnte kein Laufwerksbuchstabe zugewiesen werden.</value></data>
   <data name="SectorReadEndedEarly" xml:space="preserve"><value>Der Lesevorgang endete vor dem angeforderten Sektor.</value></data>
+  <data name="BootRepairDiskNotFound" xml:space="preserve"><value>Der Datenträger mit {0}: wurde nicht gefunden. Die Startreparatur hat nichts geändert.</value></data>
+  <data name="BootRepairNoEsp" xml:space="preserve"><value>Datenträger {0}, auf dem {1}: liegt, hat keine EFI-Systempartition. Die Startreparatur hat nichts geändert und schreibt nie Startdateien auf einen anderen Datenträger.</value></data>
+  <data name="BootRepairEspNotMounted" xml:space="preserve"><value>Der EFI-Systempartition auf Datenträger {0} konnte kein temporärer Laufwerkbuchstabe zugewiesen werden. Die Startreparatur hat nichts geändert.</value></data>
 </root>

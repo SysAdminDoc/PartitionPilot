@@ -1,0 +1,97 @@
+using System.Globalization;
+
+namespace PartitionPilot;
+
+public sealed record BootRepairResult(string BcdbootArguments, string Output);
+
+/// <summary>
+/// Rebuilds the boot files of one Windows installation with bcdboot. On UEFI the files go to the EFI
+/// System Partition on the same disk as that Windows volume, never to one found on another disk: with two
+/// Windows disks, or a clone still attached, the first ESP Windows lists can belong to the other install.
+/// </summary>
+public static class BootRepairService
+{
+    public const string EfiSystemPartitionGptType = "{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}";
+
+    public static async Task<BootRepairResult> RunAsync(
+        IProcessRunner runner, char windowsDrive, OperationCleanupScope cleanup,
+        IActivityLog? log = null, CancellationToken ct = default)
+    {
+        windowsDrive = ProcessRunner.ValidateDriveLetter(windowsDrive);
+        log?.Log($"Running boot repair for {windowsDrive}:...");
+
+        var firmware = (await runner.RunPowerShellAsync("$env:firmware_type", log, ct)).Trim();
+        log?.Log($"Firmware type: {firmware}");
+
+        string arguments;
+        if (firmware.Equals("UEFI", StringComparison.OrdinalIgnoreCase))
+        {
+            var efiLetter = await MountEfiSystemPartitionAsync(runner, windowsDrive, cleanup, log, ct);
+            log?.Log($"EFI System Partition at {efiLetter}:");
+            arguments = $"{windowsDrive}:\\Windows /s {efiLetter}: /f UEFI";
+        }
+        else
+        {
+            log?.Log("Detected BIOS firmware, using legacy boot repair.");
+            arguments = $"{windowsDrive}:\\Windows /s {windowsDrive}: /f BIOS";
+        }
+
+        var output = (await runner.RunExeAsync("bcdboot", arguments, log, ct: ct)).Trim();
+        log?.Log($"Boot repair result: {output}");
+        return new BootRepairResult(arguments, output);
+    }
+
+    /// <summary>
+    /// The drive letter of the ESP on the disk that holds <paramref name="windowsDrive"/>. An ESP without
+    /// a letter gets a temporary one, which <paramref name="cleanup"/> removes again.
+    /// </summary>
+    private static async Task<char> MountEfiSystemPartitionAsync(
+        IProcessRunner runner, char windowsDrive, OperationCleanupScope cleanup,
+        IActivityLog? log, CancellationToken ct)
+    {
+        var diskText = (await runner.RunPowerShellAsync(
+            $"(Get-Partition -DriveLetter '{windowsDrive}').DiskNumber", log, ct)).Trim();
+        if (!int.TryParse(diskText, NumberStyles.None, CultureInfo.InvariantCulture, out var disk))
+            throw new InvalidOperationException(CoreStrings.Format("BootRepairDiskNotFound", windowsDrive));
+
+        log?.Log($"{windowsDrive}: is on disk {disk}. Locating that disk's EFI System Partition...");
+        var espText = (await runner.RunPowerShellAsync(
+            $"$esp = Get-Partition -DiskNumber {disk} | Where-Object {{ $_.GptType -eq '{EfiSystemPartitionGptType}' }} | Select-Object -First 1; " +
+            "if ($esp) { \"$($esp.PartitionNumber)|$(if ($esp.DriveLetter -match '^[A-Za-z]$') { $esp.DriveLetter })\" }",
+            log, ct)).Trim();
+
+        var parts = espText.Split('|');
+        if (parts.Length != 2 ||
+            !int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var partition))
+        {
+            throw new InvalidOperationException(CoreStrings.Format("BootRepairNoEsp", disk, windowsDrive));
+        }
+
+        if (TryParseLetter(parts[1], out var letter))
+            return letter;
+
+        log?.Log("EFI partition has no drive letter, assigning a temporary letter...");
+        var assigned = (await runner.RunPowerShellAsync(
+            $"Add-PartitionAccessPath -DiskNumber {disk} -PartitionNumber {partition} -AssignDriveLetter; " +
+            $"(Get-Partition -DiskNumber {disk} -PartitionNumber {partition}).DriveLetter",
+            log, ct)).Trim();
+        if (!TryParseLetter(assigned, out letter))
+            throw new InvalidOperationException(CoreStrings.Format("BootRepairEspNotMounted", disk));
+
+        var accessPath = $"{letter}:\\";
+        var remove =
+            $"Remove-PartitionAccessPath -DiskNumber {disk} -PartitionNumber {partition} " +
+            $"-AccessPath {ProcessRunner.EscapePowerShellString(accessPath)}";
+        cleanup.Register(
+            $"Remove temporary EFI access path {accessPath}",
+            () => runner.RunPowerShellAsync(remove, log),
+            $"Run Remove-PartitionAccessPath for {accessPath} from an elevated PowerShell session.");
+        return letter;
+    }
+
+    private static bool TryParseLetter(string text, out char letter)
+    {
+        letter = text.Length == 1 ? char.ToUpperInvariant(text[0]) : default;
+        return letter is >= 'A' and <= 'Z';
+    }
+}

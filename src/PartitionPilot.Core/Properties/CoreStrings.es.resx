@@ -178,4 +178,7 @@
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>Error de lectura del destino durante la verificación en el desplazamiento {0}</value></data>
   <data name="WipeNoDriveLetter" xml:space="preserve"><value>No se pudo asignar una letra de unidad para las pasadas de borrado.</value></data>
   <data name="SectorReadEndedEarly" xml:space="preserve"><value>La lectura terminó antes del sector solicitado.</value></data>
+  <data name="BootRepairDiskNotFound" xml:space="preserve"><value>No se encontró el disco que contiene {0}:, así que la reparación de arranque no cambió nada.</value></data>
+  <data name="BootRepairNoEsp" xml:space="preserve"><value>El disco {0}, que contiene {1}:, no tiene partición del sistema EFI. La reparación de arranque no cambió nada y nunca escribe archivos de arranque en otro disco.</value></data>
+  <data name="BootRepairEspNotMounted" xml:space="preserve"><value>No se pudo asignar una letra de unidad temporal a la partición del sistema EFI del disco {0}, así que la reparación de arranque no cambió nada.</value></data>
 </root>

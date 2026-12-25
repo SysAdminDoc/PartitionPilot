@@ -178,4 +178,7 @@
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>Échec de la lecture de la destination pendant la vérification au décalage {0}</value></data>
   <data name="WipeNoDriveLetter" xml:space="preserve"><value>Impossible d'attribuer une lettre de lecteur pour les passes d'effacement.</value></data>
   <data name="SectorReadEndedEarly" xml:space="preserve"><value>La lecture s'est arrêtée avant le secteur demandé.</value></data>
+  <data name="BootRepairDiskNotFound" xml:space="preserve"><value>Le disque qui contient {0}: est introuvable. La réparation du démarrage n'a rien modifié.</value></data>
+  <data name="BootRepairNoEsp" xml:space="preserve"><value>Le disque {0}, qui contient {1}:, n'a pas de partition système EFI. La réparation du démarrage n'a rien modifié et n'écrit jamais de fichiers de démarrage sur un autre disque.</value></data>
+  <data name="BootRepairEspNotMounted" xml:space="preserve"><value>Impossible d'attribuer une lettre de lecteur temporaire à la partition système EFI du disque {0}. La réparation du démarrage n'a rien modifié.</value></data>
 </root>
