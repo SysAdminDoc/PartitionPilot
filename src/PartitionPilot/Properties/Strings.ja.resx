@@ -1152,4 +1152,43 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="Xaml_BrowseRescueMap" xml:space="preserve"><value>レスキューマップファイルを参照</value></data>
   <data name="RescueMapDialogTitle" xml:space="preserve"><value>レスキューマップファイル</value></data>
   <data name="RescueMapDialogFilter" xml:space="preserve"><value>ddrescue マップファイル (*.map;*.log)|*.map;*.log|すべてのファイル (*.*)|*.*</value></data>
+  <data name="Xaml_FindLostPartitions" xml:space="preserve"><value>失われたパーティションを探す</value></data>
+  <data name="Xaml_FindLostPartitionsTip" xml:space="preserve"><value>選択したディスクで削除されたパーティションを探し、元に戻します</value></data>
+  <data name="Xaml_LostPartitionsIntro" xml:space="preserve"><value>ディスクは読み取るだけで何も変更しません。パーティション エントリが失われたボリュームを一覧にします。1 つ選ぶとルート フォルダーの名前が表示されるので、戻す前に自分のものか確認できます。</value></data>
+  <data name="Xaml_LostScanMode" xml:space="preserve"><value>スキャンの種類</value></data>
+  <data name="Xaml_LostScanQuick" xml:space="preserve"><value>クイック スキャン (1 MB 境界ごとに確認)</value></data>
+  <data name="Xaml_LostScanDeep" xml:space="preserve"><value>ディープ スキャン (全セクターを確認、中断して後で続行可能)</value></data>
+  <data name="Xaml_LostScanStart" xml:space="preserve"><value>スキャン</value></data>
+  <data name="Xaml_LostScanStop" xml:space="preserve"><value>停止</value></data>
+  <data name="Xaml_LostScanProgress" xml:space="preserve"><value>スキャンの進行状況</value></data>
+  <data name="Xaml_LostCandidates" xml:space="preserve"><value>見つかった失われたパーティション</value></data>
+  <data name="Xaml_LostColFileSystem" xml:space="preserve"><value>ファイル システム</value></data>
+  <data name="Xaml_LostColStart" xml:space="preserve"><value>開始位置</value></data>
+  <data name="Xaml_LostColSize" xml:space="preserve"><value>サイズ</value></data>
+  <data name="Xaml_LostColConfidence" xml:space="preserve"><value>信頼度</value></data>
+  <data name="Xaml_LostColState" xml:space="preserve"><value>状態</value></data>
+  <data name="Xaml_LostRootFiles" xml:space="preserve"><value>ルート フォルダーのファイル</value></data>
+  <data name="Xaml_LostRestore" xml:space="preserve"><value>パーティション テーブルに戻す</value></data>
+  <data name="LostStateRestorable" xml:space="preserve"><value>戻せます</value></data>
+  <data name="LostTitle" xml:space="preserve"><value>ディスク {0} の失われたパーティションを探す ({1}、{2})</value></data>
+  <data name="LostReady" xml:space="preserve"><value>クイック スキャンは、1 MB 境界から始まるパーティションを見つけます。Vista 以降の Windows はその位置に作成します。古い構成や特殊な構成にはディープ スキャンを使ってください。</value></data>
+  <data name="LostDeepCarriesOn" xml:space="preserve"><value>このディスクのディープ スキャンは以前に中断されています。ディープ スキャンは中断した位置から続行します。</value></data>
+  <data name="LostScanningQuick" xml:space="preserve"><value>1 MB 境界ごとに確認しています...</value></data>
+  <data name="LostScanningDeep" xml:space="preserve"><value>すべてのセクターを確認しています。大きなディスクでは数時間かかります。中断して後で続行できます。</value></data>
+  <data name="LostScanProgress" xml:space="preserve"><value>ディスクの {0}% をスキャンしました</value></data>
+  <data name="LostScanPartial" xml:space="preserve"><value>{1} より先を読み取れなかったため、スキャンはそこで止まりました。これまでに {0} 個見つかりました。次のディープ スキャンはそこから続行します。</value></data>
+  <data name="LostScanNothingQuick" xml:space="preserve"><value>1 MB 境界に失われたパーティションはありません。ディープ スキャンはすべてのセクターを確認します。</value></data>
+  <data name="LostScanNothingDeep" xml:space="preserve"><value>失われたパーティションは見つかりませんでした。</value></data>
+  <data name="LostScanFound" xml:space="preserve"><value>{0} 個見つかりました。1 つ選ぶとファイルが表示されます。</value></data>
+  <data name="LostScanStopped" xml:space="preserve"><value>スキャンを停止しました。</value></data>
+  <data name="LostScanStoppedDeep" xml:space="preserve"><value>スキャンを停止しました。このディスクの次のディープ スキャンはここから続行します。</value></data>
+  <data name="LostScanFailed" xml:space="preserve"><value>スキャンを完了できませんでした: {0}</value></data>
+  <data name="LostRestoreNote" xml:space="preserve"><value>戻すと、この {0} ボリュームのパーティション エントリが {1} に {2} の長さで追加されます。内容はフォーマットも変更もされません。ほかの変更と一緒にキューに入り、書き込む前にパーティション テーブルのコピーが保存されます。</value></data>
+  <data name="LostRootNotListable" xml:space="preserve"><value>ファイル一覧を表示できるのは NTFS、FAT、exFAT ボリュームです。このボリュームは {0} です。</value></data>
+  <data name="LostRootReading" xml:space="preserve"><value>ルート フォルダーを読み取っています...</value></data>
+  <data name="LostRootEmpty" xml:space="preserve"><value>ルート フォルダーは空です。</value></data>
+  <data name="LostRootTruncated" xml:space="preserve"><value>ルート フォルダーのファイル (最初の {0} 件)</value></data>
+  <data name="LostRootCount" xml:space="preserve"><value>ルート フォルダーのファイル ({0} 件)</value></data>
+  <data name="LostRootFailed" xml:space="preserve"><value>ルート フォルダーを読み取れませんでした: {0}</value></data>
+  <data name="QueueDescRestoreLost" xml:space="preserve"><value>ディスク {3} の {1} ({2}) にある失われた {0} パーティションを戻す (フォーマットなし)</value></data>
 </root>

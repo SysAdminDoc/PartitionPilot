@@ -316,7 +316,8 @@ internal static class Program
             ("merge", () => new MergePartitionDialog(viewModel.Partitions.Partitions)),
             ("filesystem-support", () => new FilesystemSupportDialog()),
             ("password", () => new PasswordPromptDialog(
-                LocExtension.Get("DecryptPasswordPrompt"), LocExtension.Get("Password")))
+                LocExtension.Get("DecryptPasswordPrompt"), LocExtension.Get("Password"))),
+            ("lost-partitions", () => CreateLostPartitionsReview(gigabyte))
         ];
         foreach (var (name, create) in dialogs)
         {
@@ -390,6 +391,39 @@ internal static class Program
             foreach (var nested in Descendants<T>(child))
                 yield return nested;
         }
+    }
+
+    /// <summary>The lost-partition dialog after a quick scan, with sample finds and the first one's root folder.</summary>
+    private static LostPartitionsDialog CreateLostPartitionsReview(long gigabyte)
+    {
+        const long megabyte = 1L << 20;
+        var disk = new DiskInfo { Number = 1, PartitionStyle = "GPT", Size = 1000 * gigabyte, Model = "Samsung SSD 870 EVO 1TB" };
+        List<PartitionInfo> existing =
+        [
+            new() { DiskNumber = 1, PartitionNumber = 1, Offset = 800 * gigabyte, Size = 100 * gigabyte, FileSystem = "NTFS" }
+        ];
+        RootFolderListing listing = new(
+        [
+            new RootFolderEntry("Documents", true, 0),
+            new RootFolderEntry("Family Photos", true, 0),
+            new RootFolderEntry("Taxes", true, 0),
+            new RootFolderEntry("budget-2026.xlsx", false, 48_200),
+            new RootFolderEntry("wedding.mp4", false, 2_400 * megabyte)
+        ], false);
+        var dialog = new LostPartitionsDialog(disk, existing, new ActivityLog(), _ => listing);
+        dialog.ShowScanResult(new RecoveryScanResult
+        {
+            DiskNumber = 1,
+            DiskSize = disk.Size,
+            IsComplete = true,
+            Candidates =
+            [
+                new CandidatePartition { Offset = megabyte, EstimatedSize = 500 * gigabyte, FileSystem = "NTFS", Confidence = 95 },
+                new CandidatePartition { Offset = 500 * gigabyte + megabyte, EstimatedSize = 64 * gigabyte, FileSystem = "exFAT", Confidence = 90 },
+                new CandidatePartition { Offset = 800 * gigabyte, EstimatedSize = 100 * gigabyte, FileSystem = "NTFS", Confidence = 95 }
+            ]
+        }, deep: false);
+        return dialog;
     }
 
     private static (int Width, int Height, long Bytes) Capture(

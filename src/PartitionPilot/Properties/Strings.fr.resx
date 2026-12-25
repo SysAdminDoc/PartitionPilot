@@ -1018,4 +1018,43 @@
   <data name="Xaml_BrowseRescueMap" xml:space="preserve"><value>Parcourir pour choisir le fichier de carte de sauvetage</value></data>
   <data name="RescueMapDialogTitle" xml:space="preserve"><value>Fichier de carte de sauvetage</value></data>
   <data name="RescueMapDialogFilter" xml:space="preserve"><value>Fichiers de carte ddrescue (*.map;*.log)|*.map;*.log|Tous les fichiers (*.*)|*.*</value></data>
+  <data name="Xaml_FindLostPartitions" xml:space="preserve"><value>Rechercher des partitions perdues</value></data>
+  <data name="Xaml_FindLostPartitionsTip" xml:space="preserve"><value>Rechercher les partitions supprimées sur le disque sélectionné et en remettre une</value></data>
+  <data name="Xaml_LostPartitionsIntro" xml:space="preserve"><value>Le disque est seulement lu, rien n'est modifié. La liste montre les volumes dont l'entrée de partition a disparu. Choisissez-en un pour voir les noms de son dossier racine et vérifier qu'il s'agit bien du vôtre avant de le remettre.</value></data>
+  <data name="Xaml_LostScanMode" xml:space="preserve"><value>Type d'analyse</value></data>
+  <data name="Xaml_LostScanQuick" xml:space="preserve"><value>Analyse rapide (vérifie chaque limite de 1 Mo)</value></data>
+  <data name="Xaml_LostScanDeep" xml:space="preserve"><value>Analyse approfondie (vérifie chaque secteur, peut être arrêtée et reprise plus tard)</value></data>
+  <data name="Xaml_LostScanStart" xml:space="preserve"><value>Analyser</value></data>
+  <data name="Xaml_LostScanStop" xml:space="preserve"><value>Arrêter</value></data>
+  <data name="Xaml_LostScanProgress" xml:space="preserve"><value>Progression de l'analyse</value></data>
+  <data name="Xaml_LostCandidates" xml:space="preserve"><value>Partitions perdues trouvées</value></data>
+  <data name="Xaml_LostColFileSystem" xml:space="preserve"><value>Système de fichiers</value></data>
+  <data name="Xaml_LostColStart" xml:space="preserve"><value>Début</value></data>
+  <data name="Xaml_LostColSize" xml:space="preserve"><value>Taille</value></data>
+  <data name="Xaml_LostColConfidence" xml:space="preserve"><value>Fiabilité</value></data>
+  <data name="Xaml_LostColState" xml:space="preserve"><value>État</value></data>
+  <data name="Xaml_LostRootFiles" xml:space="preserve"><value>Fichiers de son dossier racine</value></data>
+  <data name="Xaml_LostRestore" xml:space="preserve"><value>Remettre dans la table de partitions</value></data>
+  <data name="LostStateRestorable" xml:space="preserve"><value>Peut être remise</value></data>
+  <data name="LostTitle" xml:space="preserve"><value>Rechercher des partitions perdues sur le disque {0} ({1}, {2})</value></data>
+  <data name="LostReady" xml:space="preserve"><value>L'analyse rapide trouve les partitions qui commençaient sur une limite de 1 Mo, là où Windows les place depuis Vista. Utilisez l'analyse approfondie pour les dispositions anciennes ou inhabituelles.</value></data>
+  <data name="LostDeepCarriesOn" xml:space="preserve"><value>Une analyse approfondie de ce disque a été arrêtée plus tôt. L'analyse approfondie reprend là où elle s'est arrêtée.</value></data>
+  <data name="LostScanningQuick" xml:space="preserve"><value>Vérification de chaque limite de 1 Mo...</value></data>
+  <data name="LostScanningDeep" xml:space="preserve"><value>Vérification de chaque secteur. Sur un grand disque, cela prend des heures, et vous pouvez arrêter et reprendre plus tard.</value></data>
+  <data name="LostScanProgress" xml:space="preserve"><value>{0} % du disque analysé</value></data>
+  <data name="LostScanPartial" xml:space="preserve"><value>Le disque n'a pas pu être lu au-delà de {1}, l'analyse s'est donc arrêtée là. {0} trouvée(s) jusqu'ici. La prochaine analyse approfondie reprend à cet endroit.</value></data>
+  <data name="LostScanNothingQuick" xml:space="preserve"><value>Aucune partition perdue sur une limite de 1 Mo. Une analyse approfondie vérifie chaque secteur.</value></data>
+  <data name="LostScanNothingDeep" xml:space="preserve"><value>Aucune partition perdue trouvée.</value></data>
+  <data name="LostScanFound" xml:space="preserve"><value>{0} trouvée(s). Sélectionnez-en une pour voir ses fichiers.</value></data>
+  <data name="LostScanStopped" xml:space="preserve"><value>Analyse arrêtée.</value></data>
+  <data name="LostScanStoppedDeep" xml:space="preserve"><value>Analyse arrêtée. La prochaine analyse approfondie de ce disque reprend ici.</value></data>
+  <data name="LostScanFailed" xml:space="preserve"><value>L'analyse n'a pas pu se terminer : {0}</value></data>
+  <data name="LostRestoreNote" xml:space="preserve"><value>La restauration ajoute une entrée de partition pour ce volume {0} à {1}, d'une longueur de {2}. Son contenu n'est ni formaté ni modifié. L'opération rejoint vos autres modifications en attente, et une copie de la table de partitions est enregistrée avant l'écriture.</value></data>
+  <data name="LostRootNotListable" xml:space="preserve"><value>Les fichiers peuvent être affichés pour les volumes NTFS, FAT et exFAT. Celui-ci est {0}.</value></data>
+  <data name="LostRootReading" xml:space="preserve"><value>Lecture de son dossier racine...</value></data>
+  <data name="LostRootEmpty" xml:space="preserve"><value>Son dossier racine est vide.</value></data>
+  <data name="LostRootTruncated" xml:space="preserve"><value>Fichiers de son dossier racine (les {0} premiers)</value></data>
+  <data name="LostRootCount" xml:space="preserve"><value>Fichiers de son dossier racine ({0})</value></data>
+  <data name="LostRootFailed" xml:space="preserve"><value>Impossible de lire son dossier racine : {0}</value></data>
+  <data name="QueueDescRestoreLost" xml:space="preserve"><value>Remettre la partition {0} perdue à {1} ({2}) sur le disque {3}, sans formatage</value></data>
 </root>

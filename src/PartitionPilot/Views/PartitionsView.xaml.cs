@@ -41,6 +41,15 @@ public partial class PartitionsView : UserControl
             await vm.ExecuteCreateAsync(dlg.SizeGB, dlg.SelectedLetter, dlg.FileSystem, dlg.VolumeLabel, dlg.QuickFormat);
     }
 
+    private async void OnFindLostPartitions(object sender, RoutedEventArgs e)
+    {
+        if (VM is not { SelectedDisk: { } disk } vm) return;
+        var partitions = await vm.GetPartitionsOfSelectedDiskAsync();
+        var dlg = new LostPartitionsDialog(disk, partitions, vm.ActivityLog) { Owner = Window.GetWindow(this) };
+        if (dlg.ShowDialog() == true && dlg.ChosenCandidate is { } candidate)
+            await vm.QueueRestoreLostPartitionAsync(disk, candidate);
+    }
+
     private async void OnFormat(object sender, RoutedEventArgs e)
     {
         if (VM is not { SelectedPartition: { DriveLetter: not null } part } vm) { _dialog.ShowInfo("Select a partition with a drive letter before formatting.", "Format Partition"); return; }

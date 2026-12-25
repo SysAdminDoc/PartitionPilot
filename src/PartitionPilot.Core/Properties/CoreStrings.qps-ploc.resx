@@ -306,4 +306,17 @@
   <data name="BootAuditWinReLine" xml:space="preserve"><value>[Windows RE partition (Disk {0}, partition {1}): {2}, {3} free!!!!]</value></data>
   <data name="BootAuditWinReLowFree" xml:space="preserve"><value>[The Windows RE partition has only {0} free. Windows rebuilds Windows RE when it installs updates, and the update that does it fails with less than 250 MB free there.!!!!!!!!!]</value></data>
   <data name="BootAuditWinReLowFreeFix" xml:space="preserve"><value>[On the Partitions tab, right-click the Recovery partition (Disk {0}, partition {1}) and choose "Make room for Windows RE". It takes 250 MB from Windows and rebuilds Recovery with it.!!!!!!!!!!]</value></data>
+  <data name="RootListNotSupported" xml:space="preserve"><value>[Listing the files of a {0} volume isn't supported.!!!]</value></data>
+  <data name="RootListReadFailed" xml:space="preserve"><value>[The disk couldn't be read at {0}.!!]</value></data>
+  <data name="RootListDamaged" xml:space="preserve"><value>[The volume's {0} doesn't look right.!!]</value></data>
+  <data name="LostRestoreNeedsTable" xml:space="preserve"><value>[Disk {0} has no MBR or GPT partition table to put the partition back into.!!!!]</value></data>
+  <data name="LostRestoreNoSize" xml:space="preserve"><value>[The scan couldn't tell how big this volume is, so it can't be put back exactly.!!!!]</value></data>
+  <data name="LostRestoreNotAligned" xml:space="preserve"><value>[This volume doesn't start and end on whole {0}-byte sectors, so it can't be a partition on this disk.!!!!!!]</value></data>
+  <data name="LostRestoreOutsideDisk" xml:space="preserve"><value>[This volume would run from {0} to {1}, outside the space Disk {2} can hold partitions in.!!!!!]</value></data>
+  <data name="LostRestoreOverlaps" xml:space="preserve"><value>[It overlaps partition {0} (at {1}, {2}). Putting it back would leave two partitions claiming the same space.!!!!!!]</value></data>
+  <data name="LostRestoreMbrFull" xml:space="preserve"><value>[Disk {0} already has four primary partitions, which is all an MBR table holds.!!!!]</value></data>
+  <data name="LostRestoreNoType" xml:space="preserve"><value>[There's no partition type PartitionPilot can give a {0} volume on a {1} disk.!!!!]</value></data>
+  <data name="LostRestoreNoAnswer" xml:space="preserve"><value>[Windows didn't report the new partition: {0}!!!]</value></data>
+  <data name="LostRestoreMisplaced" xml:space="preserve"><value>[Windows put the partition at byte {0}, {1} bytes long, instead of byte {2}, {3} bytes long. The entry was removed again, so the table is as it was.!!!!!!!!]</value></data>
+  <data name="LostRestoreAlreadyThere" xml:space="preserve"><value>[This is partition {0}, which is already in the partition table.!!!!]</value></data>
 </root>

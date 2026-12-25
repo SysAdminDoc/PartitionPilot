@@ -270,6 +270,12 @@
                                 Command="{Binding NewDiskIdCommand}"
                                 ToolTip="{local:Loc Xaml_NewDiskIdTip}"
                                 AutomationProperties.Name="{local:Loc Xaml_NewDiskId}"/>
+                        <Button Content="{local:Loc Xaml_FindLostPartitions}"
+                                Style="{StaticResource ActionRailButton}"
+                                Click="OnFindLostPartitions"
+                                IsEnabled="{Binding HasSelectedDisk}"
+                                ToolTip="{local:Loc Xaml_FindLostPartitionsTip}"
+                                AutomationProperties.Name="{local:Loc Xaml_FindLostPartitions}"/>
                         <Button Content="{local:Loc Delete}"
                                 Style="{StaticResource ActionRailDangerButton}"
                                 Command="{Binding DeleteCommand}"

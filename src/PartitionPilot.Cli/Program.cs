@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using PartitionPilot;
@@ -89,7 +90,7 @@ int PrintUsage()
     Console.WriteLine("                            Audit Windows bootability and print a repair plan");
     Console.WriteLine("  mbr2gpt --disk N          Check whether MBR2GPT can convert a disk, and why not (read-only)");
     Console.WriteLine("  plan <op> [args]          Preview a partition operation (add --apply to execute)");
-    Console.WriteLine("  recovery-scan --disk N [--mode fast|deep] [--state path]");
+    Console.WriteLine("  recovery-scan --disk N [--mode fast|deep] [--state path] [--files]");
     Console.WriteLine("                            Scan for lost partition signatures (read-only)");
     Console.WriteLine("  apply-layout --file F --disk N  Apply a partition layout spec (add --apply, --replace to recreate)");
     Console.WriteLine("  restore-snapshot --file F --disk N");
@@ -580,17 +581,12 @@ async Task<int> RecoveryScanAsync()
 {
     var diskNum = ParseDiskArg();
     if (!diskNum.HasValue)
-    {
-        Console.Error.WriteLine("--disk N is required for recovery-scan.");
-        return 1;
-    }
+        return CliError.Usage(json, "--disk N is required for recovery-scan.");
 
     var modeText = ParseStringArg("--mode") ?? "fast";
     if (!Enum.TryParse<RecoveryScanMode>(modeText, ignoreCase: true, out var mode))
-    {
-        Console.Error.WriteLine("--mode must be fast or deep.");
-        return 1;
-    }
+        return CliError.Usage(json, "--mode must be fast or deep.");
+    var listFiles = args.Contains("--files");
 
     var statePath = ParseStringArg("--state");
     if (mode == RecoveryScanMode.Deep && string.IsNullOrWhiteSpace(statePath))
@@ -599,10 +595,7 @@ async Task<int> RecoveryScanAsync()
     var disks = await wmi.GetDisksAsync();
     var disk = disks.FirstOrDefault(d => d.Number == diskNum.Value);
     if (disk is null)
-    {
-        Console.Error.WriteLine($"Disk {diskNum.Value} not found.");
-        return 1;
-    }
+        return CliError.NotFound(json, $"Disk {diskNum.Value} not found.");
 
     var progress = new Progress<double>(p =>
         Console.Error.Write($"\rScanning... {p:F1}%"));
@@ -643,10 +636,49 @@ async Task<int> RecoveryScanAsync()
 
     Console.Error.WriteLine();
 
+    // The names in each find's root folder, read from the disk without mounting, so a find can be recognized.
+    var rootFolders = new List<object>();
+    var listing = new StringBuilder();
+    if (listFiles)
+    {
+        var partitions = await wmi.GetPartitionsAsync(disk.Number);
+        foreach (var candidate in result.Candidates.OrderBy(c => c.Offset))
+        {
+            var restore = LostPartitionRestore.Check(candidate, disk, partitions);
+            listing.AppendLine();
+            listing.AppendLine($"{candidate.FileSystem} at {candidate.OffsetText} (byte {candidate.Offset}), {candidate.SizeText}: " +
+                               (restore is null ? "can be restored" : restore));
+            if (!RootFolderReader.CanList(candidate.FileSystem))
+                continue;
+            try
+            {
+                var files = RootFolderReader.List(disk.Number, candidate);
+                foreach (var entry in files.Entries)
+                    listing.AppendLine(entry.IsFolder ? $"  {entry.Name}\\" : $"  {entry.Name}  {entry.SizeText}");
+                if (files.Truncated)
+                    listing.AppendLine($"  (first {files.Entries.Count} names only)");
+                rootFolders.Add(new { candidate.Offset, candidate.FileSystem, CanRestore = restore is null, RestoreBlockedBy = restore, files.Entries, files.Truncated });
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or NotSupportedException
+                                           or System.ComponentModel.Win32Exception or UnauthorizedAccessException)
+            {
+                listing.AppendLine($"  Root folder couldn't be read: {ex.Message}");
+                rootFolders.Add(new { candidate.Offset, candidate.FileSystem, CanRestore = restore is null, RestoreBlockedBy = restore, Error = ex.Message });
+            }
+        }
+    }
+
     if (json)
-        Console.WriteLine(PartitionRecoveryScanner.FormatJson(result));
+    {
+        Console.WriteLine(listFiles
+            ? JsonSerializer.Serialize(new { Scan = result, RootFolders = rootFolders }, new JsonSerializerOptions { WriteIndented = true })
+            : PartitionRecoveryScanner.FormatJson(result));
+    }
     else
+    {
         Console.Write(PartitionRecoveryScanner.FormatReport(result));
+        Console.Write(listing.ToString());
+    }
 
     return 0;
 }

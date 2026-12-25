@@ -306,4 +306,17 @@
   <data name="BootAuditWinReLine" xml:space="preserve"><value>Partition Windows RE (disque {0}, partition {1}) : {2}, {3} libres</value></data>
   <data name="BootAuditWinReLowFree" xml:space="preserve"><value>La partition Windows RE n'a que {0} libres. Windows reconstruit Windows RE lors des mises à jour, et cette mise à jour échoue avec moins de 250 Mo libres sur cette partition.</value></data>
   <data name="BootAuditWinReLowFreeFix" xml:space="preserve"><value>Dans l'onglet Partitions, faites un clic droit sur la partition de récupération (disque {0}, partition {1}) et choisissez « Faire de la place pour Windows RE ». Cela prend 250 Mo à Windows et reconstruit la partition de récupération avec.</value></data>
+  <data name="RootListNotSupported" xml:space="preserve"><value>L'affichage des fichiers d'un volume {0} n'est pas pris en charge.</value></data>
+  <data name="RootListReadFailed" xml:space="preserve"><value>Impossible de lire le disque à {0}.</value></data>
+  <data name="RootListDamaged" xml:space="preserve"><value>La structure « {0} » du volume ne semble pas correcte.</value></data>
+  <data name="LostRestoreNeedsTable" xml:space="preserve"><value>Le disque {0} n'a pas de table de partitions MBR ou GPT dans laquelle remettre la partition.</value></data>
+  <data name="LostRestoreNoSize" xml:space="preserve"><value>L'analyse n'a pas pu déterminer la taille de ce volume, il ne peut donc pas être remis exactement.</value></data>
+  <data name="LostRestoreNotAligned" xml:space="preserve"><value>Ce volume ne commence et ne se termine pas sur des secteurs entiers de {0} octets, il ne peut donc pas être une partition de ce disque.</value></data>
+  <data name="LostRestoreOutsideDisk" xml:space="preserve"><value>Ce volume irait de {0} à {1}, en dehors de l'espace où le disque {2} peut contenir des partitions.</value></data>
+  <data name="LostRestoreOverlaps" xml:space="preserve"><value>Il chevauche la partition {0} (à {1}, {2}). Le remettre laisserait deux partitions occuper le même espace.</value></data>
+  <data name="LostRestoreMbrFull" xml:space="preserve"><value>Le disque {0} a déjà quatre partitions principales, le maximum d'une table MBR.</value></data>
+  <data name="LostRestoreNoType" xml:space="preserve"><value>PartitionPilot n'a pas de type de partition à donner à un volume {0} sur un disque {1}.</value></data>
+  <data name="LostRestoreNoAnswer" xml:space="preserve"><value>Windows n'a pas signalé la nouvelle partition : {0}</value></data>
+  <data name="LostRestoreMisplaced" xml:space="preserve"><value>Windows a placé la partition à l'octet {0}, longue de {1} octets, au lieu de l'octet {2}, longue de {3} octets. L'entrée a été retirée, la table est donc inchangée.</value></data>
+  <data name="LostRestoreAlreadyThere" xml:space="preserve"><value>Il s'agit de la partition {0}, déjà présente dans la table de partitions.</value></data>
 </root>

@@ -1018,4 +1018,43 @@
   <data name="Xaml_BrowseRescueMap" xml:space="preserve"><value>Browse for the rescue map file</value></data>
   <data name="RescueMapDialogTitle" xml:space="preserve"><value>Rescue map file</value></data>
   <data name="RescueMapDialogFilter" xml:space="preserve"><value>ddrescue map files (*.map;*.log)|*.map;*.log|All files (*.*)|*.*</value></data>
+  <data name="Xaml_FindLostPartitions" xml:space="preserve"><value>Find lost partitions</value></data>
+  <data name="Xaml_FindLostPartitionsTip" xml:space="preserve"><value>Scan the selected disk for deleted partitions and put one back</value></data>
+  <data name="Xaml_LostPartitionsIntro" xml:space="preserve"><value>This reads the disk without changing anything and lists volumes whose partition entry is gone. Pick one to see the names in its root folder, so you know it's yours before you put it back.</value></data>
+  <data name="Xaml_LostScanMode" xml:space="preserve"><value>Scan type</value></data>
+  <data name="Xaml_LostScanQuick" xml:space="preserve"><value>Quick scan (checks every 1 MB boundary)</value></data>
+  <data name="Xaml_LostScanDeep" xml:space="preserve"><value>Deep scan (checks every sector, can stop and carry on later)</value></data>
+  <data name="Xaml_LostScanStart" xml:space="preserve"><value>Scan</value></data>
+  <data name="Xaml_LostScanStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Xaml_LostScanProgress" xml:space="preserve"><value>Scan progress</value></data>
+  <data name="Xaml_LostCandidates" xml:space="preserve"><value>Lost partitions found</value></data>
+  <data name="Xaml_LostColFileSystem" xml:space="preserve"><value>File system</value></data>
+  <data name="Xaml_LostColStart" xml:space="preserve"><value>Starts at</value></data>
+  <data name="Xaml_LostColSize" xml:space="preserve"><value>Size</value></data>
+  <data name="Xaml_LostColConfidence" xml:space="preserve"><value>Confidence</value></data>
+  <data name="Xaml_LostColState" xml:space="preserve"><value>Status</value></data>
+  <data name="Xaml_LostRootFiles" xml:space="preserve"><value>Files in its root folder</value></data>
+  <data name="Xaml_LostRestore" xml:space="preserve"><value>Restore to partition table</value></data>
+  <data name="LostStateRestorable" xml:space="preserve"><value>Can be restored</value></data>
+  <data name="LostTitle" xml:space="preserve"><value>Find lost partitions on Disk {0} ({1}, {2})</value></data>
+  <data name="LostReady" xml:space="preserve"><value>Quick scan finds partitions that started on a 1 MB boundary, which is where Windows has put them since Vista. Use deep scan for older or unusual layouts.</value></data>
+  <data name="LostDeepCarriesOn" xml:space="preserve"><value>A deep scan of this disk was stopped earlier. Deep scan carries on from where it stopped.</value></data>
+  <data name="LostScanningQuick" xml:space="preserve"><value>Checking every 1 MB boundary...</value></data>
+  <data name="LostScanningDeep" xml:space="preserve"><value>Checking every sector. On a large disk this takes hours, and you can stop and carry on later.</value></data>
+  <data name="LostScanProgress" xml:space="preserve"><value>Scanned {0}% of the disk</value></data>
+  <data name="LostScanPartial" xml:space="preserve"><value>The disk couldn't be read past {1}, so the scan stopped there. Found {0} so far. The next deep scan carries on from there.</value></data>
+  <data name="LostScanNothingQuick" xml:space="preserve"><value>No lost partitions on a 1 MB boundary. A deep scan checks every sector.</value></data>
+  <data name="LostScanNothingDeep" xml:space="preserve"><value>No lost partitions found.</value></data>
+  <data name="LostScanFound" xml:space="preserve"><value>Found {0}. Select one to see its files.</value></data>
+  <data name="LostScanStopped" xml:space="preserve"><value>Scan stopped.</value></data>
+  <data name="LostScanStoppedDeep" xml:space="preserve"><value>Scan stopped. The next deep scan of this disk carries on from here.</value></data>
+  <data name="LostScanFailed" xml:space="preserve"><value>The scan couldn't finish: {0}</value></data>
+  <data name="LostRestoreNote" xml:space="preserve"><value>Restoring adds a partition entry for this {0} volume at {1}, {2} long. Its contents aren't formatted or changed. It's queued with your other changes, and a copy of the partition table is saved before it's written.</value></data>
+  <data name="LostRootNotListable" xml:space="preserve"><value>Files can be listed for NTFS, FAT and exFAT volumes. This one is {0}.</value></data>
+  <data name="LostRootReading" xml:space="preserve"><value>Reading its root folder...</value></data>
+  <data name="LostRootEmpty" xml:space="preserve"><value>Its root folder is empty.</value></data>
+  <data name="LostRootTruncated" xml:space="preserve"><value>Files in its root folder (the first {0})</value></data>
+  <data name="LostRootCount" xml:space="preserve"><value>Files in its root folder ({0})</value></data>
+  <data name="LostRootFailed" xml:space="preserve"><value>Its root folder couldn't be read: {0}</value></data>
+  <data name="QueueDescRestoreLost" xml:space="preserve"><value>Restore lost {0} partition at {1} ({2}) on Disk {3}, no format</value></data>
 </root>

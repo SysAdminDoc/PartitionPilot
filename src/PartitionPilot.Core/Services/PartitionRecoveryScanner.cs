@@ -218,8 +218,13 @@ public static class PartitionRecoveryScanner
     public static CandidatePartition? DetectCandidate(byte[] buffer, long offset) => CheckSignatures(buffer, offset);
 
     private static ScanWorkResult ScanDisk(int diskNumber, long diskSize, IActivityLog log,
-        RecoveryScanOptions options, string? statePath, IProgress<double>? progress, CancellationToken ct)
+        RecoveryScanOptions options, string? statePath, IProgress<double>? progress, CancellationToken ct) =>
+        ReadDisk(diskNumber, read => Scan(read, diskNumber, diskSize, log, options, statePath, progress, ct));
+
+    /// <summary>Opens the disk read-only for the length of <paramref name="body"/>.</summary>
+    internal static T ReadDisk<T>(int diskNumber, Func<SectorReader, T> body)
     {
+        SimulationGuard.ThrowIfActive();
         var path = $"\\\\.\\PhysicalDrive{diskNumber}";
         using var handle = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
             IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_NO_BUFFERING, IntPtr.Zero);
@@ -228,8 +233,18 @@ public static class PartitionRecoveryScanner
             throw new Win32Exception(Marshal.GetLastWin32Error(), CoreStrings.Format("RecoveryCannotOpenDisk", diskNumber));
 
         bool Read(long offset, byte[] buffer, int length, out int bytesRead) => TryReadAt(handle, offset, buffer, length, out bytesRead);
-        return Scan(Read, diskNumber, diskSize, log, options, statePath, progress, ct);
+        return body(Read);
     }
+
+    /// <summary>Reads a disk image held in memory the way a disk is read.</summary>
+    internal static SectorReader ImageReader(byte[] image) =>
+        (long offset, byte[] buffer, int length, out int bytesRead) =>
+        {
+            Array.Clear(buffer);
+            bytesRead = (int)Math.Clamp(image.LongLength - offset, 0, length);
+            Array.Copy(image, offset, buffer, 0, bytesRead);
+            return bytesRead > 0;
+        };
 
     private static ScanWorkResult Scan(SectorReader read, int diskNumber, long diskSize, IActivityLog log,
         RecoveryScanOptions options, string? statePath, IProgress<double>? progress, CancellationToken ct) =>
@@ -238,19 +253,9 @@ public static class PartitionRecoveryScanner
             : ScanFast(read, diskSize, log, progress, ct);
 
     /// <summary>Scans a disk image held in memory, the same way a disk is scanned. No resume state is kept.</summary>
-    internal static List<CandidatePartition> ScanImage(byte[] image, RecoveryScanMode mode, IActivityLog log)
-    {
-        bool Read(long offset, byte[] buffer, int length, out int bytesRead)
-        {
-            Array.Clear(buffer);
-            bytesRead = (int)Math.Clamp(image.LongLength - offset, 0, length);
-            Array.Copy(image, offset, buffer, 0, bytesRead);
-            return bytesRead > 0;
-        }
-
-        return Scan(Read, 0, image.LongLength, log, new RecoveryScanOptions { Mode = mode }, null, null, CancellationToken.None)
+    internal static List<CandidatePartition> ScanImage(byte[] image, RecoveryScanMode mode, IActivityLog log) =>
+        Scan(ImageReader(image), 0, image.LongLength, log, new RecoveryScanOptions { Mode = mode }, null, null, CancellationToken.None)
             .Candidates;
-    }
 
     private static ScanWorkResult ScanFast(SectorReader read, long diskSize,
         IActivityLog log, IProgress<double>? progress, CancellationToken ct)

@@ -306,4 +306,17 @@
   <data name="BootAuditWinReLine" xml:space="preserve"><value>Windows RE-Partition (Datenträger {0}, Partition {1}): {2}, {3} frei</value></data>
   <data name="BootAuditWinReLowFree" xml:space="preserve"><value>Die Windows RE-Partition hat nur {0} frei. Windows baut Windows RE bei Updates neu auf, und dieses Update schlägt mit weniger als 250 MB freiem Speicher dort fehl.</value></data>
   <data name="BootAuditWinReLowFreeFix" xml:space="preserve"><value>Klicken Sie auf der Registerkarte "Partitionen" mit der rechten Maustaste auf die Wiederherstellungspartition (Datenträger {0}, Partition {1}) und wählen Sie "Platz für Windows RE schaffen". Dabei werden 250 MB von Windows genommen und die Wiederherstellungspartition damit neu erstellt.</value></data>
+  <data name="RootListNotSupported" xml:space="preserve"><value>Das Auflisten der Dateien eines {0}-Volumes wird nicht unterstützt.</value></data>
+  <data name="RootListReadFailed" xml:space="preserve"><value>Der Datenträger konnte bei {0} nicht gelesen werden.</value></data>
+  <data name="RootListDamaged" xml:space="preserve"><value>Die Struktur "{0}" des Volumes sieht nicht korrekt aus.</value></data>
+  <data name="LostRestoreNeedsTable" xml:space="preserve"><value>Datenträger {0} hat keine MBR- oder GPT-Partitionstabelle, in die die Partition zurückgeschrieben werden kann.</value></data>
+  <data name="LostRestoreNoSize" xml:space="preserve"><value>Der Scan konnte die Größe dieses Volumes nicht ermitteln, daher kann es nicht exakt zurückgeschrieben werden.</value></data>
+  <data name="LostRestoreNotAligned" xml:space="preserve"><value>Dieses Volume beginnt und endet nicht an ganzen {0}-Byte-Sektoren und kann daher keine Partition auf diesem Datenträger sein.</value></data>
+  <data name="LostRestoreOutsideDisk" xml:space="preserve"><value>Dieses Volume würde von {0} bis {1} reichen, außerhalb des Bereichs, in dem Datenträger {2} Partitionen aufnehmen kann.</value></data>
+  <data name="LostRestoreOverlaps" xml:space="preserve"><value>Es überschneidet sich mit Partition {0} (bei {1}, {2}). Beim Zurückschreiben würden zwei Partitionen denselben Bereich beanspruchen.</value></data>
+  <data name="LostRestoreMbrFull" xml:space="preserve"><value>Datenträger {0} hat bereits vier primäre Partitionen, mehr fasst eine MBR-Tabelle nicht.</value></data>
+  <data name="LostRestoreNoType" xml:space="preserve"><value>PartitionPilot kann einem {0}-Volume auf einem {1}-Datenträger keinen Partitionstyp zuweisen.</value></data>
+  <data name="LostRestoreNoAnswer" xml:space="preserve"><value>Windows hat die neue Partition nicht gemeldet: {0}</value></data>
+  <data name="LostRestoreMisplaced" xml:space="preserve"><value>Windows hat die Partition bei Byte {0} mit {1} Byte Länge angelegt statt bei Byte {2} mit {3} Byte. Der Eintrag wurde wieder entfernt, die Tabelle ist unverändert.</value></data>
+  <data name="LostRestoreAlreadyThere" xml:space="preserve"><value>Das ist Partition {0}, die bereits in der Partitionstabelle steht.</value></data>
 </root>

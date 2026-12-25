@@ -306,4 +306,17 @@
   <data name="BootAuditWinReLine" xml:space="preserve"><value>Windows RE パーティション (ディスク {0}、パーティション {1}): {2}、空き {3}</value></data>
   <data name="BootAuditWinReLowFree" xml:space="preserve"><value>Windows RE パーティションの空きは {0} しかありません。Windows は更新プログラムのインストール時に Windows RE を作り直し、そこに 250 MB 以上の空きがないとその更新は失敗します。</value></data>
   <data name="BootAuditWinReLowFreeFix" xml:space="preserve"><value>[パーティション] タブで回復パーティション (ディスク {0}、パーティション {1}) を右クリックし、[Windows RE 用の領域を確保] を選びます。Windows から 250 MB を取り、それで回復パーティションを作り直します。</value></data>
+  <data name="RootListNotSupported" xml:space="preserve"><value>{0} ボリュームのファイル一覧には対応していません。</value></data>
+  <data name="RootListReadFailed" xml:space="preserve"><value>{0} の位置でディスクを読み取れませんでした。</value></data>
+  <data name="RootListDamaged" xml:space="preserve"><value>ボリュームの {0} が正しくないようです。</value></data>
+  <data name="LostRestoreNeedsTable" xml:space="preserve"><value>ディスク {0} には、パーティションを戻す先の MBR または GPT パーティション テーブルがありません。</value></data>
+  <data name="LostRestoreNoSize" xml:space="preserve"><value>スキャンでこのボリュームのサイズを判別できなかったため、正確に戻すことができません。</value></data>
+  <data name="LostRestoreNotAligned" xml:space="preserve"><value>このボリュームは {0} バイトのセクター単位で始まり終わっていないため、このディスクのパーティションにはなれません。</value></data>
+  <data name="LostRestoreOutsideDisk" xml:space="preserve"><value>このボリュームは {0} から {1} までとなり、ディスク {2} がパーティションを置ける範囲の外になります。</value></data>
+  <data name="LostRestoreOverlaps" xml:space="preserve"><value>パーティション {0} ({1}、{2}) と重なっています。戻すと、2 つのパーティションが同じ領域を使うことになります。</value></data>
+  <data name="LostRestoreMbrFull" xml:space="preserve"><value>ディスク {0} にはすでに 4 つのプライマリ パーティションがあり、MBR テーブルにはこれ以上入りません。</value></data>
+  <data name="LostRestoreNoType" xml:space="preserve"><value>{1} ディスク上の {0} ボリュームに PartitionPilot が割り当てられるパーティションの種類がありません。</value></data>
+  <data name="LostRestoreNoAnswer" xml:space="preserve"><value>Windows から新しいパーティションの情報が返されませんでした: {0}</value></data>
+  <data name="LostRestoreMisplaced" xml:space="preserve"><value>Windows はパーティションをバイト {2} ({3} バイト) ではなくバイト {0} ({1} バイト) に作成しました。エントリは削除したため、テーブルは元のままです。</value></data>
+  <data name="LostRestoreAlreadyThere" xml:space="preserve"><value>これはパーティション {0} で、すでにパーティション テーブルにあります。</value></data>
 </root>

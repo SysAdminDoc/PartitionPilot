@@ -1018,4 +1018,43 @@
   <data name="Xaml_BrowseRescueMap" xml:space="preserve"><value>Rettungs-Map-Datei auswählen</value></data>
   <data name="RescueMapDialogTitle" xml:space="preserve"><value>Rettungs-Map-Datei</value></data>
   <data name="RescueMapDialogFilter" xml:space="preserve"><value>ddrescue-Map-Dateien (*.map;*.log)|*.map;*.log|Alle Dateien (*.*)|*.*</value></data>
+  <data name="Xaml_FindLostPartitions" xml:space="preserve"><value>Verlorene Partitionen suchen</value></data>
+  <data name="Xaml_FindLostPartitionsTip" xml:space="preserve"><value>Den ausgewählten Datenträger nach gelöschten Partitionen durchsuchen und eine wiederherstellen</value></data>
+  <data name="Xaml_LostPartitionsIntro" xml:space="preserve"><value>Der Datenträger wird nur gelesen, nichts wird verändert. Aufgelistet werden Volumes, deren Partitionseintrag fehlt. Wählen Sie eines aus, um die Namen in seinem Stammordner zu sehen, damit Sie vor dem Wiederherstellen wissen, dass es Ihres ist.</value></data>
+  <data name="Xaml_LostScanMode" xml:space="preserve"><value>Scanart</value></data>
+  <data name="Xaml_LostScanQuick" xml:space="preserve"><value>Schnellscan (prüft jede 1-MB-Grenze)</value></data>
+  <data name="Xaml_LostScanDeep" xml:space="preserve"><value>Tiefenscan (prüft jeden Sektor, kann angehalten und später fortgesetzt werden)</value></data>
+  <data name="Xaml_LostScanStart" xml:space="preserve"><value>Scannen</value></data>
+  <data name="Xaml_LostScanStop" xml:space="preserve"><value>Anhalten</value></data>
+  <data name="Xaml_LostScanProgress" xml:space="preserve"><value>Scanfortschritt</value></data>
+  <data name="Xaml_LostCandidates" xml:space="preserve"><value>Gefundene verlorene Partitionen</value></data>
+  <data name="Xaml_LostColFileSystem" xml:space="preserve"><value>Dateisystem</value></data>
+  <data name="Xaml_LostColStart" xml:space="preserve"><value>Beginnt bei</value></data>
+  <data name="Xaml_LostColSize" xml:space="preserve"><value>Größe</value></data>
+  <data name="Xaml_LostColConfidence" xml:space="preserve"><value>Sicherheit</value></data>
+  <data name="Xaml_LostColState" xml:space="preserve"><value>Status</value></data>
+  <data name="Xaml_LostRootFiles" xml:space="preserve"><value>Dateien im Stammordner</value></data>
+  <data name="Xaml_LostRestore" xml:space="preserve"><value>In Partitionstabelle wiederherstellen</value></data>
+  <data name="LostStateRestorable" xml:space="preserve"><value>Kann wiederhergestellt werden</value></data>
+  <data name="LostTitle" xml:space="preserve"><value>Verlorene Partitionen auf Datenträger {0} suchen ({1}, {2})</value></data>
+  <data name="LostReady" xml:space="preserve"><value>Der Schnellscan findet Partitionen, die an einer 1-MB-Grenze begannen, wo Windows sie seit Vista anlegt. Für ältere oder ungewöhnliche Aufteilungen verwenden Sie den Tiefenscan.</value></data>
+  <data name="LostDeepCarriesOn" xml:space="preserve"><value>Ein Tiefenscan dieses Datenträgers wurde zuvor angehalten. Der Tiefenscan setzt dort fort, wo er angehalten wurde.</value></data>
+  <data name="LostScanningQuick" xml:space="preserve"><value>Jede 1-MB-Grenze wird geprüft...</value></data>
+  <data name="LostScanningDeep" xml:space="preserve"><value>Jeder Sektor wird geprüft. Auf einem großen Datenträger dauert das Stunden, Sie können anhalten und später fortsetzen.</value></data>
+  <data name="LostScanProgress" xml:space="preserve"><value>{0} % des Datenträgers gescannt</value></data>
+  <data name="LostScanPartial" xml:space="preserve"><value>Der Datenträger konnte ab {1} nicht gelesen werden, daher wurde der Scan dort beendet. Bisher {0} gefunden. Der nächste Tiefenscan setzt dort fort.</value></data>
+  <data name="LostScanNothingQuick" xml:space="preserve"><value>Keine verlorenen Partitionen an einer 1-MB-Grenze. Ein Tiefenscan prüft jeden Sektor.</value></data>
+  <data name="LostScanNothingDeep" xml:space="preserve"><value>Keine verlorenen Partitionen gefunden.</value></data>
+  <data name="LostScanFound" xml:space="preserve"><value>{0} gefunden. Wählen Sie eine aus, um ihre Dateien zu sehen.</value></data>
+  <data name="LostScanStopped" xml:space="preserve"><value>Scan angehalten.</value></data>
+  <data name="LostScanStoppedDeep" xml:space="preserve"><value>Scan angehalten. Der nächste Tiefenscan dieses Datenträgers setzt hier fort.</value></data>
+  <data name="LostScanFailed" xml:space="preserve"><value>Der Scan konnte nicht abgeschlossen werden: {0}</value></data>
+  <data name="LostRestoreNote" xml:space="preserve"><value>Beim Wiederherstellen wird ein Partitionseintrag für dieses {0}-Volume bei {1} mit {2} Länge angelegt. Der Inhalt wird weder formatiert noch verändert. Der Vorgang wird mit Ihren anderen Änderungen eingereiht, und vor dem Schreiben wird eine Kopie der Partitionstabelle gespeichert.</value></data>
+  <data name="LostRootNotListable" xml:space="preserve"><value>Dateien können für NTFS-, FAT- und exFAT-Volumes aufgelistet werden. Dieses ist {0}.</value></data>
+  <data name="LostRootReading" xml:space="preserve"><value>Stammordner wird gelesen...</value></data>
+  <data name="LostRootEmpty" xml:space="preserve"><value>Der Stammordner ist leer.</value></data>
+  <data name="LostRootTruncated" xml:space="preserve"><value>Dateien im Stammordner (die ersten {0})</value></data>
+  <data name="LostRootCount" xml:space="preserve"><value>Dateien im Stammordner ({0})</value></data>
+  <data name="LostRootFailed" xml:space="preserve"><value>Der Stammordner konnte nicht gelesen werden: {0}</value></data>
+  <data name="QueueDescRestoreLost" xml:space="preserve"><value>Verlorene {0}-Partition bei {1} ({2}) auf Datenträger {3} wiederherstellen, ohne Formatierung</value></data>
 </root>

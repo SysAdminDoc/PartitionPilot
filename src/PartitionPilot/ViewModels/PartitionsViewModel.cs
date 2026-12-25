@@ -513,6 +513,40 @@ public class PartitionsViewModel : ViewModelBase
         return Task.CompletedTask;
     }
 
+    /// <summary>The log the lost-partition scan writes to, the same one as the rest of the tab.</summary>
+    internal IActivityLog ActivityLog => _log;
+
+    /// <summary>The selected disk's partitions as Windows reports them now, for the lost-partition scan.</summary>
+    public async Task<IReadOnlyList<PartitionInfo>> GetPartitionsOfSelectedDiskAsync() =>
+        SelectedDisk is null ? [] : await _wmiService.GetPartitionsAsync(SelectedDisk.Number);
+
+    /// <summary>
+    /// Queues a lost partition to go back in the table at its exact start and length, with no format. The check
+    /// runs again when the queue is applied, against the table as it is then.
+    /// </summary>
+    public async Task QueueRestoreLostPartitionAsync(DiskInfo disk, CandidatePartition candidate)
+    {
+        var reason = LostPartitionRestore.Check(candidate, disk, await _wmiService.GetPartitionsAsync(disk.Number));
+        if (reason is not null)
+        {
+            _dialog.ShowWarning(reason, LocExtension.Get("Xaml_FindLostPartitions"));
+            return;
+        }
+
+        var diskIdentity = disk.ToIdentitySnapshot();
+        Queue.Enqueue(new PendingOperation
+        {
+            Type = PendingOperationType.Create,
+            Description = LocExtension.Format("QueueDescRestoreLost", candidate.FileSystem, candidate.OffsetText, candidate.SizeText, disk.Number),
+            DiskTarget = DiskTargetText(diskIdentity, LocExtension.Format("DiskTargetFallback", disk.Number)),
+            DiskIdentity = diskIdentity,
+            ValidateTarget = BuildTargetValidator(diskIdentity),
+            Execute = async () =>
+                await LostPartitionRestore.RestoreAsync(candidate, disk, _wmiService, _processRunner, _backup, _log)
+        });
+        _log.Log($"Queued: restore the lost {candidate.FileSystem} partition at byte {candidate.Offset} on Disk {disk.Number}");
+    }
+
     public Task ExecuteFormatAsync(char letter, string fs, string label, bool quick, string? allocationUnitSize = null)
     {
         letter = ProcessRunner.ValidateDriveLetter(letter);

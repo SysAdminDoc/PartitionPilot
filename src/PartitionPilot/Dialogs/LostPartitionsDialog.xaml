@@ -1,0 +1,77 @@
+<Window x:Class="PartitionPilot.Dialogs.LostPartitionsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:PartitionPilot"
+        Title="{local:Loc Xaml_FindLostPartitions}"
+        Width="780" Height="640" MinWidth="620" MinHeight="500"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Style="{StaticResource DialogWindow}"
+        Closing="OnClosing"
+        AutomationProperties.Name="{local:Loc Xaml_FindLostPartitions}">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*" MinHeight="120"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="150"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="TitleText" Grid.Row="0" Style="{StaticResource PageTitleText}" Margin="0,0,0,6"/>
+        <TextBlock Grid.Row="1" Text="{local:Loc Xaml_LostPartitionsIntro}"
+                   Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
+            <ComboBox x:Name="ModeCombo" Width="320" Height="34" SelectedIndex="0"
+                      AutomationProperties.Name="{local:Loc Xaml_LostScanMode}">
+                <ComboBoxItem Content="{local:Loc Xaml_LostScanQuick}"/>
+                <ComboBoxItem Content="{local:Loc Xaml_LostScanDeep}"/>
+            </ComboBox>
+            <Button x:Name="ScanButton" Content="{local:Loc Xaml_LostScanStart}" Style="{StaticResource PrimaryButton}"
+                    MinWidth="90" Margin="8,0,0,0" Click="OnScan"
+                    AutomationProperties.Name="{local:Loc Xaml_LostScanStart}"/>
+            <Button x:Name="StopButton" Content="{local:Loc Xaml_LostScanStop}" Style="{StaticResource SecondaryButton}"
+                    MinWidth="80" Margin="8,0,0,0" Click="OnStop" IsEnabled="False"
+                    AutomationProperties.Name="{local:Loc Xaml_LostScanStop}"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="3" Margin="0,0,0,8">
+            <ProgressBar x:Name="ScanProgress" Height="6" Minimum="0" Maximum="100"
+                         AutomationProperties.Name="{local:Loc Xaml_LostScanProgress}"/>
+            <TextBlock x:Name="StatusText" Style="{StaticResource CaptionText}" Margin="0,4,0,0" TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Polite"/>
+        </StackPanel>
+
+        <ListView x:Name="CandidateList" Grid.Row="4" SelectionMode="Single" SelectionChanged="OnCandidateSelected"
+                  AutomationProperties.Name="{local:Loc Xaml_LostCandidates}">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="{local:Loc Xaml_LostColFileSystem}" DisplayMemberBinding="{Binding Candidate.FileSystem}" Width="140"/>
+                    <GridViewColumn Header="{local:Loc Xaml_LostColStart}" DisplayMemberBinding="{Binding Candidate.OffsetText}" Width="100"/>
+                    <GridViewColumn Header="{local:Loc Xaml_LostColSize}" DisplayMemberBinding="{Binding Candidate.SizeText}" Width="100"/>
+                    <GridViewColumn Header="{local:Loc Xaml_LostColConfidence}" DisplayMemberBinding="{Binding Candidate.ConfidenceText}" Width="90"/>
+                    <GridViewColumn Header="{local:Loc Xaml_LostColState}" DisplayMemberBinding="{Binding State}" Width="270"/>
+                </GridView>
+            </ListView.View>
+        </ListView>
+
+        <TextBlock x:Name="FilesHeading" Grid.Row="5" Text="{local:Loc Xaml_LostRootFiles}"
+                   Style="{StaticResource SectionTitleText}" Margin="0,12,0,4" TextWrapping="Wrap"/>
+        <ListView x:Name="FileList" Grid.Row="6" AutomationProperties.Name="{local:Loc Xaml_LostRootFiles}"/>
+
+        <TextBlock x:Name="RestoreNote" Grid.Row="7" Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,8,0,10"/>
+
+        <StackPanel Grid.Row="8" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="{local:Loc Xaml_Close}" Style="{StaticResource SecondaryButton}" MinWidth="80" IsCancel="True" Margin="0,0,8,0"
+                    AutomationProperties.Name="{local:Loc Xaml_Close}"/>
+            <Button x:Name="RestoreButton" Content="{local:Loc Xaml_LostRestore}" Style="{StaticResource PrimaryButton}"
+                    MinWidth="170" Click="OnRestore" IsEnabled="False"
+                    AutomationProperties.Name="{local:Loc Xaml_LostRestore}"/>
+        </StackPanel>
+    </Grid>
+</Window>

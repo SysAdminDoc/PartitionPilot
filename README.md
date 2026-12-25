@@ -86,7 +86,7 @@ These screens come from the production WPF interface running against PartitionPi
 
 - Save point-in-time partition snapshots with JSON export.
 - Compare a snapshot with the current disk before building a restore plan.
-- Scan for lost partitions in fast mode or use a resumable sector-by-sector deep scan. It finds BitLocker volumes too, and an NTFS volume whose first sector was overwritten, from the copy of the boot sector NTFS keeps at the end.
+- Scan for lost partitions in fast mode or use a resumable sector-by-sector deep scan. It finds BitLocker volumes too, and an NTFS volume whose first sector was overwritten, from the copy of the boot sector NTFS keeps at the end. "Find lost partitions" on the Partitions tab shows the names in a find's root folder (NTFS, FAT and exFAT, read straight from the disk) so you can tell it's yours, then queues it back into the partition table at its exact start and size, without formatting it.
 - Block restore when the target no longer matches the recorded disk identity.
 
 ### Work with images and clones
@@ -153,7 +153,7 @@ pp disks --json
 pp partitions --disk 0
 pp health --json
 pp shrink-blockers --drive C
-pp recovery-scan --disk 1 --mode fast
+pp recovery-scan --disk 1 --mode fast --files
 pp diagnostics
 pp mbr2gpt --disk 0
 ```
