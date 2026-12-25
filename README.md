@@ -163,9 +163,12 @@ pp shrink-blockers --drive C
 pp recovery-scan --disk 1 --mode fast --files
 pp diagnostics
 pp mbr2gpt --disk 0
+pp image create --drive D --output E:\backups\data.wim
 ```
 
 `pp mbr2gpt` runs MBR2GPT's own validation and, when it refuses the disk, says why in plain words: more than three primary partitions, two partitions marked Active, an extended partition, a partition type Windows doesn't know, or missing administrator rights. It changes nothing. The app's Convert MBR to GPT tool gives the same reasons, and when the cause is a second Active partition it queues clearing that flag on the Partitions tab for you to apply.
+
+`pp image create` copies the volume from a shadow copy, so files that are open come out as they were at that moment. `--encrypt` asks for a password and encrypts the image, and `--allow-live` captures the volume anyway when Windows can't make a shadow copy.
 
 Destructive commands print a plan first. Add `--apply` only after review.
 
@@ -175,6 +178,7 @@ pp apply-layout --file .\layout.json --disk 2
 pp wipe --disk 2 --passes 1 --report .\reports\
 pp clone --source 2 --dest 3 --rescue --map D:\rescue\disk2.map
 pp capacity-check --disk 4
+pp image restore --image D:\backups\data.wim --disk 2
 ```
 
 These are dry runs. Applying a plan requires `--apply`, then a typed confirmation.

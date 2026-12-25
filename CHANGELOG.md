@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- New `pp image create` and `pp image restore` commands capture a volume to a WIM or VHDX image and write one back onto a disk, encrypted images included. A restore from the command line gets the same disk identity check and partition table snapshot as one from the Disk Cloning tab.
+- Creating a VHDX image works now. The new virtual disk was attached blank, with no partition table, volume or drive letter, so every capture stopped at "Could not resolve a drive letter for the mounted VHDX target".
+- Restoring an image onto a disk that has no partition table yet doesn't stop at the clear step anymore, and the restore refuses the disk Windows is running from before it changes anything.
 - Resize, Split and Merge work on NTFS volumes. PartitionPilot read the file system code Windows reports against the wrong table, so on a real PC every NTFS volume showed as Unknown and those actions refused it as an unknown file system. FAT32 volumes showed as ReFS, which also kept them out of the Tools tab's FAT32 list.
 - BitLocker status is read now. The query asked Windows for a field Win32_EncryptableVolume doesn't have, so it failed every time: the partition list never showed a BitLocker state, and the warning before a clone, an image restore or a wipe overwrites a BitLocker-protected volume never appeared.
 - `pp partitions` fills in the Label, Free and FS columns, and Details shows the page file and BitLocker state. Those columns were always blank.

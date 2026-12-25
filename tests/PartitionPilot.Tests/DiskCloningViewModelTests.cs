@@ -9,7 +9,7 @@ public class DiskCloningViewModelTests
     [InlineData(" Z ", 'Z')]
     public void RequireDriveLetter_ReturnsUppercaseLetter(string value, char expected)
     {
-        Assert.Equal(expected, DiskCloningViewModel.RequireDriveLetter(value, "test volume"));
+        Assert.Equal(expected, DiskImageService.RequireDriveLetter(value, "test volume"));
     }
 
     [Theory]
@@ -20,7 +20,7 @@ public class DiskCloningViewModelTests
     public void RequireDriveLetter_ThrowsWhenLetterIsMissing(string value)
     {
         var ex = Assert.Throws<InvalidOperationException>(
-            () => DiskCloningViewModel.RequireDriveLetter(value, "test volume"));
+            () => DiskImageService.RequireDriveLetter(value, "test volume"));
 
         Assert.Contains("test volume", ex.Message);
     }

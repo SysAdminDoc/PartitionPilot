@@ -57,6 +57,7 @@ try
         "surface-scan" => await SurfaceScanAsync(),
         "capacity-check" => await CapacityCheckAsync(),
         "move-partition" => await MovePartitionAsync(),
+        "image" => await ImageAsync(),
         "release-manifest" => await ReleaseManifestAsync(),
         "rescue-profile" => await RescueProfileAsync(),
         "export-strings" => ExportStrings(),
@@ -121,6 +122,10 @@ int PrintUsage()
     Console.WriteLine("                            Move a partition to start M megabytes into the same disk (add --apply)");
     Console.WriteLine("  move-partition --disk N --resume");
     Console.WriteLine("                            Finish a move that a crash or Ctrl+C stopped (add --apply)");
+    Console.WriteLine("  image create --drive X --output FILE.wim|FILE.vhdx [--encrypt] [--allow-live]");
+    Console.WriteLine("                            Capture a volume to an image through a shadow copy");
+    Console.WriteLine("  image restore --image FILE --disk N");
+    Console.WriteLine("                            Replace everything on a disk with an image (add --apply)");
     Console.WriteLine("  release-manifest --artifacts DIR [--cert-thumbprint THUMB]");
     Console.WriteLine("                            Create SHA256SUMS and signing status manifest");
     Console.WriteLine("  rescue-profile --output DIR [--source DIR]");
@@ -1518,6 +1523,309 @@ async Task<int> CloneToSmallerAsync(DiskInfo sourceDisk, DiskInfo destDisk, bool
     catch (Exception ex)
     {
         return CliError.Failed(json, $"Clone failed: {ex.Message}");
+    }
+    finally
+    {
+        Console.CancelKeyPress -= cancelHandler;
+    }
+}
+
+async Task<int> ImageAsync()
+{
+    var verb = args.Length > 1 ? args[1].ToLowerInvariant() : "";
+    return verb switch
+    {
+        "create" => await ImageCreateAsync(),
+        "restore" => await ImageRestoreAsync(),
+        _ => CliError.Usage(json, "Use pp image create --drive X --output FILE, or pp image restore --image FILE --disk N.")
+    };
+}
+
+static bool IsImageExtension(string extension) =>
+    extension.Equals(".wim", StringComparison.OrdinalIgnoreCase) ||
+    extension.Equals(".vhdx", StringComparison.OrdinalIgnoreCase);
+
+string ImageStageText(ImageStage stage, char? drive = null, int? disk = null) => stage switch
+{
+    ImageStage.CheckingShadowCopy => "Checking the shadow copy service...",
+    ImageStage.CreatingShadowCopy => $"Taking a shadow copy of {drive}:...",
+    ImageStage.CapturingWim => "Capturing the files into the WIM image (DISM)...",
+    ImageStage.CapturingVhdx => "Copying the files into the VHDX image (robocopy)...",
+    ImageStage.WritingManifest => "Writing the image manifest...",
+    ImageStage.Encrypting => "Encrypting the image...",
+    ImageStage.SavingSnapshot => $"Saving Disk {disk}'s partition table...",
+    ImageStage.ClearingTarget => $"Clearing Disk {disk}...",
+    ImageStage.ApplyingWim => "Applying the WIM image (DISM)...",
+    ImageStage.MountingVhdx => "Mounting the VHDX image read-only...",
+    _ => stage.ToString()
+};
+
+// Typed passwords aren't echoed. A script can pipe one in instead.
+static string? ReadSecret(string prompt)
+{
+    Console.Error.Write(prompt);
+    if (Console.IsInputRedirected)
+        return Console.ReadLine();
+
+    var text = new StringBuilder();
+    while (true)
+    {
+        var key = Console.ReadKey(intercept: true);
+        if (key.Key == ConsoleKey.Enter)
+            break;
+        if (key.Key == ConsoleKey.Backspace)
+        {
+            if (text.Length > 0) text.Length--;
+            continue;
+        }
+        if (!char.IsControl(key.KeyChar))
+            text.Append(key.KeyChar);
+    }
+    Console.Error.WriteLine();
+    return text.ToString();
+}
+
+async Task<int> ImageCreateAsync()
+{
+    var driveText = ParseStringArg("--drive")?.Trim().TrimEnd(':');
+    var output = ParseStringArg("--output");
+    var encrypt = args.Contains("--encrypt", StringComparer.OrdinalIgnoreCase);
+    var allowLive = args.Contains("--allow-live", StringComparer.OrdinalIgnoreCase);
+    if (driveText is not { Length: 1 } || !char.IsAsciiLetter(driveText[0]))
+        return CliError.Usage(json, "--drive X required (a single drive letter).");
+    if (string.IsNullOrWhiteSpace(output) || !IsImageExtension(Path.GetExtension(output)))
+        return CliError.Usage(json, "--output FILE required, ending in .wim or .vhdx.");
+
+    var drive = char.ToUpperInvariant(driveText[0]);
+    var volume = (await wmi.GetVolumesAsync())
+        .FirstOrDefault(v => v.DriveLetter is { } letter && char.ToUpperInvariant(letter) == drive);
+    if (volume is null)
+        return CliError.NotFound(json, $"Drive {drive}: not found.");
+
+    ImageDestinationPreflight preflight;
+    try
+    {
+        var bitLocker = (await wmi.GetBitLockerStatusAsync())
+            .ToDictionary(pair => char.ToUpperInvariant(pair.Key), pair => pair.Value);
+        DiskImageWorkflowService.GuardSourceVolumeForCapture(drive, bitLocker);
+        preflight = DiskImageWorkflowService.PreflightDestination(
+            output, drive, DiskImageWorkflowService.EstimateImageBytes(volume.Size, volume.SizeRemaining),
+            Directory.Exists, File.Exists, root => new DriveInfo(root).AvailableFreeSpace);
+    }
+    catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or IOException or UnauthorizedAccessException)
+    {
+        return CliError.Blocked(json, $"Image blocked: {ex.Message}");
+    }
+
+    string? password = null;
+    if (encrypt)
+    {
+        password = ReadSecret("Password for the image: ");
+        if (string.IsNullOrEmpty(password))
+            return CliError.Usage(json, "--encrypt needs a password.");
+        if (ReadSecret("Type it again: ") != password)
+            return CliError.Usage(json, "The two passwords didn't match.");
+    }
+
+    if (!json)
+        Console.Error.WriteLine($"Capturing {drive}: to {preflight.FullPath} (about {SizeUtil.Format(preflight.EstimatedRequiredBytes)}; " +
+                                $"{SizeUtil.Format(preflight.DestinationFreeBytes)} free on {preflight.DestinationRoot}).");
+
+    using var cts = new CancellationTokenSource();
+    ConsoleCancelEventHandler cancelHandler = (_, e) =>
+    {
+        e.Cancel = true;
+        cts.Cancel();
+        Console.Error.WriteLine("\nStopping the capture...");
+    };
+    Console.CancelKeyPress += cancelHandler;
+    try
+    {
+        var result = await DiskImageService.CaptureAsync(
+            new ImageCaptureRequest(drive, preflight.FullPath, volume, UpdateService.GetCurrentVersion()),
+            runner, new WmiShadowCopyProvider(), log,
+            new ImageCaptureCallbacks
+            {
+                Stage = stage => { if (!json) Console.Error.WriteLine(ImageStageText(stage, drive)); },
+                CaptureWithoutShadowCopy = reason =>
+                {
+                    if (allowLive)
+                        Console.Error.WriteLine($"No shadow copy ({reason}). Capturing the volume while it's in use, as --allow-live asks.");
+                    return allowLive;
+                },
+                EncryptionPassword = password is null ? null : () => password
+            },
+            cts.Token);
+
+        if (result is null)
+            return CliError.Blocked(json, $"Image blocked: no shadow copy of {drive}: could be made.",
+                "Run it elevated, or add --allow-live to capture the volume while programs are still writing to it.");
+
+        if (json)
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                Drive = $"{drive}:",
+                result.ImagePath,
+                result.FromShadowCopy,
+                Encrypted = password is not null,
+                ManifestPath = DiskImageManifestService.GetManifestPath(result.ImagePath)
+            }, new JsonSerializerOptions { WriteIndented = true }));
+        else
+            Console.WriteLine($"Image created: {result.ImagePath}" +
+                              (result.FromShadowCopy ? "" : " (captured live, without a shadow copy)"));
+        return CliExit.Success;
+    }
+    catch (OperationCanceledException)
+    {
+        Console.Error.WriteLine("Capture stopped. The image file is incomplete; delete it and run the capture again.");
+        return 130;
+    }
+    catch (Exception ex)
+    {
+        return CliError.Failed(json, $"Image capture failed: {ex.Message}");
+    }
+    finally
+    {
+        Console.CancelKeyPress -= cancelHandler;
+    }
+}
+
+async Task<int> ImageRestoreAsync()
+{
+    var imageArg = ParseStringArg("--image");
+    var diskNum = ParseDiskArg();
+    var apply = args.Contains("--apply", StringComparer.OrdinalIgnoreCase);
+    if (string.IsNullOrWhiteSpace(imageArg))
+        return CliError.Usage(json, "--image FILE required.");
+    if (!diskNum.HasValue)
+        return CliError.Usage(json, "--disk N required.");
+
+    var imagePath = Path.GetFullPath(imageArg);
+    if (!File.Exists(imagePath))
+        return CliError.NotFound(json, $"Image {imagePath} not found.");
+    var encrypted = ImageEncryptionService.IsEncryptedImage(imagePath);
+    if (!IsImageExtension(Path.GetExtension(encrypted ? Path.GetFileNameWithoutExtension(imagePath) : imagePath)))
+        return CliError.Usage(json, "The image has to be a .wim or .vhdx file, or one of those encrypted.");
+
+    var disk = (await wmi.GetDisksAsync()).FirstOrDefault(d => d.Number == diskNum.Value);
+    if (disk is null)
+        return CliError.NotFound(json, $"Disk {diskNum.Value} not found.");
+    if ((await wmi.GetPartitionsAsync(disk.Number)).Any(p => p.IsBoot || p.IsSystem))
+        return CliError.Blocked(json, CoreStrings.Format("CloneSmallerDestinationWindows", disk.Number));
+
+    var identity = disk.ToIdentitySnapshot();
+    var manifest = await DiskImageManifestService.ValidateManifestAsync(imagePath);
+    var protectedTargets = await wmi.GetBitLockerProtectedTargetsAsync(disk.Number);
+
+    if (json)
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            Image = imagePath,
+            Encrypted = encrypted,
+            ManifestValid = manifest.IsValid,
+            ManifestDetail = manifest.Detail,
+            Target = identity,
+            BitLockerVolumes = protectedTargets,
+            WillApply = apply
+        }, new JsonSerializerOptions { WriteIndented = true }));
+    else
+    {
+        Console.WriteLine($"Restore {imagePath}{(encrypted ? " (encrypted)" : "")} onto Disk {disk.Number}");
+        Console.WriteLine(disk.ConfirmationSummary);
+        Console.WriteLine(manifest.IsValid
+            ? "Manifest: checked, the image matches it."
+            : $"Manifest: {manifest.Detail}");
+        foreach (var target in protectedTargets)
+            Console.WriteLine($"BitLocker: {target} is protected, and it goes with the rest of the disk.");
+        Console.WriteLine($"Everything on Disk {disk.Number} is replaced by one NTFS volume holding the image.");
+    }
+
+    if (!apply)
+    {
+        Console.Error.WriteLine("\nDry run. Add --apply to execute.");
+        return 0;
+    }
+
+    Console.Error.Write($"\nWARNING: everything on Disk {disk.Number} will be destroyed. Type YES to confirm: ");
+    if (!string.Equals(Console.ReadLine()?.Trim(), "YES", StringComparison.Ordinal))
+        return CliError.Cancelled(json);
+
+    using var decryptedCopy = new DecryptedImageCopy(log);
+    var restorePath = imagePath;
+    if (encrypted)
+    {
+        var password = ReadSecret("Password for the image: ");
+        if (string.IsNullOrEmpty(password))
+            return CliError.Cancelled(json, "No password given, so nothing was restored.");
+
+        var decrypted = DiskImageService.DecryptedCopyPath(imagePath);
+        decryptedCopy.FilePath = decrypted;
+        Directory.CreateDirectory(Path.GetDirectoryName(decrypted)!);
+        try
+        {
+            if (!json) Console.Error.WriteLine("Decrypting the image...");
+            await ImageEncryptionService.DecryptFileAsync(imagePath, decrypted, password, log);
+        }
+        catch (Exception ex)
+        {
+            return CliError.Failed(json, $"Decryption failed: {ex.Message}");
+        }
+
+        if (await DiskImageService.DecryptedHashMismatchAsync(decrypted, manifest.Manifest, log) is { } actual)
+            return CliError.Failed(json,
+                $"The decrypted image doesn't match the hash saved when it was made (expected {manifest.Manifest!.PlainImageSha256}, got {actual}). Nothing was restored.");
+        restorePath = decrypted;
+    }
+
+    using var cts = new CancellationTokenSource();
+    ConsoleCancelEventHandler cancelHandler = (_, e) =>
+    {
+        e.Cancel = true;
+        cts.Cancel();
+        Console.Error.WriteLine("\nStopping the restore...");
+    };
+    Console.CancelKeyPress += cancelHandler;
+    try
+    {
+        var restored = await DiskImageService.RestoreAsync(
+            disk, restorePath, runner, wmi, new PartitionTableBackup(wmi, log), log,
+            stage => { if (!json) Console.Error.WriteLine(ImageStageText(stage, disk: disk.Number)); },
+            cts.Token);
+
+        BootabilityAuditReport? audit = null;
+        try
+        {
+            audit = await BootabilityAuditService.AuditAsync(
+                disk.Number, wmi, runner, log, restored.WindowsDrive, cts.Token, OfflineSystemHiveReader.Default);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.Log($"Bootability audit failed: {ex.Message}. Run pp boot-audit --disk {disk.Number} to check the restored disk.");
+        }
+
+        if (json)
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                Target = identity,
+                restored.SnapshotPath,
+                WindowsDrive = restored.WindowsDrive?.ToString(),
+                BootAudit = audit?.Status.ToString()
+            }, new JsonSerializerOptions { WriteIndented = true }));
+        else
+        {
+            var report = $"Image restored to Disk {disk.Number}." + (audit is null ? "" : "\n" + audit.FormatReport());
+            Console.WriteLine(CloneWorkflowService.WithSysprepNote(report, audit?.WindowsDriveLetter is not null));
+        }
+        return audit?.Status == BootabilityAuditStatus.Pass ? CliExit.Success : CliExit.CompletedWithWarnings;
+    }
+    catch (OperationCanceledException)
+    {
+        Console.Error.WriteLine($"Restore stopped. Disk {disk.Number} is incomplete; run the restore again to start over.");
+        return 130;
+    }
+    catch (Exception ex)
+    {
+        return CliError.Failed(json, $"Image restore failed: {ex.Message}");
     }
     finally
     {

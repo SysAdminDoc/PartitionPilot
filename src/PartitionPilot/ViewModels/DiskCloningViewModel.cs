@@ -348,143 +348,41 @@ public class DiskCloningViewModel : ViewModelBase
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         IsBusy = true;
-        StatusText = LocExtension.Format("StatusCreatingImage", SelectedSourceDrive);
+        var sourceDrive = SelectedSourceDrive;
+        StatusText = LocExtension.Format("StatusCreatingImage", sourceDrive);
 
         try
         {
-            await using var cleanup = new OperationCleanupScope(_log);
-            using var awake = KeepAwakeScope.Begin($"capturing {SelectedSourceDrive}: to an image", _log);
             ImagePath = preflight.FullPath;
             _log.Log(
                 $"Image destination preflight passed: required {SizeUtil.Format(preflight.EstimatedRequiredBytes)}, destination free {SizeUtil.Format(preflight.DestinationFreeBytes)} on {preflight.DestinationRoot}.");
 
-            var captureSource = $"{SelectedSourceDrive}:\\";
-            VssSnapshot? vssSnapshot = null;
-            OperationCleanupScope.CleanupRegistration? vssCleanup = null;
-            try
-            {
-                StatusText = LocExtension.Get("StatusCheckingVss");
-                await VssSnapshotService.EnsureWritersHealthyAsync(_processRunner, _log, ct);
-
-                StatusText = LocExtension.Get("StatusCreatingVss");
-                vssSnapshot = await VssSnapshotService.CreateSnapshotAsync(
-                    SelectedSourceDrive, _shadowCopyProvider, _log, ct);
-                captureSource = vssSnapshot.ShadowCopyPath;
-                vssCleanup = cleanup.Register(
-                    $"Delete VSS shadow copy {vssSnapshot.ShadowCopyId}",
-                    async () => await vssSnapshot.DisposeAsync(),
-                    $"Run vssadmin delete shadows /Shadow={vssSnapshot.ShadowCopyId} /Quiet");
-                _log.Log($"Using VSS snapshot {vssSnapshot.ShadowCopyId} for consistent capture.");
-            }
-            catch (Exception vssEx)
-            {
-                _log.Log($"VSS snapshot unavailable: {vssEx.Message}");
-                if (!_dialog.ConfirmWarning(
-                    LocExtension.Format("VssUnavailableBody", vssEx.Message),
-                    LocExtension.Get("VssUnavailableTitle")))
-                {
-                    _log.Log("Image creation cancelled — user declined live capture without VSS.");
-                    return;
-                }
-            }
-
-            var ext = Path.GetExtension(ImagePath).ToLowerInvariant();
-            if (ext == ".wim")
-            {
-                _log.Log($"Creating WIM image of {captureSource} to {ImagePath}...");
-                var escapedPath = ProcessRunner.ValidateNativePathArgument(ImagePath);
-                await _processRunner.RunExeAsync("dism.exe",
-                    $"/Capture-Image /ImageFile:\"{escapedPath}\" /CaptureDir:{captureSource} /Name:\"PartitionPilot Capture\" /Compress:Fast /CheckIntegrity /Verify",
-                    _log, ct: ct);
-            }
-            else
-            {
-                _log.Log($"Creating VHDX image of {captureSource} to {ImagePath}...");
-                var sizeCmd = $"(Get-Partition -DriveLetter '{SelectedSourceDrive}' | Select-Object -ExpandProperty Size)";
-                var sizeResult = await _processRunner.RunPowerShellAsync(sizeCmd, _log, ct);
-                var sizeMB = long.TryParse(sizeResult.Trim(), out var sizeBytes) ? sizeBytes / (1024 * 1024) + 100 : 50000;
-
-                var sanitizedImagePath = ProcessRunner.ValidateNativePathArgument(ImagePath);
-                var script = $"""
-                    create vdisk file="{sanitizedImagePath}" maximum={sizeMB} type=expandable
-                    select vdisk file="{sanitizedImagePath}"
-                    attach vdisk
-                    """;
-                await _processRunner.RunDiskpartAsync(script, _log, ct);
-
-                var detachScript = $"""
-                    select vdisk file="{sanitizedImagePath}"
-                    detach vdisk
-                    """;
-                var detachCleanup = cleanup.Register(
-                    $"Detach temporary VHDX target {ImagePath}",
-                    () => _processRunner.RunDiskpartAsync(detachScript, _log),
-                    $"Run diskpart, select vdisk file=\"{sanitizedImagePath}\", then detach vdisk.");
-
-                StatusText = LocExtension.Get("StatusVhdxCapturing");
-                var safeFileName = ProcessRunner.EscapePowerShellString(Path.GetFileName(ImagePath));
-                var letterCmd = $"(Get-Disk | Where-Object {{ $_.Location -like ('*' + {safeFileName} + '*') }} | Get-Partition | Where-Object {{ $_.DriveLetter }} | Select-Object -First 1).DriveLetter";
-                var vhdLetter = (await _processRunner.RunPowerShellAsync(letterCmd, _log, ct)).Trim();
-                var mountedLetter = RequireDriveLetter(vhdLetter, "mounted VHDX target");
-
-                try
-                {
-                    await _processRunner.RunExeAsync("robocopy",
-                        CloneWorkflowService.BuildVhdxCaptureArguments(captureSource, mountedLetter),
-                        _log, ignoreStderrOnSuccess: true, ct: ct);
-                }
-                catch (Exception ex) when (CloneWorkflowService.IsMissingPrivilegeFailure(ex.Message))
-                {
-                    _log.Log("Robocopy refused auditing or backup-mode copies because this session lacks the " +
-                             "required user rights. Retrying with ACLs and ownership only — audit entries will " +
-                             "not be captured.");
-                    await _processRunner.RunExeAsync("robocopy",
-                        CloneWorkflowService.BuildVhdxCaptureArguments(captureSource, mountedLetter, privileged: false),
-                        _log, ignoreStderrOnSuccess: true, ct: ct);
-                }
-
-                await _processRunner.RunDiskpartAsync(detachScript, _log, ct);
-                detachCleanup.Complete();
-            }
-
-            StatusText = LocExtension.Get("StatusWritingManifest");
-            var sourceVolume = _volumeByLetter.GetValueOrDefault(char.ToUpperInvariant(SelectedSourceDrive));
-            var imageManifest = await DiskImageManifestService.CreateManifestAsync(
-                ImagePath,
-                SelectedSourceDrive,
-                captureSource,
-                sourceVolume,
-                UpdateService.GetCurrentVersion(),
+            var result = await DiskImageService.CaptureAsync(
+                new ImageCaptureRequest(
+                    sourceDrive,
+                    ImagePath,
+                    _volumeByLetter.GetValueOrDefault(char.ToUpperInvariant(sourceDrive)),
+                    UpdateService.GetCurrentVersion()),
+                _processRunner,
+                _shadowCopyProvider,
                 _log,
+                new ImageCaptureCallbacks
+                {
+                    Stage = stage => StatusText = stage == ImageStage.CapturingWim
+                        ? LocExtension.Format("StatusCreatingImage", sourceDrive)
+                        : LocExtension.Get(StageKey(stage)),
+                    CaptureWithoutShadowCopy = reason => _dialog.ConfirmWarning(
+                        LocExtension.Format("VssUnavailableBody", reason),
+                        LocExtension.Get("VssUnavailableTitle")),
+                    EncryptionPassword = EncryptImage
+                        ? () => PromptForPassword(LocExtension.Get("EncryptPasswordPrompt"), LocExtension.Get("EncryptImageTitle"))
+                        : null
+                },
                 ct);
+            if (result is null)
+                return;
 
-            if (vssSnapshot is not null)
-            {
-                await vssSnapshot.DisposeAsync();
-                vssCleanup?.Complete();
-                _log.Log("VSS snapshot cleaned up after successful capture.");
-            }
-
-            if (EncryptImage)
-            {
-                StatusText = LocExtension.Get("StatusEncryptingImage");
-                var password = PromptForPassword(LocExtension.Get("EncryptPasswordPrompt"), LocExtension.Get("EncryptImageTitle"));
-                if (string.IsNullOrEmpty(password))
-                {
-                    _log.Log("Image encryption skipped — no password provided.");
-                }
-                else
-                {
-                    var encPath = ImagePath + ".enc";
-                    await ImageEncryptionService.EncryptFileAsync(ImagePath, encPath, password, _log, ct: ct);
-                    await DiskImageManifestService.RebindManifestToEncryptedImageAsync(imageManifest, encPath, ct);
-                    try { File.Delete(DiskImageManifestService.GetManifestPath(ImagePath)); } catch { }
-                    try { File.Delete(ImagePath); } catch { }
-                    ImagePath = encPath;
-                }
-            }
-
-            _log.Log($"Image created: {ImagePath}");
+            ImagePath = result.ImagePath;
             _dialog.ShowInfo(
                 LocExtension.Format("ImageCreatedBody", ImagePath),
                 LocExtension.Get("ImageCreatedTitle"));
@@ -509,16 +407,31 @@ public class DiskCloningViewModel : ViewModelBase
         }
     }
 
+    internal static string StageKey(ImageStage stage) => stage switch
+    {
+        ImageStage.CheckingShadowCopy => "StatusCheckingVss",
+        ImageStage.CreatingShadowCopy => "StatusCreatingVss",
+        ImageStage.CapturingVhdx => "StatusVhdxCapturing",
+        ImageStage.WritingManifest => "StatusWritingManifest",
+        ImageStage.Encrypting => "StatusEncryptingImage",
+        ImageStage.SavingSnapshot => "StatusSavingTargetSnapshot",
+        ImageStage.ClearingTarget => "StatusClearingTarget",
+        ImageStage.ApplyingWim => "StatusApplyingWim",
+        ImageStage.MountingVhdx => "StatusMountingVhdx",
+        _ => "StatusCreatingImage"
+    };
+
     internal async Task RestoreImageAsync()
     {
         if (SelectedTargetDisk is null || string.IsNullOrWhiteSpace(RestoreImagePath)) return;
-        var targetIdentity = SelectedTargetDisk.ToIdentitySnapshot();
+        var targetDisk = SelectedTargetDisk;
+        var targetIdentity = targetDisk.ToIdentitySnapshot();
 
-        var protectedTargets = await GetBitLockerProtectedTargetsAsync(SelectedTargetDisk.Number);
+        var protectedTargets = await GetBitLockerProtectedTargetsAsync(targetDisk.Number);
         if (protectedTargets.Count > 0 &&
             !_dialog.ConfirmDanger(
                 BitLockerPreflight.BuildDestructiveConfirmation(
-                    LocExtension.Format("OpRestoreImageToDisk", SelectedTargetDisk.Number),
+                    LocExtension.Format("OpRestoreImageToDisk", targetDisk.Number),
                     protectedTargets),
                 LocExtension.Get("BitLockerRestoreTitle")))
         {
@@ -534,7 +447,6 @@ public class DiskCloningViewModel : ViewModelBase
             LocExtension.Get("ConfirmRestoreTitle"))) return;
 
         string restorePath = RestoreImagePath;
-        string? tempDecrypted = null;
         var imageManifestValidation = await ValidateRestoreImageManifestOrConfirmAsync(restorePath, CancellationToken.None);
         if (imageManifestValidation is null)
             return;
@@ -550,9 +462,6 @@ public class DiskCloningViewModel : ViewModelBase
             return;
         }
 
-        // The decrypted copy is the image without its encryption, so it goes on every way out of this
-        // method: a declined hash prompt, a decrypt that fails after writing part of it, a changed target,
-        // a failed or finished restore.
         using var decryptedCopy = new DecryptedImageCopy(_log);
         if (ImageEncryptionService.IsEncryptedImage(restorePath))
         {
@@ -564,15 +473,16 @@ public class DiskCloningViewModel : ViewModelBase
                     LocExtension.Get("EncryptedImageTitle"));
                 return;
             }
-            tempDecrypted = Path.Combine(Path.GetTempPath(), "PartitionPilot",
-                Path.GetFileNameWithoutExtension(Path.GetFileNameWithoutExtension(restorePath)) +
-                Path.GetExtension(Path.GetFileNameWithoutExtension(restorePath)));
+            var tempDecrypted = DiskImageService.DecryptedCopyPath(restorePath);
             decryptedCopy.FilePath = tempDecrypted;
             Directory.CreateDirectory(Path.GetDirectoryName(tempDecrypted)!);
             try
             {
                 await ImageEncryptionService.DecryptFileAsync(restorePath, tempDecrypted, password, _log);
-                if (!await ValidateDecryptedImageHashOrConfirmAsync(tempDecrypted, imageManifestValidation.Manifest, CancellationToken.None))
+                if (await DiskImageService.DecryptedHashMismatchAsync(tempDecrypted, imageManifestValidation.Manifest, _log) is { } actual &&
+                    !_dialog.ConfirmWarning(
+                        LocExtension.Format("DecryptedHashMismatchBody", imageManifestValidation.Manifest!.PlainImageSha256, actual),
+                        LocExtension.Get("DecryptedImageVerificationTitle")))
                     return;
                 restorePath = tempDecrypted;
             }
@@ -594,99 +504,18 @@ public class DiskCloningViewModel : ViewModelBase
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         IsBusy = true;
-        StatusText = LocExtension.Format("StatusRestoringImage", SelectedTargetDisk.Number);
+        StatusText = LocExtension.Format("StatusRestoringImage", targetDisk.Number);
 
-        var targetLocks = new List<VolumeLock>();
         try
         {
-            await using var cleanup = new OperationCleanupScope(_log);
-            using var awake = KeepAwakeScope.Begin($"restoring an image to Disk {SelectedTargetDisk.Number}", _log);
-            await targetIdentity.VerifyCurrentAsync(_wmiService);
-
-            var ext = Path.GetExtension(restorePath).ToLowerInvariant();
-            var diskNum = SelectedTargetDisk.Number;
-            char? restoredWindowsDrive = null;
-
-            StatusText = LocExtension.Get("StatusSavingTargetSnapshot");
-            await _backup.SaveSnapshotForDestructiveOperationAsync(diskNum, "image restore", ct);
-
-            // Best-effort lock volumes on target disk before clearing
-            var targetPartitions = await _wmiService.GetPartitionsAsync(diskNum);
-            targetLocks = targetPartitions
-                .Where(p => p.DriveLetter.HasValue)
-                .Select(p => VolumeLockService.RequireLock(p.DriveLetter!.Value, _log))
-                .ToList();
-
-            StatusText = LocExtension.Get("StatusClearingTarget");
-            var clearCmd = $"Clear-Disk -Number {diskNum} -RemoveData -RemoveOEM -Confirm:$false";
-            await _processRunner.RunPowerShellAsync(clearCmd, _log, ct);
-
-            var initCmd = $"Initialize-Disk -Number {diskNum} -PartitionStyle GPT -Confirm:$false";
-            await _processRunner.RunPowerShellAsync(initCmd, _log, ct);
-
-            if (ext == ".wim")
-            {
-                StatusText = LocExtension.Get("StatusApplyingWim");
-                var partCmd = $"New-Partition -DiskNumber {diskNum} -UseMaximumSize -AssignDriveLetter | Format-Volume -FileSystem NTFS -Confirm:$false";
-                await _processRunner.RunPowerShellAsync(partCmd, _log, ct);
-
-                var letterCmd = $"(Get-Partition -DiskNumber {diskNum} | Where-Object {{ $_.DriveLetter }} | Select-Object -First 1).DriveLetter";
-                var targetLetter = (await _processRunner.RunPowerShellAsync(letterCmd, _log, ct)).Trim();
-                var applyLetter = RequireDriveLetter(targetLetter, "target partition");
-
-                var escapedRestorePath = ProcessRunner.ValidateNativePathArgument(restorePath);
-                await _processRunner.RunExeAsync("dism.exe",
-                    $"/Apply-Image /ImageFile:\"{escapedRestorePath}\" /ApplyDir:{applyLetter}:\\ /Index:1 /CheckIntegrity /Verify", _log, ct: ct);
-                restoredWindowsDrive = applyLetter;
-            }
-            else
-            {
-                StatusText = LocExtension.Get("StatusMountingVhdx");
-                await _processRunner.RunPowerShellAsync(
-                    CloneWorkflowService.BuildMountImageCommand(restorePath), _log, ct);
-
-                var unmountCmd = $"Dismount-DiskImage -ImagePath {ProcessRunner.EscapePowerShellString(restorePath)}";
-                var mountCleanup = cleanup.Register(
-                    $"Dismount restore source image {restorePath}",
-                    () => _processRunner.RunPowerShellAsync(unmountCmd, _log),
-                    $"Run Dismount-DiskImage for {restorePath} from an elevated PowerShell session.");
-
-                var srcLetterCmd = $"(Get-DiskImage -ImagePath {ProcessRunner.EscapePowerShellString(restorePath)} | Get-Disk | Get-Partition | Where-Object {{ $_.DriveLetter }} | Select-Object -First 1).DriveLetter";
-                var srcLetter = (await _processRunner.RunPowerShellAsync(srcLetterCmd, _log, ct)).Trim();
-                var sourceLetter = RequireDriveLetter(srcLetter, "mounted source image");
-
-                var partCmd = $"New-Partition -DiskNumber {diskNum} -UseMaximumSize -AssignDriveLetter | Format-Volume -FileSystem NTFS -Confirm:$false";
-                await _processRunner.RunPowerShellAsync(partCmd, _log, ct);
-
-                var destLetterCmd = $"(Get-Partition -DiskNumber {diskNum} | Where-Object {{ $_.DriveLetter }} | Select-Object -First 1).DriveLetter";
-                var destLetter = (await _processRunner.RunPowerShellAsync(destLetterCmd, _log, ct)).Trim();
-                var destinationLetter = RequireDriveLetter(destLetter, "restore destination partition");
-
-                try
-                {
-                    await _processRunner.RunExeAsync("robocopy",
-                        CloneWorkflowService.BuildVhdxRestoreArguments(sourceLetter, destinationLetter),
-                        _log, ignoreStderrOnSuccess: true, ct: ct);
-                }
-                catch (Exception ex) when (CloneWorkflowService.IsMissingPrivilegeFailure(ex.Message))
-                {
-                    _log.Log("Robocopy refused auditing or backup-mode copies because this session lacks the " +
-                             "required user rights. Retrying with ACLs and ownership only; audit entries will " +
-                             "not be restored.");
-                    await _processRunner.RunExeAsync("robocopy",
-                        CloneWorkflowService.BuildVhdxRestoreArguments(sourceLetter, destinationLetter, privileged: false),
-                        _log, ignoreStderrOnSuccess: true, ct: ct);
-                }
-                restoredWindowsDrive = destinationLetter;
-
-                await _processRunner.RunPowerShellAsync(unmountCmd, _log, ct);
-                mountCleanup.Complete();
-            }
+            var diskNum = targetDisk.Number;
+            var restored = await DiskImageService.RestoreAsync(
+                targetDisk, restorePath, _processRunner, _wmiService, _backup, _log,
+                stage => StatusText = LocExtension.Get(StageKey(stage)), ct);
 
             StatusText = LocExtension.Get("StatusAuditingRestore");
-            var bootAudit = await RunBootabilityAuditAsync(diskNum, restoredWindowsDrive, ct);
+            var bootAudit = await RunBootabilityAuditAsync(diskNum, restored.WindowsDrive, ct);
             var bootAuditReport = bootAudit.FormatReport();
-            _log.Log($"Image restored to Disk {diskNum}.");
             _log.Log(bootAuditReport);
 
             var restoreSummary = CloneWorkflowService.WithSysprepNote(
@@ -710,7 +539,6 @@ public class DiskCloningViewModel : ViewModelBase
         }
         finally
         {
-            foreach (var l in targetLocks) l?.Dispose();
             IsBusy = false;
             StatusText = "";
             _cts?.Dispose();
@@ -856,15 +684,6 @@ public class DiskCloningViewModel : ViewModelBase
             ? $"{message}\n\n{CoreStrings.Format("RescueMapCarryOn", map.Path)}"
             : message;
 
-    public static char RequireDriveLetter(string? value, string context)
-    {
-        var trimmed = value?.Trim();
-        if (string.IsNullOrEmpty(trimmed) || trimmed.Length != 1 || !char.IsLetter(trimmed[0]))
-            throw new InvalidOperationException($"Could not resolve a drive letter for the {context}.");
-
-        return char.ToUpperInvariant(trimmed[0]);
-    }
-
     private void UpdateImagePreflightSummary()
     {
         if (SelectedSourceDrive == default)
@@ -975,24 +794,6 @@ public class DiskCloningViewModel : ViewModelBase
         }
     }
 
-    private async Task<bool> ValidateDecryptedImageHashOrConfirmAsync(string decryptedPath, DiskImageManifest? manifest, CancellationToken ct)
-    {
-        if (manifest is null || string.IsNullOrWhiteSpace(manifest.PlainImageSha256))
-            return true;
-
-        var actual = await DiskImageManifestService.ComputeSha256HexAsync(decryptedPath, ct);
-        if (string.Equals(actual, manifest.PlainImageSha256, StringComparison.OrdinalIgnoreCase))
-        {
-            _log.Log("Decrypted image hash matches manifest plain-image hash.");
-            return true;
-        }
-
-        _log.Log($"Decrypted image hash mismatch. Expected {manifest.PlainImageSha256}, got {actual}.");
-        return _dialog.ConfirmWarning(
-            LocExtension.Format("DecryptedHashMismatchBody", manifest.PlainImageSha256, actual),
-            LocExtension.Get("DecryptedImageVerificationTitle"));
-    }
-
     private static string? PromptForInput(string message, string title)
     {
         var dialog = new Dialogs.PasswordPromptDialog(message, title)
@@ -1000,26 +801,5 @@ public class DiskCloningViewModel : ViewModelBase
             Owner = System.Windows.Application.Current.MainWindow
         };
         return dialog.ShowDialog() == true ? dialog.Password : null;
-    }
-
-    /// <summary>Deletes the decrypted copy of an encrypted image when the restore that made it ends.</summary>
-    private sealed class DecryptedImageCopy(ActivityLog log) : IDisposable
-    {
-        public string? FilePath { get; set; }
-
-        public void Dispose()
-        {
-            if (FilePath is null || !File.Exists(FilePath))
-                return;
-            try
-            {
-                File.Delete(FilePath);
-                log.Log("Temporary decrypted image deleted.");
-            }
-            catch (Exception ex)
-            {
-                log.Log($"Could not delete the temporary decrypted image {FilePath}: {ex.Message}. It holds the image unencrypted, so delete it by hand.");
-            }
-        }
     }
 }
