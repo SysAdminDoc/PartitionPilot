@@ -1073,4 +1073,23 @@
   <data name="CapacityCheckFailed" xml:space="preserve"><value>The capacity check failed: {0}</value></data>
   <data name="CapacityCheckErrorTitle" xml:space="preserve"><value>Capacity check failed</value></data>
   <data name="CapacityCheckCancelled" xml:space="preserve"><value>Stopped. The blocks written so far were put back.</value></data>
+  <data name="CreateNoUnallocated" xml:space="preserve"><value>No unallocated space is available on the selected disk.</value></data>
+  <data name="FormatSelectPartition" xml:space="preserve"><value>Select a partition with a drive letter before formatting.</value></data>
+  <data name="ResizeSelectPartition" xml:space="preserve"><value>Select a partition with a drive letter before resizing.</value></data>
+  <data name="SplitSelectPartition" xml:space="preserve"><value>Select a partition with a drive letter before splitting.</value></data>
+  <data name="SplitNoRoom" xml:space="preserve"><value>Not enough free space remains after the minimum supported size to create a new partition.</value></data>
+  <data name="MergeNeedsTwo" xml:space="preserve"><value>At least two partitions are needed for a merge.</value></data>
+  <data name="ChangeLetterSelectPartition" xml:space="preserve"><value>Select a partition before changing its drive letter.</value></data>
+  <data name="PromptTargetBlock" xml:space="preserve"><value>&#10;&#10;Target:&#10;{0}</value></data>
+  <data name="FormatCriticalTitle" xml:space="preserve"><value>Format Critical Partition</value></data>
+  <data name="FormatCriticalPrompt" xml:space="preserve"><value>CRITICAL: {0}: is a {1} partition{2}.&#10;&#10;Formatting it may make the system unbootable.{3}&#10;&#10;Are you absolutely sure?</value></data>
+  <data name="FormatConfirmPrompt" xml:space="preserve"><value>Format {0}: as {1}?{2}{3}&#10;&#10;ALL DATA ON THIS VOLUME WILL BE ERASED.&#10;&#10;This can't be undone.</value></data>
+  <data name="DiskBarEmptyTitle" xml:space="preserve"><value>No partition map loaded</value></data>
+  <data name="DiskBarEmptyHint" xml:space="preserve"><value>Refresh the disks and pick one to see its layout.</value></data>
+  <data name="DiskBarSegmentName" xml:space="preserve"><value>{0} ({1}), {2}</value></data>
+  <data name="DiskBarSegmentHelp" xml:space="preserve"><value>Partition segment: {0}, type {1}, size {2}</value></data>
+  <data name="TreemapHelp" xml:space="preserve"><value>Use the arrow keys to move through folders, and Enter or Space to select one.</value></data>
+  <data name="TreemapControlType" xml:space="preserve"><value>disk usage treemap</value></data>
+  <data name="TreemapName" xml:space="preserve"><value>Disk usage treemap</value></data>
+  <data name="TreemapNameSelected" xml:space="preserve"><value>Disk usage treemap, selected: {0} ({1})</value></data>
 </root>

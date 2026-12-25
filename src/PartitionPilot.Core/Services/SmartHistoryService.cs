@@ -75,16 +75,13 @@ public class SmartHistoryService
         var newest = recent.Last();
 
         CheckMonotonicIncrease(trends, recent,
-            r => r.ReallocatedSectors, "Reallocated Sectors",
-            "sectors are being reallocated — surface degradation in progress", "Warning");
+            r => r.ReallocatedSectors, "SmartTrendReallocatedName", "SmartTrendReallocatedMessage", "Warning");
 
         CheckMonotonicIncrease(trends, recent,
-            r => r.PendingSectors, "Pending Sectors",
-            "pending sector count rising — reallocation queue growing", "Warning");
+            r => r.PendingSectors, "SmartTrendPendingName", "SmartTrendPendingMessage", "Warning");
 
         CheckMonotonicIncrease(trends, recent,
-            r => r.NvmeMediaErrors, "NVMe Media Errors",
-            "media error count increasing — drive reliability declining", "Warning");
+            r => r.NvmeMediaErrors, "SmartMediaErrorsName", "SmartTrendMediaErrorsMessage", "Warning");
 
         if (oldest.Wear.HasValue && newest.Wear.HasValue)
         {
@@ -92,13 +89,8 @@ public class SmartHistoryService
             if (delta > 0)
             {
                 var severity = newest.Wear.Value >= 85 ? "Critical" : newest.Wear.Value >= 70 ? "Warning" : "Info";
-                trends.Add(new SmartTrend
-                {
-                    Attribute = "SSD Wear",
-                    Direction = "Increasing",
-                    Severity = severity,
-                    Message = $"Wear increased {delta}% over last {recent.Count} readings (now {newest.Wear}%)"
-                });
+                trends.Add(SmartTrend.Create("SmartWearName", "Increasing", severity,
+                    "SmartTrendWearMessage", delta, recent.Count, newest.Wear.Value));
             }
         }
 
@@ -109,13 +101,8 @@ public class SmartHistoryService
             {
                 var severity = newest.NvmeAvailableSpare.Value <= 10 ? "Critical" :
                     newest.NvmeAvailableSpare.Value <= 25 ? "Warning" : "Info";
-                trends.Add(new SmartTrend
-                {
-                    Attribute = "NVMe Available Spare",
-                    Direction = "Decreasing",
-                    Severity = severity,
-                    Message = $"Available spare dropped {delta}% over last {recent.Count} readings (now {newest.NvmeAvailableSpare}%)"
-                });
+                trends.Add(SmartTrend.Create("SmartSpareName", "Decreasing", severity,
+                    "SmartTrendSpareMessage", delta, recent.Count, newest.NvmeAvailableSpare.Value));
             }
         }
 
@@ -124,13 +111,9 @@ public class SmartHistoryService
             var avg = recent.Where(r => r.Temperature.HasValue).Average(r => r.Temperature!.Value);
             if (avg >= 55)
             {
-                trends.Add(new SmartTrend
-                {
-                    Attribute = "Temperature",
-                    Direction = avg >= 60 ? "Increasing" : "Stable",
-                    Severity = avg >= 65 ? "Critical" : "Warning",
-                    Message = $"Average temperature {avg:F0} C over last {recent.Count} readings"
-                });
+                trends.Add(SmartTrend.Create("SmartAttr194Name", avg >= 60 ? "Increasing" : "Stable",
+                    avg >= 65 ? "Critical" : "Warning",
+                    "SmartTrendTemperatureMessage", (int)Math.Round(avg), recent.Count));
             }
         }
 
@@ -138,20 +121,14 @@ public class SmartHistoryService
     }
 
     private static void CheckMonotonicIncrease(List<SmartTrend> trends, List<SmartReading> recent,
-        Func<SmartReading, long?> selector, string name, string message, string severity)
+        Func<SmartReading, long?> selector, string nameKey, string messageKey, string severity)
     {
         var oldest = selector(recent.First());
         var newest = selector(recent.Last());
         if (!oldest.HasValue || !newest.HasValue) return;
         if (newest.Value <= oldest.Value) return;
 
-        trends.Add(new SmartTrend
-        {
-            Attribute = name,
-            Direction = "Increasing",
-            Severity = severity,
-            Message = $"{name}: {oldest.Value} -> {newest.Value} — {message}"
-        });
+        trends.Add(SmartTrend.Create(nameKey, "Increasing", severity, messageKey, oldest.Value, newest.Value));
     }
 
     private async Task<List<SmartReading>> LoadReadingsAsync(string deviceId)

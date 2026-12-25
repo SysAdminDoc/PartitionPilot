@@ -211,10 +211,10 @@
                             <ListView.View>
                                 <GridView>
                                     <GridViewColumn Header="{local:Loc Xaml_Time}" Width="80" DisplayMemberBinding="{Binding Timestamp, StringFormat=HH:mm:ss}"/>
-                                    <GridViewColumn Header="{local:Loc Xaml_Severity}" Width="80" DisplayMemberBinding="{Binding Severity}"/>
+                                    <GridViewColumn Header="{local:Loc Xaml_Severity}" Width="80" DisplayMemberBinding="{Binding SeverityDisplay}"/>
                                     <GridViewColumn Header="{local:Loc Xaml_Disk}" Width="200" DisplayMemberBinding="{Binding DeviceName}"/>
                                     <GridViewColumn Header="{local:Loc Xaml_Temp}" Width="60" DisplayMemberBinding="{Binding Temperature, StringFormat={}{0} C}"/>
-                                    <GridViewColumn Header="{local:Loc Xaml_Details}" Width="350" DisplayMemberBinding="{Binding Message}"/>
+                                    <GridViewColumn Header="{local:Loc Xaml_Details}" Width="350" DisplayMemberBinding="{Binding MessageDisplay}"/>
                                 </GridView>
                             </ListView.View>
                         </ListView>
@@ -362,10 +362,10 @@
                                       AutomationProperties.Name="{local:Loc SmartTrendAlerts}">
                                 <ListView.View>
                                     <GridView>
-                                        <GridViewColumn Header="{local:Loc Xaml_Severity}" Width="80" DisplayMemberBinding="{Binding Severity}"/>
-                                        <GridViewColumn Header="{local:Loc Xaml_Attribute}" Width="170" DisplayMemberBinding="{Binding Attribute}"/>
-                                        <GridViewColumn Header="{local:Loc Xaml_Direction}" Width="100" DisplayMemberBinding="{Binding Direction}"/>
-                                        <GridViewColumn Header="{local:Loc Xaml_Details}" Width="420" DisplayMemberBinding="{Binding Message}"/>
+                                        <GridViewColumn Header="{local:Loc Xaml_Severity}" Width="80" DisplayMemberBinding="{Binding SeverityDisplay}"/>
+                                        <GridViewColumn Header="{local:Loc Xaml_Attribute}" Width="170" DisplayMemberBinding="{Binding AttributeDisplay}"/>
+                                        <GridViewColumn Header="{local:Loc Xaml_Direction}" Width="100" DisplayMemberBinding="{Binding DirectionDisplay}"/>
+                                        <GridViewColumn Header="{local:Loc Xaml_Details}" Width="420" DisplayMemberBinding="{Binding MessageDisplay}"/>
                                     </GridView>
                                 </ListView.View>
                             </ListView>
@@ -390,10 +390,10 @@
                                   AutomationProperties.Name="{Binding SmartMetadataVersionText}">
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="{local:Loc Xaml_Severity}" Width="86" DisplayMemberBinding="{Binding Severity}"/>
-                                    <GridViewColumn Header="{local:Loc Xaml_Attribute}" Width="190" DisplayMemberBinding="{Binding Name}"/>
+                                    <GridViewColumn Header="{local:Loc Xaml_Severity}" Width="86" DisplayMemberBinding="{Binding SeverityDisplay}"/>
+                                    <GridViewColumn Header="{local:Loc Xaml_Attribute}" Width="190" DisplayMemberBinding="{Binding NameDisplay}"/>
                                     <GridViewColumn Header="{local:Loc Xaml_RawValue}" Width="86" DisplayMemberBinding="{Binding RawValue}"/>
-                                    <GridViewColumn Header="{local:Loc Xaml_Details}" Width="360" DisplayMemberBinding="{Binding Detail}"/>
+                                    <GridViewColumn Header="{local:Loc Xaml_Details}" Width="360" DisplayMemberBinding="{Binding DetailDisplay}"/>
                                 </GridView>
                             </ListView.View>
                         </ListView>
@@ -418,10 +418,10 @@
                             <ListView.View>
                                 <GridView>
                                     <GridViewColumn Header="{local:Loc Xaml_ID}" Width="50" DisplayMemberBinding="{Binding Id}"/>
-                                    <GridViewColumn Header="{local:Loc Xaml_Attribute}" Width="230" DisplayMemberBinding="{Binding DisplayName}"/>
-                                    <GridViewColumn Header="{local:Loc Xaml_Severity}" Width="86" DisplayMemberBinding="{Binding AdvisorySeverity}"/>
+                                    <GridViewColumn Header="{local:Loc Xaml_Attribute}" Width="230" DisplayMemberBinding="{Binding NameDisplay}"/>
+                                    <GridViewColumn Header="{local:Loc Xaml_Severity}" Width="86" DisplayMemberBinding="{Binding AdvisorySeverityDisplay}"/>
                                     <GridViewColumn Header="{local:Loc Xaml_RawValue}" Width="150" DisplayMemberBinding="{Binding RawDisplay}"/>
-                                    <GridViewColumn Header="{local:Loc Xaml_Details}" Width="320" DisplayMemberBinding="{Binding AdvisoryText}"/>
+                                    <GridViewColumn Header="{local:Loc Xaml_Details}" Width="320" DisplayMemberBinding="{Binding AdvisoryTextDisplay}"/>
                                 </GridView>
                             </ListView.View>
                         </ListView>

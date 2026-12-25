@@ -7,10 +7,11 @@ namespace PartitionPilot.Tests;
 
 /// <summary>
 /// Core models and services produce two kinds of text. Display members (disk, partition and volume names,
-/// identity text, refusals) follow the interface language, and so does pp.exe's plain output, which takes
-/// the Windows language like the confirmations do. pp.exe's JSON and the support files (recovery plan,
-/// snapshot comparison, recovery notes) stay English so scripts and support can read them on any machine.
-/// Each test builds the same thing in English and in a shipped language and checks both halves.
+/// identity text, refusals, SMART advice, the snapshot comparison) follow the interface language. pp.exe's
+/// plain output is English apart from the disk names, identity text and refusal reasons it gets from Core,
+/// which take the Windows language like the confirmations do. pp.exe's JSON and the support files (recovery
+/// plan, recovery notes, the comparison written to the log) stay English so scripts and support can read them
+/// on any machine. Each test builds the same thing in English and in a shipped language and checks both halves.
 /// </summary>
 // Changes the process-wide UI culture and redirects the console, so it shares the non-parallel collection
 // with the other localization tests.
@@ -476,6 +477,180 @@ public class CoreDisplayLocalizationTests : IDisposable
         Assert.All(shown, s => Assert.Same(s.Expected, s.Background));
     }
 
+    [Theory]
+    [MemberData(nameof(Cultures))]
+    public void SmartAdviceAndTrends_StayEnglishForTheCliAndTranslateForTheWindow(string culture)
+    {
+        // Attribute 250 has no curated text, so it shows the vendor fallback name and advice.
+        var smart = new SmartData
+        {
+            Wear = 96, NvmeMediaErrors = 3, NvmeCriticalWarning = 0x01,
+            AllAttributes = [new SmartAttribute { Id = 5, RawValue = 7 }, new SmartAttribute { Id = 250, RawValue = 1 }]
+        };
+        var readings = new List<SmartReading>
+        {
+            new() { ReallocatedSectors = 1, Wear = 80, Temperature = 70 },
+            new() { ReallocatedSectors = 9, Wear = 86, Temperature = 70 }
+        };
+
+        (List<(string Name, string Severity, string Detail)> Advisories, List<(string Name, string Text)> Attributes,
+            List<(string Attribute, string Direction, string Severity, string Message)> Trends, string Json) Shown(bool display) =>
+            (smart.Advisories.Select(a => display ? (a.NameDisplay, a.SeverityDisplay, a.DetailDisplay) : (a.Name, a.Severity, a.Detail)).ToList(),
+             smart.AllAttributes.Select(a => display ? (a.NameDisplay, a.AdvisoryTextDisplay) : (a.DisplayName, a.AdvisoryText)).ToList(),
+             SmartHistoryService.AnalyzeTrends(readings).Select(t => display
+                 ? (t.AttributeDisplay, t.DirectionDisplay, t.SeverityDisplay, t.MessageDisplay)
+                 : (t.Attribute, t.Direction, t.Severity, t.Message)).ToList(),
+             JsonSerializer.Serialize(smart));
+
+        var english = In("en-US", () => Shown(display: false));
+        var cli = In(culture, () => Shown(display: false));
+        var window = In(culture, () => Shown(display: true));
+
+        Assert.Equal(english.Advisories, cli.Advisories);
+        Assert.Equal(english.Attributes, cli.Attributes);
+        Assert.Equal(english.Trends, cli.Trends);
+        Assert.Equal(english.Json, cli.Json);
+        foreach (var windowOnly in new[] { "NameDisplay", "SeverityDisplay", "DetailDisplay", "RecommendationDisplay", "AdvisoryTextDisplay" })
+            Assert.DoesNotContain(windowOnly, cli.Json);
+
+        Assert.Equal(4, english.Advisories.Count);
+        Assert.Contains(("SSD Wear", "Critical", "SSD lifetime-used estimate from SMART/NVMe telemetry."), english.Advisories);
+        Assert.Equal(("Vendor attribute 250", "No curated metadata is available for this vendor-specific SMART attribute."), english.Attributes[1]);
+        Assert.Equal(3, english.Trends.Count);
+
+        foreach (var (shown, englishRow) in window.Advisories.Zip(english.Advisories))
+        {
+            Assert.NotEqual(englishRow.Name, shown.Name);
+            Assert.NotEqual(englishRow.Severity, shown.Severity);
+            Assert.NotEqual(englishRow.Detail, shown.Detail);
+        }
+        foreach (var (shown, englishRow) in window.Attributes.Zip(english.Attributes))
+            Assert.NotEqual(englishRow, shown);
+        foreach (var (shown, englishRow) in window.Trends.Zip(english.Trends))
+        {
+            Assert.NotEqual(englishRow.Attribute, shown.Attribute);
+            Assert.NotEqual(englishRow.Direction, shown.Direction);
+            Assert.NotEqual(englishRow.Message, shown.Message);
+        }
+        Assert.Contains("250", window.Attributes[1].Name);
+    }
+
+    [Theory]
+    [MemberData(nameof(Cultures))]
+    public void IdentityLabelsAndLayoutMismatch_TranslateForTheWindow(string culture)
+    {
+        var identity = new DiskIdentitySnapshot { DiskNumber = 1, SerialNumber = "SN-ALPHA" };
+        var spec = new PartitionLayoutSpec
+        {
+            Style = "GPT",
+            Partitions = [new PartitionSpec { UseMaximumSize = true, FileSystem = "NTFS", Label = "Data" }]
+        };
+        var disk = new DiskInfo { Number = 4, Size = 64L * 1024 * Mb, PartitionStyle = "GPT" };
+        var current = new List<PartitionInfo> { new() { PartitionNumber = 1, FileSystem = "FAT32", Label = "Data", Size = 64L * 1024 * Mb } };
+
+        var english = In("en-US", () => (identity.StableIdentityText, Step: LayoutDiffService.ComputeDiff(spec, disk, current).Single()));
+        var translated = In(culture, () => (identity.StableIdentityText, Step: LayoutDiffService.ComputeDiff(spec, disk, current).Single()));
+
+        Assert.Contains("Serial=SN-ALPHA", english.StableIdentityText);
+        Assert.DoesNotContain("Serial=", translated.StableIdentityText);
+        Assert.Contains("=SN-ALPHA", translated.StableIdentityText);
+
+        Assert.Equal("Blocked", english.Step.Action);
+        Assert.Contains("partition 1 filesystem is FAT32, expected NTFS", english.Step.Description);
+        Assert.Equal(english.Step.Description, translated.Step.Description);
+        Assert.NotEqual(english.Step.Description, translated.Step.DescriptionDisplay);
+        Assert.Contains("FAT32", translated.Step.DescriptionDisplay);
+        Assert.Contains("--replace", translated.Step.DescriptionDisplay);
+    }
+
+    [Theory]
+    [MemberData(nameof(Cultures))]
+    public void SnapshotComparison_IsBuiltAgainInTheLanguagePickedAfterIt(string culture) => DispatcherThread.Run(async log =>
+    {
+        // English is the language with the empty code.
+        LanguageService.Apply(LanguageService.Resolve("")!);
+        var service = new SimulatedDiskService();
+        var viewModel = new SnapshotBrowserViewModel(
+            new PartitionTableBackup(service, log, _backupDir), log, new NullDialogService(), service, new SilentRunner())
+        {
+            SelectedSnapshot = Snapshot()
+        };
+
+        await viewModel.CompareAsync();
+        var english = viewModel.DiffText;
+        var current = await service.GetPartitionsAsync(1);
+        Assert.Equal(PartitionTableBackup.BuildDiffDisplay(Snapshot(), current), english);
+
+        LanguageService.Apply(LanguageService.Resolve(culture[..2])!);
+        viewModel.RefreshLocalizedText();
+
+        Assert.NotEqual(english, viewModel.DiffText);
+        Assert.Equal(PartitionTableBackup.BuildDiffDisplay(Snapshot(), current), viewModel.DiffText);
+        Assert.Contains(Snapshot().DiskSummary, viewModel.DiffText);
+        // The log keeps the English comparison whatever the window shows.
+        Assert.Equal(In("en-US", () => PartitionTableBackup.BuildDiff(Snapshot(), current)), PartitionTableBackup.BuildDiff(Snapshot(), current));
+    });
+
+    [Theory]
+    [MemberData(nameof(Cultures))]
+    public void PartitionTypeAndFlags_StayEnglishForTheCliAndTranslateForTheWindow(string culture)
+    {
+        var part = new PartitionInfo
+        {
+            PartitionNumber = 3, Type = "Basic", IsBoot = true, IsSystem = true, HasPagefile = true,
+            EncryptionStatus = "BitLocker: On (XTS-AES-128, Unlocked)"
+        };
+        var reserved = new PartitionInfo { PartitionNumber = 2, Type = "Reserved" };
+        var unallocated = new DiskBarSegment { Type = "Unallocated", Label = "Unallocated" };
+
+        var english = In("en-US", () => (part.Details, Type: part.TypeDisplay));
+        var shown = In(culture, () => (part.Details, Display: part.DetailsDisplay, Type: part.TypeDisplay,
+            Reserved: reserved.DetailsDisplay, Gap: unallocated.LabelDisplay));
+
+        Assert.Equal("Boot, System, Pagefile, BitLocker: On (XTS-AES-128, Unlocked)", english.Details);
+        Assert.Equal(english.Details, shown.Details);
+        Assert.Equal("Basic", english.Type);
+        Assert.NotEqual("Basic", shown.Type);
+        Assert.DoesNotContain("Pagefile", shown.Display);
+        Assert.DoesNotContain("Unlocked", shown.Display);
+        Assert.Contains("XTS-AES-128", shown.Display);
+        Assert.NotEqual("Reserved", shown.Reserved);
+        Assert.NotEqual("Unallocated", shown.Gap);
+
+        var json = JsonSerializer.Serialize(part);
+        Assert.Contains("\"Details\"", json);
+        Assert.DoesNotContain("DetailsDisplay", json);
+        Assert.DoesNotContain("TypeDisplay", json);
+    }
+
+    [Theory]
+    [MemberData(nameof(Cultures))]
+    public void FormatPrompts_FollowTheInterfaceLanguage(string culture)
+    {
+        // The Partitions tab built these in its code-behind as English literals.
+        var part = new PartitionInfo { PartitionNumber = 3, DriveLetter = 'C', Type = "Basic", IsBoot = true, EncryptionStatus = "BitLocker: On" };
+        var disk = Disk();
+
+        (string Critical, string Confirm, string Summary) Build() =>
+            (Views.PartitionsView.BuildFormatCriticalPrompt(part, disk),
+             Views.PartitionsView.BuildFormatConfirmPrompt(part, "NTFS", disk),
+             disk.ConfirmationSummary);
+
+        LanguageService.Apply(LanguageService.Resolve("")!);
+        var english = Build();
+        LanguageService.Apply(LanguageService.Resolve(culture[..2])!);
+        var translated = Build();
+
+        Assert.StartsWith("CRITICAL: C: is a Basic partition (Boot).", english.Critical);
+        Assert.Contains("Format C: as NTFS?", english.Confirm);
+        Assert.Contains("ALL DATA ON THIS VOLUME WILL BE ERASED.", english.Confirm);
+        Assert.NotEqual(english.Critical, translated.Critical);
+        Assert.NotEqual(english.Confirm, translated.Confirm);
+        Assert.Contains(translated.Summary, translated.Critical);
+        Assert.Contains(translated.Summary, translated.Confirm);
+        Assert.Contains("BitLocker: On", translated.Confirm);
+    }
+
     private static System.Windows.ResourceDictionary Theme(string file) =>
         (System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(
             new Uri($"/PartitionPilot;component/Themes/{file}", UriKind.Relative));
@@ -554,6 +729,16 @@ public class CoreDisplayLocalizationTests : IDisposable
     private sealed class NullLog : IActivityLog
     {
         public void Log(string message) { }
+    }
+
+    private sealed class NullDialogService : IDialogService
+    {
+        public void ShowInfo(string message, string title) { }
+        public void ShowWarning(string message, string title) { }
+        public void ShowError(string message, string title) { }
+        public bool Confirm(string message, string title) => false;
+        public bool ConfirmWarning(string message, string title) => false;
+        public bool ConfirmDanger(string message, string title) => false;
     }
 
     /// <summary>Answers every command with empty output and runs nothing.</summary>

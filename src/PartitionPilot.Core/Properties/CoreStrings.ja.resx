@@ -331,4 +331,120 @@
   <data name="CapacityCheckRestoreFailed" xml:space="preserve"><value>保存したデータをバイト {0} で書き戻せませんでした: {1} 保存したブロックは {2} にあります。ディスクを接続し直し、pp capacity-check --disk &lt;番号&gt; --restore にそのファイルと --apply を付けて実行すると書き戻せます。</value></data>
   <data name="CapacityRestoreWrongDisk" xml:space="preserve"><value>この復元ファイルはディスク {0} とは別のディスクから保存されたものです: {1}</value></data>
   <data name="CapacityRestoreNotAFile" xml:space="preserve"><value>{0} は容量チェックの復元ファイルではありません。</value></data>
+  <data name="SmartSeverityInfo" xml:space="preserve"><value>情報</value></data>
+  <data name="SmartSeverityWarning" xml:space="preserve"><value>警告</value></data>
+  <data name="SmartSeverityCritical" xml:space="preserve"><value>重大</value></data>
+  <data name="SmartSeverityUnknown" xml:space="preserve"><value>不明</value></data>
+  <data name="SmartAttr5Name" xml:space="preserve"><value>再割り当て済みセクター数</value></data>
+  <data name="SmartAttr5Detail" xml:space="preserve"><value>ドライブのファームウェアが使用を停止して置き換えたセクターの数です。</value></data>
+  <data name="SmartAttr5Advice" xml:space="preserve"><value>この値が 0 でない場合や増えている場合は、ディスクをバックアップして交換を計画してください。</value></data>
+  <data name="SmartAttr9Name" xml:space="preserve"><value>電源投入時間</value></data>
+  <data name="SmartAttr9Detail" xml:space="preserve"><value>ドライブが報告する、おおよその累計稼働時間です。</value></data>
+  <data name="SmartAttr9Advice" xml:space="preserve"><value>保証期間、負荷、ほかの警告属性とあわせて判断してください。</value></data>
+  <data name="SmartAttr12Name" xml:space="preserve"><value>電源投入回数</value></data>
+  <data name="SmartAttr12Detail" xml:space="preserve"><value>ドライブが報告する電源の入/切の回数です。</value></data>
+  <data name="SmartAttr12Advice" xml:space="preserve"><value>回数が多くても、安全でないシャットダウンやメディア エラーを伴わなければ参考情報です。</value></data>
+  <data name="SmartAttr194Name" xml:space="preserve"><value>温度</value></data>
+  <data name="SmartAttr194Detail" xml:space="preserve"><value>ほとんどの ATA デバイスでは、ドライブの温度 (摂氏) です。</value></data>
+  <data name="SmartAttr194Advice" xml:space="preserve"><value>温度が高いままの場合は、通気を改善するか負荷を減らしてください。</value></data>
+  <data name="SmartAttr197Name" xml:space="preserve"><value>代替処理保留中のセクター数</value></data>
+  <data name="SmartAttr197Detail" xml:space="preserve"><value>正常な再書き込みまたは再割り当てを待っている不安定なセクターの数です。</value></data>
+  <data name="SmartAttr197Advice" xml:space="preserve"><value>すぐにバックアップし、表面診断をもう一度実行してください。値が残る場合はディスクを交換してください。</value></data>
+  <data name="SmartAttr198Name" xml:space="preserve"><value>オフラインで訂正できないセクター数</value></data>
+  <data name="SmartAttr198Detail" xml:space="preserve"><value>オフライン スキャン中にドライブが訂正できなかったセクターの数です。</value></data>
+  <data name="SmartAttr198Advice" xml:space="preserve"><value>0 以外の値はメディア損傷の証拠です。バックアップ後にディスクを交換してください。</value></data>
+  <data name="SmartAttr199Name" xml:space="preserve"><value>UDMA CRC エラー数</value></data>
+  <data name="SmartAttr199Detail" xml:space="preserve"><value>ホストとの接続での転送エラーの数です。SATA ケーブルの不良や USB ブリッジの問題が原因であることがよくあります。</value></data>
+  <data name="SmartAttr199Advice" xml:space="preserve"><value>ディスクのメディアを疑う前に、ケーブル、エンクロージャー、ポートの安定性を確認してください。</value></data>
+  <data name="SmartAttr202Name" xml:space="preserve"><value>使用済み寿命の割合</value></data>
+  <data name="SmartAttr202Detail" xml:space="preserve"><value>メーカーによる SSD の使用済み寿命の推定値です。解釈はモデルによって異なります。</value></data>
+  <data name="SmartAttr202Advice" xml:space="preserve"><value>故障と判断する前に、メーカーの耐久性定格と総書き込み量もあわせて確認してください。</value></data>
+  <data name="SmartAttr233Name" xml:space="preserve"><value>メディア摩耗インジケーター</value></data>
+  <data name="SmartAttr233Detail" xml:space="preserve"><value>複数のメーカーが使っている SSD の耐久性インジケーターです。</value></data>
+  <data name="SmartAttr233Advice" xml:space="preserve"><value>メーカーのドキュメントを確認してください。摩耗限界に近い値なら交換を計画してください。</value></data>
+  <data name="SmartAttr241Name" xml:space="preserve"><value>総書き込み LBA 数</value></data>
+  <data name="SmartAttr241Detail" xml:space="preserve"><value>ホストからの書き込み量を論理ブロック アドレス単位で示した値です。</value></data>
+  <data name="SmartAttr241Advice" xml:space="preserve"><value>ドライブのセクター サイズとあわせて、書き込みバイト数と耐久性の消費量を推定できます。</value></data>
+  <data name="SmartAttr242Name" xml:space="preserve"><value>総読み取り LBA 数</value></data>
+  <data name="SmartAttr242Detail" xml:space="preserve"><value>ホストからの読み取り量を論理ブロック アドレス単位で示した値です。</value></data>
+  <data name="SmartAttr242Advice" xml:space="preserve"><value>負荷の参考情報です。この値だけでは健康状態の問題を示しません。</value></data>
+  <data name="SmartVendorAttribute" xml:space="preserve"><value>ベンダー属性 {0}</value></data>
+  <data name="SmartNoMetadataDetail" xml:space="preserve"><value>このベンダー固有の SMART 属性には、確認済みの説明がありません。</value></data>
+  <data name="SmartNoMetadataAdvice" xml:space="preserve"><value>生の値を確認し、ドライブ メーカーのドキュメントと比較してください。</value></data>
+  <data name="SmartWearName" xml:space="preserve"><value>SSD の摩耗</value></data>
+  <data name="SmartWearDetail" xml:space="preserve"><value>SMART/NVMe のテレメトリによる SSD の使用済み寿命の推定値です。</value></data>
+  <data name="SmartWearAdvice" xml:space="preserve"><value>摩耗がメーカーの耐久限界に近づいたら交換を計画してください。</value></data>
+  <data name="SmartTempDetail" xml:space="preserve"><value>現在のドライブの温度です。</value></data>
+  <data name="SmartTempAdvice" xml:space="preserve"><value>温度が高いままの場合は、冷却を改善するか負荷を減らしてください。</value></data>
+  <data name="SmartSpareName" xml:space="preserve"><value>NVMe 予備領域</value></data>
+  <data name="SmartSpareDetail" xml:space="preserve"><value>NVMe ヘルス ログが報告する残りの予備容量です。</value></data>
+  <data name="SmartSpareAdvice" xml:space="preserve"><value>予備容量が低いままか減り続ける場合は、ドライブを交換してください。</value></data>
+  <data name="SmartMediaErrorsName" xml:space="preserve"><value>NVMe メディア エラー</value></data>
+  <data name="SmartMediaErrorsDetail" xml:space="preserve"><value>NVMe コントローラーが報告した、回復できなかったメディアまたはデータ整合性のエラーです。</value></data>
+  <data name="SmartMediaErrorsAdvice" xml:space="preserve"><value>すぐにバックアップし、メーカーの診断ツールを実行してください。</value></data>
+  <data name="SmartErrorLogName" xml:space="preserve"><value>NVMe エラー ログのエントリ</value></data>
+  <data name="SmartErrorLogDetail" xml:space="preserve"><value>NVMe ヘルス ログが報告する、コントローラーのエラー ログのエントリです。</value></data>
+  <data name="SmartErrorLogAdvice" xml:space="preserve"><value>メーカーの診断結果を確認し、OS のストレージ エラーと照らし合わせてください。</value></data>
+  <data name="SmartCriticalWarningDetail" xml:space="preserve"><value>NVMe の重大な警告ビットがセットされています。</value></data>
+  <data name="SmartCriticalWarningAdvice" xml:space="preserve"><value>すぐにバックアップし、破壊的な操作を続ける前にメーカーの診断ツールを使ってください。</value></data>
+  <data name="SmartTrendIncreasing" xml:space="preserve"><value>増加中</value></data>
+  <data name="SmartTrendDecreasing" xml:space="preserve"><value>減少中</value></data>
+  <data name="SmartTrendStable" xml:space="preserve"><value>安定</value></data>
+  <data name="SmartTrendReallocatedName" xml:space="preserve"><value>再割り当て済みセクター</value></data>
+  <data name="SmartTrendPendingName" xml:space="preserve"><value>保留中のセクター</value></data>
+  <data name="SmartTrendReallocatedMessage" xml:space="preserve"><value>{0} から {1} に増えました。ドライブがセクターを再割り当てしており、表面の劣化が進んでいる兆候です。</value></data>
+  <data name="SmartTrendPendingMessage" xml:space="preserve"><value>{0} から {1} に増えました。再割り当てを待つセクターが増えています。</value></data>
+  <data name="SmartTrendMediaErrorsMessage" xml:space="preserve"><value>{0} から {1} に増えました。ドライブの信頼性が下がっています。</value></data>
+  <data name="SmartTrendWearMessage" xml:space="preserve"><value>直近 {1} 回の測定で摩耗が {0}% 進み、現在は {2}% です。</value></data>
+  <data name="SmartTrendSpareMessage" xml:space="preserve"><value>直近 {1} 回の測定で予備領域が {0}% 減り、現在は {2}% です。</value></data>
+  <data name="SmartTrendTemperatureMessage" xml:space="preserve"><value>直近 {1} 回の測定の平均は {0} °C です。</value></data>
+  <data name="TemperatureAlertCritical" xml:space="preserve"><value>{0} が {1} °C に達しています。熱による停止のおそれがあります。</value></data>
+  <data name="TemperatureAlertWarning" xml:space="preserve"><value>{0} の温度が {1} °C と高めです。通気を確認してください。</value></data>
+  <data name="IdentityLabelUniqueId" xml:space="preserve"><value>一意の ID</value></data>
+  <data name="IdentityLabelSerial" xml:space="preserve"><value>シリアル番号</value></data>
+  <data name="IdentityLabelPath" xml:space="preserve"><value>パス</value></data>
+  <data name="IdentityLabelBus" xml:space="preserve"><value>バス</value></data>
+  <data name="IdentityLabelLocation" xml:space="preserve"><value>場所</value></data>
+  <data name="DiffSnapshotHeading" xml:space="preserve"><value>スナップショット: {0}</value></data>
+  <data name="DiffDiskHeading" xml:space="preserve"><value>ディスク: {0}</value></data>
+  <data name="DiffMissingNow" xml:space="preserve"><value>現在はありません: パーティション {0} ({1}、{2}、{3})</value></data>
+  <data name="DiffNewNow" xml:space="preserve"><value>新たに追加: パーティション {0} ({1}、{2}、{3})</value></data>
+  <data name="DiffChanged" xml:space="preserve"><value>変更あり: パーティション {0}: {1}</value></data>
+  <data name="DiffFieldLetter" xml:space="preserve"><value>ドライブ文字 {0} -&gt; {1}</value></data>
+  <data name="DiffFieldSize" xml:space="preserve"><value>サイズ {0} -&gt; {1}</value></data>
+  <data name="DiffFieldOffset" xml:space="preserve"><value>オフセット {0} -&gt; {1}</value></data>
+  <data name="DiffFieldType" xml:space="preserve"><value>種類 {0} -&gt; {1}</value></data>
+  <data name="DiffNoChanges" xml:space="preserve"><value>パーティション番号、サイズ、オフセット、ドライブ文字、種類に変更はありません。</value></data>
+  <data name="PlanLayoutDiffers" xml:space="preserve"><value>現在のレイアウトが仕様と異なります: {0}。ディスクを消去して作り直すには、--replace を付けて再実行してください。</value></data>
+  <data name="LayoutMismatchStyle" xml:space="preserve"><value>ディスクの形式は {0} ですが、{1} が必要です</value></data>
+  <data name="LayoutMismatchCount" xml:space="preserve"><value>ディスクのパーティションは {0} 個、仕様では {1} 個です</value></data>
+  <data name="LayoutMismatchFileSystem" xml:space="preserve"><value>パーティション {0} のファイル システムは {1} ですが、{2} が必要です</value></data>
+  <data name="LayoutMismatchLabel" xml:space="preserve"><value>パーティション {0} のラベルは「{1}」ですが、「{2}」が必要です</value></data>
+  <data name="LayoutMismatchLetter" xml:space="preserve"><value>パーティション {0} のドライブ文字は {1} ですが、{2}: が必要です</value></data>
+  <data name="LayoutMismatchSize" xml:space="preserve"><value>パーティション {0} のサイズは {1} ですが、{2} MB が必要です</value></data>
+  <data name="PartitionTypeBasic" xml:space="preserve"><value>ベーシック データ</value></data>
+  <data name="PartitionTypeSystem" xml:space="preserve"><value>システム</value></data>
+  <data name="PartitionTypeRecovery" xml:space="preserve"><value>回復</value></data>
+  <data name="PartitionTypeReserved" xml:space="preserve"><value>予約済み</value></data>
+  <data name="PartitionTypeExtended" xml:space="preserve"><value>拡張</value></data>
+  <data name="PartitionTypeUnknown" xml:space="preserve"><value>不明</value></data>
+  <data name="PartitionTypeUnallocated" xml:space="preserve"><value>未割り当て</value></data>
+  <data name="PartitionFlagActive" xml:space="preserve"><value>アクティブ</value></data>
+  <data name="PartitionFlagHidden" xml:space="preserve"><value>非表示</value></data>
+  <data name="PartitionFlagPagefile" xml:space="preserve"><value>ページ ファイル</value></data>
+  <data name="BitLockerStateOff" xml:space="preserve"><value>オフ</value></data>
+  <data name="BitLockerStateOn" xml:space="preserve"><value>オン</value></data>
+  <data name="BitLockerStateUnknown" xml:space="preserve"><value>不明</value></data>
+  <data name="BitLockerStateEncrypting" xml:space="preserve"><value>暗号化中</value></data>
+  <data name="BitLockerStateDecrypting" xml:space="preserve"><value>暗号化解除中</value></data>
+  <data name="BitLockerStateEncryptionPaused" xml:space="preserve"><value>暗号化を一時停止中</value></data>
+  <data name="BitLockerStateDecryptionPaused" xml:space="preserve"><value>暗号化解除を一時停止中</value></data>
+  <data name="BitLockerDetailHardware" xml:space="preserve"><value>ハードウェア</value></data>
+  <data name="BitLockerDetailUnlocked" xml:space="preserve"><value>ロック解除済み</value></data>
+  <data name="BitLockerDetailLocked" xml:space="preserve"><value>ロック中</value></data>
+  <data name="BitLockerStatusShort" xml:space="preserve"><value>BitLocker: {0}</value></data>
+  <data name="BitLockerStatusWithDetails" xml:space="preserve"><value>BitLocker: {0} ({1})</value></data>
+  <data name="SnapshotPartitionCountOne" xml:space="preserve"><value>1 個のパーティション</value></data>
+  <data name="SnapshotPartitionCount" xml:space="preserve"><value>{0} 個のパーティション</value></data>
+  <data name="SnapshotUnknownTime" xml:space="preserve"><value>不明な時刻</value></data>
 </root>

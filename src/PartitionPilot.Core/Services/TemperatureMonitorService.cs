@@ -1,5 +1,8 @@
+using System.Text.Json.Serialization;
+
 namespace PartitionPilot;
 
+/// <summary>A temperature alert. <see cref="Message"/> is English for the log; the window shows <see cref="MessageDisplay"/>.</summary>
 public class TemperatureAlert
 {
     public string DeviceId { get; set; } = "";
@@ -8,6 +11,13 @@ public class TemperatureAlert
     public string Severity { get; set; } = "Info";
     public string Message { get; set; } = "";
     public DateTimeOffset Timestamp { get; set; }
+
+    internal string? MessageKey { get; init; }
+
+    [JsonIgnore]
+    public string SeverityDisplay => SmartAttributeMetadataService.SeverityDisplay(Severity);
+    [JsonIgnore]
+    public string MessageDisplay => MessageKey is null ? Message : CoreStrings.Format(MessageKey, DeviceName, Temperature);
 }
 
 public class TemperatureMonitorService
@@ -75,11 +85,9 @@ public class TemperatureMonitorService
                     _lastTemperatures[disk.DeviceId] = temp;
 
                 if (temp >= CriticalThreshold)
-                    RaiseAlert(disk.DeviceId, disk.FriendlyName, temp, "Critical",
-                        $"{disk.FriendlyName} temperature critically high at {temp} C — risk of thermal shutdown");
+                    RaiseAlert(disk.DeviceId, disk.FriendlyName, temp, "Critical", "TemperatureAlertCritical");
                 else if (temp >= WarningThreshold)
-                    RaiseAlert(disk.DeviceId, disk.FriendlyName, temp, "Warning",
-                        $"{disk.FriendlyName} temperature elevated at {temp} C — check airflow");
+                    RaiseAlert(disk.DeviceId, disk.FriendlyName, temp, "Warning", "TemperatureAlertWarning");
             }
 
             TemperaturesUpdated?.Invoke(this, updated);
@@ -101,8 +109,9 @@ public class TemperatureMonitorService
         _log.Log("Temperature monitoring stopped.");
     }
 
-    private void RaiseAlert(string deviceId, string name, int temp, string severity, string message)
+    private void RaiseAlert(string deviceId, string name, int temp, string severity, string messageKey)
     {
+        var message = CoreStrings.English(messageKey, name, temp);
         var alert = new TemperatureAlert
         {
             DeviceId = deviceId,
@@ -110,6 +119,7 @@ public class TemperatureMonitorService
             Temperature = temp,
             Severity = severity,
             Message = message,
+            MessageKey = messageKey,
             Timestamp = DateTimeOffset.Now
         };
 

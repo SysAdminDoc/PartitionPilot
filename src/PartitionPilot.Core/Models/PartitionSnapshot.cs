@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.Json.Serialization;
 
 namespace PartitionPilot;
 
@@ -25,6 +26,16 @@ public class PartitionSnapshot
     };
     public string DiskSummary => EffectiveDiskIdentity.Summary;
     public string PartitionCountText => Partitions.Count == 1 ? "1 partition" : $"{Partitions.Count} partitions";
+
+    // The snapshot list's columns in the interface language; the English members above stay for pp.
+    [JsonIgnore]
+    public string CapturedAtDisplay =>
+        CapturedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") ?? CoreStrings.Get("SnapshotUnknownTime");
+
+    [JsonIgnore]
+    public string PartitionCountDisplay => Partitions.Count == 1
+        ? CoreStrings.Get("SnapshotPartitionCountOne")
+        : CoreStrings.Format("SnapshotPartitionCount", Partitions.Count);
 }
 
 public class PartitionSnapshotPartition
@@ -44,16 +55,24 @@ public class PartitionSnapshotPartition
     public string LetterDisplay => string.IsNullOrWhiteSpace(DriveLetter) ? "-" : $"{DriveLetter}:";
     public string SizeText => SizeUtil.Format(Size);
     public string OffsetText => SizeUtil.Format(Offset);
-    public string RoleText
+    public string RoleText => BuildRoles(translate: false);
+
+    [JsonIgnore]
+    public string RoleDisplay => BuildRoles(translate: true);
+
+    [JsonIgnore]
+    public string TypeDisplay => PartitionWords.Type(Type);
+
+    private string BuildRoles(bool translate)
     {
-        get
-        {
-            var roles = new List<string>();
-            if (IsBoot) roles.Add("Boot");
-            if (IsSystem) roles.Add("System");
-            if (IsActive) roles.Add("Active");
-            if (IsHidden) roles.Add("Hidden");
-            return roles.Count == 0 ? Type : string.Join(", ", roles);
-        }
+        var roles = new List<string>();
+        void AddRole(string role) => roles.Add(translate ? PartitionWords.Flag(role) : role);
+        if (IsBoot) AddRole("Boot");
+        if (IsSystem) AddRole("System");
+        if (IsActive) AddRole("Active");
+        if (IsHidden) AddRole("Hidden");
+        if (roles.Count > 0)
+            return string.Join(", ", roles);
+        return translate ? TypeDisplay : Type;
     }
 }

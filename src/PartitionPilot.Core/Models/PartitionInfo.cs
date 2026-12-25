@@ -57,20 +57,31 @@ public class PartitionInfo
 
     public string FileSystemDisplay => string.IsNullOrWhiteSpace(FileSystem) ? "-" : FileSystem;
 
-    public string Details
+    public string Details => BuildDetails(translate: false);
+
+    /// <summary>The partition grid's Status column: <see cref="Details"/> in the interface language.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string DetailsDisplay => BuildDetails(translate: true);
+
+    /// <summary>The partition grid's Type column: <see cref="Type"/> in the interface language.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string TypeDisplay => PartitionWords.Type(Type);
+
+    private string BuildDetails(bool translate)
     {
-        get
-        {
-            var parts = new List<string>();
-            if (IsBoot) parts.Add("Boot");
-            if (IsSystem) parts.Add("System");
-            if (IsActive) parts.Add("Active");
-            if (IsHidden) parts.Add("Hidden");
-            if (HasPagefile) parts.Add("Pagefile");
-            if (!string.IsNullOrEmpty(EncryptionStatus)) parts.Add(EncryptionStatus);
-            if (RefsOnRemovableDisk) parts.Insert(0, CoreStrings.Get("PartitionDetailRefsRemovable"));
-            return parts.Count > 0 ? string.Join(", ", parts) : Type;
-        }
+        var parts = new List<string>();
+        void AddFlag(string flag) => parts.Add(translate ? PartitionWords.Flag(flag) : flag);
+        if (IsBoot) AddFlag("Boot");
+        if (IsSystem) AddFlag("System");
+        if (IsActive) AddFlag("Active");
+        if (IsHidden) AddFlag("Hidden");
+        if (HasPagefile) AddFlag("Pagefile");
+        if (!string.IsNullOrEmpty(EncryptionStatus))
+            parts.Add(translate ? PartitionWords.BitLocker(EncryptionStatus) : EncryptionStatus);
+        if (RefsOnRemovableDisk) parts.Insert(0, CoreStrings.Get("PartitionDetailRefsRemovable"));
+        if (parts.Count > 0)
+            return string.Join(", ", parts);
+        return translate ? TypeDisplay : Type;
     }
 
     /// <summary>

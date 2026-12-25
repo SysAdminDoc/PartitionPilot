@@ -5,18 +5,20 @@
     <Grid>
         <DockPanel IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}">
             <Border DockPanel.Dock="Top" Style="{StaticResource PanelCard}" Margin="0,0,0,10">
+                <!-- The buttons sit on their own wrapping row: beside the title, long German or French
+                     labels squeezed the title column to a letter wide at 1280 pixels. -->
                 <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
                     <StackPanel>
                         <TextBlock Text="{local:Loc SnapshotsTitle}" Style="{StaticResource PageTitleText}"/>
                         <TextBlock Text="{local:Loc Xaml_ReviewSavedPartitionTableSnapshotsExportEvidenceAndCopyGui_d4ae9b65}"
                                    Style="{StaticResource CaptionText}"
                                    Margin="0,3,0,0"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <WrapPanel Grid.Row="1" Margin="0,10,0,-6">
                         <Button Content="{local:Loc Refresh}"
                                 Command="{Binding RefreshCommand}"
                                 Style="{StaticResource ToolbarButton}"
@@ -42,10 +44,9 @@
                         <Button Content="{local:Loc RestoreSnapshot}"
                                 Command="{Binding RestoreCommand}"
                                 Style="{StaticResource ToolbarButton}"
-                                Margin="0"
                                 ToolTip="{local:Loc RestoreSnapshotTooltip}"
                                 AutomationProperties.Name="{local:Loc RestoreSnapshotAutomationName}"/>
-                    </StackPanel>
+                    </WrapPanel>
                 </Grid>
             </Border>
 
@@ -70,9 +71,9 @@
                                   AutomationProperties.Name="{local:Loc Xaml_PartitionSnapshotHistory}">
                             <ListView.View>
                                 <GridView>
-                                    <GridViewColumn Header="{local:Loc Xaml_Captured}" Width="134" DisplayMemberBinding="{Binding CapturedAtText}"/>
+                                    <GridViewColumn Header="{local:Loc Xaml_Captured}" Width="134" DisplayMemberBinding="{Binding CapturedAtDisplay}"/>
                                     <GridViewColumn Header="{local:Loc Xaml_Disk}" Width="58" DisplayMemberBinding="{Binding DiskNumber}"/>
-                                    <GridViewColumn Header="{local:Loc Xaml_Layout}" Width="104" DisplayMemberBinding="{Binding PartitionCountText}"/>
+                                    <GridViewColumn Header="{local:Loc Xaml_Layout}" Width="104" DisplayMemberBinding="{Binding PartitionCountDisplay}"/>
                                 </GridView>
                             </ListView.View>
                         </ListView>
@@ -143,17 +144,17 @@
                                     <GridView>
                                         <GridViewColumn Header="{local:Loc XamlValue}" Width="44" DisplayMemberBinding="{Binding PartitionNumber}"/>
                                         <GridViewColumn Header="{local:Loc Xaml_Letter}" Width="96" DisplayMemberBinding="{Binding LetterDisplay}"/>
-                                        <GridViewColumn Header="{local:Loc Xaml_Type}" Width="110" DisplayMemberBinding="{Binding Type}"/>
+                                        <GridViewColumn Header="{local:Loc Xaml_Type}" Width="110" DisplayMemberBinding="{Binding TypeDisplay}"/>
                                         <GridViewColumn Header="{local:Loc Xaml_FileSystem}" Width="96" DisplayMemberBinding="{Binding FileSystem}"/>
                                         <GridViewColumn Header="{local:Loc Xaml_Size}" Width="110" DisplayMemberBinding="{Binding SizeText}"/>
                                         <GridViewColumn Header="{local:Loc Xaml_Offset}" Width="110" DisplayMemberBinding="{Binding OffsetText}"/>
-                                        <GridViewColumn Header="{local:Loc Xaml_Role}" Width="170" DisplayMemberBinding="{Binding RoleText}"/>
+                                        <GridViewColumn Header="{local:Loc Xaml_Role}" Width="170" DisplayMemberBinding="{Binding RoleDisplay}"/>
                                     </GridView>
                                 </ListView.View>
                             </ListView>
 
                             <TextBox Grid.Row="1"
-                                     Text="{Binding DiffText}"
+                                     Text="{Binding DiffText, Mode=OneWay}"
                                      IsReadOnly="True"
                                      AcceptsReturn="True"
                                      TextWrapping="Wrap"

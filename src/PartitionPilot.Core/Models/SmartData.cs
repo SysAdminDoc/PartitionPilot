@@ -18,10 +18,28 @@ public class SmartAttribute
     public string Recommendation => SmartAttributeMetadataService.DescribeAttribute(this).Recommendation;
     public string MetadataVersion => SmartAttributeMetadataService.MetadataVersion;
     public bool HasCuratedMetadata => SmartAttributeMetadataService.DescribeAttribute(this).HasCuratedMetadata;
+
+    // The members above are English for pp.exe's JSON and the HTML report; the window shows these.
+    [JsonIgnore]
+    public string NameDisplay => SmartAttributeMetadataService.DescribeAttributeDisplay(this).Name;
+    [JsonIgnore]
+    public string AdvisorySeverityDisplay => SmartAttributeMetadataService.DescribeAttributeDisplay(this).Severity;
+    [JsonIgnore]
+    public string AdvisoryTextDisplay => SmartAttributeMetadataService.DescribeAttributeDisplay(this).Explanation;
+    [JsonIgnore]
+    public string RecommendationDisplay => SmartAttributeMetadataService.DescribeAttributeDisplay(this).Recommendation;
 }
 
+/// <summary>
+/// One SMART warning. <see cref="Name"/>, <see cref="Severity"/>, <see cref="Detail"/> and
+/// <see cref="Recommendation"/> are English for pp.exe's JSON; the window shows the <c>*Display</c> twins.
+/// </summary>
 public class SmartAdvisory
 {
+    private string? _nameDisplay;
+    private string? _detailDisplay;
+    private string? _recommendationDisplay;
+
     public string Source { get; set; } = "";
     public string Name { get; set; } = "";
     public string Severity { get; set; } = "";
@@ -29,6 +47,15 @@ public class SmartAdvisory
     public string Recommendation { get; set; } = "";
     public long? RawValue { get; set; }
     public string MetadataVersion { get; set; } = SmartAttributeMetadataService.MetadataVersion;
+
+    [JsonIgnore]
+    public string NameDisplay { get => _nameDisplay ?? Name; set => _nameDisplay = value; }
+    [JsonIgnore]
+    public string SeverityDisplay => SmartAttributeMetadataService.SeverityDisplay(Severity);
+    [JsonIgnore]
+    public string DetailDisplay { get => _detailDisplay ?? Detail; set => _detailDisplay = value; }
+    [JsonIgnore]
+    public string RecommendationDisplay { get => _recommendationDisplay ?? Recommendation; set => _recommendationDisplay = value; }
 }
 
 public class SmartData
@@ -68,7 +95,7 @@ public class SmartData
     [JsonIgnore]
     public List<string> CriticalWarningFlagsDisplay => CriticalWarningKeys().Select(CoreStrings.Get).ToList();
 
-    private List<string> CriticalWarningKeys()
+    internal List<string> CriticalWarningKeys()
     {
         var keys = new List<string>();
         if (NvmeCriticalWarning is null or 0) return keys;

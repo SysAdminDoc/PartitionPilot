@@ -1073,4 +1073,23 @@
   <data name="CapacityCheckFailed" xml:space="preserve"><value>Die Kapazitätsprüfung ist fehlgeschlagen: {0}</value></data>
   <data name="CapacityCheckErrorTitle" xml:space="preserve"><value>Kapazitätsprüfung fehlgeschlagen</value></data>
   <data name="CapacityCheckCancelled" xml:space="preserve"><value>Angehalten. Die bisher geschriebenen Blöcke wurden zurückgeschrieben.</value></data>
+  <data name="CreateNoUnallocated" xml:space="preserve"><value>Auf dem ausgewählten Datenträger ist kein nicht zugeordneter Speicherplatz frei.</value></data>
+  <data name="FormatSelectPartition" xml:space="preserve"><value>Wählen Sie vor dem Formatieren eine Partition mit Laufwerksbuchstaben aus.</value></data>
+  <data name="ResizeSelectPartition" xml:space="preserve"><value>Wählen Sie vor dem Ändern der Größe eine Partition mit Laufwerksbuchstaben aus.</value></data>
+  <data name="SplitSelectPartition" xml:space="preserve"><value>Wählen Sie vor dem Teilen eine Partition mit Laufwerksbuchstaben aus.</value></data>
+  <data name="SplitNoRoom" xml:space="preserve"><value>Nach der kleinsten unterstützten Größe bleibt nicht genug freier Speicherplatz für eine neue Partition.</value></data>
+  <data name="MergeNeedsTwo" xml:space="preserve"><value>Zum Zusammenführen sind mindestens zwei Partitionen nötig.</value></data>
+  <data name="ChangeLetterSelectPartition" xml:space="preserve"><value>Wählen Sie eine Partition aus, bevor Sie ihren Laufwerksbuchstaben ändern.</value></data>
+  <data name="PromptTargetBlock" xml:space="preserve"><value>&#10;&#10;Ziel:&#10;{0}</value></data>
+  <data name="FormatCriticalTitle" xml:space="preserve"><value>Kritische Partition formatieren</value></data>
+  <data name="FormatCriticalPrompt" xml:space="preserve"><value>KRITISCH: {0}: ist eine {1}-Partition{2}.&#10;&#10;Das Formatieren kann dazu führen, dass das System nicht mehr startet.{3}&#10;&#10;Sind Sie wirklich sicher?</value></data>
+  <data name="FormatConfirmPrompt" xml:space="preserve"><value>{0}: als {1} formatieren?{2}{3}&#10;&#10;ALLE DATEN AUF DIESEM VOLUME WERDEN GELÖSCHT.&#10;&#10;Das lässt sich nicht rückgängig machen.</value></data>
+  <data name="DiskBarEmptyTitle" xml:space="preserve"><value>Keine Partitionskarte geladen</value></data>
+  <data name="DiskBarEmptyHint" xml:space="preserve"><value>Aktualisieren Sie die Datenträger und wählen Sie einen aus, um sein Layout zu sehen.</value></data>
+  <data name="DiskBarSegmentName" xml:space="preserve"><value>{0} ({1}), {2}</value></data>
+  <data name="DiskBarSegmentHelp" xml:space="preserve"><value>Partitionsabschnitt: {0}, Typ {1}, Größe {2}</value></data>
+  <data name="TreemapHelp" xml:space="preserve"><value>Mit den Pfeiltasten wechseln Sie zwischen Ordnern, mit Eingabe oder Leertaste wählen Sie einen aus.</value></data>
+  <data name="TreemapControlType" xml:space="preserve"><value>Treemap der Speicherbelegung</value></data>
+  <data name="TreemapName" xml:space="preserve"><value>Treemap der Speicherbelegung</value></data>
+  <data name="TreemapNameSelected" xml:space="preserve"><value>Treemap der Speicherbelegung, ausgewählt: {0} ({1})</value></data>
 </root>

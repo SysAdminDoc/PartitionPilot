@@ -298,22 +298,24 @@ public class PartitionTableBackup
         await source.CopyToAsync(destination);
     }
 
-    public async Task<string> CompareSnapshotToCurrentAsync(PartitionSnapshot snapshot)
+    /// <summary>Reads the disk's partitions now and pairs them with the snapshot for the comparison text.</summary>
+    public async Task<SnapshotComparison> CompareSnapshotToCurrentAsync(PartitionSnapshot snapshot)
     {
         var current = await _wmiService.GetPartitionsAsync(snapshot.DiskNumber);
-        return BuildDiff(snapshot, current);
+        return new SnapshotComparison(snapshot, current);
     }
 
-    /// <summary>English comparison text. The headings are English literals, so the names inside are built in English too.</summary>
+    /// <summary>English comparison text for the log, with English names and invariant number formats.</summary>
     public static string BuildDiff(PartitionSnapshot snapshot, IReadOnlyCollection<PartitionInfo> currentPartitions) =>
-        CoreStrings.InEnglish(() => BuildDiffText(snapshot, currentPartitions));
+        CoreStrings.InEnglish(() => BuildDiffDisplay(snapshot, currentPartitions));
 
-    private static string BuildDiffText(PartitionSnapshot snapshot, IReadOnlyCollection<PartitionInfo> currentPartitions)
+    /// <summary>The same comparison in the interface language and the PC's number format, for the window.</summary>
+    public static string BuildDiffDisplay(PartitionSnapshot snapshot, IReadOnlyCollection<PartitionInfo> currentPartitions)
     {
         var lines = new List<string>
         {
-            $"Snapshot: {snapshot.CapturedAtText}",
-            $"Disk: {snapshot.DiskSummary}",
+            CoreStrings.Format("DiffSnapshotHeading", snapshot.CapturedAtText),
+            CoreStrings.Format("DiffDiskHeading", snapshot.DiskSummary),
             ""
         };
 
@@ -324,34 +326,34 @@ public class PartitionTableBackup
         {
             if (!currentByNumber.TryGetValue(saved.PartitionNumber, out var current))
             {
-                changes.Add($"Missing now: partition {saved.PartitionNumber} ({saved.LetterDisplay}, {saved.SizeText}, {saved.Type})");
+                changes.Add(CoreStrings.Format("DiffMissingNow", saved.PartitionNumber, saved.LetterDisplay, saved.SizeText, saved.Type));
                 continue;
             }
 
             var changedFields = new List<string>();
             var currentLetter = current.DriveLetter?.ToString();
             if (!string.Equals(saved.DriveLetter, currentLetter, StringComparison.OrdinalIgnoreCase))
-                changedFields.Add($"letter {saved.LetterDisplay} -> {(current.DriveLetter.HasValue ? $"{current.DriveLetter}:" : "-")}");
+                changedFields.Add(CoreStrings.Format("DiffFieldLetter", saved.LetterDisplay, current.DriveLetter.HasValue ? $"{current.DriveLetter}:" : "-"));
             if (saved.Size != current.Size)
-                changedFields.Add($"size {SizeUtil.Format(saved.Size)} -> {SizeUtil.Format(current.Size)}");
+                changedFields.Add(CoreStrings.Format("DiffFieldSize", SizeUtil.Format(saved.Size), SizeUtil.Format(current.Size)));
             if (saved.Offset != current.Offset)
-                changedFields.Add($"offset {SizeUtil.Format(saved.Offset)} -> {SizeUtil.Format(current.Offset)}");
+                changedFields.Add(CoreStrings.Format("DiffFieldOffset", SizeUtil.Format(saved.Offset), SizeUtil.Format(current.Offset)));
             if (!string.Equals(saved.Type, current.Type, StringComparison.OrdinalIgnoreCase))
-                changedFields.Add($"type {saved.Type} -> {current.Type}");
+                changedFields.Add(CoreStrings.Format("DiffFieldType", saved.Type, current.Type));
 
             if (changedFields.Count > 0)
-                changes.Add($"Changed: partition {saved.PartitionNumber}: {string.Join(", ", changedFields)}");
+                changes.Add(CoreStrings.Format("DiffChanged", saved.PartitionNumber, string.Join(", ", changedFields)));
         }
 
         var savedNumbers = snapshot.Partitions.Select(p => p.PartitionNumber).ToHashSet();
         foreach (var current in currentPartitions.OrderBy(p => p.PartitionNumber))
         {
             if (!savedNumbers.Contains(current.PartitionNumber))
-                changes.Add($"New now: partition {current.PartitionNumber} ({current.LetterDisplay}, {current.SizeText}, {current.Type})");
+                changes.Add(CoreStrings.Format("DiffNewNow", current.PartitionNumber, current.LetterDisplay, current.SizeText, current.Type));
         }
 
         if (changes.Count == 0)
-            changes.Add("No partition-number, size, offset, letter, or type changes detected.");
+            changes.Add(CoreStrings.Get("DiffNoChanges"));
 
         lines.AddRange(changes);
         return string.Join(Environment.NewLine, lines);
@@ -454,4 +456,17 @@ public class PartitionTableBackup
         lines.Add("# PartitionPilot intentionally does not generate destructive restore commands from snapshots.");
         return string.Join(Environment.NewLine, lines);
     }
+}
+
+/// <summary>
+/// A snapshot and the disk's partitions when it was compared. <see cref="Display"/> is built again on each
+/// read, so the window can show it in a language picked after the comparison ran.
+/// </summary>
+public sealed record SnapshotComparison(PartitionSnapshot Snapshot, IReadOnlyCollection<PartitionInfo> Current)
+{
+    /// <summary>English, for the log.</summary>
+    public string Text => PartitionTableBackup.BuildDiff(Snapshot, Current);
+
+    /// <summary>The interface language, for the window.</summary>
+    public string Display => PartitionTableBackup.BuildDiffDisplay(Snapshot, Current);
 }

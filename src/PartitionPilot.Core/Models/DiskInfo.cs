@@ -73,12 +73,13 @@ public class DiskIdentitySnapshot
     {
         get
         {
+            // The labels follow the interface language; support files build this inside CoreStrings.InEnglish.
             var parts = new List<string>();
-            AddPart(parts, "UniqueId", UniqueId);
-            AddPart(parts, "Serial", SerialNumber);
-            AddPart(parts, "Path", Path);
-            AddPart(parts, "Bus", BusType);
-            AddPart(parts, "Location", Location);
+            AddPart(parts, "IdentityLabelUniqueId", UniqueId);
+            AddPart(parts, "IdentityLabelSerial", SerialNumber);
+            AddPart(parts, "IdentityLabelPath", Path);
+            AddPart(parts, "IdentityLabelBus", BusType);
+            AddPart(parts, "IdentityLabelLocation", Location);
             return parts.Count == 0
                 ? CoreStrings.Get("IdentityStableUnavailable")
                 : CoreStrings.Format("IdentityStable", string.Join("; ", parts));
@@ -118,9 +119,9 @@ public class DiskIdentitySnapshot
             mismatches.Add(CoreStrings.Format("IdentityNumberChanged", DiskNumber, currentDisk.Number));
         if (Size > 0 && currentDisk.Size > 0 && Size != currentDisk.Size)
             mismatches.Add(CoreStrings.Format("IdentitySizeChanged", SizeUtil.Format(Size), SizeUtil.Format(currentDisk.Size)));
-        CompareStableField(mismatches, "UniqueId", UniqueId, currentDisk.UniqueId);
-        CompareStableField(mismatches, "Serial", SerialNumber, currentDisk.SerialNumber);
-        CompareStableField(mismatches, "Path", Path, currentDisk.Path);
+        CompareStableField(mismatches, "IdentityLabelUniqueId", UniqueId, currentDisk.UniqueId);
+        CompareStableField(mismatches, "IdentityLabelSerial", SerialNumber, currentDisk.SerialNumber);
+        CompareStableField(mismatches, "IdentityLabelPath", Path, currentDisk.Path);
 
         if (HasStableIdentity && !currentDisk.HasStableIdentity)
             mismatches.Add(CoreStrings.Get("IdentityNoLongerStable"));
@@ -143,16 +144,18 @@ public class DiskIdentitySnapshot
             throw new InvalidOperationException(CoreStrings.Format("IdentityChanged", mismatch));
     }
 
-    private static void AddPart(List<string> parts, string label, string value)
+    private static void AddPart(List<string> parts, string labelKey, string value)
     {
         if (!string.IsNullOrWhiteSpace(value))
-            parts.Add($"{label}={TrimForDisplay(value.Trim())}");
+            parts.Add($"{CoreStrings.Get(labelKey)}={TrimForDisplay(value.Trim())}");
     }
 
-    private static void CompareStableField(List<string> mismatches, string label, string expected, string actual)
+    private static void CompareStableField(List<string> mismatches, string labelKey, string expected, string actual)
     {
         if (string.IsNullOrWhiteSpace(expected))
             return;
+
+        var label = CoreStrings.Get(labelKey);
 
         if (string.IsNullOrWhiteSpace(actual))
         {

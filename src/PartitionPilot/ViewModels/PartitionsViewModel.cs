@@ -129,7 +129,12 @@ public class PartitionsViewModel : ViewModelBase
     };
 
     /// <summary>Re-reads the counter after the interface language changes.</summary>
-    public void RefreshLocalizedText() => OnPropertyChanged(nameof(PendingCountText));
+    public void RefreshLocalizedText()
+    {
+        OnPropertyChanged(nameof(PendingCountText));
+        // The grid's Type and Status columns are read once per row; a refresh draws the rows again.
+        System.Windows.Data.CollectionViewSource.GetDefaultView(Partitions)?.Refresh();
+    }
 
     // Commands
     public ICommand RefreshCommand { get; }
@@ -419,6 +424,7 @@ public class PartitionsViewModel : ViewModelBase
                 Type = part.Type,
                 SizeBytes = part.Size,
                 Label = label,
+                Partition = part,
                 ColorHex = SegmentColors.GetValueOrDefault(part.Type, DefaultColor),
             });
 

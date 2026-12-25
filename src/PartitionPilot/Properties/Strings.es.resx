@@ -1073,4 +1073,23 @@
   <data name="CapacityCheckFailed" xml:space="preserve"><value>La comprobación de capacidad falló: {0}</value></data>
   <data name="CapacityCheckErrorTitle" xml:space="preserve"><value>La comprobación de capacidad falló</value></data>
   <data name="CapacityCheckCancelled" xml:space="preserve"><value>Detenido. Los bloques escritos hasta ahora se volvieron a dejar como estaban.</value></data>
+  <data name="CreateNoUnallocated" xml:space="preserve"><value>No hay espacio sin asignar en el disco seleccionado.</value></data>
+  <data name="FormatSelectPartition" xml:space="preserve"><value>Seleccione una partición con letra de unidad antes de formatear.</value></data>
+  <data name="ResizeSelectPartition" xml:space="preserve"><value>Seleccione una partición con letra de unidad antes de cambiar su tamaño.</value></data>
+  <data name="SplitSelectPartition" xml:space="preserve"><value>Seleccione una partición con letra de unidad antes de dividirla.</value></data>
+  <data name="SplitNoRoom" xml:space="preserve"><value>Después del tamaño mínimo admitido no queda espacio libre suficiente para crear una partición nueva.</value></data>
+  <data name="MergeNeedsTwo" xml:space="preserve"><value>Para combinar se necesitan al menos dos particiones.</value></data>
+  <data name="ChangeLetterSelectPartition" xml:space="preserve"><value>Seleccione una partición antes de cambiar su letra de unidad.</value></data>
+  <data name="PromptTargetBlock" xml:space="preserve"><value>&#10;&#10;Destino:&#10;{0}</value></data>
+  <data name="FormatCriticalTitle" xml:space="preserve"><value>Formatear partición crítica</value></data>
+  <data name="FormatCriticalPrompt" xml:space="preserve"><value>CRÍTICO: {0}: es una partición {1}{2}.&#10;&#10;Formatearla puede impedir que el sistema arranque.{3}&#10;&#10;¿Está completamente seguro?</value></data>
+  <data name="FormatConfirmPrompt" xml:space="preserve"><value>¿Formatear {0}: como {1}?{2}{3}&#10;&#10;SE BORRARÁN TODOS LOS DATOS DE ESTE VOLUMEN.&#10;&#10;No se puede deshacer.</value></data>
+  <data name="DiskBarEmptyTitle" xml:space="preserve"><value>No hay ningún mapa de particiones cargado</value></data>
+  <data name="DiskBarEmptyHint" xml:space="preserve"><value>Actualice los discos y elija uno para ver su distribución.</value></data>
+  <data name="DiskBarSegmentName" xml:space="preserve"><value>{0} ({1}), {2}</value></data>
+  <data name="DiskBarSegmentHelp" xml:space="preserve"><value>Segmento de partición: {0}, tipo {1}, tamaño {2}</value></data>
+  <data name="TreemapHelp" xml:space="preserve"><value>Use las teclas de flecha para moverse por las carpetas y Entrar o Espacio para seleccionar una.</value></data>
+  <data name="TreemapControlType" xml:space="preserve"><value>mapa de árbol del uso del disco</value></data>
+  <data name="TreemapName" xml:space="preserve"><value>Mapa de árbol del uso del disco</value></data>
+  <data name="TreemapNameSelected" xml:space="preserve"><value>Mapa de árbol del uso del disco, seleccionado: {0} ({1})</value></data>
 </root>

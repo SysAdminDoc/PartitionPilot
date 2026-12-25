@@ -1073,4 +1073,23 @@
   <data name="CapacityCheckFailed" xml:space="preserve"><value>La vérification de capacité a échoué : {0}</value></data>
   <data name="CapacityCheckErrorTitle" xml:space="preserve"><value>Échec de la vérification de capacité</value></data>
   <data name="CapacityCheckCancelled" xml:space="preserve"><value>Arrêté. Les blocs écrits jusqu'ici ont été remis en place.</value></data>
+  <data name="CreateNoUnallocated" xml:space="preserve"><value>Aucun espace non alloué n'est disponible sur le disque sélectionné.</value></data>
+  <data name="FormatSelectPartition" xml:space="preserve"><value>Sélectionnez une partition avec une lettre de lecteur avant de formater.</value></data>
+  <data name="ResizeSelectPartition" xml:space="preserve"><value>Sélectionnez une partition avec une lettre de lecteur avant de la redimensionner.</value></data>
+  <data name="SplitSelectPartition" xml:space="preserve"><value>Sélectionnez une partition avec une lettre de lecteur avant de la scinder.</value></data>
+  <data name="SplitNoRoom" xml:space="preserve"><value>Il ne reste pas assez d'espace libre au-delà de la taille minimale prise en charge pour créer une nouvelle partition.</value></data>
+  <data name="MergeNeedsTwo" xml:space="preserve"><value>Il faut au moins deux partitions pour une fusion.</value></data>
+  <data name="ChangeLetterSelectPartition" xml:space="preserve"><value>Sélectionnez une partition avant de changer sa lettre de lecteur.</value></data>
+  <data name="PromptTargetBlock" xml:space="preserve"><value>&#10;&#10;Cible :&#10;{0}</value></data>
+  <data name="FormatCriticalTitle" xml:space="preserve"><value>Formater une partition critique</value></data>
+  <data name="FormatCriticalPrompt" xml:space="preserve"><value>CRITIQUE : {0}: est une partition {1}{2}.&#10;&#10;La formater peut empêcher le système de démarrer.{3}&#10;&#10;Êtes-vous absolument sûr ?</value></data>
+  <data name="FormatConfirmPrompt" xml:space="preserve"><value>Formater {0}: en {1} ?{2}{3}&#10;&#10;TOUTES LES DONNÉES DE CE VOLUME SERONT EFFACÉES.&#10;&#10;Cette opération est irréversible.</value></data>
+  <data name="DiskBarEmptyTitle" xml:space="preserve"><value>Aucune carte des partitions chargée</value></data>
+  <data name="DiskBarEmptyHint" xml:space="preserve"><value>Actualisez les disques et choisissez-en un pour voir sa disposition.</value></data>
+  <data name="DiskBarSegmentName" xml:space="preserve"><value>{0} ({1}), {2}</value></data>
+  <data name="DiskBarSegmentHelp" xml:space="preserve"><value>Segment de partition : {0}, type {1}, taille {2}</value></data>
+  <data name="TreemapHelp" xml:space="preserve"><value>Utilisez les flèches pour parcourir les dossiers, et Entrée ou Espace pour en sélectionner un.</value></data>
+  <data name="TreemapControlType" xml:space="preserve"><value>carte proportionnelle de l'utilisation du disque</value></data>
+  <data name="TreemapName" xml:space="preserve"><value>Carte proportionnelle de l'utilisation du disque</value></data>
+  <data name="TreemapNameSelected" xml:space="preserve"><value>Carte proportionnelle de l'utilisation du disque, sélection : {0} ({1})</value></data>
 </root>

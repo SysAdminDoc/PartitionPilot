@@ -35,7 +35,7 @@ public partial class PartitionsView : UserControl
         if (VM is not { SelectedDisk: not null } vm) return;
         var available = await vm.GetAvailableLettersAsync();
         var freeGB = Math.Round(vm.SelectedDisk.LargestFreeExtent / (double)(1L << 30), 2);
-        if (freeGB < 0.01) { _dialog.ShowWarning("No unallocated space is available on the selected disk.", "Create Partition"); return; }
+        if (freeGB < 0.01) { _dialog.ShowWarning(LocExtension.Get("CreateNoUnallocated"), LocExtension.Get("Xaml_CreatePartition")); return; }
         var dlg = new CreatePartitionDialog(freeGB, available, vm.RefsBlockReason) { Owner = Window.GetWindow(this) };
         if (dlg.ShowDialog() == true)
             await vm.ExecuteCreateAsync(dlg.SizeGB, dlg.SelectedLetter, dlg.FileSystem, dlg.VolumeLabel, dlg.QuickFormat);
@@ -52,32 +52,41 @@ public partial class PartitionsView : UserControl
 
     private async void OnFormat(object sender, RoutedEventArgs e)
     {
-        if (VM is not { SelectedPartition: { DriveLetter: not null } part } vm) { _dialog.ShowInfo("Select a partition with a drive letter before formatting.", "Format Partition"); return; }
-        var targetLine = vm.SelectedDisk is null ? "" : $"Target:\n{vm.SelectedDisk.ConfirmationSummary}\n\n";
-        if (part.IsCritical)
-        {
-            var warn = _dialog.ConfirmDanger(
-                $"CRITICAL: {part.DriveLetter}: is a {part.Type} partition" +
-                (part.IsBoot ? " (Boot)" : "") + (part.IsSystem ? " (System)" : "") +
-                $".\n\nFormatting may make the system unbootable.\n\n{targetLine}Are you absolutely sure?",
-                "Format Critical Partition");
-            if (!warn) return;
-        }
+        if (VM is not { SelectedPartition: { DriveLetter: not null } part } vm) { _dialog.ShowInfo(LocExtension.Get("FormatSelectPartition"), LocExtension.Get("Xaml_FormatPartition")); return; }
+        if (part.IsCritical && !_dialog.ConfirmDanger(BuildFormatCriticalPrompt(part, vm.SelectedDisk), LocExtension.Get("FormatCriticalTitle")))
+            return;
         var dlg = new FormatPartitionDialog(part.DriveLetter.Value, part.FileSystem, part.Size, vm.RefsBlockReason) { Owner = Window.GetWindow(this) };
         if (dlg.ShowDialog() != true) return;
-        var encryptionLine = string.IsNullOrWhiteSpace(part.EncryptionStatus)
-            ? ""
-            : $"\nEncryption: {part.EncryptionStatus}\n";
         var confirm = _dialog.ConfirmWarning(
-            $"Format {part.DriveLetter}: as {dlg.FileSystem}?\n\n{targetLine}{encryptionLine}\nALL DATA ON THIS VOLUME WILL BE ERASED.\n\nThis action cannot be undone.",
-            "Confirm Format");
+            BuildFormatConfirmPrompt(part, dlg.FileSystem, vm.SelectedDisk),
+            LocExtension.Get("ConfirmFormat"));
         if (confirm)
             await vm.ExecuteFormatAsync(part.DriveLetter.Value, dlg.FileSystem, dlg.VolumeLabel, dlg.QuickFormat, dlg.AllocationUnitSize);
     }
 
+    /// <summary>The warning shown before formatting a Boot or System partition, in the interface language.</summary>
+    internal static string BuildFormatCriticalPrompt(PartitionInfo part, DiskInfo? disk)
+    {
+        var flags = (part.IsBoot ? LocExtension.Get("PartitionFlagBoot") : "") +
+                    (part.IsSystem ? LocExtension.Get("PartitionFlagSystem") : "");
+        return LocExtension.Format("FormatCriticalPrompt", part.DriveLetter, part.Type, flags, TargetBlock(disk));
+    }
+
+    /// <summary>The last confirmation before a format, in the interface language.</summary>
+    internal static string BuildFormatConfirmPrompt(PartitionInfo part, string fileSystem, DiskInfo? disk)
+    {
+        var encryptionLine = string.IsNullOrWhiteSpace(part.EncryptionStatus)
+            ? ""
+            : LocExtension.Format("EncryptionLine", part.EncryptionStatus);
+        return LocExtension.Format("FormatConfirmPrompt", part.DriveLetter, fileSystem, TargetBlock(disk), encryptionLine);
+    }
+
+    private static string TargetBlock(DiskInfo? disk) =>
+        disk is null ? "" : LocExtension.Format("PromptTargetBlock", disk.ConfirmationSummary);
+
     private async void OnResize(object sender, RoutedEventArgs e)
     {
-        if (VM is not { SelectedPartition: { DriveLetter: not null } part } vm) { _dialog.ShowInfo("Select a partition with a drive letter before resizing.", "Resize Partition"); return; }
+        if (VM is not { SelectedPartition: { DriveLetter: not null } part } vm) { _dialog.ShowInfo(LocExtension.Get("ResizeSelectPartition"), LocExtension.Get("Xaml_ResizePartition")); return; }
         var (min, max) = await vm.GetSupportedSizeAsync(part.DriveLetter.Value);
         var dlg = new ResizePartitionDialog(part.DriveLetter.Value, part.Size, min, max) { Owner = Window.GetWindow(this) };
 
@@ -93,11 +102,11 @@ public partial class PartitionsView : UserControl
 
     private async void OnSplit(object sender, RoutedEventArgs e)
     {
-        if (VM is not { SelectedPartition: { DriveLetter: not null } part } vm) { _dialog.ShowInfo("Select a partition with a drive letter before splitting.", "Split Partition"); return; }
+        if (VM is not { SelectedPartition: { DriveLetter: not null } part } vm) { _dialog.ShowInfo(LocExtension.Get("SplitSelectPartition"), LocExtension.Get("Xaml_SplitPartition")); return; }
         var (min, _) = await vm.GetSupportedSizeAsync(part.DriveLetter.Value);
         var available = await vm.GetAvailableLettersAsync();
         var maxNewGB = Math.Floor((part.Size - min) / (double)(1L << 30));
-        if (maxNewGB < 1) { _dialog.ShowWarning("Not enough free space remains after the minimum supported size to create a new partition.", "Split Partition"); return; }
+        if (maxNewGB < 1) { _dialog.ShowWarning(LocExtension.Get("SplitNoRoom"), LocExtension.Get("Xaml_SplitPartition")); return; }
         var dlg = new SplitPartitionDialog(part.DriveLetter.Value, part.Size, min, maxNewGB, available, vm.RefsBlockReason) { Owner = Window.GetWindow(this) };
         if (dlg.ShowDialog() == true)
             await vm.ExecuteSplitAsync(part.DriveLetter.Value, dlg.NewPartSizeGB, dlg.NewLetter, dlg.FileSystem, dlg.VolumeLabel);
@@ -105,7 +114,7 @@ public partial class PartitionsView : UserControl
 
     private async void OnMerge(object sender, RoutedEventArgs e)
     {
-        if (VM is not { } vm || vm.Partitions.Count < 2) { _dialog.ShowInfo("At least two partitions are needed for a merge.", "Merge Partitions"); return; }
+        if (VM is not { } vm || vm.Partitions.Count < 2) { _dialog.ShowInfo(LocExtension.Get("MergeNeedsTwo"), LocExtension.Get("Xaml_MergePartitions")); return; }
         var dlg = new MergePartitionDialog(vm.Partitions) { Owner = Window.GetWindow(this) };
         if (dlg.ShowDialog() == true && dlg.PrimaryPartition is not null && dlg.SecondaryPartition is not null)
             await vm.ExecuteMergeAsync(dlg.PrimaryPartition, dlg.SecondaryPartition);
@@ -113,7 +122,7 @@ public partial class PartitionsView : UserControl
 
     private async void OnChangeLetter(object sender, RoutedEventArgs e)
     {
-        if (VM is not { SelectedPartition: { } part } vm) { _dialog.ShowInfo("Select a partition before changing its drive letter.", "Change Drive Letter"); return; }
+        if (VM is not { SelectedPartition: { } part } vm) { _dialog.ShowInfo(LocExtension.Get("ChangeLetterSelectPartition"), LocExtension.Get("Xaml_ChangeDriveLetter")); return; }
         var available = await vm.GetAvailableLettersAsync();
         var dlg = new ChangeLetterDialog(part.DriveLetter, available) { Owner = Window.GetWindow(this) };
         if (dlg.ShowDialog() == true)

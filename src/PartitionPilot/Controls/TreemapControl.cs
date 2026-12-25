@@ -314,15 +314,15 @@ public class TreemapAutomationPeer(TreemapControl owner) : FrameworkElementAutom
 {
     protected override string GetClassNameCore() => "TreemapControl";
     protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.List;
-    protected override string GetHelpTextCore() => "Use arrow keys to move through folders and Enter or Space to select.";
-    protected override string GetLocalizedControlTypeCore() => "disk usage treemap";
+    protected override string GetHelpTextCore() => LocExtension.Get("TreemapHelp");
+    protected override string GetLocalizedControlTypeCore() => LocExtension.Get("TreemapControlType");
 
     protected override string GetNameCore()
     {
         var control = (TreemapControl)Owner;
         var selected = control.SelectedItem;
         if (selected is not null)
-            return $"Disk usage treemap, selected: {selected.Label} ({SizeUtil.Format(selected.Size)})";
-        return "Disk usage treemap";
+            return LocExtension.Format("TreemapNameSelected", selected.Label, SizeUtil.Format(selected.Size));
+        return LocExtension.Get("TreemapName");
     }
 }

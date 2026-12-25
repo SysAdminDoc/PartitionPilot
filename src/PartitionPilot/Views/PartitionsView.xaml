@@ -147,22 +147,22 @@
                                             </MultiBinding>
                                         </GridViewColumn.DisplayMemberBinding>
                                     </GridViewColumn>
-                                    <GridViewColumn Header="{local:Loc Xaml_Type}" Width="104" DisplayMemberBinding="{Binding Type}"/>
+                                    <GridViewColumn Header="{local:Loc Xaml_Type}" Width="104" DisplayMemberBinding="{Binding TypeDisplay}"/>
                                     <GridViewColumn Header="{local:Loc Xaml_FileSystem}" Width="112" DisplayMemberBinding="{Binding FileSystemDisplay}"/>
                                     <GridViewColumn Header="{local:Loc Capacity}" Width="108" DisplayMemberBinding="{Binding SizeText}"/>
                                     <GridViewColumn Header="{local:Loc Xaml_Free}" Width="108" DisplayMemberBinding="{Binding FreeText}"/>
                                     <GridViewColumn Header="{local:Loc Xaml_Status}" Width="260">
                                         <GridViewColumn.CellTemplate>
                                             <DataTemplate>
-                                                <TextBlock Text="{Binding Details}" TextTrimming="CharacterEllipsis">
+                                                <TextBlock Text="{Binding DetailsDisplay}" TextTrimming="CharacterEllipsis">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                                                            <Setter Property="ToolTip" Value="{Binding Details}"/>
+                                                            <Setter Property="ToolTip" Value="{Binding DetailsDisplay}"/>
                                                             <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding Details}" Value="">
+                                                                <DataTrigger Binding="{Binding DetailsDisplay}" Value="">
                                                                     <Setter Property="ToolTip" Value="{x:Null}"/>
                                                                 </DataTrigger>
-                                                                <DataTrigger Binding="{Binding Details}" Value="{x:Null}">
+                                                                <DataTrigger Binding="{Binding DetailsDisplay}" Value="{x:Null}">
                                                                     <Setter Property="ToolTip" Value="{x:Null}"/>
                                                                 </DataTrigger>
                                                             </Style.Triggers>

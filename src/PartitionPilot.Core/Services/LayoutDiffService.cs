@@ -56,20 +56,21 @@ public static class LayoutDiffService
         // When a destructive replace is requested, every partition is recreated from index 0 below, so
         // the disk must be cleared first even if its current layout already looks like the spec.
         // Otherwise the plan issues bare "create partition" steps against partitions that still exist.
-        var mismatchReason = "";
+        Mismatch? mismatch = null;
         var layoutAlreadyMatches = hasPartitions &&
-            LayoutMatches(normalized, disk, currentPartitions, out mismatchReason);
+            LayoutMatches(normalized, disk, currentPartitions, out mismatch);
 
         if (hasPartitions && (!layoutAlreadyMatches || allowDestructiveReplace))
         {
             if (!allowDestructiveReplace)
             {
-                diff.Add(new LayoutDiffEntry
+                var blocked = new LayoutDiffEntry { Action = "Blocked", RiskLevel = "Blocked" };
+                if (mismatch is not null)
                 {
-                    Action = "Blocked",
-                    Description = $"Current layout differs from spec: {mismatchReason}. Rerun with --replace to clear and recreate the disk.",
-                    RiskLevel = "Blocked"
-                });
+                    blocked.Description = CoreStrings.English("PlanLayoutDiffers", CoreStrings.English(mismatch.Key, mismatch.Args));
+                    blocked.DescriptionDisplay = CoreStrings.Format("PlanLayoutDiffers", CoreStrings.Format(mismatch.Key, mismatch.Args));
+                }
+                diff.Add(blocked);
                 return diff;
             }
 
@@ -284,29 +285,32 @@ public static class LayoutDiffService
         return letter;
     }
 
+    /// <summary>Why the disk doesn't match the spec, as a resource key and its values, so it can be shown in English and translated.</summary>
+    private sealed record Mismatch(string Key, params object?[] Args);
+
     private static bool LayoutMatches(
         NormalizedLayoutSpec spec,
         DiskInfo disk,
         List<PartitionInfo> currentPartitions,
-        out string mismatchReason)
+        out Mismatch? mismatch)
     {
-        mismatchReason = "";
+        mismatch = null;
 
         if (!disk.PartitionStyle.Equals(spec.Style, StringComparison.OrdinalIgnoreCase))
         {
-            mismatchReason = $"disk style is {disk.PartitionStyle}, expected {spec.Style}";
+            mismatch = new Mismatch("LayoutMismatchStyle", disk.PartitionStyle, spec.Style);
             return false;
         }
 
         if (currentPartitions.Count > spec.Partitions.Count)
         {
-            mismatchReason = $"disk has {currentPartitions.Count} partition(s), spec has {spec.Partitions.Count}";
+            mismatch = new Mismatch("LayoutMismatchCount", currentPartitions.Count, spec.Partitions.Count);
             return false;
         }
 
         for (int i = 0; i < currentPartitions.Count; i++)
         {
-            if (!PartitionMatches(spec.Partitions[i], currentPartitions[i], i, out mismatchReason))
+            if (!PartitionMatches(spec.Partitions[i], currentPartitions[i], i, out mismatch))
                 return false;
         }
 
@@ -317,25 +321,25 @@ public static class LayoutDiffService
         NormalizedPartitionSpec expected,
         PartitionInfo actual,
         int index,
-        out string mismatchReason)
+        out Mismatch? mismatch)
     {
-        mismatchReason = "";
+        mismatch = null;
 
         if (!string.Equals(actual.FileSystem, expected.FileSystem, StringComparison.OrdinalIgnoreCase))
         {
-            mismatchReason = $"partition {index + 1} filesystem is {actual.FileSystemDisplay}, expected {expected.FileSystem}";
+            mismatch = new Mismatch("LayoutMismatchFileSystem", index + 1, actual.FileSystemDisplay, expected.FileSystem);
             return false;
         }
 
         if (!string.Equals(actual.Label ?? "", expected.Label, StringComparison.Ordinal))
         {
-            mismatchReason = $"partition {index + 1} label is \"{actual.Label}\", expected \"{expected.Label}\"";
+            mismatch = new Mismatch("LayoutMismatchLabel", index + 1, actual.Label, expected.Label);
             return false;
         }
 
         if (expected.DriveLetter.HasValue && actual.DriveLetter != expected.DriveLetter)
         {
-            mismatchReason = $"partition {index + 1} letter is {actual.LetterDisplay}, expected {expected.DriveLetter}:";
+            mismatch = new Mismatch("LayoutMismatchLetter", index + 1, actual.LetterDisplay, expected.DriveLetter);
             return false;
         }
 
@@ -345,7 +349,8 @@ public static class LayoutDiffService
             var toleranceBytes = 1024L * 1024L;
             if (Math.Abs(actual.Size - expectedBytes) > toleranceBytes)
             {
-                mismatchReason = $"partition {index + 1} size is {SizeUtil.Format(actual.Size)}, expected {expected.SizeMB} MB";
+                // The size text is built once, so the English description and the window show the same number.
+                mismatch = new Mismatch("LayoutMismatchSize", index + 1, SizeUtil.Format(actual.Size), expected.SizeMB);
                 return false;
             }
         }

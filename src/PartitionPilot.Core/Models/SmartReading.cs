@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace PartitionPilot;
 
 public class SmartReading
@@ -26,10 +28,41 @@ public class SmartReading
     };
 }
 
+/// <summary>
+/// A SMART trend. The plain members are English for the HTML report and the log; the window shows the
+/// <c>*Display</c> twins, which read the interface language each time, so a language switch only has to
+/// redraw the rows.
+/// </summary>
 public class SmartTrend
 {
     public string Attribute { get; set; } = "";
     public string Direction { get; set; } = "Stable";
     public string Severity { get; set; } = "Info";
     public string Message { get; set; } = "";
+
+    internal string? AttributeKey { get; init; }
+    internal string? MessageKey { get; init; }
+    internal object?[] MessageArgs { get; init; } = [];
+
+    [JsonIgnore]
+    public string AttributeDisplay => AttributeKey is null ? Attribute : CoreStrings.Get(AttributeKey);
+    [JsonIgnore]
+    public string DirectionDisplay => Direction is "Increasing" or "Decreasing" or "Stable"
+        ? CoreStrings.Get("SmartTrend" + Direction)
+        : Direction;
+    [JsonIgnore]
+    public string SeverityDisplay => SmartAttributeMetadataService.SeverityDisplay(Severity);
+    [JsonIgnore]
+    public string MessageDisplay => MessageKey is null ? Message : CoreStrings.Format(MessageKey, MessageArgs);
+
+    internal static SmartTrend Create(string attributeKey, string direction, string severity, string messageKey, params object?[] args) => new()
+    {
+        Attribute = CoreStrings.English(attributeKey),
+        AttributeKey = attributeKey,
+        Direction = direction,
+        Severity = severity,
+        Message = CoreStrings.English(messageKey, args),
+        MessageKey = messageKey,
+        MessageArgs = args
+    };
 }

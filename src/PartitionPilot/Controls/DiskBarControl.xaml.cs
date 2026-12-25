@@ -19,7 +19,15 @@ public partial class DiskBarControl : UserControl
         set => SetValue(SegmentsProperty, value);
     }
 
-    public DiskBarControl() => InitializeComponent();
+    public DiskBarControl()
+    {
+        InitializeComponent();
+        // The bar's text is built in code, so a language switch has to build it again.
+        Loaded += (_, _) => LanguageService.LanguageChanged += OnLanguageChanged;
+        Unloaded += (_, _) => LanguageService.LanguageChanged -= OnLanguageChanged;
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e) => Rebuild();
 
     private static void OnSegmentsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -53,7 +61,7 @@ public partial class DiskBarControl : UserControl
             };
             empty.Children.Add(new TextBlock
             {
-                Text = "No partition map loaded",
+                Text = LocExtension.Get("DiskBarEmptyTitle"),
                 Foreground = mutedBrush,
                 FontSize = 12,
                 FontWeight = FontWeights.SemiBold,
@@ -61,7 +69,7 @@ public partial class DiskBarControl : UserControl
             });
             empty.Children.Add(new TextBlock
             {
-                Text = "Refresh disks and select a disk to render its layout.",
+                Text = LocExtension.Get("DiskBarEmptyHint"),
                 Foreground = subtextBrush,
                 FontSize = 11,
                 Margin = new Thickness(0, 4, 0, 0),
@@ -99,12 +107,12 @@ public partial class DiskBarControl : UserControl
                 BorderThickness = new Thickness(1),
                 Margin = new Thickness(2, 4, 2, 4),
                 CornerRadius = new CornerRadius(4),
-                ToolTip = $"{seg.Label} - {seg.Type}, {seg.SizeText}",
+                ToolTip = LocExtension.Format("DiskBarSegmentName", seg.LabelDisplay, seg.TypeDisplay, seg.SizeText),
                 ClipToBounds = true,
                 Focusable = true
             };
-            AutomationProperties.SetName(border, $"{seg.Label}, {seg.Type}, {seg.SizeText}");
-            AutomationProperties.SetHelpText(border, $"Partition segment: {seg.Label}, type {seg.Type}, size {seg.SizeText}");
+            AutomationProperties.SetName(border, LocExtension.Format("DiskBarSegmentName", seg.LabelDisplay, seg.TypeDisplay, seg.SizeText));
+            AutomationProperties.SetHelpText(border, LocExtension.Format("DiskBarSegmentHelp", seg.LabelDisplay, seg.TypeDisplay, seg.SizeText));
 
             var contentGrid = new Grid();
             contentGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(4) });
@@ -125,7 +133,7 @@ public partial class DiskBarControl : UserControl
             };
             textStack.Children.Add(new TextBlock
             {
-                Text = seg.Label,
+                Text = seg.LabelDisplay,
                 Foreground = segmentTextBrush,
                 FontSize = 12,
                 FontWeight = FontWeights.SemiBold,
@@ -144,7 +152,7 @@ public partial class DiskBarControl : UserControl
             {
                 textStack.Children.Add(new TextBlock
                 {
-                    Text = seg.Type,
+                    Text = seg.TypeDisplay,
                     Foreground = segmentMutedBrush,
                     FontSize = 10.5,
                     Margin = new Thickness(0, 3, 0, 0),

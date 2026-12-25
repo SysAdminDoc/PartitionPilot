@@ -24,18 +24,26 @@ public class DiskHealthViewModel : ViewModelBase, IDisposable
     public ObservableCollection<TemperatureAlert> TemperatureAlerts { get; } = new();
 
     /// <summary>
-    /// The alignment rows show text that Core builds in the interface language, and a ListView reads it once
-    /// per row. Adding the rows again makes the table read it in the language just picked. The rest of the tab
-    /// (health banner, reason, NVMe warnings, the selected disk's health and media type) is built in getters, so
-    /// one all-properties change makes every binding read it again.
+    /// The alignment, temperature alert and trend rows show text that Core builds in the interface language,
+    /// and a ListView reads it once per row. Adding the rows again makes each table read it in the language just
+    /// picked. The rest of the tab (health banner, reason, NVMe warnings, SMART advisories and attributes, the
+    /// selected disk's health and media type) is built in getters, so one all-properties change makes every
+    /// binding read it again.
     /// </summary>
     public void RefreshLocalizedText()
     {
-        var rows = AlignmentEntries.ToList();
-        AlignmentEntries.Clear();
-        foreach (var row in rows)
-            AlignmentEntries.Add(row);
+        Redraw(AlignmentEntries);
+        Redraw(TemperatureAlerts);
+        Redraw(Trends);
         OnPropertyChanged(string.Empty);
+    }
+
+    private static void Redraw<T>(ObservableCollection<T> rows)
+    {
+        var copy = rows.ToList();
+        rows.Clear();
+        foreach (var row in copy)
+            rows.Add(row);
     }
 
     private PhysicalDiskInfo? _selectedDisk;
@@ -290,7 +298,8 @@ public class DiskHealthViewModel : ViewModelBase, IDisposable
 
     public bool HasExtendedSmartData => Smart?.AllAttributes.Count > 0;
 
-    public IReadOnlyList<SmartAttribute> SmartAttributes => Smart?.AllAttributes ?? new List<SmartAttribute>();
+    // A new list each read, so the all-properties change after a language switch redraws the rows.
+    public IReadOnlyList<SmartAttribute> SmartAttributes => Smart?.AllAttributes.ToList() ?? new List<SmartAttribute>();
 
     public bool HasSmartAdvisories => Smart?.Advisories.Count > 0;
 

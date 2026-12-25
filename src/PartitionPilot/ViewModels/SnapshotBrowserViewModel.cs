@@ -41,18 +41,46 @@ public class SnapshotBrowserViewModel : ViewModelBase
         }
     }
 
+    // Each text panel keeps how it was built, so a language switch can build it again in the new language.
+    private Func<string> _summarySource = () => LocExtension.Get("SnapshotsRefreshPrompt");
+    private Func<string> _diffSource = () => LocExtension.Get("SnapshotSelectPrompt");
+
     private string _summaryText = LocExtension.Get("SnapshotsRefreshPrompt");
     public string SummaryText
     {
         get => _summaryText;
-        set => SetProperty(ref _summaryText, value);
+        private set => SetProperty(ref _summaryText, value);
     }
 
     private string _diffText = LocExtension.Get("SnapshotSelectPrompt");
     public string DiffText
     {
         get => _diffText;
-        set => SetProperty(ref _diffText, value);
+        private set => SetProperty(ref _diffText, value);
+    }
+
+    private void ShowSummary(Func<string> build)
+    {
+        _summarySource = build;
+        SummaryText = build();
+    }
+
+    private void ShowDiff(Func<string> build)
+    {
+        _diffSource = build;
+        DiffText = build();
+    }
+
+    /// <summary>
+    /// Builds the summary and the comparison or plan panel again, and redraws the snapshot and partition rows,
+    /// whose names Core builds in the interface language.
+    /// </summary>
+    public void RefreshLocalizedText()
+    {
+        SummaryText = _summarySource();
+        DiffText = _diffSource();
+        System.Windows.Data.CollectionViewSource.GetDefaultView(Snapshots)?.Refresh();
+        System.Windows.Data.CollectionViewSource.GetDefaultView(SnapshotPartitions)?.Refresh();
     }
 
     private string _recoveryCommands = "";
@@ -101,9 +129,16 @@ public class SnapshotBrowserViewModel : ViewModelBase
         if (plan is null)
             return;
 
-        DiffText = plan.Value.Plan.FormatPlanDisplay();
+        ShowPlan(plan.Value);
         _log.Log($"Previewed restore of snapshot {SelectedSnapshot!.FileName} onto Disk {plan.Value.Disk.Number}.");
     }
+
+    /// <summary>
+    /// Shows the plan. Its step text is fixed when it's built, so a language switch builds it again from the
+    /// same readings; that takes no disk access.
+    /// </summary>
+    private void ShowPlan(RestorePlanResult built) =>
+        ShowDiff(() => SnapshotRestoreService.BuildPlan(built.Snapshot, built.Disk, built.Current).FormatPlanDisplay());
 
     internal async Task RestoreAsync()
     {
@@ -111,8 +146,8 @@ public class SnapshotBrowserViewModel : ViewModelBase
         if (built is null)
             return;
 
-        var (plan, disk) = built.Value;
-        DiffText = plan.FormatPlanDisplay();
+        var (plan, disk) = (built.Value.Plan, built.Value.Disk);
+        ShowPlan(built.Value);
 
         var blocked = plan.Steps.Where(s => s.RiskLevel == "Blocked").ToList();
         if (blocked.Count > 0)
@@ -221,26 +256,30 @@ public class SnapshotBrowserViewModel : ViewModelBase
             LocExtension.Get("RestoreSnapshotTitle"));
     }
 
-    private async Task<(SnapshotRestorePlan Plan, DiskInfo Disk)?> BuildRestorePlanAsync()
+    private readonly record struct RestorePlanResult(
+        SnapshotRestorePlan Plan, PartitionSnapshot Snapshot, DiskInfo Disk, List<PartitionInfo> Current);
+
+    private async Task<RestorePlanResult?> BuildRestorePlanAsync()
     {
-        if (SelectedSnapshot is null)
+        if (SelectedSnapshot is not { } snapshot)
             return null;
 
         IsBusy = true;
         try
         {
             var disks = await _wmiService.GetDisksAsync();
-            var disk = disks.FirstOrDefault(d => d.Number == SelectedSnapshot.DiskNumber);
+            var disk = disks.FirstOrDefault(d => d.Number == snapshot.DiskNumber);
             if (disk is null)
             {
                 _dialog.ShowError(
-                    LocExtension.Format("DiskNotConnected", SelectedSnapshot.DiskNumber),
+                    LocExtension.Format("DiskNotConnected", snapshot.DiskNumber),
                     LocExtension.Get("RestoreSnapshotTitle"));
                 return null;
             }
 
             var currentPartitions = await _wmiService.GetPartitionsAsync(disk.Number);
-            return (SnapshotRestoreService.BuildPlan(SelectedSnapshot, disk, currentPartitions), disk);
+            return new RestorePlanResult(
+                SnapshotRestoreService.BuildPlan(snapshot, disk, currentPartitions), snapshot, disk, currentPartitions);
         }
         catch (Exception ex)
         {
@@ -271,9 +310,10 @@ public class SnapshotBrowserViewModel : ViewModelBase
 
                 SelectedSnapshot = Snapshots.FirstOrDefault();
             });
-            SummaryText = snapshots.Count == 0
+            var count = snapshots.Count;
+            ShowSummary(() => count == 0
                 ? LocExtension.Format("SnapshotsNoneFound", PartitionTableBackup.BackupDirectory)
-                : LocExtension.Format("SnapshotsLoaded", snapshots.Count, PartitionTableBackup.BackupDirectory);
+                : LocExtension.Format("SnapshotsLoaded", count, PartitionTableBackup.BackupDirectory));
 
             _log.Log($"Loaded {snapshots.Count} partition snapshot(s).");
         }
@@ -290,15 +330,16 @@ public class SnapshotBrowserViewModel : ViewModelBase
         }
     }
 
-    private async Task CompareAsync()
+    internal async Task CompareAsync()
     {
         if (SelectedSnapshot is null) return;
 
         IsBusy = true;
         try
         {
-            DiffText = await _backup.CompareSnapshotToCurrentAsync(SelectedSnapshot);
-            _log.Log($"Compared snapshot {SelectedSnapshot.FileName} with current Disk {SelectedSnapshot.DiskNumber} layout.");
+            var comparison = await _backup.CompareSnapshotToCurrentAsync(SelectedSnapshot);
+            ShowDiff(() => comparison.Display);
+            _log.Log($"Compared snapshot {SelectedSnapshot.FileName} with current Disk {SelectedSnapshot.DiskNumber} layout:{Environment.NewLine}{comparison.Text}");
         }
         catch (Exception ex)
         {
@@ -395,7 +436,7 @@ public class SnapshotBrowserViewModel : ViewModelBase
 
         if (SelectedSnapshot is null)
         {
-            DiffText = LocExtension.Get("SnapshotSelectPrompt");
+            ShowDiff(() => LocExtension.Get("SnapshotSelectPrompt"));
             RecoveryCommands = "";
             return;
         }
@@ -403,7 +444,8 @@ public class SnapshotBrowserViewModel : ViewModelBase
         foreach (var partition in SelectedSnapshot.Partitions.OrderBy(p => p.PartitionNumber))
             SnapshotPartitions.Add(partition);
 
-        DiffText = LocExtension.Format("SnapshotSelectedHint", SelectedSnapshot.FileName);
+        var fileName = SelectedSnapshot.FileName;
+        ShowDiff(() => LocExtension.Format("SnapshotSelectedHint", fileName));
         RecoveryCommands = PartitionTableBackup.BuildRecoveryCommands(SelectedSnapshot);
     }
 }

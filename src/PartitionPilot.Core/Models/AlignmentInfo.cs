@@ -14,6 +14,7 @@ public class AlignmentInfo
     public string PartitionDisplay => CoreStrings.Format("AlignmentPartition", DiskNumber, PartitionNumber);
     public string LetterDisplay => DriveLetter.HasValue ? $"{DriveLetter}:" : "—";
     public string OffsetDisplay => CoreStrings.Format("AlignmentOffsetBytes", Offset.ToString("N0"));
+    /// <summary>English, for pp.exe's table and the HTML report. The window shows <see cref="IsAligned"/> through its localized converter.</summary>
     public string AlignedDisplay => IsAligned ? "Yes" : "No";
 
     public string StatusDisplay => IsAligned

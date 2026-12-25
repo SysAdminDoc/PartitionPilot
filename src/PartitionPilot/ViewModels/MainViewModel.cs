@@ -407,6 +407,7 @@ public partial class MainViewModel : ViewModelBase
         Log.RefreshLocalizedText();
         Partitions.RefreshLocalizedText();
         DiskHealth.RefreshLocalizedText();
+        Snapshots.RefreshLocalizedText();
         Updates.RefreshLocalizedText();
     }
 

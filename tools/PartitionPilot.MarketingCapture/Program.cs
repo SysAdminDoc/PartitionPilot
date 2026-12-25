@@ -379,6 +379,111 @@ internal static class Program
         {
             viewModel.Partitions.Queue.Clear();
         }
+
+        await CaptureFilledViewsAsync(viewModel, captureTarget, output, results);
+    }
+
+    /// <summary>
+    /// The simulated disks are healthy and have no snapshots, so the SMART advice, trend, comparison and restore
+    /// plan panels would stay empty in review. These shots fill them with display-only data first: nothing is
+    /// saved, and the panels go back to the simulated state afterwards.
+    /// </summary>
+    private static async Task CaptureFilledViewsAsync(
+        MainViewModel viewModel, FrameworkElement captureTarget, string output, List<object> results)
+    {
+        async Task Shot(int tab, string fileName)
+        {
+            await Task.Delay(1400);
+            var (width, height, bytes) = Capture(captureTarget, Path.Combine(output, fileName), minimumBytes: 20_000);
+            results.Add(new { tab, file = fileName, width, height, bytes });
+            var scrollers = Descendants<System.Windows.Controls.ScrollViewer>(captureTarget)
+                .Where(scroller => scroller.ScrollableHeight > 0)
+                .ToList();
+            if (scrollers.Count == 0)
+                return;
+            foreach (var scroller in scrollers)
+                scroller.ScrollToEnd();
+            await Task.Delay(500);
+            var endName = Path.GetFileNameWithoutExtension(fileName) + "-end.png";
+            var end = Capture(captureTarget, Path.Combine(output, endName), minimumBytes: 20_000);
+            results.Add(new { tab, file = endName, width = end.Width, height = end.Height, bytes = end.Bytes });
+            foreach (var scroller in scrollers)
+                scroller.ScrollToHome();
+        }
+
+        // Disk Health: a worn SSD with SMART warnings, its attribute table and three rising trends.
+        viewModel.SelectedTabIndex = 2;
+        await Task.Delay(2200);
+        var health = viewModel.DiskHealth;
+        var simulatedSmart = health.Smart;
+        health.Smart = new SmartData
+        {
+            Temperature = 58, Wear = 91, PowerOnHours = 26280, NvmeMediaErrors = 2, NvmeCriticalWarning = 0x01,
+            AllAttributes =
+            [
+                new SmartAttribute { Id = 5, RawValue = 12 },
+                new SmartAttribute { Id = 9, RawValue = 26280 },
+                new SmartAttribute { Id = 194, RawValue = 58 },
+                new SmartAttribute { Id = 199, RawValue = 3 },
+                new SmartAttribute { Id = 250, RawValue = 1 }
+            ]
+        };
+        var trends = SmartHistoryService.AnalyzeTrends(
+        [
+            new SmartReading { ReallocatedSectors = 4, Wear = 84, Temperature = 57 },
+            new SmartReading { ReallocatedSectors = 12, Wear = 91, Temperature = 61 }
+        ]);
+        foreach (var trend in trends)
+            health.Trends.Add(trend);
+        try
+        {
+            await Shot(2, "review-health-filled.png");
+        }
+        finally
+        {
+            health.Trends.Clear();
+            health.Smart = simulatedSmart;
+        }
+
+        // Snapshots: an in-memory snapshot of simulated disk 1 that no longer matches it, compared and then
+        // turned into a restore plan preview. Neither command writes to a disk in a simulated session.
+        viewModel.SelectedTabIndex = 1;
+        await Task.Delay(1400);
+        var snapshots = viewModel.Snapshots;
+        var disk = (await new SimulatedDiskService().GetDisksAsync()).Single(d => d.Number == 1);
+        var snapshot = new PartitionSnapshot
+        {
+            FilePath = Path.Combine(PartitionTableBackup.BackupDirectory, "review-disk1.json"),
+            Timestamp = "2026-09-04T12:00:00+00:00",
+            DiskNumber = disk.Number,
+            DiskName = disk.FriendlyName,
+            DiskSize = disk.Size,
+            PartitionStyle = disk.PartitionStyle,
+            DiskIdentity = disk.ToIdentitySnapshot(),
+            Partitions =
+            [
+                new PartitionSnapshotPartition { PartitionNumber = 1, Label = "SYSTEM", FileSystem = "FAT32", Size = 100L << 20, Offset = 1L << 20, Type = "System", IsSystem = true },
+                new PartitionSnapshotPartition { PartitionNumber = 2, Label = "Data", FileSystem = "NTFS", DriveLetter = "E", Size = 40L << 30, Offset = 101L << 20, Type = "Basic" }
+            ]
+        };
+        snapshots.Snapshots.Add(snapshot);
+        snapshots.SelectedSnapshot = snapshot;
+        try
+        {
+            snapshots.CompareCommand.Execute(null);
+            await WaitUntilAsync(() => snapshots.DiffText.Contains(Environment.NewLine), TimeSpan.FromSeconds(15));
+            await Shot(1, "review-snapshot-compare.png");
+
+            var comparison = snapshots.DiffText;
+            snapshots.PreviewRestoreCommand.Execute(null);
+            await WaitUntilAsync(() => snapshots.DiffText != comparison && !snapshots.IsBusy, TimeSpan.FromSeconds(15));
+            await Shot(1, "review-snapshot-plan.png");
+        }
+        finally
+        {
+            snapshots.Snapshots.Remove(snapshot);
+            snapshots.SelectedSnapshot = null;
+        }
     }
 
     private static IEnumerable<T> Descendants<T>(DependencyObject parent) where T : DependencyObject

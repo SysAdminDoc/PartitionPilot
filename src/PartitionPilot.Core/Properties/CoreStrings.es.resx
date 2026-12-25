@@ -331,4 +331,120 @@
   <data name="CapacityCheckRestoreFailed" xml:space="preserve"><value>No se pudieron volver a escribir los datos guardados en el byte {0}: {1} Los bloques guardados están en {2}. Vuelva a conectar el disco y ejecute pp capacity-check --disk &lt;número&gt; --restore con ese archivo y --apply para restaurarlos.</value></data>
   <data name="CapacityRestoreWrongDisk" xml:space="preserve"><value>Ese archivo de recuperación se guardó desde un disco distinto del disco {0}: {1}</value></data>
   <data name="CapacityRestoreNotAFile" xml:space="preserve"><value>{0} no es un archivo de recuperación de la comprobación de capacidad.</value></data>
+  <data name="SmartSeverityInfo" xml:space="preserve"><value>Información</value></data>
+  <data name="SmartSeverityWarning" xml:space="preserve"><value>Advertencia</value></data>
+  <data name="SmartSeverityCritical" xml:space="preserve"><value>Crítico</value></data>
+  <data name="SmartSeverityUnknown" xml:space="preserve"><value>Desconocido</value></data>
+  <data name="SmartAttr5Name" xml:space="preserve"><value>Recuento de sectores reasignados</value></data>
+  <data name="SmartAttr5Detail" xml:space="preserve"><value>Cuenta los sectores que el firmware de la unidad retiró de servicio y reasignó.</value></data>
+  <data name="SmartAttr5Advice" xml:space="preserve"><value>Haga una copia de seguridad del disco y planifique su sustitución si este valor no es cero o va en aumento.</value></data>
+  <data name="SmartAttr9Name" xml:space="preserve"><value>Horas de funcionamiento</value></data>
+  <data name="SmartAttr9Detail" xml:space="preserve"><value>Horas de vida aproximadas que informa la unidad.</value></data>
+  <data name="SmartAttr9Advice" xml:space="preserve"><value>Valórelo junto con la antigüedad de la garantía, la carga de trabajo y otros atributos de advertencia.</value></data>
+  <data name="SmartAttr12Name" xml:space="preserve"><value>Recuento de ciclos de encendido</value></data>
+  <data name="SmartAttr12Detail" xml:space="preserve"><value>Número de ciclos de encendido que informa la unidad.</value></data>
+  <data name="SmartAttr12Advice" xml:space="preserve"><value>Un valor alto es solo informativo, salvo que vaya acompañado de apagados no seguros o errores de medio.</value></data>
+  <data name="SmartAttr194Name" xml:space="preserve"><value>Temperatura</value></data>
+  <data name="SmartAttr194Detail" xml:space="preserve"><value>Temperatura de la unidad en grados Celsius en la mayoría de los dispositivos ATA.</value></data>
+  <data name="SmartAttr194Advice" xml:space="preserve"><value>Mejore la ventilación o reduzca la carga de trabajo si la temperatura sigue alta.</value></data>
+  <data name="SmartAttr197Name" xml:space="preserve"><value>Recuento de sectores pendientes</value></data>
+  <data name="SmartAttr197Detail" xml:space="preserve"><value>Cuenta los sectores inestables que esperan una reescritura correcta o su reasignación.</value></data>
+  <data name="SmartAttr197Advice" xml:space="preserve"><value>Haga una copia de seguridad de inmediato, repita el diagnóstico de superficie y sustituya el disco si el valor persiste.</value></data>
+  <data name="SmartAttr198Name" xml:space="preserve"><value>Recuento de sectores no corregibles sin conexión</value></data>
+  <data name="SmartAttr198Detail" xml:space="preserve"><value>Cuenta los sectores que la unidad no pudo corregir durante los análisis sin conexión.</value></data>
+  <data name="SmartAttr198Advice" xml:space="preserve"><value>Un valor distinto de cero indica daños en el medio. Sustituya el disco después de hacer una copia de seguridad.</value></data>
+  <data name="SmartAttr199Name" xml:space="preserve"><value>Recuento de errores CRC de UDMA</value></data>
+  <data name="SmartAttr199Detail" xml:space="preserve"><value>Cuenta los errores de transferencia del enlace con el host, a menudo causados por cables SATA defectuosos o problemas del puente USB.</value></data>
+  <data name="SmartAttr199Advice" xml:space="preserve"><value>Revise el cableado, la carcasa y la estabilidad del puerto antes de culpar al medio del disco.</value></data>
+  <data name="SmartAttr202Name" xml:space="preserve"><value>Porcentaje de vida útil consumida</value></data>
+  <data name="SmartAttr202Detail" xml:space="preserve"><value>Estimación del fabricante de la vida útil consumida del SSD. Su interpretación depende del modelo.</value></data>
+  <data name="SmartAttr202Advice" xml:space="preserve"><value>Compárelo con la resistencia nominal del fabricante y el total escrito antes de dar el disco por averiado.</value></data>
+  <data name="SmartAttr233Name" xml:space="preserve"><value>Indicador de desgaste del medio</value></data>
+  <data name="SmartAttr233Detail" xml:space="preserve"><value>Indicador de resistencia del SSD que usan varios fabricantes.</value></data>
+  <data name="SmartAttr233Advice" xml:space="preserve"><value>Consulte la documentación del fabricante. Un valor cercano al límite de desgaste indica que hay que planificar la sustitución.</value></data>
+  <data name="SmartAttr241Name" xml:space="preserve"><value>Total de LBA escritos</value></data>
+  <data name="SmartAttr241Detail" xml:space="preserve"><value>Escrituras del host expresadas en direcciones de bloque lógico.</value></data>
+  <data name="SmartAttr241Advice" xml:space="preserve"><value>Con el tamaño de sector de la unidad permite estimar los bytes escritos y la resistencia consumida.</value></data>
+  <data name="SmartAttr242Name" xml:space="preserve"><value>Total de LBA leídos</value></data>
+  <data name="SmartAttr242Detail" xml:space="preserve"><value>Lecturas del host expresadas en direcciones de bloque lógico.</value></data>
+  <data name="SmartAttr242Advice" xml:space="preserve"><value>Sirve como contexto de la carga de trabajo. Por sí solo no indica un problema de salud.</value></data>
+  <data name="SmartVendorAttribute" xml:space="preserve"><value>Atributo del fabricante {0}</value></data>
+  <data name="SmartNoMetadataDetail" xml:space="preserve"><value>No hay una descripción revisada para este atributo SMART propio del fabricante.</value></data>
+  <data name="SmartNoMetadataAdvice" xml:space="preserve"><value>Tenga a la vista el valor sin procesar y compárelo con la documentación del fabricante de la unidad.</value></data>
+  <data name="SmartWearName" xml:space="preserve"><value>Desgaste del SSD</value></data>
+  <data name="SmartWearDetail" xml:space="preserve"><value>Estimación de la vida útil consumida del SSD según la telemetría SMART o NVMe.</value></data>
+  <data name="SmartWearAdvice" xml:space="preserve"><value>Planifique la sustitución cuando el desgaste se acerque al límite de resistencia del fabricante.</value></data>
+  <data name="SmartTempDetail" xml:space="preserve"><value>Temperatura actual de la unidad.</value></data>
+  <data name="SmartTempAdvice" xml:space="preserve"><value>Mejore la refrigeración o reduzca la carga de trabajo si la temperatura sigue alta.</value></data>
+  <data name="SmartSpareName" xml:space="preserve"><value>Reserva disponible NVMe</value></data>
+  <data name="SmartSpareDetail" xml:space="preserve"><value>Capacidad de reserva restante según el registro de estado NVMe.</value></data>
+  <data name="SmartSpareAdvice" xml:space="preserve"><value>Sustituya la unidad si la capacidad de reserva sigue baja o continúa bajando.</value></data>
+  <data name="SmartMediaErrorsName" xml:space="preserve"><value>Errores de medio NVMe</value></data>
+  <data name="SmartMediaErrorsDetail" xml:space="preserve"><value>Errores no recuperados de medio o de integridad de datos que informa el controlador NVMe.</value></data>
+  <data name="SmartMediaErrorsAdvice" xml:space="preserve"><value>Haga una copia de seguridad de inmediato y ejecute el diagnóstico del fabricante.</value></data>
+  <data name="SmartErrorLogName" xml:space="preserve"><value>Entradas del registro de errores NVMe</value></data>
+  <data name="SmartErrorLogDetail" xml:space="preserve"><value>Entradas del registro de errores del controlador según el registro de estado NVMe.</value></data>
+  <data name="SmartErrorLogAdvice" xml:space="preserve"><value>Revise el diagnóstico del fabricante y compárelo con los errores de almacenamiento del sistema operativo.</value></data>
+  <data name="SmartCriticalWarningDetail" xml:space="preserve"><value>Hay un bit de advertencia crítica NVMe activado.</value></data>
+  <data name="SmartCriticalWarningAdvice" xml:space="preserve"><value>Haga una copia de seguridad de inmediato y use el diagnóstico del fabricante antes de continuar con operaciones destructivas.</value></data>
+  <data name="SmartTrendIncreasing" xml:space="preserve"><value>En aumento</value></data>
+  <data name="SmartTrendDecreasing" xml:space="preserve"><value>En descenso</value></data>
+  <data name="SmartTrendStable" xml:space="preserve"><value>Estable</value></data>
+  <data name="SmartTrendReallocatedName" xml:space="preserve"><value>Sectores reasignados</value></data>
+  <data name="SmartTrendPendingName" xml:space="preserve"><value>Sectores pendientes</value></data>
+  <data name="SmartTrendReallocatedMessage" xml:space="preserve"><value>Pasó de {0} a {1}. La unidad está reasignando sectores, señal de que la superficie se está degradando.</value></data>
+  <data name="SmartTrendPendingMessage" xml:space="preserve"><value>Pasó de {0} a {1}. Hay más sectores esperando su reasignación.</value></data>
+  <data name="SmartTrendMediaErrorsMessage" xml:space="preserve"><value>Pasó de {0} a {1}. La unidad es cada vez menos fiable.</value></data>
+  <data name="SmartTrendWearMessage" xml:space="preserve"><value>El desgaste subió un {0} % en las últimas {1} lecturas y ahora es del {2} %.</value></data>
+  <data name="SmartTrendSpareMessage" xml:space="preserve"><value>La reserva disponible bajó un {0} % en las últimas {1} lecturas y ahora es del {2} %.</value></data>
+  <data name="SmartTrendTemperatureMessage" xml:space="preserve"><value>Promedio de {0} °C en las últimas {1} lecturas.</value></data>
+  <data name="TemperatureAlertCritical" xml:space="preserve"><value>{0} está a {1} °C, tan caliente que corre riesgo de apagarse por temperatura.</value></data>
+  <data name="TemperatureAlertWarning" xml:space="preserve"><value>{0} está caliente, a {1} °C. Revise la ventilación.</value></data>
+  <data name="IdentityLabelUniqueId" xml:space="preserve"><value>Id. única</value></data>
+  <data name="IdentityLabelSerial" xml:space="preserve"><value>N.º de serie</value></data>
+  <data name="IdentityLabelPath" xml:space="preserve"><value>Ruta</value></data>
+  <data name="IdentityLabelBus" xml:space="preserve"><value>Bus</value></data>
+  <data name="IdentityLabelLocation" xml:space="preserve"><value>Ubicación</value></data>
+  <data name="DiffSnapshotHeading" xml:space="preserve"><value>Instantánea: {0}</value></data>
+  <data name="DiffDiskHeading" xml:space="preserve"><value>Disco: {0}</value></data>
+  <data name="DiffMissingNow" xml:space="preserve"><value>Ya no existe: partición {0} ({1}, {2}, {3})</value></data>
+  <data name="DiffNewNow" xml:space="preserve"><value>Nueva ahora: partición {0} ({1}, {2}, {3})</value></data>
+  <data name="DiffChanged" xml:space="preserve"><value>Cambiada: partición {0}: {1}</value></data>
+  <data name="DiffFieldLetter" xml:space="preserve"><value>letra {0} -&gt; {1}</value></data>
+  <data name="DiffFieldSize" xml:space="preserve"><value>tamaño {0} -&gt; {1}</value></data>
+  <data name="DiffFieldOffset" xml:space="preserve"><value>desplazamiento {0} -&gt; {1}</value></data>
+  <data name="DiffFieldType" xml:space="preserve"><value>tipo {0} -&gt; {1}</value></data>
+  <data name="DiffNoChanges" xml:space="preserve"><value>No se detectaron cambios de número de partición, tamaño, desplazamiento, letra ni tipo.</value></data>
+  <data name="PlanLayoutDiffers" xml:space="preserve"><value>La distribución actual no coincide con la especificación: {0}. Vuelva a ejecutarlo con --replace para borrar y volver a crear el disco.</value></data>
+  <data name="LayoutMismatchStyle" xml:space="preserve"><value>el estilo del disco es {0}, se esperaba {1}</value></data>
+  <data name="LayoutMismatchCount" xml:space="preserve"><value>el disco tiene {0} partición(es) y la especificación {1}</value></data>
+  <data name="LayoutMismatchFileSystem" xml:space="preserve"><value>el sistema de archivos de la partición {0} es {1}, se esperaba {2}</value></data>
+  <data name="LayoutMismatchLabel" xml:space="preserve"><value>la etiqueta de la partición {0} es "{1}", se esperaba "{2}"</value></data>
+  <data name="LayoutMismatchLetter" xml:space="preserve"><value>la letra de la partición {0} es {1}, se esperaba {2}:</value></data>
+  <data name="LayoutMismatchSize" xml:space="preserve"><value>el tamaño de la partición {0} es {1}, se esperaba {2} MB</value></data>
+  <data name="PartitionTypeBasic" xml:space="preserve"><value>Datos básicos</value></data>
+  <data name="PartitionTypeSystem" xml:space="preserve"><value>Sistema</value></data>
+  <data name="PartitionTypeRecovery" xml:space="preserve"><value>Recuperación</value></data>
+  <data name="PartitionTypeReserved" xml:space="preserve"><value>Reservada</value></data>
+  <data name="PartitionTypeExtended" xml:space="preserve"><value>Extendida</value></data>
+  <data name="PartitionTypeUnknown" xml:space="preserve"><value>Desconocido</value></data>
+  <data name="PartitionTypeUnallocated" xml:space="preserve"><value>Sin asignar</value></data>
+  <data name="PartitionFlagActive" xml:space="preserve"><value>Activa</value></data>
+  <data name="PartitionFlagHidden" xml:space="preserve"><value>Oculta</value></data>
+  <data name="PartitionFlagPagefile" xml:space="preserve"><value>Archivo de paginación</value></data>
+  <data name="BitLockerStateOff" xml:space="preserve"><value>Desactivado</value></data>
+  <data name="BitLockerStateOn" xml:space="preserve"><value>Activado</value></data>
+  <data name="BitLockerStateUnknown" xml:space="preserve"><value>Desconocido</value></data>
+  <data name="BitLockerStateEncrypting" xml:space="preserve"><value>Cifrando</value></data>
+  <data name="BitLockerStateDecrypting" xml:space="preserve"><value>Descifrando</value></data>
+  <data name="BitLockerStateEncryptionPaused" xml:space="preserve"><value>Cifrado en pausa</value></data>
+  <data name="BitLockerStateDecryptionPaused" xml:space="preserve"><value>Descifrado en pausa</value></data>
+  <data name="BitLockerDetailHardware" xml:space="preserve"><value>Hardware</value></data>
+  <data name="BitLockerDetailUnlocked" xml:space="preserve"><value>Desbloqueado</value></data>
+  <data name="BitLockerDetailLocked" xml:space="preserve"><value>Bloqueado</value></data>
+  <data name="BitLockerStatusShort" xml:space="preserve"><value>BitLocker: {0}</value></data>
+  <data name="BitLockerStatusWithDetails" xml:space="preserve"><value>BitLocker: {0} ({1})</value></data>
+  <data name="SnapshotPartitionCountOne" xml:space="preserve"><value>1 partición</value></data>
+  <data name="SnapshotPartitionCount" xml:space="preserve"><value>{0} particiones</value></data>
+  <data name="SnapshotUnknownTime" xml:space="preserve"><value>Hora desconocida</value></data>
 </root>

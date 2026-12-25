@@ -1207,4 +1207,23 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="CapacityCheckFailed" xml:space="preserve"><value>容量チェックに失敗しました: {0}</value></data>
   <data name="CapacityCheckErrorTitle" xml:space="preserve"><value>容量チェックに失敗しました</value></data>
   <data name="CapacityCheckCancelled" xml:space="preserve"><value>停止しました。ここまでに書き込んだブロックは元に戻しました。</value></data>
+  <data name="CreateNoUnallocated" xml:space="preserve"><value>選択したディスクに未割り当て領域がありません。</value></data>
+  <data name="FormatSelectPartition" xml:space="preserve"><value>フォーマットする前に、ドライブ文字のあるパーティションを選択してください。</value></data>
+  <data name="ResizeSelectPartition" xml:space="preserve"><value>サイズを変更する前に、ドライブ文字のあるパーティションを選択してください。</value></data>
+  <data name="SplitSelectPartition" xml:space="preserve"><value>分割する前に、ドライブ文字のあるパーティションを選択してください。</value></data>
+  <data name="SplitNoRoom" xml:space="preserve"><value>サポートされる最小サイズを除くと、新しいパーティションを作成できるだけの空き領域が残りません。</value></data>
+  <data name="MergeNeedsTwo" xml:space="preserve"><value>結合するには 2 つ以上のパーティションが必要です。</value></data>
+  <data name="ChangeLetterSelectPartition" xml:space="preserve"><value>ドライブ文字を変更する前に、パーティションを選択してください。</value></data>
+  <data name="PromptTargetBlock" xml:space="preserve"><value>&#10;&#10;対象:&#10;{0}</value></data>
+  <data name="FormatCriticalTitle" xml:space="preserve"><value>重要なパーティションのフォーマット</value></data>
+  <data name="FormatCriticalPrompt" xml:space="preserve"><value>重大: {0}: は {1} パーティション{2}です。&#10;&#10;フォーマットするとシステムが起動しなくなる可能性があります。{3}&#10;&#10;本当に続行しますか?</value></data>
+  <data name="FormatConfirmPrompt" xml:space="preserve"><value>{0}: を {1} でフォーマットしますか?{2}{3}&#10;&#10;このボリュームのデータはすべて消去されます。&#10;&#10;元に戻すことはできません。</value></data>
+  <data name="DiskBarEmptyTitle" xml:space="preserve"><value>パーティション マップが読み込まれていません</value></data>
+  <data name="DiskBarEmptyHint" xml:space="preserve"><value>ディスクを更新し、1 つ選ぶとそのレイアウトが表示されます。</value></data>
+  <data name="DiskBarSegmentName" xml:space="preserve"><value>{0} ({1})、{2}</value></data>
+  <data name="DiskBarSegmentHelp" xml:space="preserve"><value>パーティション セグメント: {0}、種類 {1}、サイズ {2}</value></data>
+  <data name="TreemapHelp" xml:space="preserve"><value>方向キーでフォルダー間を移動し、Enter キーまたは Space キーで選択します。</value></data>
+  <data name="TreemapControlType" xml:space="preserve"><value>ディスク使用量のツリーマップ</value></data>
+  <data name="TreemapName" xml:space="preserve"><value>ディスク使用量のツリーマップ</value></data>
+  <data name="TreemapNameSelected" xml:space="preserve"><value>ディスク使用量のツリーマップ、選択中: {0} ({1})</value></data>
 </root>
