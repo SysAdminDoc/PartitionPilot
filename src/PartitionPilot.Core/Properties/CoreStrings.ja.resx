@@ -281,4 +281,16 @@
   <data name="Mbr2GptNotElevatedCause" xml:space="preserve"><value>MBR2GPT は検証だけでも管理者権限が必要です。</value></data>
   <data name="Mbr2GptNotElevatedFix" xml:space="preserve"><value>PartitionPilot の「管理者として実行」を使うか、管理者権限のターミナルから pp を実行してから、もう一度検証してください。</value></data>
   <data name="Mbr2GptAlreadyGpt" xml:space="preserve"><value>ディスク {0} はすでに GPT を使っているため、変換するものはありません。</value></data>
+  <data name="RescueMapEmpty" xml:space="preserve"><value>マップファイルにブロックがないため、ddrescue のマップではありません。</value></data>
+  <data name="RescueMapBadLine" xml:space="preserve"><value>マップファイルの {0} 行目が ddrescue のマップ形式に従っていません。</value></data>
+  <data name="RescueMapWrongSize" xml:space="preserve"><value>マップファイル {0} は {1} バイトを対象にしていますが、コピー元ディスクは {2} バイトです。このディスク用のマップを選ぶか、新しいファイル名でやり直してください。</value></data>
+  <data name="RescueMapOtherSource" xml:space="preserve"><value>マップファイル {0} は {2} ではなく {1} からのコピー中に作成されました。完了済みの範囲はこのディスクには当てはまりません。新しいファイル名でやり直してください。</value></data>
+  <data name="RescueMapOtherDestination" xml:space="preserve"><value>マップファイル {0} は {2} ではなく {1} へのコピー中に作成されました。完了済みの範囲はそのディスクに書き込まれています。同じコピー先を選ぶか、新しいファイル名でやり直してください。</value></data>
+  <data name="RescueMapNotAligned" xml:space="preserve"><value>マップファイル {0} にディスクの {1} バイトセクターに揃っていない範囲があるため、ここでは再開できません。</value></data>
+  <data name="RescueMapOnClonedDisk" xml:space="preserve"><value>マップファイルは {0}: にあり、これはこのクローンで使うディスク {1} 上にあります。コピー中に失われないよう、3 台目のディスクに保存してください。</value></data>
+  <data name="RescueMapNew" xml:space="preserve"><value>レスキューマップ: {0} (新規、すべてのセクターが未読)</value></data>
+  <data name="RescueMapResume" xml:space="preserve"><value>レスキューマップ: {0}。ここから再開します: コピー済み {1}、未読 {2}、セクター単位で再試行 {3}。</value></data>
+  <data name="RescueMapSaveFailed" xml:space="preserve"><value>レスキューマップを {0} に保存できなかったため、コピーとの整合を保つためにクローンを停止しました: {1}</value></data>
+  <data name="RescueMapNeedsRescue" xml:space="preserve"><value>--map はレスキューコピーの記録用なので、--rescue が必要です。</value></data>
+  <data name="RescueMapCarryOn" xml:space="preserve"><value>レスキューマップは {0} に保存されています。同じマップでクローンを再実行すると、停止した位置から続行します。</value></data>
 </root>

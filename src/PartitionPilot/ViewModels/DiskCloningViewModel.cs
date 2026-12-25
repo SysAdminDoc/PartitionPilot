@@ -98,6 +98,14 @@ public class DiskCloningViewModel : ViewModelBase
         set => SetProperty(ref _cloneRescueMode, value);
     }
 
+    /// <summary>Where a rescue clone keeps its ddrescue map. Empty runs the rescue without one.</summary>
+    private string _cloneMapPath = "";
+    public string CloneMapPath
+    {
+        get => _cloneMapPath;
+        set => SetProperty(ref _cloneMapPath, value ?? "");
+    }
+
     private bool _cloneVerify = true;
     public bool CloneVerify
     {
@@ -202,6 +210,7 @@ public class DiskCloningViewModel : ViewModelBase
 
     public ICommand BrowseImageCommand { get; }
     public ICommand BrowseRestoreImageCommand { get; }
+    public ICommand BrowseCloneMapCommand { get; }
     public ICommand CreateImageCommand { get; }
     public ICommand RestoreImageCommand { get; }
     public ICommand SectorCloneCommand { get; }
@@ -218,6 +227,7 @@ public class DiskCloningViewModel : ViewModelBase
 
         BrowseImageCommand = new WpfRelayCommand(_ => BrowseImagePath());
         BrowseRestoreImageCommand = new WpfRelayCommand(_ => BrowseRestoreImagePath());
+        BrowseCloneMapCommand = new WpfRelayCommand(_ => BrowseCloneMapPath());
         CreateImageCommand = new AsyncRelayCommand(_ => CreateImageAsync(),
             _ => SelectedSourceDrive != default && !string.IsNullOrWhiteSpace(ImagePath));
         RestoreImageCommand = new AsyncRelayCommand(_ => RestoreImageAsync(),
@@ -260,6 +270,19 @@ public class DiskCloningViewModel : ViewModelBase
             foreach (var l in letters) DriveLetters.Add(l);
             UpdateImagePreflightSummary();
         });
+    }
+
+    private void BrowseCloneMapPath()
+    {
+        // A save dialog, so a new file can be named and an existing map picked to resume from.
+        var dlg = new SaveFileDialog
+        {
+            Title = LocExtension.Get("RescueMapDialogTitle"),
+            Filter = LocExtension.Get("RescueMapDialogFilter"),
+            DefaultExt = ".map",
+            OverwritePrompt = false
+        };
+        if (dlg.ShowDialog() == true) CloneMapPath = dlg.FileName;
     }
 
     private void BrowseImagePath()
@@ -683,10 +706,18 @@ public class DiskCloningViewModel : ViewModelBase
         if (CloneSourceDisk is null || CloneDestDisk is null) return;
         var sourceIdentity = CloneSourceDisk.ToIdentitySnapshot();
         var destIdentity = CloneDestDisk.ToIdentitySnapshot();
+        var mapPath = CloneRescueMode && !string.IsNullOrWhiteSpace(CloneMapPath) ? CloneMapPath.Trim() : null;
+        RescueMapOptions? mapOptions = null;
 
         try
         {
-            await SectorCloneService.ValidateCloneAsync(CloneSourceDisk, CloneDestDisk, _wmiService);
+            await SectorCloneService.ValidateCloneAsync(CloneSourceDisk, CloneDestDisk, _wmiService, mapPath);
+            if (mapPath is not null)
+            {
+                mapOptions = RescueMapOptions.For(System.IO.Path.GetFullPath(mapPath), CloneSourceDisk, CloneDestDisk);
+                var map = SectorCloneService.OpenRescueMap(mapOptions, CloneSourceDisk.Size, CloneSourceDisk.LogicalSectorSize);
+                _log.Log(SectorCloneService.DescribeRescueMap(map, mapOptions.Path));
+            }
         }
         catch (Exception ex)
         {
@@ -754,7 +785,7 @@ public class DiskCloningViewModel : ViewModelBase
             var cloneResult = await SectorCloneService.CloneAsync(
                 CloneSourceDisk.Number, CloneDestDisk.Number, CloneSourceDisk.Size,
                 CloneDestDisk.Size, CloneDestDisk.LogicalSectorSize,
-                _log, progress, ct, rescue: CloneRescueMode, verify: CloneVerify);
+                _log, progress, ct, rescue: CloneRescueMode, verify: CloneVerify, map: mapOptions);
 
             CloneProgressPercent = 100;
             StatusText = LocExtension.Get("StatusAuditingClone");
@@ -776,15 +807,15 @@ public class DiskCloningViewModel : ViewModelBase
         catch (OperationCanceledException)
         {
             _log.Log("Sector clone cancelled.");
-            CloneProgressText = LocExtension.Get("CloneCancelled");
+            CloneProgressText = WithMapCarryOn(LocExtension.Get("CloneCancelled"), mapOptions);
         }
         catch (Exception ex)
         {
             _log.Log($"Sector clone failed: {ex.Message}");
             _dialog.ShowError(
-                LocExtension.Format("SectorCloneFailed", ex.Message),
+                WithMapCarryOn(LocExtension.Format("SectorCloneFailed", ex.Message), mapOptions),
                 LocExtension.Get("CloneErrorTitle"));
-            CloneProgressText = LocExtension.Format("CloneFailedShort", ex.Message);
+            CloneProgressText = WithMapCarryOn(LocExtension.Format("CloneFailedShort", ex.Message), mapOptions);
         }
         finally
         {
@@ -795,6 +826,12 @@ public class DiskCloningViewModel : ViewModelBase
             _cts = null;
         }
     }
+
+    /// <summary>A stopped rescue clone says where its map is, so the next start carries on instead of starting over.</summary>
+    private static string WithMapCarryOn(string message, RescueMapOptions? map) =>
+        map is not null && System.IO.File.Exists(map.Path)
+            ? $"{message}\n\n{CoreStrings.Format("RescueMapCarryOn", map.Path)}"
+            : message;
 
     public static char RequireDriveLetter(string? value, string context)
     {

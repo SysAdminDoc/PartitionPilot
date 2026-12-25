@@ -281,4 +281,16 @@
   <data name="Mbr2GptNotElevatedCause" xml:space="preserve"><value>MBR2GPT needs administrator rights, even to validate.</value></data>
   <data name="Mbr2GptNotElevatedFix" xml:space="preserve"><value>Use Run as admin in PartitionPilot, or run pp from an elevated terminal, then validate again.</value></data>
   <data name="Mbr2GptAlreadyGpt" xml:space="preserve"><value>Disk {0} already uses GPT, so there's nothing to convert.</value></data>
+  <data name="RescueMapEmpty" xml:space="preserve"><value>The map file holds no blocks, so it isn't a ddrescue map.</value></data>
+  <data name="RescueMapBadLine" xml:space="preserve"><value>Line {0} of the map file doesn't follow ddrescue's map format.</value></data>
+  <data name="RescueMapWrongSize" xml:space="preserve"><value>The map file {0} covers {1} bytes, but the source disk has {2}. Pick the map made for this disk, or a new file name to start over.</value></data>
+  <data name="RescueMapOtherSource" xml:space="preserve"><value>The map file {0} was made while copying from {1}, not {2}. Its finished ranges don't apply to this disk. Pick a new file name to start over.</value></data>
+  <data name="RescueMapOtherDestination" xml:space="preserve"><value>The map file {0} was made while copying to {1}, not {2}. The ranges it lists as finished were written to that disk. Pick the same destination, or a new file name to start over.</value></data>
+  <data name="RescueMapNotAligned" xml:space="preserve"><value>The map file {0} has ranges that don't line up with the disk's {1}-byte sectors, so it can't be resumed here.</value></data>
+  <data name="RescueMapOnClonedDisk" xml:space="preserve"><value>The map file is on {0}:, which is on Disk {1}, one of the disks in this clone. Keep it on a third disk so it survives the copy.</value></data>
+  <data name="RescueMapNew" xml:space="preserve"><value>Rescue map: {0} (new, every sector still to read)</value></data>
+  <data name="RescueMapResume" xml:space="preserve"><value>Rescue map: {0}. Carrying on from it: {1} already copied, {2} not read yet, {3} to retry one sector at a time.</value></data>
+  <data name="RescueMapSaveFailed" xml:space="preserve"><value>The rescue map couldn't be saved to {0}, so the clone stopped to keep it in step with the copy: {1}</value></data>
+  <data name="RescueMapNeedsRescue" xml:space="preserve"><value>--map keeps track of a rescue copy, so it needs --rescue.</value></data>
+  <data name="RescueMapCarryOn" xml:space="preserve"><value>The rescue map is saved at {0}. Run the clone again with the same map to carry on from where it stopped.</value></data>
 </root>

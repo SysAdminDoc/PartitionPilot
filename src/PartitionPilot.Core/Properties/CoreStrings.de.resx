@@ -281,4 +281,16 @@
   <data name="Mbr2GptNotElevatedCause" xml:space="preserve"><value>MBR2GPT braucht Administratorrechte, auch für die Prüfung.</value></data>
   <data name="Mbr2GptNotElevatedFix" xml:space="preserve"><value>Verwenden Sie in PartitionPilot "Als Admin starten" oder starten Sie pp in einem Terminal mit Administratorrechten und prüfen Sie dann erneut.</value></data>
   <data name="Mbr2GptAlreadyGpt" xml:space="preserve"><value>Datenträger {0} verwendet bereits GPT, es gibt also nichts zu konvertieren.</value></data>
+  <data name="RescueMapEmpty" xml:space="preserve"><value>Die Map-Datei enthält keine Blöcke und ist daher keine ddrescue-Map.</value></data>
+  <data name="RescueMapBadLine" xml:space="preserve"><value>Zeile {0} der Map-Datei entspricht nicht dem Map-Format von ddrescue.</value></data>
+  <data name="RescueMapWrongSize" xml:space="preserve"><value>Die Map-Datei {0} umfasst {1} Bytes, der Quelldatenträger hat aber {2}. Wählen Sie die Map dieses Datenträgers oder einen neuen Dateinamen, um neu zu beginnen.</value></data>
+  <data name="RescueMapOtherSource" xml:space="preserve"><value>Die Map-Datei {0} entstand beim Kopieren von {1}, nicht von {2}. Ihre fertigen Bereiche gelten nicht für diesen Datenträger. Wählen Sie einen neuen Dateinamen, um neu zu beginnen.</value></data>
+  <data name="RescueMapOtherDestination" xml:space="preserve"><value>Die Map-Datei {0} entstand beim Kopieren auf {1}, nicht auf {2}. Die als fertig markierten Bereiche wurden auf jenen Datenträger geschrieben. Wählen Sie dasselbe Ziel oder einen neuen Dateinamen, um neu zu beginnen.</value></data>
+  <data name="RescueMapNotAligned" xml:space="preserve"><value>Die Map-Datei {0} enthält Bereiche, die nicht auf die {1}-Byte-Sektoren des Datenträgers passen. Sie kann hier nicht fortgesetzt werden.</value></data>
+  <data name="RescueMapOnClonedDisk" xml:space="preserve"><value>Die Map-Datei liegt auf {0}:, also auf Datenträger {1}, einem der Datenträger dieses Klons. Legen Sie sie auf einen dritten Datenträger, damit sie den Kopiervorgang übersteht.</value></data>
+  <data name="RescueMapNew" xml:space="preserve"><value>Rettungs-Map: {0} (neu, alle Sektoren noch zu lesen)</value></data>
+  <data name="RescueMapResume" xml:space="preserve"><value>Rettungs-Map: {0}. Es wird dort fortgesetzt: {1} bereits kopiert, {2} noch nicht gelesen, {3} werden sektorweise erneut versucht.</value></data>
+  <data name="RescueMapSaveFailed" xml:space="preserve"><value>Die Rettungs-Map konnte nicht unter {0} gespeichert werden. Der Klon wurde angehalten, damit sie zur Kopie passt: {1}</value></data>
+  <data name="RescueMapNeedsRescue" xml:space="preserve"><value>--map protokolliert eine Rettungskopie und benötigt daher --rescue.</value></data>
+  <data name="RescueMapCarryOn" xml:space="preserve"><value>Die Rettungs-Map ist unter {0} gespeichert. Starten Sie den Klon mit derselben Map erneut, um dort fortzufahren, wo er angehalten hat.</value></data>
 </root>

@@ -281,4 +281,16 @@
   <data name="Mbr2GptNotElevatedCause" xml:space="preserve"><value>MBR2GPT necesita derechos de administrador, incluso para validar.</value></data>
   <data name="Mbr2GptNotElevatedFix" xml:space="preserve"><value>Use "Ejecutar como admin" en PartitionPilot o ejecute pp desde un terminal con privilegios elevados y vuelva a validar.</value></data>
   <data name="Mbr2GptAlreadyGpt" xml:space="preserve"><value>El disco {0} ya usa GPT, así que no hay nada que convertir.</value></data>
+  <data name="RescueMapEmpty" xml:space="preserve"><value>El archivo de mapa no contiene bloques, así que no es un mapa de ddrescue.</value></data>
+  <data name="RescueMapBadLine" xml:space="preserve"><value>La línea {0} del archivo de mapa no sigue el formato de mapa de ddrescue.</value></data>
+  <data name="RescueMapWrongSize" xml:space="preserve"><value>El archivo de mapa {0} abarca {1} bytes, pero el disco de origen tiene {2}. Elige el mapa creado para este disco o un nombre de archivo nuevo para empezar de cero.</value></data>
+  <data name="RescueMapOtherSource" xml:space="preserve"><value>El archivo de mapa {0} se creó al copiar desde {1}, no desde {2}. Sus rangos terminados no valen para este disco. Elige un nombre de archivo nuevo para empezar de cero.</value></data>
+  <data name="RescueMapOtherDestination" xml:space="preserve"><value>El archivo de mapa {0} se creó al copiar a {1}, no a {2}. Los rangos que marca como terminados se escribieron en ese disco. Elige el mismo destino o un nombre de archivo nuevo para empezar de cero.</value></data>
+  <data name="RescueMapNotAligned" xml:space="preserve"><value>El archivo de mapa {0} tiene rangos que no coinciden con los sectores de {1} bytes del disco, así que no se puede continuar aquí.</value></data>
+  <data name="RescueMapOnClonedDisk" xml:space="preserve"><value>El archivo de mapa está en {0}:, que pertenece al disco {1}, uno de los discos de esta clonación. Guárdalo en un tercer disco para que sobreviva a la copia.</value></data>
+  <data name="RescueMapNew" xml:space="preserve"><value>Mapa de rescate: {0} (nuevo, quedan todos los sectores por leer)</value></data>
+  <data name="RescueMapResume" xml:space="preserve"><value>Mapa de rescate: {0}. Se continúa desde él: {1} ya copiados, {2} sin leer, {3} para reintentar sector a sector.</value></data>
+  <data name="RescueMapSaveFailed" xml:space="preserve"><value>No se pudo guardar el mapa de rescate en {0}, así que la clonación se detuvo para que siga al día con la copia: {1}</value></data>
+  <data name="RescueMapNeedsRescue" xml:space="preserve"><value>--map registra una copia de rescate, así que necesita --rescue.</value></data>
+  <data name="RescueMapCarryOn" xml:space="preserve"><value>El mapa de rescate está guardado en {0}. Vuelve a ejecutar la clonación con el mismo mapa para seguir desde donde se detuvo.</value></data>
 </root>

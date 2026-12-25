@@ -1012,4 +1012,10 @@
   <data name="Mbr2GptClearActiveQueued" xml:space="preserve"><value>Quitar la marca de activa de la partición {0} está en cola en la pestaña Particiones. Aplíquelo allí con "Aplicar todo" y vuelva a validar.</value></data>
   <data name="EraseReportSaved" xml:space="preserve"><value>Informe de borrado guardado: {0}</value></data>
   <data name="EraseReportNotSaved" xml:space="preserve"><value>No se pudo guardar el informe de borrado: {0}</value></data>
+  <data name="Xaml_RescueMapFile" xml:space="preserve"><value>Archivo de mapa de rescate (opcional)</value></data>
+  <data name="Xaml_RescueMapHint" xml:space="preserve"><value>Registra lo que ya se ha leído, para que una clonación detenida siga desde ahí en vez de empezar de cero. Guárdalo en un tercer disco. ddrescueview puede abrirlo.</value></data>
+  <data name="Xaml_RescueMapFilePath" xml:space="preserve"><value>Ruta del archivo de mapa de rescate</value></data>
+  <data name="Xaml_BrowseRescueMap" xml:space="preserve"><value>Buscar el archivo de mapa de rescate</value></data>
+  <data name="RescueMapDialogTitle" xml:space="preserve"><value>Archivo de mapa de rescate</value></data>
+  <data name="RescueMapDialogFilter" xml:space="preserve"><value>Archivos de mapa de ddrescue (*.map;*.log)|*.map;*.log|Todos los archivos (*.*)|*.*</value></data>
 </root>

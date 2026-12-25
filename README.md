@@ -166,9 +166,12 @@ Destructive commands print a plan first. Add `--apply` only after review.
 pp restore-snapshot --file .\snapshot.json --disk 2
 pp apply-layout --file .\layout.json --disk 2
 pp wipe --disk 2 --passes 1 --report .\reports\
+pp clone --source 2 --dest 3 --rescue --map D:\rescue\disk2.map
 ```
 
 These are dry runs. Applying a plan requires `--apply`, then a typed confirmation.
+
+A rescue clone with `--map` (or a map file picked on the Disk Cloning tab) keeps a GNU ddrescue map of what it has read. If the failing disk drops off or you stop the copy, run it again with the same map and it carries on from there, then rereads the blocks that failed one sector at a time. `ddrescueview` can open the map, and a map made by ddrescue itself works too. Keep it on a third disk: the app refuses a map on the source or the destination.
 
 Every wipe and NVMe sanitize leaves an erase report: a JSON file and a printable HTML page with the fields NIST SP 800-88r2 asks a sanitization certificate to record (make, model, serial, media type, method, technique, tool version, how it was checked and the result), plus blank lines for whoever performed and validated it. The page carries the SHA-256 of the JSON, so anyone can check that the two still match. The app saves them in `Documents\PartitionPilot\Erase reports`, and `pp wipe` writes them where `--report` points. The method (Clear or Purge) is only filled in when the read-back or the drive's own status confirmed the erase.
 

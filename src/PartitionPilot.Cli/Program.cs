@@ -95,8 +95,9 @@ int PrintUsage()
     Console.WriteLine("  restore-snapshot --file F --disk N");
     Console.WriteLine("                            Rebuild a disk's partition table from a snapshot (add --apply)");
     Console.WriteLine("  shrink-blockers --drive C Explain what is limiting how far a volume can shrink");
-    Console.WriteLine("  clone --source N --dest N [--rescue] [--no-verify]");
+    Console.WriteLine("  clone --source N --dest N [--rescue [--map FILE]] [--no-verify]");
     Console.WriteLine("                            Sector-clone one disk onto another (add --apply)");
+    Console.WriteLine("                            --map keeps a ddrescue map file; run again with it to carry on");
     Console.WriteLine("  wipe --disk N [--passes 1-7] [--report PATH]");
     Console.WriteLine("                            Overwrite every sector and read the disk back (add --apply)");
     Console.WriteLine("  wipe --disk N --verify-only");
@@ -1235,9 +1236,12 @@ async Task<int> CloneAsync()
     var apply = args.Contains("--apply", StringComparer.OrdinalIgnoreCase);
     var rescue = args.Contains("--rescue", StringComparer.OrdinalIgnoreCase);
     var skipVerify = args.Contains("--no-verify", StringComparer.OrdinalIgnoreCase);
+    var mapPath = ParseStringArg("--map");
 
     if (!source.HasValue || !dest.HasValue)
         return CliError.Usage(json, "--source N and --dest N required (physical disk numbers).");
+    if (mapPath is not null && !rescue)
+        return CliError.Usage(json, CoreStrings.Get("RescueMapNeedsRescue"));
 
     var disks = await wmi.GetDisksAsync();
     var sourceDisk = disks.FirstOrDefault(d => d.Number == source.Value);
@@ -1245,11 +1249,19 @@ async Task<int> CloneAsync()
     if (sourceDisk is null) return CliError.NotFound(json, $"Source disk {source.Value} not found.");
     if (destDisk is null) return CliError.NotFound(json, $"Destination disk {dest.Value} not found.");
 
+    RescueMapOptions? mapOptions = null;
+    string? mapSummary = null;
     try
     {
-        await SectorCloneService.ValidateCloneAsync(sourceDisk, destDisk, wmi);
+        await SectorCloneService.ValidateCloneAsync(sourceDisk, destDisk, wmi, mapPath);
+        if (mapPath is not null)
+        {
+            mapOptions = RescueMapOptions.For(Path.GetFullPath(mapPath), sourceDisk, destDisk);
+            var map = SectorCloneService.OpenRescueMap(mapOptions, sourceDisk.Size, sourceDisk.LogicalSectorSize);
+            mapSummary = SectorCloneService.DescribeRescueMap(map, mapOptions.Path);
+        }
     }
-    catch (Exception ex)
+    catch (Exception ex) when (ex is InvalidOperationException or FormatException or IOException or UnauthorizedAccessException)
     {
         return CliError.Blocked(json, $"Clone blocked: {ex.Message}");
     }
@@ -1263,6 +1275,8 @@ async Task<int> CloneAsync()
             Destination = identity,
             BytesToCopy = sourceDisk.Size,
             RescueMode = rescue,
+            RescueMap = mapOptions?.Path,
+            RescueMapState = mapSummary,
             Verify = !skipVerify,
             WillApply = apply
         }, new JsonSerializerOptions { WriteIndented = true }));
@@ -1272,6 +1286,8 @@ async Task<int> CloneAsync()
         Console.WriteLine($"Source:      {sourceDisk.ConfirmationSummary}");
         Console.WriteLine($"Destination: {destDisk.ConfirmationSummary}");
         Console.WriteLine($"Copies {SizeUtil.Format(sourceDisk.Size)}, rescue mode {(rescue ? "on" : "off")}, verification {(skipVerify ? "off" : "on")}.");
+        if (mapSummary is not null)
+            Console.WriteLine(mapSummary);
     }
 
     if (!apply)
@@ -1297,7 +1313,7 @@ async Task<int> CloneAsync()
             async token => result = await SectorCloneService.CloneAsync(
                 sourceDisk.Number, destDisk.Number, sourceDisk.Size,
                 destDisk.Size, destDisk.LogicalSectorSize,
-                log, progress: null, ct: token, rescue: rescue, verify: !skipVerify));
+                log, progress: null, ct: token, rescue: rescue, verify: !skipVerify, map: mapOptions));
 
         Console.WriteLine(result!.FormatReport());
         return result.HasBadSectors || (!skipVerify && !result.VerificationPassed)
@@ -1306,6 +1322,8 @@ async Task<int> CloneAsync()
     }
     catch (Exception ex)
     {
+        if (mapOptions is not null && File.Exists(mapOptions.Path))
+            Console.Error.WriteLine(CoreStrings.Format("RescueMapCarryOn", mapOptions.Path));
         return CliError.Failed(json, $"Clone failed: {ex.Message}");
     }
 }

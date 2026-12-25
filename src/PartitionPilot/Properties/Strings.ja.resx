@@ -1146,4 +1146,10 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="Mbr2GptClearActiveQueued" xml:space="preserve"><value>パーティション {0} のアクティブ設定の解除を[パーティション]タブのキューに追加しました。そこで「すべて適用」を実行してから、もう一度検証してください。</value></data>
   <data name="EraseReportSaved" xml:space="preserve"><value>消去レポートを保存しました: {0}</value></data>
   <data name="EraseReportNotSaved" xml:space="preserve"><value>消去レポートを保存できませんでした: {0}</value></data>
+  <data name="Xaml_RescueMapFile" xml:space="preserve"><value>レスキューマップファイル (任意)</value></data>
+  <data name="Xaml_RescueMapHint" xml:space="preserve"><value>読み取り済みの範囲を記録し、停止したクローンを最初からではなくその位置から続行できるようにします。3 台目のディスクに保存してください。ddrescueview で開けます。</value></data>
+  <data name="Xaml_RescueMapFilePath" xml:space="preserve"><value>レスキューマップファイルのパス</value></data>
+  <data name="Xaml_BrowseRescueMap" xml:space="preserve"><value>レスキューマップファイルを参照</value></data>
+  <data name="RescueMapDialogTitle" xml:space="preserve"><value>レスキューマップファイル</value></data>
+  <data name="RescueMapDialogFilter" xml:space="preserve"><value>ddrescue マップファイル (*.map;*.log)|*.map;*.log|すべてのファイル (*.*)|*.*</value></data>
 </root>

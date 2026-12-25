@@ -148,6 +148,22 @@
                                      IsChecked="{Binding CloneRescueMode}"
                                      Margin="0,0,0,10"
                                      AutomationProperties.Name="{local:Loc Xaml_RescueModeForBadSectors}"/>
+                            <StackPanel IsEnabled="{Binding CloneRescueMode}" Margin="0,0,0,10">
+                                <TextBlock Text="{local:Loc Xaml_RescueMapFile}" Style="{StaticResource FieldLabelText}" Margin="0,0,0,4"/>
+                                <DockPanel Margin="0,0,0,4">
+                                    <Button DockPanel.Dock="Right" Content="{local:Loc Browse}"
+                                            Command="{Binding BrowseCloneMapCommand}"
+                                            Style="{StaticResource ToolbarButton}"
+                                            Margin="6,0,0,0"
+                                            AutomationProperties.Name="{local:Loc Xaml_BrowseRescueMap}"/>
+                                    <TextBox Text="{Binding CloneMapPath, UpdateSourceTrigger=PropertyChanged}"
+                                             Height="34"
+                                             AutomationProperties.Name="{local:Loc Xaml_RescueMapFilePath}"/>
+                                </DockPanel>
+                                <TextBlock Text="{local:Loc Xaml_RescueMapHint}"
+                                           Style="{StaticResource CaptionText}"
+                                           TextWrapping="Wrap"/>
+                            </StackPanel>
                             <TextBlock Text="{Binding CloneSizeSummary}"
                                        Style="{StaticResource CaptionText}"
                                        TextWrapping="Wrap"

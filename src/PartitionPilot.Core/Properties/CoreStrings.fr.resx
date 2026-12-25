@@ -281,4 +281,16 @@
   <data name="Mbr2GptNotElevatedCause" xml:space="preserve"><value>MBR2GPT a besoin des droits d'administrateur, même pour une validation.</value></data>
   <data name="Mbr2GptNotElevatedFix" xml:space="preserve"><value>Utilisez « Exécuter en admin » dans PartitionPilot, ou lancez pp depuis un terminal élevé, puis relancez la validation.</value></data>
   <data name="Mbr2GptAlreadyGpt" xml:space="preserve"><value>Le disque {0} utilise déjà GPT, il n'y a donc rien à convertir.</value></data>
+  <data name="RescueMapEmpty" xml:space="preserve"><value>Le fichier de carte ne contient aucun bloc, ce n'est donc pas une carte ddrescue.</value></data>
+  <data name="RescueMapBadLine" xml:space="preserve"><value>La ligne {0} du fichier de carte ne respecte pas le format de carte de ddrescue.</value></data>
+  <data name="RescueMapWrongSize" xml:space="preserve"><value>Le fichier de carte {0} couvre {1} octets, mais le disque source en a {2}. Choisissez la carte créée pour ce disque, ou un nouveau nom de fichier pour repartir de zéro.</value></data>
+  <data name="RescueMapOtherSource" xml:space="preserve"><value>Le fichier de carte {0} a été créé en copiant depuis {1}, pas {2}. Ses plages terminées ne s'appliquent pas à ce disque. Choisissez un nouveau nom de fichier pour repartir de zéro.</value></data>
+  <data name="RescueMapOtherDestination" xml:space="preserve"><value>Le fichier de carte {0} a été créé en copiant vers {1}, pas {2}. Les plages qu'il indique comme terminées ont été écrites sur ce disque. Choisissez la même destination, ou un nouveau nom de fichier pour repartir de zéro.</value></data>
+  <data name="RescueMapNotAligned" xml:space="preserve"><value>Le fichier de carte {0} contient des plages qui ne s'alignent pas sur les secteurs de {1} octets du disque, il ne peut donc pas être repris ici.</value></data>
+  <data name="RescueMapOnClonedDisk" xml:space="preserve"><value>Le fichier de carte se trouve sur {0}:, qui est sur le disque {1}, l'un des disques de ce clonage. Placez-le sur un troisième disque pour qu'il survive à la copie.</value></data>
+  <data name="RescueMapNew" xml:space="preserve"><value>Carte de sauvetage : {0} (nouvelle, tous les secteurs restent à lire)</value></data>
+  <data name="RescueMapResume" xml:space="preserve"><value>Carte de sauvetage : {0}. Reprise à partir d'elle : {1} déjà copiés, {2} pas encore lus, {3} à relire secteur par secteur.</value></data>
+  <data name="RescueMapSaveFailed" xml:space="preserve"><value>Impossible d'enregistrer la carte de sauvetage dans {0}, le clonage s'est donc arrêté pour qu'elle reste à jour avec la copie : {1}</value></data>
+  <data name="RescueMapNeedsRescue" xml:space="preserve"><value>--map suit une copie de sauvetage, il faut donc aussi --rescue.</value></data>
+  <data name="RescueMapCarryOn" xml:space="preserve"><value>La carte de sauvetage est enregistrée dans {0}. Relancez le clonage avec la même carte pour reprendre là où il s'est arrêté.</value></data>
 </root>

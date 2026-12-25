@@ -1012,4 +1012,10 @@
   <data name="Mbr2GptClearActiveQueued" xml:space="preserve"><value>Le retrait de l'indicateur actif de la partition {0} est en file d'attente dans l'onglet Partitions. Appliquez-le avec « Tout appliquer », puis relancez la validation.</value></data>
   <data name="EraseReportSaved" xml:space="preserve"><value>Rapport d'effacement enregistré : {0}</value></data>
   <data name="EraseReportNotSaved" xml:space="preserve"><value>Impossible d'enregistrer le rapport d'effacement : {0}</value></data>
+  <data name="Xaml_RescueMapFile" xml:space="preserve"><value>Fichier de carte de sauvetage (facultatif)</value></data>
+  <data name="Xaml_RescueMapHint" xml:space="preserve"><value>Note ce qui a déjà été lu, pour qu'un clonage arrêté reprenne là où il en était au lieu de tout recommencer. Placez-le sur un troisième disque. ddrescueview peut l'ouvrir.</value></data>
+  <data name="Xaml_RescueMapFilePath" xml:space="preserve"><value>Chemin du fichier de carte de sauvetage</value></data>
+  <data name="Xaml_BrowseRescueMap" xml:space="preserve"><value>Parcourir pour choisir le fichier de carte de sauvetage</value></data>
+  <data name="RescueMapDialogTitle" xml:space="preserve"><value>Fichier de carte de sauvetage</value></data>
+  <data name="RescueMapDialogFilter" xml:space="preserve"><value>Fichiers de carte ddrescue (*.map;*.log)|*.map;*.log|Tous les fichiers (*.*)|*.*</value></data>
 </root>

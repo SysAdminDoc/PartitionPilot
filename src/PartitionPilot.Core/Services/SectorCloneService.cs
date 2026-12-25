@@ -77,6 +77,20 @@ public readonly record struct SkippedRange(long Offset, long Length)
     public long End => Offset + Length;
 }
 
+/// <summary>
+/// Where a rescue clone keeps its <see cref="RescueMap"/>, and the two disks it belongs to. A map written
+/// for other disks is refused, since its finished ranges were never copied to this destination.
+/// </summary>
+public sealed record RescueMapOptions(string Path, string SourceIdentity, string DestinationIdentity)
+{
+    /// <summary>Name, serial and size: what stays the same when a failing disk comes back under another number.</summary>
+    public static string Describe(DiskInfo disk) =>
+        $"{disk.FriendlyName.Trim()}, serial {disk.SerialNumber.Trim()}, {disk.Size} bytes";
+
+    public static RescueMapOptions For(string path, DiskInfo source, DiskInfo destination) =>
+        new(path, Describe(source), Describe(destination));
+}
+
 public static class SectorCloneService
 {
     private const uint GENERIC_READ = 0x80000000;
@@ -86,6 +100,7 @@ public static class SectorCloneService
     private const uint OPEN_EXISTING = 3;
     private const uint FILE_FLAG_WRITE_THROUGH = 0x80000000;
     private const int BUFFER_SIZE = 1024 * 1024;
+    private static readonly TimeSpan MapSaveInterval = TimeSpan.FromSeconds(5);
 
     [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
     private static extern SafeFileHandle CreateFileW(
@@ -114,7 +129,8 @@ public static class SectorCloneService
     /// the running Windows or a page file can't be locked and keeps changing under the copy, so the clone
     /// would be inconsistent and its verification pass would report mismatches.
     /// </summary>
-    public static async Task ValidateCloneAsync(DiskInfo source, DiskInfo destination, IWmiDiskService wmiService)
+    public static async Task ValidateCloneAsync(DiskInfo source, DiskInfo destination, IWmiDiskService wmiService,
+        string? mapPath = null)
     {
         ValidateClone(source, destination);
 
@@ -129,24 +145,85 @@ public static class SectorCloneService
                 throw new InvalidOperationException(
                     CoreStrings.Format("CloneSourceHasPageFile", source.Number, char.ToUpperInvariant(letter)));
         }
+
+        // The copy overwrites the destination and the source may die under it, so a map kept on either is
+        // lost exactly when it's needed.
+        if (!string.IsNullOrWhiteSpace(mapPath) && MapDriveLetter(mapPath) is { } mapLetter)
+        {
+            var destinationPartitions = await wmiService.GetPartitionsAsync(destination.Number);
+            foreach (var (disk, list) in new[] { (source.Number, partitions), (destination.Number, destinationPartitions) })
+            {
+                if (list.Any(partition => partition.DriveLetter is { } letter && char.ToUpperInvariant(letter) == mapLetter))
+                    throw new InvalidOperationException(CoreStrings.Format("RescueMapOnClonedDisk", mapLetter, disk));
+            }
+        }
     }
+
+    private static char? MapDriveLetter(string path)
+    {
+        var root = Path.GetPathRoot(Path.GetFullPath(path));
+        return root is { Length: >= 2 } && root[1] == ':' && char.IsAsciiLetter(root[0])
+            ? char.ToUpperInvariant(root[0])
+            : null;
+    }
+
+    /// <summary>
+    /// The map a rescue clone will use: the one at <see cref="RescueMapOptions.Path"/> when it exists and fits
+    /// these disks, or a new one with every byte untried. Throws when the file isn't a ddrescue map, covers a
+    /// different size, isn't aligned to <paramref name="sectorSize"/>, or names other disks.
+    /// </summary>
+    public static RescueMap OpenRescueMap(RescueMapOptions options, long totalBytes, int sectorSize)
+    {
+        if (!File.Exists(options.Path))
+        {
+            var created = RescueMap.Create(totalBytes);
+            created.SourceIdentity = options.SourceIdentity;
+            created.DestinationIdentity = options.DestinationIdentity;
+            return created;
+        }
+
+        var map = RescueMap.Load(options.Path);
+        if (map.Size != totalBytes)
+            throw new InvalidOperationException(CoreStrings.Format("RescueMapWrongSize", options.Path, map.Size, totalBytes));
+        if (map.SourceIdentity is { } source && !string.Equals(source, options.SourceIdentity, StringComparison.Ordinal))
+            throw new InvalidOperationException(CoreStrings.Format("RescueMapOtherSource", options.Path, source, options.SourceIdentity));
+        if (map.DestinationIdentity is { } destination && !string.Equals(destination, options.DestinationIdentity, StringComparison.Ordinal))
+            throw new InvalidOperationException(CoreStrings.Format("RescueMapOtherDestination", options.Path, destination, options.DestinationIdentity));
+
+        var sector = DiskGeometry.NormalizeLogicalSectorSize(sectorSize);
+        if (map.Blocks.Any(block => block.Offset % sector != 0 || block.Length % sector != 0))
+            throw new InvalidOperationException(CoreStrings.Format("RescueMapNotAligned", options.Path, sector));
+
+        map.SourceIdentity ??= options.SourceIdentity;
+        map.DestinationIdentity ??= options.DestinationIdentity;
+        return map;
+    }
+
+    /// <summary>One line for a plan or the log: what an existing map says is done and what's left.</summary>
+    public static string DescribeRescueMap(RescueMap map, string path) =>
+        map.BytesWith(RescueMap.NonTried) == map.Size
+            ? CoreStrings.Format("RescueMapNew", path)
+            : CoreStrings.Format("RescueMapResume", path,
+                SizeUtil.Format(map.BytesWith(RescueMap.Finished)),
+                SizeUtil.Format(map.BytesWith(RescueMap.NonTried)),
+                SizeUtil.Format(map.BytesWith(RescueMap.NonTrimmed) + map.BytesWith(RescueMap.NonScraped) + map.BytesWith(RescueMap.BadSector)));
 
     public static async Task<SectorCloneResult> CloneAsync(int sourceDiskNumber, int destDiskNumber, long sourceSize,
         long destinationSize, int logicalSectorSize,
         IActivityLog log, IProgress<SectorCloneProgress>? progress = null, CancellationToken ct = default,
-        bool rescue = false, bool verify = true)
+        bool rescue = false, bool verify = true, RescueMapOptions? map = null)
     {
         SimulationGuard.ThrowIfActive();
         using var awake = KeepAwakeScope.Begin($"cloning Disk {sourceDiskNumber} to Disk {destDiskNumber}", log);
         var result = new SectorCloneResult { TotalBytes = sourceSize };
 
-        log.Log($"Starting sector clone: Disk {sourceDiskNumber} -> Disk {destDiskNumber} ({SizeUtil.Format(sourceSize)}){(rescue ? " [rescue mode]" : "")}");
+        log.Log($"Starting sector clone: Disk {sourceDiskNumber} -> Disk {destDiskNumber} ({SizeUtil.Format(sourceSize)}){(rescue || map is not null ? " [rescue mode]" : "")}");
 
         var copied = await Task.Run(() =>
         {
             using var source = OpenOrThrow(sourceDiskNumber, writable: false, "CloneCannotOpenSource");
             using var destination = OpenOrThrow(destDiskNumber, writable: true, "CloneCannotOpenDestination");
-            return CloneDevices(source, destination, sourceSize, log, progress, ct, rescue, verify);
+            return CloneDevices(source, destination, sourceSize, log, progress, ct, rescue, verify, map);
         }, ct);
 
         result.BytesCopied = copied.BytesCopied;
@@ -235,13 +312,27 @@ public static class SectorCloneService
     /// Every read and write names its offset, so a failed read can't shift the rest of the copy.
     /// </summary>
     internal static SectorCloneResult CloneDevices(IRawDisk source, IRawDisk destination, long totalBytes,
-        IActivityLog log, IProgress<SectorCloneProgress>? progress, CancellationToken ct, bool rescue, bool verify)
+        IActivityLog log, IProgress<SectorCloneProgress>? progress, CancellationToken ct, bool rescue, bool verify,
+        RescueMapOptions? map = null)
     {
         var result = new SectorCloneResult { TotalBytes = totalBytes };
 
-        EraseTargetSignatures(destination, log);
+        RescueMap? rescueMap = null;
+        if (map is not null)
+        {
+            rescueMap = OpenRescueMap(map, totalBytes, source.SectorSize);
+            log.Log(DescribeRescueMap(rescueMap, map.Path));
+            // Saved before the first write, so a path that can't be written stops the clone before it starts.
+            rescueMap.Save(map.Path);
+        }
 
-        var copy = CopyLoop(source, destination, totalBytes, log, progress, ct, rescue);
+        // A resumed copy already holds data at the start of the destination.
+        if (rescueMap is null || rescueMap.BytesWith(RescueMap.NonTried) == totalBytes)
+            EraseTargetSignatures(destination, log);
+
+        var copy = rescueMap is null
+            ? CopyLoop(source, destination, totalBytes, log, progress, ct, rescue)
+            : MappedCopy(source, destination, totalBytes, rescueMap, map!.Path, log, progress, ct);
         result.BytesCopied = copy.BytesCopied;
         result.CopyDuration = copy.CopyDuration;
         result.SkippedRanges = copy.Skipped;
@@ -337,6 +428,154 @@ public static class SectorCloneService
         });
 
         return (offset, sw.Elapsed, skipped);
+    }
+
+    /// <summary>
+    /// A rescue copy that keeps <paramref name="map"/> up to date. The first pass reads only untried ranges
+    /// in whole blocks and sets a block that fails aside (zeros on the copy) instead of slowing down on it.
+    /// The second pass rereads those blocks, and the bad sectors an earlier run gave up on, one sector at a
+    /// time. The map is saved every few seconds and once more however the copy ends.
+    /// </summary>
+    private static (long BytesCopied, TimeSpan CopyDuration, List<SkippedRange> Skipped) MappedCopy(
+        IRawDisk source, IRawDisk destination, long totalBytes, RescueMap map, string mapPath,
+        IActivityLog log, IProgress<SectorCloneProgress>? progress, CancellationToken ct)
+    {
+        var buffer = new AlignedBuffer(BUFFER_SIZE);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var lastReport = sw.Elapsed;
+        var lastSave = sw.Elapsed;
+        var doneAtStart = map.BytesDone;
+        var phase = "Copying";
+
+        void Tick(long position)
+        {
+            map.CurrentPosition = position;
+            var now = sw.Elapsed;
+            if (now - lastSave >= MapSaveInterval)
+            {
+                try
+                {
+                    map.Save(mapPath);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    throw new IOException(CoreStrings.Format("RescueMapSaveFailed", mapPath, ex.Message), ex);
+                }
+                lastSave = now;
+            }
+            if (progress is null || now - lastReport <= TimeSpan.FromSeconds(1))
+                return;
+            var done = map.BytesDone;
+            var rate = (done - doneAtStart) / now.TotalSeconds;
+            progress.Report(new SectorCloneProgress
+            {
+                BytesCopied = done,
+                TotalBytes = totalBytes,
+                BytesPerSecond = rate,
+                Elapsed = now,
+                EstimatedRemaining = rate > 0 ? TimeSpan.FromSeconds((totalBytes - done) / rate) : TimeSpan.Zero,
+                Phase = phase
+            });
+            lastReport = now;
+        }
+
+        void Write(long offset, ReadOnlySpan<byte> block)
+        {
+            try
+            {
+                destination.WriteAt(offset, block);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                throw new IOException(CoreStrings.Format("CloneWriteFailed", offset), ex);
+            }
+        }
+
+        try
+        {
+            map.CurrentStatus = RescueMap.NonTried;
+            map.CurrentPass = 1;
+            foreach (var range in map.BlocksWith(RescueMap.NonTried))
+            {
+                for (var offset = range.Offset; offset < range.End;)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    var block = buffer.Span[..(int)Math.Min(BUFFER_SIZE, range.End - offset)];
+                    var status = RescueMap.Finished;
+                    try
+                    {
+                        source.ReadAt(offset, block);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        log.Log($"Read failed at offset {offset} ({ex.Message}). Coming back to that block one sector at a time once the rest is copied.");
+                        block.Clear();
+                        status = RescueMap.NonTrimmed;
+                    }
+
+                    Write(offset, block);
+                    map.Mark(offset, block.Length, status);
+                    offset += block.Length;
+                    Tick(offset);
+                }
+            }
+
+            var retry = map.BlocksWith(RescueMap.NonTrimmed, RescueMap.NonScraped, RescueMap.BadSector);
+            if (retry.Count > 0)
+            {
+                phase = "Retrying";
+                map.CurrentStatus = RescueMap.NonScraped;
+                log.Log($"Rereading {SizeUtil.Format(retry.Sum(range => range.Length))} in {retry.Count} range(s) one sector at a time.");
+                foreach (var range in retry)
+                {
+                    for (var offset = range.Offset; offset < range.End;)
+                    {
+                        ct.ThrowIfCancellationRequested();
+                        var block = buffer.Span[..(int)Math.Min(BUFFER_SIZE, range.End - offset)];
+                        var bad = new List<SkippedRange>();
+                        source.ReadSectorsSkippingErrors(block, offset, bad, (at, error) =>
+                            log.Log($"Unreadable sector at offset {at}: {error.Message}. Writing zeros there."));
+
+                        Write(offset, block);
+                        map.Mark(offset, block.Length, RescueMap.Finished);
+                        foreach (var sectors in bad)
+                            map.Mark(sectors.Offset, sectors.Length, RescueMap.BadSector);
+                        offset += block.Length;
+                        Tick(offset);
+                    }
+                }
+            }
+
+            map.CurrentStatus = RescueMap.Finished;
+            map.CurrentPosition = 0;
+        }
+        finally
+        {
+            try
+            {
+                map.Save(mapPath);
+                log.Log($"Rescue map saved: {mapPath}");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                log.Log($"Warning: the rescue map couldn't be saved to {mapPath}: {ex.Message}");
+            }
+        }
+
+        progress?.Report(new SectorCloneProgress
+        {
+            BytesCopied = totalBytes,
+            TotalBytes = totalBytes,
+            BytesPerSecond = sw.Elapsed.TotalSeconds > 0 ? (map.BytesDone - doneAtStart) / sw.Elapsed.TotalSeconds : 0,
+            Elapsed = sw.Elapsed,
+            EstimatedRemaining = TimeSpan.Zero,
+            Phase = phase
+        });
+
+        var skipped = map.BlocksWith(RescueMap.BadSector)
+            .Select(block => new SkippedRange(block.Offset, block.Length))
+            .ToList();
+        return (totalBytes, sw.Elapsed, skipped);
     }
 
     private static VerifyResult VerifyLoop(IRawDisk source, IRawDisk destination, long totalBytes,
