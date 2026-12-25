@@ -42,7 +42,6 @@
   <data name="NvmeSanitize1Title" xml:space="preserve"><value>NVMe-Sanitize (Bestätigung 1 von 2)</value></data>
   <data name="NvmeSanitize1Body" xml:space="preserve"><value>Ziel der NVMe-LÖSCHUNG PER FIRMWARE:&#10;{0}&#10;&#10;Methode: {1}&#10;&#10;Dadurch wird ein Sanitize-Befehl auf Firmwareebene direkt an den Laufwerkcontroller gesendet. ALLE DATEN WERDEN DAUERHAFT UND UNWIDERRUFLICH ZERSTÖRT.&#10;&#10;Dieser Vorgang kann nach dem Start nicht abgebrochen werden.</value></data>
   <data name="NvmeSanitizeFinalTitle" xml:space="preserve"><value>NVMe-Sanitize (LETZTE Bestätigung)</value></data>
-  <data name="NvmeSanitizeFinalBody" xml:space="preserve"><value>LETZTE WARNUNG: NVMe-Sanitize ist ein Vorgang auf Hardwareebene, der ALLE Daten löscht, einschließlich der Daten in Over-Provisioning-Bereichen und umgelagerten Sektoren.&#10;&#10;Fortfahren?</value></data>
   <data name="SectorClone1Title" xml:space="preserve"><value>Sektorklonen bestätigen</value></data>
   <data name="SectorClone1Body" xml:space="preserve"><value>WARNUNG: Dadurch werden ALLE Daten auf dem Zieldatenträger mit einer sektorweisen Kopie überschrieben.&#10;&#10;Quelle:&#10;{0}&#10;&#10;Ziel:&#10;{1}&#10;&#10;Dieser Vorgang kann nicht rückgängig gemacht werden. Fortfahren?</value></data>
   <data name="SectorCloneFinalTitle" xml:space="preserve"><value>Klonen bestätigen</value></data>
@@ -220,4 +219,12 @@
   <data name="MultiPassWipe1Body" xml:space="preserve"><value>Ziel des Löschens mit {0} DURCHGÄNGEN:&#10;{1}&#10;&#10;Größe: {2}&#10;&#10;Jeder Sektor wird {0}-mal beschrieben, zuerst mit Zufallsdaten und im letzten Durchgang mit Nullen. Danach wird der gesamte Datenträger zurückgelesen.&#10;&#10;ALLE DATEN WERDEN UNWIDERRUFLICH VERNICHTET.&#10;&#10;Fortfahren?</value></data>
   <data name="MultiPassWipeFinalTitle" xml:space="preserve"><value>Löschen mit {0} Durchgängen -- LETZTE Bestätigung</value></data>
   <data name="MultiPassWipeFinalBody" xml:space="preserve"><value>LETZTE WARNUNG: Das Löschen beschreibt den gesamten Datenträger {0}-mal und liest ihn danach zurück. Bei großen Laufwerken kann das Stunden dauern. Klicken Sie auf „Ja“, um zu beginnen.</value></data>
+  <data name="NvmeSanitizeFinalBody" xml:space="preserve"><value>LETZTE WARNUNG: Die Firmware des Laufwerks löscht jede Partition und jede Datei auf diesem Datenträger. Danach zeigt PartitionPilot den Status an, den das Laufwerk meldet.&#10;&#10;Fortfahren?</value></data>
+  <data name="SanitizeDiskRunsWindows" xml:space="preserve"><value>Auf Datenträger {0} läuft das aktuelle Windows. Windows erlaubt das Sanitize des Startdatenträgers nur in WinPE. Starten Sie den PC von einem Rettungs-USB-Stick, um ihn zu bereinigen.</value></data>
+  <data name="SanitizeAlreadyRunning" xml:space="preserve"><value>Auf Datenträger {0} läuft bereits ein Sanitize ({1} % erledigt). Warten Sie, bis es fertig ist, bevor Sie ein weiteres starten.</value></data>
+  <data name="SanitizeResultNoStatus" xml:space="preserve"><value>Windows hat die Sanitize-Anforderung für Datenträger {0} angenommen, aber das Laufwerk hat sein Sanitize-Statusprotokoll nicht geliefert. Betrachten Sie den Datenträger erst nach einer Prüfung als gelöscht.</value></data>
+  <data name="SanitizeResultCompleted" xml:space="preserve"><value>Die Firmware des Laufwerks meldet, dass das Sanitize von Datenträger {0} abgeschlossen ist.</value></data>
+  <data name="SanitizeResultInProgress" xml:space="preserve"><value>Das Laufwerk bereinigt Datenträger {0} noch ({1} % erledigt). Es arbeitet selbstständig weiter. Lassen Sie den PC eingeschaltet und prüfen Sie den Datenträger später erneut.</value></data>
+  <data name="SanitizeResultFailed" xml:space="preserve"><value>Das Laufwerk meldet, dass das Sanitize von Datenträger {0} fehlgeschlagen ist. Betrachten Sie den Datenträger nicht als gelöscht.</value></data>
+  <data name="SanitizeResultNotConfirmed" xml:space="preserve"><value>Das Statusprotokoll des Laufwerks zeigt kein abgeschlossenes Sanitize für Datenträger {0}. Betrachten Sie den Datenträger nicht als gelöscht.</value></data>
 </root>

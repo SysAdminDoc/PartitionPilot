@@ -98,6 +98,8 @@ int PrintUsage()
     Console.WriteLine("                            Overwrite every sector and read the disk back (add --apply)");
     Console.WriteLine("  wipe --disk N --verify-only");
     Console.WriteLine("                            Read a disk and count the bytes that aren't zero (read-only)");
+    Console.WriteLine("  wipe --disk N --sanitize block|crypto");
+    Console.WriteLine("                            Have an NVMe drive erase itself and report its status (add --apply)");
     Console.WriteLine("  release-manifest --artifacts DIR [--cert-thumbprint THUMB]");
     Console.WriteLine("                            Create SHA256SUMS and signing status manifest");
     Console.WriteLine("  rescue-profile --output DIR [--source DIR]");
@@ -1256,10 +1258,26 @@ async Task<int> WipeAsync()
     var apply = args.Contains("--apply", StringComparer.OrdinalIgnoreCase);
     var verifyOnly = args.Contains("--verify-only", StringComparer.OrdinalIgnoreCase);
     var passesText = ParseStringArg("--passes");
+    var sanitizeText = ParseStringArg("--sanitize");
 
     if (!diskNum.HasValue) return CliError.Usage(json, "--disk N required.");
-    if (verifyOnly && (apply || passesText is not null))
-        return CliError.Usage(json, "--verify-only only reads the disk, so it can't be combined with --apply or --passes.");
+    if (verifyOnly && (apply || passesText is not null || sanitizeText is not null))
+        return CliError.Usage(json, "--verify-only only reads the disk, so it can't be combined with --apply, --passes or --sanitize.");
+    if (sanitizeText is not null && passesText is not null)
+        return CliError.Usage(json, "--sanitize has the drive erase itself, so it can't be combined with --passes.");
+
+    SecureEraseService.SanitizeMethod? sanitizeMethod = null;
+    if (sanitizeText is not null)
+    {
+        sanitizeMethod = sanitizeText.ToLowerInvariant() switch
+        {
+            "block" => SecureEraseService.SanitizeMethod.BlockErase,
+            "crypto" => SecureEraseService.SanitizeMethod.CryptoErase,
+            _ => null
+        };
+        if (sanitizeMethod is null)
+            return CliError.Usage(json, "--sanitize must be block or crypto.");
+    }
 
     var passes = 1;
     if (!string.IsNullOrWhiteSpace(passesText) &&
@@ -1271,6 +1289,9 @@ async Task<int> WipeAsync()
     if (disk is null) return CliError.NotFound(json, $"Disk {diskNum.Value} not found.");
 
     var identity = disk.ToIdentitySnapshot();
+
+    if (sanitizeMethod is { } method)
+        return await SanitizeDiskAsync(disk, identity, method, apply);
 
     if (verifyOnly)
     {
@@ -1369,6 +1390,80 @@ async Task<int> WipeAsync()
     catch (Exception ex)
     {
         return CliError.Failed(json, $"Wipe failed: {ex.Message}");
+    }
+}
+
+async Task<int> SanitizeDiskAsync(
+    DiskInfo disk, DiskIdentitySnapshot identity, SecureEraseService.SanitizeMethod method, bool apply)
+{
+    if (!SecureEraseService.CanSanitizeDisk(disk, await wmi.GetPhysicalDisksAsync(), out var reason))
+        return CliError.Blocked(json, reason);
+
+    try
+    {
+        await SecureEraseService.ValidateTargetAsync(disk, wmi, SecureEraseService.IsRunningInWinPE());
+    }
+    catch (InvalidOperationException ex)
+    {
+        return CliError.Blocked(json, ex.Message);
+    }
+
+    if (json)
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            Target = identity, Sanitize = method.ToString(), WillApply = apply
+        }, new JsonSerializerOptions { WriteIndented = true }));
+    else
+    {
+        Console.WriteLine($"NVMe sanitize ({method}) of Disk {disk.Number}, carried out by the drive's firmware");
+        Console.WriteLine(disk.ConfirmationSummary);
+        Console.WriteLine("Every partition and file on the disk is erased. This cannot be undone.");
+    }
+
+    if (!apply)
+    {
+        Console.Error.WriteLine("\nDry run — add --apply to execute.");
+        return 0;
+    }
+
+    Console.Error.Write(
+        $"\nWARNING: every byte on Disk {disk.Number} will be destroyed. Type YES to confirm: ");
+    if (!string.Equals(Console.ReadLine()?.Trim(), "YES", StringComparison.Ordinal))
+        return CliError.Cancelled(json);
+
+    var backup = new PartitionTableBackup(wmi, log);
+    try
+    {
+        SanitizeResult? result = null;
+        IProgress<double>? progress = json
+            ? null
+            : new Progress<double>(percent => Console.Error.Write($"\rSanitizing: {Math.Floor(percent)}% done, as reported by the drive   "));
+        // The sanitize locks and dismounts the volumes itself and holds them until the drive answers.
+        await DestructiveOperationService.RunAsync(
+            new DestructiveOperationRequest(disk.Number, identity, "NVMe sanitize", LockVolumes: false),
+            wmi, backup, log,
+            async token => result = await SecureEraseService.SanitizeAsync(disk, method, wmi, log, progress, token));
+
+        if (!json) Console.Error.WriteLine();
+        if (json)
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                Target = identity,
+                Sanitize = method.ToString(),
+                State = result!.Status?.State.ToString(),
+                result.Status?.PercentComplete,
+                result.Status?.GlobalDataErased,
+                result.Completed
+            }, new JsonSerializerOptions { WriteIndented = true }));
+        else
+            Console.WriteLine(result!.Summary(disk.Number));
+
+        if (result.Completed) return CliExit.Success;
+        return result.Status?.State == SanitizeState.InProgress ? CliExit.CompletedWithWarnings : CliExit.OperationFailed;
+    }
+    catch (Exception ex)
+    {
+        return CliError.Failed(json, $"Sanitize failed: {ex.Message}");
     }
 }
 

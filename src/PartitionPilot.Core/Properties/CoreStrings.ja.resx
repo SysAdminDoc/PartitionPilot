@@ -42,7 +42,6 @@
   <data name="NvmeSanitize1Title" xml:space="preserve"><value>NVMe サニタイズ -- 確認 1/2</value></data>
   <data name="NvmeSanitize1Body" xml:space="preserve"><value>NVMe ファームウェアによる消去の対象:&#10;{0}&#10;&#10;方法: {1}&#10;&#10;ファームウェアレベルのサニタイズ コマンドをドライブ コントローラーに直接送信します。すべてのデータが完全に破棄され、元に戻すことはできません。&#10;&#10;この操作は、開始するとキャンセルできません。</value></data>
   <data name="NvmeSanitizeFinalTitle" xml:space="preserve"><value>NVMe サニタイズ -- 最終確認</value></data>
-  <data name="NvmeSanitizeFinalBody" xml:space="preserve"><value>最終警告: NVMe サニタイズはハードウェアレベルの操作で、オーバープロビジョニング領域や再割り当て済みセクターのデータを含む、すべてのデータを消去します。&#10;&#10;続行しますか?</value></data>
   <data name="SectorClone1Title" xml:space="preserve"><value>セクタークローンの確認</value></data>
   <data name="SectorClone1Body" xml:space="preserve"><value>警告: コピー先ディスクのすべてのデータが、セクター単位のコピーで上書きされます。&#10;&#10;ソース:&#10;{0}&#10;&#10;コピー先:&#10;{1}&#10;&#10;この操作は元に戻せません。続行しますか?</value></data>
   <data name="SectorCloneFinalTitle" xml:space="preserve"><value>クローンの確認</value></data>
@@ -220,4 +219,12 @@
   <data name="MultiPassWipe1Body" xml:space="preserve"><value>{0} パス消去の対象:&#10;{1}&#10;&#10;サイズ: {2}&#10;&#10;すべてのセクターを {0} 回書き込みます。最初はランダム データ、最後のパスはゼロです。その後、ディスク全体を読み戻します。&#10;&#10;すべてのデータが完全に破棄されます。&#10;&#10;続行しますか?</value></data>
   <data name="MultiPassWipeFinalTitle" xml:space="preserve"><value>{0} パス消去 -- 最終確認</value></data>
   <data name="MultiPassWipeFinalBody" xml:space="preserve"><value>最終警告: ディスク全体を {0} 回書き込んでから読み戻します。大容量ドライブでは数時間かかることがあります。[はい] をクリックすると開始します。</value></data>
+  <data name="NvmeSanitizeFinalBody" xml:space="preserve"><value>最終警告: ドライブのファームウェアがこのディスク上のすべてのパーティションとファイルを消去します。完了後、PartitionPilot はドライブが報告した状態を表示します。&#10;&#10;続行しますか?</value></data>
+  <data name="SanitizeDiskRunsWindows" xml:space="preserve"><value>ディスク {0} には実行中の Windows があります。起動ディスクのサニタイズは WinPE でのみ許可されているため、レスキュー USB から PC を起動して実行してください。</value></data>
+  <data name="SanitizeAlreadyRunning" xml:space="preserve"><value>ディスク {0} ではすでにサニタイズが実行中です ({1}% 完了)。終了してから次を開始してください。</value></data>
+  <data name="SanitizeResultNoStatus" xml:space="preserve"><value>Windows はディスク {0} のサニタイズ要求を受け付けましたが、ドライブはサニタイズ状態ログを返しませんでした。確認するまでディスクが消去済みとは見なさないでください。</value></data>
+  <data name="SanitizeResultCompleted" xml:space="preserve"><value>ドライブのファームウェアは、ディスク {0} のサニタイズが完了したと報告しています。</value></data>
+  <data name="SanitizeResultInProgress" xml:space="preserve"><value>ドライブはディスク {0} のサニタイズを続けています ({1}% 完了)。処理は自動的に続きます。PC の電源を入れたままにし、後でもう一度ディスクを確認してください。</value></data>
+  <data name="SanitizeResultFailed" xml:space="preserve"><value>ドライブはディスク {0} のサニタイズが失敗したと報告しています。ディスクが消去済みとは見なさないでください。</value></data>
+  <data name="SanitizeResultNotConfirmed" xml:space="preserve"><value>ドライブの状態ログには、ディスク {0} のサニタイズ完了が記録されていません。ディスクが消去済みとは見なさないでください。</value></data>
 </root>

@@ -42,7 +42,6 @@
   <data name="NvmeSanitize1Title" xml:space="preserve"><value>Sanitize de NVMe -- Confirmación 1 de 2</value></data>
   <data name="NvmeSanitize1Body" xml:space="preserve"><value>Destino del BORRADO POR FIRMWARE NVMe:&#10;{0}&#10;&#10;Método: {1}&#10;&#10;Esto envía un comando Sanitize a nivel de firmware directamente al controlador de la unidad. TODOS LOS DATOS SE DESTRUIRÁN DE FORMA PERMANENTE E IRREVERSIBLE.&#10;&#10;Esta operación no se puede cancelar una vez iniciada.</value></data>
   <data name="NvmeSanitizeFinalTitle" xml:space="preserve"><value>Sanitize de NVMe -- Confirmación FINAL</value></data>
-  <data name="NvmeSanitizeFinalBody" xml:space="preserve"><value>ADVERTENCIA FINAL: el Sanitize de NVMe es una operación a nivel de hardware que borra TODOS los datos, incluidos los de los sectores sobreaprovisionados y reasignados.&#10;&#10;¿Continuar?</value></data>
   <data name="SectorClone1Title" xml:space="preserve"><value>Confirmar la clonación por sectores</value></data>
   <data name="SectorClone1Body" xml:space="preserve"><value>ADVERTENCIA: se sobrescribirán TODOS los datos del disco de destino con una copia sector a sector.&#10;&#10;Origen:&#10;{0}&#10;&#10;Destino:&#10;{1}&#10;&#10;Esta operación no se puede deshacer. ¿Continuar?</value></data>
   <data name="SectorCloneFinalTitle" xml:space="preserve"><value>Confirmar la clonación</value></data>
@@ -220,4 +219,12 @@
   <data name="MultiPassWipe1Body" xml:space="preserve"><value>Destino del BORRADO DE {0} PASADAS:&#10;{1}&#10;&#10;Tamaño: {2}&#10;&#10;Cada sector se escribe {0} veces, primero con datos aleatorios y con ceros en la última pasada, y luego se vuelve a leer el disco entero.&#10;&#10;TODOS LOS DATOS SE DESTRUIRÁN DE FORMA PERMANENTE.&#10;&#10;¿Continuar?</value></data>
   <data name="MultiPassWipeFinalTitle" xml:space="preserve"><value>Borrado de {0} pasadas -- Confirmación FINAL</value></data>
   <data name="MultiPassWipeFinalBody" xml:space="preserve"><value>ADVERTENCIA FINAL: el borrado escribe el disco entero {0} veces y luego lo vuelve a leer. En unidades grandes puede tardar horas. Haga clic en «Sí» para empezar.</value></data>
+  <data name="NvmeSanitizeFinalBody" xml:space="preserve"><value>ADVERTENCIA FINAL: el firmware de la unidad borrará todas las particiones y archivos de este disco. Al terminar, PartitionPilot muestra el estado que informa la unidad.&#10;&#10;¿Continuar?</value></data>
+  <data name="SanitizeDiskRunsWindows" xml:space="preserve"><value>El disco {0} contiene el Windows que se está ejecutando. Windows solo permite el sanitize del disco de arranque desde WinPE, así que inicie el equipo desde un USB de rescate para hacerlo.</value></data>
+  <data name="SanitizeAlreadyRunning" xml:space="preserve"><value>El disco {0} ya está ejecutando un sanitize ({1} % completado). Espere a que termine antes de iniciar otro.</value></data>
+  <data name="SanitizeResultNoStatus" xml:space="preserve"><value>Windows aceptó la solicitud de sanitize para el disco {0}, pero la unidad no devolvió su registro de estado de sanitize. No considere el disco borrado hasta comprobarlo.</value></data>
+  <data name="SanitizeResultCompleted" xml:space="preserve"><value>El firmware de la unidad informa que el sanitize del disco {0} se completó.</value></data>
+  <data name="SanitizeResultInProgress" xml:space="preserve"><value>La unidad sigue aplicando el sanitize al disco {0} ({1} % completado). Continúa por sí sola. Deje el equipo encendido y vuelva a comprobar el disco más tarde.</value></data>
+  <data name="SanitizeResultFailed" xml:space="preserve"><value>La unidad informa que el sanitize del disco {0} falló. No considere el disco borrado.</value></data>
+  <data name="SanitizeResultNotConfirmed" xml:space="preserve"><value>El registro de estado de la unidad no muestra un sanitize completado para el disco {0}. No considere el disco borrado.</value></data>
 </root>

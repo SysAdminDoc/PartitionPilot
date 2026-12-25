@@ -457,7 +457,7 @@ public static class EnvironmentDiagnostics
         }
     }
 
-    private static bool MiniNtRegistryExists()
+    internal static bool MiniNtRegistryExists()
     {
         try
         {

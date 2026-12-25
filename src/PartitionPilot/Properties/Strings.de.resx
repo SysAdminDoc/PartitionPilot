@@ -234,9 +234,7 @@
   <data name="OpNvmeSanitizeDisk" xml:space="preserve"><value>NVMe-Sanitize für Datenträger {0}</value></data>
   <data name="BitLockerSanitizeTitle" xml:space="preserve"><value>BitLocker-geschütztes Sanitize bestätigen</value></data>
   <data name="StatusNvmeSanitize" xml:space="preserve"><value>NVMe-Sanitize ({0}) auf Datenträger {1}...</value></data>
-  <data name="SanitizeCompleteBody" xml:space="preserve"><value>NVMe-Sanitize ({0}) auf Datenträger {1} abgeschlossen.</value></data>
   <data name="SanitizeCompleteTitle" xml:space="preserve"><value>Sanitize abgeschlossen</value></data>
-  <data name="SanitizeFailed" xml:space="preserve"><value>NVMe-Sanitize fehlgeschlagen:&#10;{0}&#10;&#10;Das Laufwerk unterstützt diese Sanitize-Methode möglicherweise nicht.</value></data>
   <data name="SanitizeErrorTitle" xml:space="preserve"><value>Sanitize-Fehler</value></data>
   <data name="BitLockerWipeTitle" xml:space="preserve"><value>BitLocker-geschütztes Löschen bestätigen</value></data>
   <data name="OpWipeDisk" xml:space="preserve"><value>Datenträger {0} löschen</value></data>
@@ -989,4 +987,7 @@
   <data name="Xaml_OverwriteFlashNote" xml:space="preserve"><value>Für eine Festplatte genügt ein Durchgang. SSDs, USB-Sticks und Speicherkarten behalten alte Daten in Reservezellen, die ein Überschreiben nicht erreicht. Verwenden Sie dort die NVMe-Firmware-Löschung, wenn das Laufwerk sie anbietet.</value></data>
   <data name="Xaml_MountWritable" xml:space="preserve"><value>Beschreibbar einbinden</value></data>
   <data name="Xaml_MountWritableTip" xml:space="preserve"><value>Abbilder werden schreibgeschützt eingebunden, solange diese Option aus ist. So kann Windows eine Sicherung nicht verändern, während Sie sie durchsehen.</value></data>
+  <data name="SanitizeFailed" xml:space="preserve"><value>NVMe-Sanitize fehlgeschlagen:&#10;{0}</value></data>
+  <data name="StatusSanitizeProgress" xml:space="preserve"><value>Datenträger {1} wird bereinigt: {0} % erledigt, laut Laufwerk...</value></data>
+  <data name="SanitizeNotConfirmedTitle" xml:space="preserve"><value>Sanitize nicht bestätigt</value></data>
 </root>

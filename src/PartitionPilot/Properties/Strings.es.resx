@@ -234,9 +234,7 @@
   <data name="OpNvmeSanitizeDisk" xml:space="preserve"><value>Sanitize de NVMe del disco {0}</value></data>
   <data name="BitLockerSanitizeTitle" xml:space="preserve"><value>Confirmar el Sanitize de datos protegidos por BitLocker</value></data>
   <data name="StatusNvmeSanitize" xml:space="preserve"><value>Sanitize de NVMe ({0}) en el disco {1}...</value></data>
-  <data name="SanitizeCompleteBody" xml:space="preserve"><value>Sanitize de NVMe ({0}) completado en el disco {1}.</value></data>
   <data name="SanitizeCompleteTitle" xml:space="preserve"><value>Sanitize completado</value></data>
-  <data name="SanitizeFailed" xml:space="preserve"><value>Error en el sanitize de NVMe:&#10;{0}&#10;&#10;Puede que la unidad no admita este método de sanitize.</value></data>
   <data name="SanitizeErrorTitle" xml:space="preserve"><value>Error de sanitize</value></data>
   <data name="BitLockerWipeTitle" xml:space="preserve"><value>Confirmar el borrado de datos protegidos por BitLocker</value></data>
   <data name="OpWipeDisk" xml:space="preserve"><value>Borrar el disco {0}</value></data>
@@ -989,4 +987,7 @@
   <data name="Xaml_OverwriteFlashNote" xml:space="preserve"><value>Para un disco duro basta una pasada. Los SSD, las memorias USB y las tarjetas de memoria guardan datos antiguos en celdas de reserva que una sobrescritura no alcanza, así que use el borrado por firmware NVMe cuando la unidad lo ofrezca.</value></data>
   <data name="Xaml_MountWritable" xml:space="preserve"><value>Montar con escritura</value></data>
   <data name="Xaml_MountWritableTip" xml:space="preserve"><value>Las imágenes se montan de solo lectura salvo que active esto, así Windows no puede cambiar una copia de seguridad mientras la revisa.</value></data>
+  <data name="SanitizeFailed" xml:space="preserve"><value>Error en el sanitize de NVMe:&#10;{0}</value></data>
+  <data name="StatusSanitizeProgress" xml:space="preserve"><value>Sanitize del disco {1}: {0} % completado, según la unidad...</value></data>
+  <data name="SanitizeNotConfirmedTitle" xml:space="preserve"><value>Sanitize no confirmado</value></data>
 </root>

@@ -42,7 +42,6 @@
   <data name="NvmeSanitize1Title" xml:space="preserve"><value>NVMe Sanitize -- Confirmation 1 of 2</value></data>
   <data name="NvmeSanitize1Body" xml:space="preserve"><value>NVMe FIRMWARE ERASE target:&#10;{0}&#10;&#10;Method: {1}&#10;&#10;This sends a firmware-level sanitize command directly to the drive controller. ALL DATA WILL BE PERMANENTLY AND IRREVERSIBLY DESTROYED.&#10;&#10;This operation cannot be cancelled once started.</value></data>
   <data name="NvmeSanitizeFinalTitle" xml:space="preserve"><value>NVMe Sanitize -- FINAL Confirmation</value></data>
-  <data name="NvmeSanitizeFinalBody" xml:space="preserve"><value>FINAL WARNING: NVMe sanitize is a hardware-level operation that erases ALL data including data in over-provisioned and remapped sectors.&#10;&#10;Proceed?</value></data>
   <data name="SectorClone1Title" xml:space="preserve"><value>Confirm Sector Clone</value></data>
   <data name="SectorClone1Body" xml:space="preserve"><value>WARNING: This will overwrite ALL data on the destination disk with a sector-by-sector copy.&#10;&#10;Source:&#10;{0}&#10;&#10;Destination:&#10;{1}&#10;&#10;This operation cannot be undone. Continue?</value></data>
   <data name="SectorCloneFinalTitle" xml:space="preserve"><value>Confirm Clone</value></data>
@@ -220,4 +219,12 @@
   <data name="MultiPassWipe1Body" xml:space="preserve"><value>{0}-PASS WIPE target:&#10;{1}&#10;&#10;Size: {2}&#10;&#10;Every sector is written {0} times, random data first and zeros on the last pass, and then the whole disk is read back.&#10;&#10;ALL DATA WILL BE PERMANENTLY DESTROYED.&#10;&#10;Continue?</value></data>
   <data name="MultiPassWipeFinalTitle" xml:space="preserve"><value>{0}-Pass Wipe -- FINAL Confirmation</value></data>
   <data name="MultiPassWipeFinalBody" xml:space="preserve"><value>FINAL WARNING: the wipe writes the entire disk {0} times and then reads it back. This may take hours on large drives. Click Yes to begin.</value></data>
+  <data name="NvmeSanitizeFinalBody" xml:space="preserve"><value>FINAL WARNING: the drive's own firmware will erase every partition and file on this disk. When it's done, PartitionPilot shows the status the drive reports.&#10;&#10;Proceed?</value></data>
+  <data name="SanitizeDiskRunsWindows" xml:space="preserve"><value>Disk {0} holds the Windows that's running now. Windows only lets a drive sanitize the disk it started from inside WinPE, so start the PC from a rescue USB to sanitize it.</value></data>
+  <data name="SanitizeAlreadyRunning" xml:space="preserve"><value>Disk {0} is already running a sanitize ({1}% done). Wait for it to finish before starting another.</value></data>
+  <data name="SanitizeResultNoStatus" xml:space="preserve"><value>Windows accepted the sanitize request for Disk {0}, but the drive didn't return its sanitize status log. Don't treat the disk as erased until it's been checked.</value></data>
+  <data name="SanitizeResultCompleted" xml:space="preserve"><value>The drive's firmware reports that the sanitize of Disk {0} completed.</value></data>
+  <data name="SanitizeResultInProgress" xml:space="preserve"><value>The drive is still sanitizing Disk {0} ({1}% done). It carries on by itself, so leave the PC on and check the disk again later.</value></data>
+  <data name="SanitizeResultFailed" xml:space="preserve"><value>The drive reports that the sanitize of Disk {0} failed. Don't treat the disk as erased.</value></data>
+  <data name="SanitizeResultNotConfirmed" xml:space="preserve"><value>The drive's status log doesn't show a completed sanitize for Disk {0}. Don't treat the disk as erased.</value></data>
 </root>

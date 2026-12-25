@@ -241,12 +241,7 @@
   <data name="OpNvmeSanitizeDisk" xml:space="preserve"><value>ディスク {0} を NVMe サニタイズ</value></data>
   <data name="BitLockerSanitizeTitle" xml:space="preserve"><value>BitLocker で保護されたドライブのサニタイズの確認</value></data>
   <data name="StatusNvmeSanitize" xml:space="preserve"><value>ディスク {1} を NVMe サニタイズ中 ({0})...</value></data>
-  <data name="SanitizeCompleteBody" xml:space="preserve"><value>ディスク {1} の NVMe サニタイズ ({0}) が完了しました。</value></data>
   <data name="SanitizeCompleteTitle" xml:space="preserve"><value>サニタイズ完了</value></data>
-  <data name="SanitizeFailed" xml:space="preserve"><value>NVMe サニタイズに失敗しました:
-{0}
-
-このドライブは指定したサニタイズ方式に対応していない可能性があります。</value></data>
   <data name="SanitizeErrorTitle" xml:space="preserve"><value>サニタイズ エラー</value></data>
   <data name="BitLockerWipeTitle" xml:space="preserve"><value>BitLocker で保護されたドライブの消去の確認</value></data>
   <data name="OpWipeDisk" xml:space="preserve"><value>ディスク {0} を消去</value></data>
@@ -1130,4 +1125,7 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="Xaml_OverwriteFlashNote" xml:space="preserve"><value>ハード ディスクなら 1 パスで十分です。SSD、USB メモリ、メモリ カードは上書きの届かない予備セルに古いデータを保持するため、ドライブが対応していれば NVMe ファームウェア消去を使ってください。</value></data>
   <data name="Xaml_MountWritable" xml:space="preserve"><value>書き込み可能でマウント</value></data>
   <data name="Xaml_MountWritableTip" xml:space="preserve"><value>これをオンにしない限りイメージは読み取り専用でマウントされるため、閲覧中のバックアップを Windows が変更することはありません。</value></data>
+  <data name="SanitizeFailed" xml:space="preserve"><value>NVMe サニタイズに失敗しました:&#10;{0}</value></data>
+  <data name="StatusSanitizeProgress" xml:space="preserve"><value>ディスク {1} をサニタイズ中: ドライブの報告で {0}% 完了...</value></data>
+  <data name="SanitizeNotConfirmedTitle" xml:space="preserve"><value>サニタイズは確認されていません</value></data>
 </root>

@@ -990,6 +990,18 @@ public class ToolsViewModel : ViewModelBase
             ? SecureEraseService.SanitizeMethod.CryptoErase
             : SecureEraseService.SanitizeMethod.BlockErase;
 
+        var disk = SelectedWipeDrive;
+        try
+        {
+            await SecureEraseService.ValidateTargetAsync(disk, _wmiService, SecureEraseService.IsRunningInWinPE());
+        }
+        catch (InvalidOperationException ex)
+        {
+            _log.Log($"NVMe sanitize refused: {ex.Message}");
+            _dialog.ShowError(ex.Message, LocExtension.Get("SanitizeErrorTitle"));
+            return;
+        }
+
         var protectedTargets = await GetBitLockerProtectedTargetsAsync(SelectedWipeDrive.Number);
         if (protectedTargets.Count > 0 &&
             !_dialog.ConfirmDanger(
@@ -1018,12 +1030,16 @@ public class ToolsViewModel : ViewModelBase
 
             _log.Log($"Starting NVMe sanitize ({method}) on Disk {diskNum}...");
 
-            await Task.Run(() => SecureEraseService.ExecuteNvmeSanitize(diskNum, method, _log), ct);
+            var progress = new Progress<double>(percent =>
+                StatusText = LocExtension.Format("StatusSanitizeProgress", Math.Floor(percent), diskNum));
+            var result = await SecureEraseService.SanitizeAsync(disk, method, _wmiService, _log, progress, ct);
 
-            _log.Log($"NVMe sanitize ({method}) completed on Disk {diskNum}.");
-            _dialog.ShowInfo(
-                LocExtension.Format("SanitizeCompleteBody", method, diskNum),
-                LocExtension.Get("SanitizeCompleteTitle"));
+            var summary = result.Summary(diskNum);
+            _log.Log(summary);
+            if (result.Completed)
+                _dialog.ShowInfo(summary, LocExtension.Get("SanitizeCompleteTitle"));
+            else
+                _dialog.ShowError(summary, LocExtension.Get("SanitizeNotConfirmedTitle"));
             await RefreshDriveListsAsync();
         }
         catch (OperationCanceledException)
@@ -1032,7 +1048,7 @@ public class ToolsViewModel : ViewModelBase
         }
         catch (SimulationModeException ex)
         {
-            // The usual failure text blames the drive's sanitize support, which says nothing about a simulation.
+            // Shown on its own: under the failure heading it would read as if the drive had refused.
             _log.Log($"NVMe sanitize refused: {ex.Message}");
             _dialog.ShowError(ex.Message, LocExtension.Get("SanitizeErrorTitle"));
         }

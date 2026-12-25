@@ -54,8 +54,9 @@ public sealed class SimulationGuardTests : IDisposable
         Assert.Throws<SimulationModeException>(() => PhysicalDisk.Open(250, writable: true));
         Assert.Throws<SimulationModeException>(() => PhysicalDisk.Open(250, writable: false));
         await Assert.ThrowsAsync<SimulationModeException>(() => DiskWipeService.ReadBackDiskAsync(250, _log));
-        Assert.Throws<SimulationModeException>(() =>
-            SecureEraseService.ExecuteNvmeSanitize(250, SecureEraseService.SanitizeMethod.BlockErase, _log));
+        Assert.Throws<SimulationModeException>(() => NvmeSanitizeDevice.Open(250, _log));
+        await Assert.ThrowsAsync<SimulationModeException>(() => SecureEraseService.SanitizeAsync(
+            new DiskInfo { Number = 250 }, SecureEraseService.SanitizeMethod.BlockErase, new SimulatedDiskService(), _log));
         await Assert.ThrowsAsync<SimulationModeException>(() =>
             PartitionRecoveryScanner.ScanAsync(250, 1_048_576, _log));
         Assert.Throws<SimulationModeException>(() => MftScanner.ScanVolume('Z'));
@@ -256,11 +257,12 @@ public sealed class SimulationGuardTests : IDisposable
             // The tab fills this from its drive refresh, which needs a running app.
             typeof(ToolsViewModel).GetField("_physicalDisks", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
                 .SetValue(viewModel, await service.GetPhysicalDisksAsync());
-            viewModel.SelectedWipeDrive = (await service.GetDisksAsync()).Single(d => d.Number == 0);
+            // Disk 1, a data disk: disk 0 holds the simulated Windows, which the sanitize refuses up front.
+            viewModel.SelectedWipeDrive = (await service.GetDisksAsync()).Single(d => d.Number == 1);
 
             await viewModel.RunNvmeSanitizeAsync();
 
-            // The usual failure text blames the drive's sanitize support.
+            // Under the failure heading it would read as if the drive had refused.
             Assert.Equal(CoreStrings.Get("SimulationRefused"), Assert.Single(dialog.Errors));
         });
     }

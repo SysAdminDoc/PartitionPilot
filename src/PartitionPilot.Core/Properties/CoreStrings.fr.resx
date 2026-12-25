@@ -42,7 +42,6 @@
   <data name="NvmeSanitize1Title" xml:space="preserve"><value>Sanitize NVMe : confirmation 1 sur 2</value></data>
   <data name="NvmeSanitize1Body" xml:space="preserve"><value>Cible de l'EFFACEMENT NVMe PAR LE MICROLOGICIEL :&#10;{0}&#10;&#10;Méthode : {1}&#10;&#10;Cette opération envoie une commande sanitize de niveau micrologiciel directement au contrôleur du disque. TOUTES LES DONNÉES SERONT DÉFINITIVEMENT ET IRRÉVERSIBLEMENT DÉTRUITES.&#10;&#10;Une fois lancée, cette opération ne peut pas être annulée.</value></data>
   <data name="NvmeSanitizeFinalTitle" xml:space="preserve"><value>Sanitize NVMe : confirmation FINALE</value></data>
-  <data name="NvmeSanitizeFinalBody" xml:space="preserve"><value>DERNIER AVERTISSEMENT : le sanitize NVMe est une opération matérielle qui efface TOUTES les données, y compris celles des zones de surprovisionnement et des secteurs réalloués.&#10;&#10;Continuer ?</value></data>
   <data name="SectorClone1Title" xml:space="preserve"><value>Confirmer le clonage secteur par secteur</value></data>
   <data name="SectorClone1Body" xml:space="preserve"><value>AVERTISSEMENT : cette opération va écraser TOUTES les données du disque de destination par une copie secteur par secteur.&#10;&#10;Source :&#10;{0}&#10;&#10;Destination :&#10;{1}&#10;&#10;Cette opération est irréversible. Continuer ?</value></data>
   <data name="SectorCloneFinalTitle" xml:space="preserve"><value>Confirmer le clonage</value></data>
@@ -220,4 +219,12 @@
   <data name="MultiPassWipe1Body" xml:space="preserve"><value>Cible de l'EFFACEMENT EN {0} PASSES :&#10;{1}&#10;&#10;Taille : {2}&#10;&#10;Chaque secteur est écrit {0} fois, d'abord avec des données aléatoires puis avec des zéros à la dernière passe, et tout le disque est ensuite relu.&#10;&#10;TOUTES LES DONNÉES SERONT DÉFINITIVEMENT DÉTRUITES.&#10;&#10;Continuer ?</value></data>
   <data name="MultiPassWipeFinalTitle" xml:space="preserve"><value>Effacement en {0} passes -- Confirmation FINALE</value></data>
   <data name="MultiPassWipeFinalBody" xml:space="preserve"><value>DERNIER AVERTISSEMENT : l'effacement écrit tout le disque {0} fois puis le relit. Cela peut prendre des heures sur les gros disques. Cliquez sur « Oui » pour commencer.</value></data>
+  <data name="NvmeSanitizeFinalBody" xml:space="preserve"><value>DERNIER AVERTISSEMENT : le firmware du lecteur va effacer toutes les partitions et tous les fichiers de ce disque. Ensuite, PartitionPilot affiche l'état renvoyé par le lecteur.&#10;&#10;Continuer ?</value></data>
+  <data name="SanitizeDiskRunsWindows" xml:space="preserve"><value>Le disque {0} contient le Windows en cours d'exécution. Windows n'autorise le sanitize du disque de démarrage que depuis WinPE. Démarrez le PC sur une clé USB de secours pour le faire.</value></data>
+  <data name="SanitizeAlreadyRunning" xml:space="preserve"><value>Un sanitize est déjà en cours sur le disque {0} ({1} % effectué). Attendez qu'il se termine avant d'en lancer un autre.</value></data>
+  <data name="SanitizeResultNoStatus" xml:space="preserve"><value>Windows a accepté la demande de sanitize pour le disque {0}, mais le lecteur n'a pas renvoyé son journal d'état de sanitize. Ne considérez pas le disque comme effacé avant de l'avoir vérifié.</value></data>
+  <data name="SanitizeResultCompleted" xml:space="preserve"><value>Le firmware du lecteur indique que le sanitize du disque {0} est terminé.</value></data>
+  <data name="SanitizeResultInProgress" xml:space="preserve"><value>Le lecteur applique toujours le sanitize au disque {0} ({1} % effectué). Il continue seul. Laissez le PC allumé et vérifiez le disque plus tard.</value></data>
+  <data name="SanitizeResultFailed" xml:space="preserve"><value>Le lecteur indique que le sanitize du disque {0} a échoué. Ne considérez pas le disque comme effacé.</value></data>
+  <data name="SanitizeResultNotConfirmed" xml:space="preserve"><value>Le journal d'état du lecteur n'indique aucun sanitize terminé pour le disque {0}. Ne considérez pas le disque comme effacé.</value></data>
 </root>

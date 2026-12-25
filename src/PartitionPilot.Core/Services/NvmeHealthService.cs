@@ -79,6 +79,31 @@ public static class NvmeHealthService
             return false;
         }
 
+        var healthData = ReadLogPage(handle, NVME_LOG_PAGE_HEALTH_INFO, HealthLogLength, diskNumber, "health", log);
+        if (healthData is null)
+            return false;
+
+        // Some bridges and RAID passthroughs answer the IOCTL for a device that is not NVMe and hand
+        // back a zeroed page. Parsing that would report a pristine drive with no power-on hours as
+        // genuine telemetry, so an all-zero log is treated as no answer.
+        if (IsEmptyLog(healthData))
+        {
+            log?.Log($"NVMe health log for drive {diskNumber} came back empty; treating as unavailable");
+            return false;
+        }
+
+        ParseHealthLog(data, healthData);
+        log?.Log($"NVMe health log parsed for drive {diskNumber}");
+        return true;
+    }
+
+    /// <summary>
+    /// Reads one NVMe log page through <c>IOCTL_STORAGE_QUERY_PROPERTY</c>. Returns null when the driver
+    /// refuses the request or answers without a usable descriptor.
+    /// </summary>
+    internal static byte[]? ReadLogPage(
+        SafeFileHandle handle, int logPageId, int length, int diskNumber, string label, IActivityLog? log)
+    {
         var querySize = Marshal.SizeOf<STORAGE_PROPERTY_QUERY>();
         var protocolDataSize = Marshal.SizeOf<STORAGE_PROTOCOL_SPECIFIC_DATA>();
         var bufferSize = querySize + NVME_MAX_LOG_SIZE;
@@ -97,11 +122,11 @@ public static class NvmeHealthService
                 {
                     ProtocolType = ProtocolTypeNvme,
                     DataType = NVMeDataTypeLogPage,
-                    ProtocolDataRequestValue = NVME_LOG_PAGE_HEALTH_INFO,
+                    ProtocolDataRequestValue = logPageId,
                     // Offset is measured from the start of STORAGE_PROTOCOL_SPECIFIC_DATA, not from the
                     // start of the query. The two happen to be equal here, but the contract is the former.
                     ProtocolDataOffset = protocolDataSize,
-                    ProtocolDataLength = HealthLogLength
+                    ProtocolDataLength = length
                 }
             };
 
@@ -110,8 +135,8 @@ public static class NvmeHealthService
             if (!DeviceIoControl(handle, IOCTL_STORAGE_QUERY_PROPERTY,
                 buffer, bufferSize, buffer, bufferSize, out int bytesReturned, IntPtr.Zero))
             {
-                log?.Log($"NVMe health IOCTL failed for drive {diskNumber} (not an NVMe device or the driver rejected the request)");
-                return false;
+                log?.Log($"NVMe {label} IOCTL failed for drive {diskNumber} (not an NVMe device or the driver rejected the request)");
+                return null;
             }
 
             // The reply is a STORAGE_PROTOCOL_DATA_DESCRIPTOR whose own Size field reports the header
@@ -119,26 +144,14 @@ public static class NvmeHealthService
             // rather than assuming it starts where the request happened to put it.
             if (!TryLocateHealthLog(buffer, bytesReturned, protocolDataSize, out var payloadOffset, out var payloadLength))
             {
-                log?.Log($"NVMe health IOCTL returned {bytesReturned} byte(s) for drive {diskNumber} " +
-                         "without a usable health log descriptor");
-                return false;
+                log?.Log($"NVMe {label} IOCTL returned {bytesReturned} byte(s) for drive {diskNumber} " +
+                         $"without a usable {label} log descriptor");
+                return null;
             }
 
-            var healthData = new byte[HealthLogLength];
-            Marshal.Copy(buffer + payloadOffset, healthData, 0, Math.Min(payloadLength, HealthLogLength));
-
-            // Some bridges and RAID passthroughs answer the IOCTL for a device that is not NVMe and hand
-            // back a zeroed page. Parsing that would report a pristine drive with no power-on hours as
-            // genuine telemetry, so an all-zero log is treated as no answer.
-            if (IsEmptyLog(healthData))
-            {
-                log?.Log($"NVMe health log for drive {diskNumber} came back empty; treating as unavailable");
-                return false;
-            }
-
-            ParseHealthLog(data, healthData);
-            log?.Log($"NVMe health log parsed for drive {diskNumber}");
-            return true;
+            var page = new byte[length];
+            Marshal.Copy(buffer + payloadOffset, page, 0, Math.Min(payloadLength, length));
+            return page;
         }
         finally
         {

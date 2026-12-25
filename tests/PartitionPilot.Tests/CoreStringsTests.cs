@@ -75,8 +75,8 @@ public class CoreStringsTests
 
         Assert.Equal("NVMe Sanitize -- FINAL Confirmation", prompts[1].Title);
         Assert.Equal(
-            "FINAL WARNING: NVMe sanitize is a hardware-level operation that erases ALL data " +
-            "including data in over-provisioned and remapped sectors.\n\nProceed?",
+            "FINAL WARNING: the drive's own firmware will erase every partition and file on this disk. " +
+            "When it's done, PartitionPilot shows the status the drive reports.\n\nProceed?",
             prompts[1].Message);
     }
 
