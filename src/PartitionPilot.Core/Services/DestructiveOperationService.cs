@@ -67,7 +67,9 @@ public static class DestructiveOperationService
                         if (partition.DriveLetter is not { } letter)
                             continue;
 
-                        locks.Add(VolumeLockService.RequireLock(letter, log));
+                        // The target's volumes are about to be destroyed, so they are dismounted as
+                        // well. A source disk is only read and stays mounted.
+                        locks.Add(VolumeLockService.RequireLock(letter, log, dismount: diskNumber == request.DiskNumber));
                         lockedLetters.Add(letter);
                     }
                 }

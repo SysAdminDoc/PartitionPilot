@@ -208,4 +208,21 @@
   <data name="BootAuditSecureBootLine" xml:space="preserve"><value>[This PC's firmware: Secure Boot on: {0}; Windows UEFI CA 2023 in DB: {1}; PCA 2011 revoked in DBX: {2}; UEFICA2023Status: {3}.!!!!!!!]</value></data>
   <data name="BootAuditPca2011Revoked" xml:space="preserve"><value>[This PC's firmware has revoked Microsoft Windows Production PCA 2011, and Secure Boot is on. Older install or rescue media and boot files signed with the 2011 certificate won't start here, and formatting a disk doesn't undo the revocation.!!!!!!!!!!!!]</value></data>
   <data name="BootAuditPca2011RevokedFix" xml:space="preserve"><value>[Run Boot Repair for this Windows volume so it gets boot files signed with Windows UEFI CA 2023, and recreate older boot media from a current Windows image.!!!!!!!!]</value></data>
+  <data name="RawDiskCannotOpen" xml:space="preserve"><value>[Couldn't open Disk {0} (Windows error {1}).!!!]</value></data>
+  <data name="RawDiskNoLength" xml:space="preserve"><value>[Couldn't read the size of Disk {0} (Windows error {1}).!!!]</value></data>
+  <data name="RawDiskNoData" xml:space="preserve"><value>[The disk transferred no data at offset {0}.!!!]</value></data>
+  <data name="WipeDiskRunsWindows" xml:space="preserve"><value>[Disk {0} holds the Windows that is running right now, so it can't be wiped from here. Start this PC from a rescue medium and wipe the disk from there.!!!!!!!!]</value></data>
+  <data name="WipeWriteFailed" xml:space="preserve"><value>[Pass {0} of {1}: the write at offset {2} failed, so the wipe stopped. {3}&#10;&#10;The disk is only partly overwritten. Don't treat it as wiped.!!!!!!!]</value></data>
+  <data name="WipeSummaryVerified" xml:space="preserve"><value>[Disk {0} was overwritten and read back.&#10;&#10;Written: {1}&#10;Read back: {2}. Every byte is zero.!!!!!]</value></data>
+  <data name="WipeSummaryNonZero" xml:space="preserve"><value>[Disk {0} was overwritten, but reading it back found {3} byte(s) that are not zero. The first is at offset {4}.&#10;&#10;Written: {1}&#10;Read back: {2}&#10;&#10;This disk is not wiped.!!!!!!!!!]</value></data>
+  <data name="WipeSummaryReadFailed" xml:space="preserve"><value>[Disk {0} was overwritten, but reading it back stopped at offset {2}: {3}&#10;&#10;Written: {1}&#10;&#10;The wipe couldn't be confirmed, so don't treat this disk as wiped.!!!!!!!!]</value></data>
+  <data name="WipeSummaryNoReadBack" xml:space="preserve"><value>[Disk {0}: {1} written. The disk was not read back, so the wipe isn't confirmed.!!!!]</value></data>
+  <data name="ReadBackSummaryZero" xml:space="preserve"><value>[Disk {0}: {1} read. Every byte is zero.!!]</value></data>
+  <data name="ReadBackSummaryNonZero" xml:space="preserve"><value>[Disk {0}: {1} read. {2} byte(s) are not zero. The first is at offset {3}.!!!!]</value></data>
+  <data name="ReadBackSummaryReadFailed" xml:space="preserve"><value>[Disk {0}: reading stopped at offset {1}: {2}!!!]</value></data>
+  <data name="QuickClearSummary" xml:space="preserve"><value>[The partition table on Disk {0} was cleared.&#10;&#10;File contents were not overwritten, and recovery tools can still find them. To destroy the data, run the entire disk wipe.!!!!!!!!!]</value></data>
+  <data name="QuickClear1Title" xml:space="preserve"><value>[Clear Partition Table -- Confirmation 1 of 2!!!]</value></data>
+  <data name="QuickClear1Body" xml:space="preserve"><value>[You are about to remove every partition on:&#10;{0}&#10;Size: {1}&#10;&#10;The volumes on this disk will disappear from Windows. File contents are not overwritten, so this is not a secure wipe.&#10;&#10;Continue?!!!!!!!!!!]</value></data>
+  <data name="QuickClearFinalTitle" xml:space="preserve"><value>[Clear Partition Table -- FINAL Confirmation!!!]</value></data>
+  <data name="QuickClearFinalBody" xml:space="preserve"><value>[FINAL WARNING: Click Yes to clear the partition table immediately.!!!!]</value></data>
 </root>

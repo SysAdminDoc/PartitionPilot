@@ -246,10 +246,6 @@
   <data name="OpWipeDisk" xml:space="preserve"><value>[Wipe Disk {0}!!]</value></data>
   <data name="StatusWipingDisk" xml:space="preserve"><value>[Wiping Disk {0}...!!]</value></data>
   <data name="StatusClearingDisk" xml:space="preserve"><value>[Clearing Disk {0}...!!]</value></data>
-  <data name="StatusMultiPassCipher" xml:space="preserve"><value>[Running multi-pass wipe with cipher /w...!!!]</value></data>
-  <data name="StatusCipherWiping" xml:space="preserve"><value>[Cipher wiping {0}:\...!!]</value></data>
-  <data name="StatusFinalClear" xml:space="preserve"><value>[Final disk clear...!!]</value></data>
-  <data name="DiskWipedBody" xml:space="preserve"><value>[Disk {0} has been wiped.!!]</value></data>
   <data name="WipeFailed" xml:space="preserve"><value>[Wipe failed:&#10;{0}!!]</value></data>
   <data name="StatusChecking" xml:space="preserve"><value>[Checking {0}: ({1})...!!]</value></data>
   <data name="CheckCompleteBody" xml:space="preserve"><value>[File system check ({0}) on {1}: completed.&#10;&#10;{2}!!]</value></data>
@@ -990,4 +986,14 @@
   <data name="Mbr2GptFirmwareStep" xml:space="preserve"><value>[Switch the firmware to UEFI mode before the next start. Windows can't start from this disk in legacy BIOS mode any more.!!!!!!]</value></data>
   <data name="Mbr2GptBitLockerNextStep" xml:space="preserve"><value>[BitLocker stays suspended on {0}. Once Windows is running in UEFI mode, choose Renew BitLocker Protector on the Tools tab to re-create the TPM protector and turn protection back on.!!!!!!!!!!]</value></data>
   <data name="Mbr2GptBootEntriesNotRestored" xml:space="preserve"><value>[MBR2GPT couldn't restore every boot entry (return code 100). The disk is GPT now. If a boot menu entry is missing after the switch, run Boot Repair on the Tools tab.!!!!!!!!!]</value></data>
+  <data name="Xaml_ClearPartitionTableQuick" xml:space="preserve"><value>[Clear partition table (quick)!!]</value></data>
+  <data name="Xaml_ClearPartitionTableQuickTip" xml:space="preserve"><value>[Removes the partitions only. File contents stay on the disk and can be recovered.!!!!!]</value></data>
+  <data name="Xaml_QuickClearDiskSelector" xml:space="preserve"><value>[Partition table clear disk selector!!]</value></data>
+  <data name="Xaml_EntireDiskTip" xml:space="preserve"><value>[Overwrites every sector with zeros, then reads the whole disk back to check. On a large disk this takes hours.!!!!!!]</value></data>
+  <data name="StatusWipeWriting" xml:space="preserve"><value>[Disk {0}, pass {1} of {2}: {3} of {4} written ({5}%)!!!]</value></data>
+  <data name="StatusWipeReadingBack" xml:space="preserve"><value>[Disk {0}: reading back {1} of {2} ({3}%)!!]</value></data>
+  <data name="OpQuickClearDisk" xml:space="preserve"><value>[Clear the partition table on Disk {0}!!]</value></data>
+  <data name="QuickClearCompleteTitle" xml:space="preserve"><value>[Partition Table Cleared!!]</value></data>
+  <data name="WipeNotConfirmedTitle" xml:space="preserve"><value>[Wipe Not Confirmed!!]</value></data>
+  <data name="WipeCancelledBody" xml:space="preserve"><value>[The wipe of Disk {0} was cancelled partway through.&#10;&#10;Its partition table is gone and part of the disk has been overwritten, but the rest still holds old data. Run the wipe again to finish it.!!!!!!!!!!]</value></data>
 </root>

@@ -246,10 +246,6 @@
   <data name="OpWipeDisk" xml:space="preserve"><value>Effacer le disque {0}</value></data>
   <data name="StatusWipingDisk" xml:space="preserve"><value>Effacement du disque {0}...</value></data>
   <data name="StatusClearingDisk" xml:space="preserve"><value>Vidage du disque {0}...</value></data>
-  <data name="StatusMultiPassCipher" xml:space="preserve"><value>Effacement multipasse avec cipher /w en cours...</value></data>
-  <data name="StatusCipherWiping" xml:space="preserve"><value>Effacement de {0}:\ avec cipher...</value></data>
-  <data name="StatusFinalClear" xml:space="preserve"><value>Vidage final du disque...</value></data>
-  <data name="DiskWipedBody" xml:space="preserve"><value>Le disque {0} a été effacé.</value></data>
   <data name="WipeFailed" xml:space="preserve"><value>Échec de l'effacement :&#10;{0}</value></data>
   <data name="StatusChecking" xml:space="preserve"><value>Vérification de {0}: ({1})...</value></data>
   <data name="CheckCompleteBody" xml:space="preserve"><value>Vérification du système de fichiers ({0}) sur {1}: terminée.&#10;&#10;{2}</value></data>
@@ -990,4 +986,14 @@
   <data name="Mbr2GptFirmwareStep" xml:space="preserve"><value>Passez le microprogramme en mode UEFI avant le prochain démarrage. Windows ne peut plus démarrer depuis ce disque en mode BIOS hérité.</value></data>
   <data name="Mbr2GptBitLockerNextStep" xml:space="preserve"><value>BitLocker reste suspendu sur {0}. Quand Windows fonctionne en mode UEFI, choisissez « Renouveler le protecteur BitLocker » dans l'onglet Outils pour recréer le protecteur TPM et réactiver la protection.</value></data>
   <data name="Mbr2GptBootEntriesNotRestored" xml:space="preserve"><value>MBR2GPT n'a pas pu restaurer toutes les entrées de démarrage (code de retour 100). Le disque est maintenant en GPT. S'il manque une entrée du menu de démarrage après le passage, lancez la réparation du démarrage dans l'onglet Outils.</value></data>
+  <data name="Xaml_ClearPartitionTableQuick" xml:space="preserve"><value>Effacer la table de partitions (rapide)</value></data>
+  <data name="Xaml_ClearPartitionTableQuickTip" xml:space="preserve"><value>Supprime seulement les partitions. Le contenu des fichiers reste sur le disque et peut être récupéré.</value></data>
+  <data name="Xaml_QuickClearDiskSelector" xml:space="preserve"><value>Sélecteur de disque pour l'effacement de la table de partitions</value></data>
+  <data name="Xaml_EntireDiskTip" xml:space="preserve"><value>Écrase chaque secteur avec des zéros, puis relit tout le disque pour vérifier. Sur un grand disque, cela prend des heures.</value></data>
+  <data name="StatusWipeWriting" xml:space="preserve"><value>Disque {0}, passe {1} sur {2} : {3} sur {4} écrits ({5} %)</value></data>
+  <data name="StatusWipeReadingBack" xml:space="preserve"><value>Disque {0} : relecture de {1} sur {2} ({3} %)</value></data>
+  <data name="OpQuickClearDisk" xml:space="preserve"><value>Effacer la table de partitions du disque {0}</value></data>
+  <data name="QuickClearCompleteTitle" xml:space="preserve"><value>Table de partitions effacée</value></data>
+  <data name="WipeNotConfirmedTitle" xml:space="preserve"><value>Effacement non confirmé</value></data>
+  <data name="WipeCancelledBody" xml:space="preserve"><value>L'effacement du disque {0} a été annulé en cours de route.&#10;&#10;Sa table de partitions a disparu et une partie du disque est écrasée, mais le reste contient encore d'anciennes données. Relancez l'effacement pour le terminer.</value></data>
 </root>

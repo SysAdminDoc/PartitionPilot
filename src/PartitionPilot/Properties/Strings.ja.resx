@@ -257,10 +257,6 @@
   <data name="OpWipeDisk" xml:space="preserve"><value>ディスク {0} を消去</value></data>
   <data name="StatusWipingDisk" xml:space="preserve"><value>ディスク {0} を消去中...</value></data>
   <data name="StatusClearingDisk" xml:space="preserve"><value>ディスク {0} をクリア中...</value></data>
-  <data name="StatusMultiPassCipher" xml:space="preserve"><value>cipher /w で複数回の消去を実行中...</value></data>
-  <data name="StatusCipherWiping" xml:space="preserve"><value>Cipher で {0}:\ を消去中...</value></data>
-  <data name="StatusFinalClear" xml:space="preserve"><value>ディスクを最終クリア中...</value></data>
-  <data name="DiskWipedBody" xml:space="preserve"><value>ディスク {0} を消去しました。</value></data>
   <data name="WipeFailed" xml:space="preserve"><value>消去に失敗しました:
 {0}</value></data>
   <data name="StatusChecking" xml:space="preserve"><value>{0}: をチェック中 ({1})...</value></data>
@@ -1132,4 +1128,14 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="Mbr2GptFirmwareStep" xml:space="preserve"><value>次回の起動前に、ファームウェアを UEFI モードに切り替えてください。レガシ BIOS モードでは、このディスクから Windows を起動できなくなりました。</value></data>
   <data name="Mbr2GptBitLockerNextStep" xml:space="preserve"><value>{0} の BitLocker は中断されたままです。Windows が UEFI モードで動作したら、[ツール] タブの [BitLocker 保護機能を更新] を選択して TPM 保護機能を作り直し、保護を再開してください。</value></data>
   <data name="Mbr2GptBootEntriesNotRestored" xml:space="preserve"><value>MBR2GPT はすべてのブート エントリを復元できませんでした (リターン コード 100)。ディスクは GPT になっています。切り替え後にブート メニューの項目が足りない場合は、[ツール] タブでブート修復を実行してください。</value></data>
+  <data name="Xaml_ClearPartitionTableQuick" xml:space="preserve"><value>パーティション テーブルの消去 (クイック)</value></data>
+  <data name="Xaml_ClearPartitionTableQuickTip" xml:space="preserve"><value>パーティションだけを削除します。ファイルの内容はディスクに残り、復元できます。</value></data>
+  <data name="Xaml_QuickClearDiskSelector" xml:space="preserve"><value>パーティション テーブル消去のディスク選択</value></data>
+  <data name="Xaml_EntireDiskTip" xml:space="preserve"><value>すべてのセクターをゼロで上書きし、その後ディスク全体を読み戻して確認します。大容量ディスクでは数時間かかります。</value></data>
+  <data name="StatusWipeWriting" xml:space="preserve"><value>ディスク {0}、パス {1}/{2}: {4} 中 {3} を書き込み済み ({5}%)</value></data>
+  <data name="StatusWipeReadingBack" xml:space="preserve"><value>ディスク {0}: {2} 中 {1} を読み戻し済み ({3}%)</value></data>
+  <data name="OpQuickClearDisk" xml:space="preserve"><value>ディスク {0} のパーティション テーブルを消去</value></data>
+  <data name="QuickClearCompleteTitle" xml:space="preserve"><value>パーティション テーブルを消去しました</value></data>
+  <data name="WipeNotConfirmedTitle" xml:space="preserve"><value>消去は確認されていません</value></data>
+  <data name="WipeCancelledBody" xml:space="preserve"><value>ディスク {0} の消去は途中でキャンセルされました。&#10;&#10;パーティション テーブルは削除され、ディスクの一部は上書きされましたが、残りには古いデータが残っています。消去をもう一度実行して完了してください。</value></data>
 </root>

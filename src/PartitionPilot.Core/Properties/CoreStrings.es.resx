@@ -208,4 +208,21 @@
   <data name="BootAuditSecureBootLine" xml:space="preserve"><value>Firmware de este PC: Arranque seguro activado: {0}; Windows UEFI CA 2023 en la DB: {1}; PCA 2011 revocado en la DBX: {2}; UEFICA2023Status: {3}.</value></data>
   <data name="BootAuditPca2011Revoked" xml:space="preserve"><value>El firmware de este PC ha revocado Microsoft Windows Production PCA 2011 y el Arranque seguro está activado. Los medios de instalación o de rescate antiguos y los archivos de arranque firmados con el certificado de 2011 no arrancan aquí, y formatear un disco no deshace la revocación.</value></data>
   <data name="BootAuditPca2011RevokedFix" xml:space="preserve"><value>Ejecute la reparación de arranque para este volumen de Windows, de modo que reciba archivos de arranque firmados con Windows UEFI CA 2023, y vuelva a crear los medios de arranque antiguos a partir de una imagen de Windows actual.</value></data>
+  <data name="RawDiskCannotOpen" xml:space="preserve"><value>No se pudo abrir el disco {0} (error de Windows {1}).</value></data>
+  <data name="RawDiskNoLength" xml:space="preserve"><value>No se pudo leer el tamaño del disco {0} (error de Windows {1}).</value></data>
+  <data name="RawDiskNoData" xml:space="preserve"><value>El disco no transfirió ningún dato en el desplazamiento {0}.</value></data>
+  <data name="WipeDiskRunsWindows" xml:space="preserve"><value>El disco {0} contiene el Windows que se está ejecutando ahora, así que no se puede borrar desde aquí. Inicie este PC desde un medio de rescate y borre el disco desde allí.</value></data>
+  <data name="WipeWriteFailed" xml:space="preserve"><value>Pasada {0} de {1}: la escritura en el desplazamiento {2} falló y el borrado se detuvo. {3}&#10;&#10;El disco solo está sobrescrito en parte. No lo considere borrado.</value></data>
+  <data name="WipeSummaryVerified" xml:space="preserve"><value>El disco {0} se sobrescribió y se volvió a leer.&#10;&#10;Escrito: {1}&#10;Leído de nuevo: {2}. Todos los bytes son cero.</value></data>
+  <data name="WipeSummaryNonZero" xml:space="preserve"><value>El disco {0} se sobrescribió, pero al volver a leerlo se encontraron {3} bytes que no son cero. El primero está en el desplazamiento {4}.&#10;&#10;Escrito: {1}&#10;Leído de nuevo: {2}&#10;&#10;Este disco no está borrado.</value></data>
+  <data name="WipeSummaryReadFailed" xml:space="preserve"><value>El disco {0} se sobrescribió, pero la relectura se detuvo en el desplazamiento {2}: {3}&#10;&#10;Escrito: {1}&#10;&#10;No se pudo confirmar el borrado, así que no considere borrado este disco.</value></data>
+  <data name="WipeSummaryNoReadBack" xml:space="preserve"><value>Disco {0}: {1} escritos. El disco no se volvió a leer, así que el borrado no está confirmado.</value></data>
+  <data name="ReadBackSummaryZero" xml:space="preserve"><value>Disco {0}: {1} leídos. Todos los bytes son cero.</value></data>
+  <data name="ReadBackSummaryNonZero" xml:space="preserve"><value>Disco {0}: {1} leídos. {2} bytes no son cero. El primero está en el desplazamiento {3}.</value></data>
+  <data name="ReadBackSummaryReadFailed" xml:space="preserve"><value>Disco {0}: la lectura se detuvo en el desplazamiento {1}: {2}</value></data>
+  <data name="QuickClearSummary" xml:space="preserve"><value>Se borró la tabla de particiones del disco {0}.&#10;&#10;El contenido de los archivos no se sobrescribió y las herramientas de recuperación aún pueden encontrarlo. Para destruir los datos, ejecute el borrado del disco completo.</value></data>
+  <data name="QuickClear1Title" xml:space="preserve"><value>Borrar tabla de particiones -- Confirmación 1 de 2</value></data>
+  <data name="QuickClear1Body" xml:space="preserve"><value>Está a punto de quitar todas las particiones de:&#10;{0}&#10;Tamaño: {1}&#10;&#10;Los volúmenes de este disco desaparecerán de Windows. El contenido de los archivos no se sobrescribe, así que esto no es un borrado seguro.&#10;&#10;¿Continuar?</value></data>
+  <data name="QuickClearFinalTitle" xml:space="preserve"><value>Borrar tabla de particiones -- Confirmación FINAL</value></data>
+  <data name="QuickClearFinalBody" xml:space="preserve"><value>ADVERTENCIA FINAL: haga clic en «Sí» para borrar la tabla de particiones de inmediato.</value></data>
 </root>

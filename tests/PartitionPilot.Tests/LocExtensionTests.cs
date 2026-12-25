@@ -250,7 +250,6 @@ public class LocExtensionTests
         Assert.Equal("NVMe sanitize Disk 3", LocExtension.Format("OpNvmeSanitizeDisk", 3));
         Assert.Equal("DoD 7-pass wipe Disk 3", LocExtension.Format("OpDodWipeDisk", 7, 3));
         Assert.Equal("Wipe free space on E:", LocExtension.Format("OpWipeFreeSpace", 'E'));
-        Assert.Equal("Disk 3 has been wiped.", LocExtension.Format("DiskWipedBody", 3));
 
         Assert.Equal(
             "NVMe sanitize failed:\nboom\n\nThe drive may not support this sanitize method.",

@@ -95,7 +95,9 @@ int PrintUsage()
     Console.WriteLine("  clone --source N --dest N [--rescue] [--no-verify]");
     Console.WriteLine("                            Sector-clone one disk onto another (add --apply)");
     Console.WriteLine("  wipe --disk N [--passes 1-7]");
-    Console.WriteLine("                            Overwrite a whole disk (add --apply)");
+    Console.WriteLine("                            Overwrite every sector and read the disk back (add --apply)");
+    Console.WriteLine("  wipe --disk N --verify-only");
+    Console.WriteLine("                            Read a disk and count the bytes that aren't zero (read-only)");
     Console.WriteLine("  release-manifest --artifacts DIR [--cert-thumbprint THUMB]");
     Console.WriteLine("                            Create SHA256SUMS and signing status manifest");
     Console.WriteLine("  rescue-profile --output DIR [--source DIR]");
@@ -1250,19 +1252,63 @@ async Task<int> WipeAsync()
 {
     var diskNum = ParseDiskArg();
     var apply = args.Contains("--apply", StringComparer.OrdinalIgnoreCase);
+    var verifyOnly = args.Contains("--verify-only", StringComparer.OrdinalIgnoreCase);
     var passesText = ParseStringArg("--passes");
 
     if (!diskNum.HasValue) return CliError.Usage(json, "--disk N required.");
+    if (verifyOnly && (apply || passesText is not null))
+        return CliError.Usage(json, "--verify-only only reads the disk, so it can't be combined with --apply or --passes.");
 
     var passes = 1;
-    if (!string.IsNullOrWhiteSpace(passesText) && (!int.TryParse(passesText, out passes) || passes is < 1 or > 7))
-        return CliError.Usage(json, "--passes must be between 1 and 7.");
+    if (!string.IsNullOrWhiteSpace(passesText) &&
+        (!int.TryParse(passesText, out passes) || passes < 1 || passes > DiskWipeService.MaxPasses))
+        return CliError.Usage(json, $"--passes must be between 1 and {DiskWipeService.MaxPasses}.");
 
     var disks = await wmi.GetDisksAsync();
     var disk = disks.FirstOrDefault(d => d.Number == diskNum.Value);
     if (disk is null) return CliError.NotFound(json, $"Disk {diskNum.Value} not found.");
 
     var identity = disk.ToIdentitySnapshot();
+
+    if (verifyOnly)
+    {
+        try
+        {
+            var readBack = await DiskWipeService.ReadBackDiskAsync(disk.Number, log, json ? null : CliWipeProgress());
+            if (!json) Console.Error.WriteLine();
+
+            if (json)
+                Console.WriteLine(JsonSerializer.Serialize(new
+                {
+                    Target = identity,
+                    readBack.TotalBytes,
+                    readBack.BytesRead,
+                    readBack.NonZeroBytes,
+                    readBack.FirstNonZeroOffset,
+                    readBack.ReadFailedOffset,
+                    readBack.ReadError,
+                    readBack.AllZero
+                }, new JsonSerializerOptions { WriteIndented = true }));
+            else
+                Console.WriteLine(readBack.Summary(disk.Number));
+
+            if (readBack.ReadFailedOffset is not null) return CliExit.OperationFailed;
+            return readBack.AllZero ? CliExit.Success : CliExit.CompletedWithWarnings;
+        }
+        catch (Exception ex)
+        {
+            return CliError.Failed(json, $"Read failed: {ex.Message}");
+        }
+    }
+
+    try
+    {
+        await DiskWipeService.ValidateTargetAsync(disk, wmi);
+    }
+    catch (InvalidOperationException ex)
+    {
+        return CliError.Blocked(json, ex.Message);
+    }
 
     if (json)
         Console.WriteLine(JsonSerializer.Serialize(new
@@ -1271,9 +1317,9 @@ async Task<int> WipeAsync()
         }, new JsonSerializerOptions { WriteIndented = true }));
     else
     {
-        Console.WriteLine($"Wipe Disk {disk.Number} with {passes} pass(es)");
+        Console.WriteLine($"Wipe Disk {disk.Number} with {passes} pass(es), then read the whole disk back");
         Console.WriteLine(disk.ConfirmationSummary);
-        Console.WriteLine($"Overwrites {SizeUtil.Format(disk.Size)}. This cannot be undone.");
+        Console.WriteLine($"Overwrites every sector of {SizeUtil.Format(disk.Size)}. This cannot be undone.");
     }
 
     if (!apply)
@@ -1290,19 +1336,45 @@ async Task<int> WipeAsync()
     var backup = new PartitionTableBackup(wmi, log);
     try
     {
+        DiskWipeResult? result = null;
+        // The wipe takes the volumes down itself (lock, dismount, then delete the partitions), so the
+        // gate doesn't hold locks that would stand in the way of that.
         await DestructiveOperationService.RunAsync(
-            new DestructiveOperationRequest(disk.Number, identity, $"{passes}-pass wipe"),
+            new DestructiveOperationRequest(disk.Number, identity, $"{passes}-pass wipe", LockVolumes: false),
             wmi, backup, log,
-            token => SecureEraseService.ExecuteMultiPassWipeAsync(disk.Number, passes, runner, log, token));
+            async token => result = await DiskWipeService.WipeDiskAsync(
+                disk, passes, wmi, runner, log, json ? null : CliWipeProgress(), token));
 
-        Console.WriteLine($"Wipe complete on Disk {disk.Number}.");
-        return CliExit.Success;
+        if (!json) Console.Error.WriteLine();
+        if (json)
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                Target = identity,
+                result!.Passes,
+                result.PassesCompleted,
+                result.BytesWritten,
+                result.ReadBack?.BytesRead,
+                result.ReadBack?.NonZeroBytes,
+                result.ReadBack?.FirstNonZeroOffset,
+                result.ReadBack?.ReadFailedOffset,
+                result.Wiped
+            }, new JsonSerializerOptions { WriteIndented = true }));
+        else
+            Console.WriteLine(result!.Summary(disk.Number));
+
+        return result.Wiped ? CliExit.Success : CliExit.OperationFailed;
     }
     catch (Exception ex)
     {
         return CliError.Failed(json, $"Wipe failed: {ex.Message}");
     }
 }
+
+static IProgress<DiskWipeProgress> CliWipeProgress() =>
+    new Progress<DiskWipeProgress>(p => Console.Error.Write(
+        p.Phase == DiskWipePhase.Writing
+            ? $"\rPass {p.Pass}/{p.Passes}: {SizeUtil.Format(p.BytesDone)} of {SizeUtil.Format(p.TotalBytes)} written ({p.PercentComplete:F1}%)   "
+            : $"\rReading back: {SizeUtil.Format(p.BytesDone)} of {SizeUtil.Format(p.TotalBytes)} ({p.PercentComplete:F1}%)   "));
 
 async Task<int> ShrinkBlockersAsync()
 {

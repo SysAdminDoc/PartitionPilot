@@ -40,6 +40,23 @@ public static class WipeWorkflowService
         ];
     }
 
+    public static IReadOnlyList<WorkflowPrompt> BuildQuickClearPrompts(
+        DiskIdentitySnapshot diskIdentity,
+        long diskSize)
+    {
+        return
+        [
+            new WorkflowPrompt(
+                CoreStrings.Get("QuickClear1Title"),
+                CoreStrings.Format("QuickClear1Body", diskIdentity.ConfirmationSummary, SizeUtil.Format(diskSize)),
+                false),
+            new WorkflowPrompt(
+                CoreStrings.Get("QuickClearFinalTitle"),
+                CoreStrings.Get("QuickClearFinalBody"),
+                true)
+        ];
+    }
+
     public static IReadOnlyList<WorkflowPrompt> BuildDodPrompts(
         DiskIdentitySnapshot diskIdentity,
         int passCount,

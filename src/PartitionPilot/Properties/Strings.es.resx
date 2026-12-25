@@ -246,10 +246,6 @@
   <data name="OpWipeDisk" xml:space="preserve"><value>Borrar el disco {0}</value></data>
   <data name="StatusWipingDisk" xml:space="preserve"><value>Borrando el disco {0}...</value></data>
   <data name="StatusClearingDisk" xml:space="preserve"><value>Borrando el contenido del disco {0}...</value></data>
-  <data name="StatusMultiPassCipher" xml:space="preserve"><value>Ejecutando el borrado de varias pasadas con cipher /w...</value></data>
-  <data name="StatusCipherWiping" xml:space="preserve"><value>Borrando {0}:\ con cipher...</value></data>
-  <data name="StatusFinalClear" xml:space="preserve"><value>Borrado final del disco...</value></data>
-  <data name="DiskWipedBody" xml:space="preserve"><value>El disco {0} se ha borrado.</value></data>
   <data name="WipeFailed" xml:space="preserve"><value>Error de borrado:&#10;{0}</value></data>
   <data name="StatusChecking" xml:space="preserve"><value>Comprobando {0}: ({1})...</value></data>
   <data name="CheckCompleteBody" xml:space="preserve"><value>Comprobación del sistema de archivos ({0}) en {1}: completada.&#10;&#10;{2}</value></data>
@@ -990,4 +986,14 @@
   <data name="Mbr2GptFirmwareStep" xml:space="preserve"><value>Cambie el firmware al modo UEFI antes del próximo arranque. Windows ya no puede arrancar desde este disco en modo BIOS heredado.</value></data>
   <data name="Mbr2GptBitLockerNextStep" xml:space="preserve"><value>BitLocker sigue suspendido en {0}. Cuando Windows funcione en modo UEFI, elija «Renovar protector de BitLocker» en la pestaña Herramientas para volver a crear el protector de TPM y reactivar la protección.</value></data>
   <data name="Mbr2GptBootEntriesNotRestored" xml:space="preserve"><value>MBR2GPT no pudo restaurar todas las entradas de arranque (código de retorno 100). El disco ya es GPT. Si falta una entrada del menú de arranque después del cambio, ejecute la reparación de arranque en la pestaña Herramientas.</value></data>
+  <data name="Xaml_ClearPartitionTableQuick" xml:space="preserve"><value>Borrar tabla de particiones (rápido)</value></data>
+  <data name="Xaml_ClearPartitionTableQuickTip" xml:space="preserve"><value>Solo quita las particiones. El contenido de los archivos sigue en el disco y se puede recuperar.</value></data>
+  <data name="Xaml_QuickClearDiskSelector" xml:space="preserve"><value>Selector de disco para borrar la tabla de particiones</value></data>
+  <data name="Xaml_EntireDiskTip" xml:space="preserve"><value>Sobrescribe todos los sectores con ceros y luego vuelve a leer el disco entero para comprobarlo. En un disco grande tarda horas.</value></data>
+  <data name="StatusWipeWriting" xml:space="preserve"><value>Disco {0}, pasada {1} de {2}: {3} de {4} escritos ({5} %)</value></data>
+  <data name="StatusWipeReadingBack" xml:space="preserve"><value>Disco {0}: releídos {1} de {2} ({3} %)</value></data>
+  <data name="OpQuickClearDisk" xml:space="preserve"><value>Borrar la tabla de particiones del disco {0}</value></data>
+  <data name="QuickClearCompleteTitle" xml:space="preserve"><value>Tabla de particiones borrada</value></data>
+  <data name="WipeNotConfirmedTitle" xml:space="preserve"><value>Borrado no confirmado</value></data>
+  <data name="WipeCancelledBody" xml:space="preserve"><value>El borrado del disco {0} se canceló a medias.&#10;&#10;La tabla de particiones ya no existe y parte del disco está sobrescrita, pero el resto aún contiene datos antiguos. Ejecute el borrado de nuevo para terminarlo.</value></data>
 </root>

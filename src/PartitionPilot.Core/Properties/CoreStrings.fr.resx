@@ -208,4 +208,21 @@
   <data name="BootAuditSecureBootLine" xml:space="preserve"><value>Microprogramme de ce PC : démarrage sécurisé activé : {0} ; Windows UEFI CA 2023 dans la DB : {1} ; PCA 2011 révoqué dans la DBX : {2} ; UEFICA2023Status : {3}.</value></data>
   <data name="BootAuditPca2011Revoked" xml:space="preserve"><value>Le microprogramme de ce PC a révoqué Microsoft Windows Production PCA 2011, et le démarrage sécurisé est activé. Les anciens supports d'installation ou de secours et les fichiers de démarrage signés avec le certificat de 2011 ne démarrent plus ici. Formater un disque n'annule pas la révocation.</value></data>
   <data name="BootAuditPca2011RevokedFix" xml:space="preserve"><value>Lancez la réparation du démarrage pour ce volume Windows afin qu'il reçoive des fichiers de démarrage signés avec Windows UEFI CA 2023, et recréez les anciens supports de démarrage à partir d'une image Windows récente.</value></data>
+  <data name="RawDiskCannotOpen" xml:space="preserve"><value>Impossible d'ouvrir le disque {0} (erreur Windows {1}).</value></data>
+  <data name="RawDiskNoLength" xml:space="preserve"><value>Impossible de lire la taille du disque {0} (erreur Windows {1}).</value></data>
+  <data name="RawDiskNoData" xml:space="preserve"><value>Le disque n'a transféré aucune donnée à l'offset {0}.</value></data>
+  <data name="WipeDiskRunsWindows" xml:space="preserve"><value>Le disque {0} contient le Windows en cours d'exécution et ne peut donc pas être effacé d'ici. Démarrez ce PC depuis un support de secours et effacez le disque de là.</value></data>
+  <data name="WipeWriteFailed" xml:space="preserve"><value>Passe {0} sur {1} : l'écriture à l'offset {2} a échoué et l'effacement s'est arrêté. {3}&#10;&#10;Le disque n'est écrasé qu'en partie. Ne le considérez pas comme effacé.</value></data>
+  <data name="WipeSummaryVerified" xml:space="preserve"><value>Le disque {0} a été écrasé puis relu.&#10;&#10;Écrit : {1}&#10;Relu : {2}. Tous les octets sont à zéro.</value></data>
+  <data name="WipeSummaryNonZero" xml:space="preserve"><value>Le disque {0} a été écrasé, mais la relecture a trouvé {3} octet(s) non nuls. Le premier se trouve à l'offset {4}.&#10;&#10;Écrit : {1}&#10;Relu : {2}&#10;&#10;Ce disque n'est pas effacé.</value></data>
+  <data name="WipeSummaryReadFailed" xml:space="preserve"><value>Le disque {0} a été écrasé, mais la relecture s'est arrêtée à l'offset {2} : {3}&#10;&#10;Écrit : {1}&#10;&#10;L'effacement n'a pas pu être confirmé. Ne considérez pas ce disque comme effacé.</value></data>
+  <data name="WipeSummaryNoReadBack" xml:space="preserve"><value>Disque {0} : {1} écrits. Le disque n'a pas été relu, l'effacement n'est donc pas confirmé.</value></data>
+  <data name="ReadBackSummaryZero" xml:space="preserve"><value>Disque {0} : {1} lus. Tous les octets sont à zéro.</value></data>
+  <data name="ReadBackSummaryNonZero" xml:space="preserve"><value>Disque {0} : {1} lus. {2} octet(s) ne sont pas à zéro. Le premier se trouve à l'offset {3}.</value></data>
+  <data name="ReadBackSummaryReadFailed" xml:space="preserve"><value>Disque {0} : la lecture s'est arrêtée à l'offset {1} : {2}</value></data>
+  <data name="QuickClearSummary" xml:space="preserve"><value>La table de partitions du disque {0} a été effacée.&#10;&#10;Le contenu des fichiers n'a pas été écrasé et des outils de récupération peuvent encore le retrouver. Pour détruire les données, lancez l'effacement du disque entier.</value></data>
+  <data name="QuickClear1Title" xml:space="preserve"><value>Effacer la table de partitions -- Confirmation 1 sur 2</value></data>
+  <data name="QuickClear1Body" xml:space="preserve"><value>Vous allez supprimer toutes les partitions de :&#10;{0}&#10;Taille : {1}&#10;&#10;Les volumes de ce disque disparaîtront de Windows. Le contenu des fichiers n'est pas écrasé, ce n'est donc pas un effacement sécurisé.&#10;&#10;Continuer ?</value></data>
+  <data name="QuickClearFinalTitle" xml:space="preserve"><value>Effacer la table de partitions -- Confirmation FINALE</value></data>
+  <data name="QuickClearFinalBody" xml:space="preserve"><value>DERNIER AVERTISSEMENT : cliquez sur « Oui » pour effacer immédiatement la table de partitions.</value></data>
 </root>

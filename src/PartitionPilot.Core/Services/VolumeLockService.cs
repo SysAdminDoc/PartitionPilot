@@ -7,6 +7,7 @@ public static class VolumeLockService
 {
     private const uint FSCTL_LOCK_VOLUME = 0x00090018;
     private const uint FSCTL_UNLOCK_VOLUME = 0x0009001C;
+    private const uint FSCTL_DISMOUNT_VOLUME = 0x00090020;
     private const uint GENERIC_READ = 0x80000000;
     private const uint GENERIC_WRITE = 0x40000000;
     private const uint FILE_SHARE_READ = 0x00000001;
@@ -26,7 +27,11 @@ public static class VolumeLockService
         nint lpOutBuffer, uint nOutBufferSize,
         out uint lpBytesReturned, nint lpOverlapped);
 
-    public static VolumeLock? TryLock(char driveLetter, IActivityLog? log = null)
+    /// <param name="dismount">
+    /// Also dismount the volume once it's locked. Use it for a volume that is about to be destroyed: the
+    /// file system drops its cache and open handles, so nothing it still holds gets written afterwards.
+    /// </param>
+    public static VolumeLock? TryLock(char driveLetter, IActivityLog? log = null, bool dismount = false)
     {
         SimulationGuard.ThrowIfActive();
         driveLetter = char.ToUpperInvariant(driveLetter);
@@ -53,12 +58,21 @@ public static class VolumeLockService
         }
 
         log?.Log($"Volume {driveLetter}: locked for exclusive access.");
+
+        if (dismount)
+        {
+            if (DeviceIoControl(handle, FSCTL_DISMOUNT_VOLUME, 0, 0, 0, 0, out _, 0))
+                log?.Log($"Volume {driveLetter}: dismounted.");
+            else
+                log?.Log($"Volume {driveLetter}: could not be dismounted (Win32 error {Marshal.GetLastWin32Error()}). It stays locked.");
+        }
+
         return new VolumeLock(handle, driveLetter, log);
     }
 
-    public static VolumeLock RequireLock(char driveLetter, IActivityLog? log = null)
+    public static VolumeLock RequireLock(char driveLetter, IActivityLog? log = null, bool dismount = false)
     {
-        var volumeLock = TryLock(driveLetter, log);
+        var volumeLock = TryLock(driveLetter, log, dismount);
         if (volumeLock is null)
         {
             throw new InvalidOperationException(

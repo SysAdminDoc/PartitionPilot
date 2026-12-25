@@ -219,6 +219,7 @@ public class ToolsViewModel : ViewModelBase
             {
                 OnPropertyChanged(nameof(WipeIsFreeSpace));
                 OnPropertyChanged(nameof(WipeIsFullDisk));
+                OnPropertyChanged(nameof(WipeIsQuickClear));
                 OnPropertyChanged(nameof(WipeIsDod3Pass));
                 OnPropertyChanged(nameof(WipeIsDod7Pass));
                 OnPropertyChanged(nameof(WipeIsNvmeSanitize));
@@ -239,6 +240,12 @@ public class ToolsViewModel : ViewModelBase
     {
         get => WipeMode == "SinglePass";
         set { if (value) WipeMode = "SinglePass"; }
+    }
+
+    public bool WipeIsQuickClear
+    {
+        get => WipeMode == "QuickClear";
+        set { if (value) WipeMode = "QuickClear"; }
     }
 
     public bool WipeIsDod3Pass
@@ -1118,14 +1125,24 @@ public class ToolsViewModel : ViewModelBase
             return;
         }
 
-        if (SelectedWipeDrive is null) return;
-        var diskIdentity = SelectedWipeDrive.ToIdentitySnapshot();
+        if (WipeIsQuickClear)
+        {
+            await RunQuickClearAsync();
+            return;
+        }
 
-        var protectedTargets = await GetBitLockerProtectedTargetsAsync(SelectedWipeDrive.Number);
+        if (SelectedWipeDrive is null) return;
+        var disk = SelectedWipeDrive;
+        var diskIdentity = disk.ToIdentitySnapshot();
+
+        if (await RefuseWindowsDiskAsync(disk))
+            return;
+
+        var protectedTargets = await GetBitLockerProtectedTargetsAsync(disk.Number);
         if (protectedTargets.Count > 0 &&
             !_dialog.ConfirmDanger(
                 BitLockerPreflight.BuildDestructiveConfirmation(
-                    LocExtension.Format("OpWipeDisk", SelectedWipeDrive.Number),
+                    LocExtension.Format("OpWipeDisk", disk.Number),
                     protectedTargets),
                 LocExtension.Get("BitLockerWipeTitle")))
         {
@@ -1133,75 +1150,52 @@ public class ToolsViewModel : ViewModelBase
         }
 
         if (!DestructiveWorkflowGuard.ConfirmPrompts(
-                WipeWorkflowService.BuildFullDiskPrompts(diskIdentity, WipeMode, SelectedWipeDrive.Size), _dialog))
+                WipeWorkflowService.BuildFullDiskPrompts(diskIdentity, WipeMode, disk.Size), _dialog))
             return;
 
         if (!await DestructiveWorkflowGuard.VerifyDiskIdentityBeforeExecuteAsync(
                 diskIdentity, LocExtension.Get("WipeTargetChangedTitle"), _wmiService, _log, _dialog))
             return;
 
-        var ct = BeginOperation(LocExtension.Format("StatusWipingDisk", SelectedWipeDrive.Number));
-        var locks = new List<VolumeLock>();
+        var ct = BeginOperation(LocExtension.Format("StatusWipingDisk", disk.Number));
+        var started = false;
         try
         {
-            int diskNum = SelectedWipeDrive.Number;
+            int diskNum = disk.Number;
             StatusText = LocExtension.Get("StatusSavingTargetSnapshot");
             await _backup.SaveSnapshotForDestructiveOperationAsync(diskNum, "disk wipe", ct);
 
-            _log.Log($"Wiping Disk {diskNum} ({WipeMode})...");
-
-            // Best-effort lock on all known volumes of this disk
-            var volumes = await _wmiService.GetVolumesAsync();
-            var partitions = await _wmiService.GetPartitionsAsync(diskNum);
-            var diskLetters = partitions
-                .Where(p => p.DriveLetter.HasValue)
-                .Select(p => p.DriveLetter!.Value)
-                .ToList();
-            locks = diskLetters
-                .Select(l => VolumeLockService.RequireLock(l, _log))
-                .ToList();
+            _log.Log($"Wiping Disk {diskNum}: every sector is overwritten, then the disk is read back.");
 
             StatusText = LocExtension.Format("StatusClearingDisk", diskNum);
-            var clearCmd = $"Clear-Disk -Number {diskNum} -RemoveData -RemoveOEM -Confirm:$false";
-            await _processRunner.RunPowerShellAsync(clearCmd, _log, ct);
-            _log.Log($"Disk {diskNum} cleared.");
+            started = true;
+            var result = await DiskWipeService.WipeDiskAsync(
+                disk, 1, _wmiService, _processRunner, _log, WipeProgress(diskNum), ct);
 
-            if (WipeMode != "SinglePass")
+            var summary = result.Summary(diskNum);
+            if (result.Wiped)
             {
-                StatusText = LocExtension.Get("StatusMultiPassCipher");
-                _log.Log("Running multi-pass wipe with cipher /w...");
-
-                var initCmd = $"Initialize-Disk -Number {diskNum} -PartitionStyle GPT -Confirm:$false";
-                await _processRunner.RunPowerShellAsync(initCmd, _log, ct);
-
-                var createPartCmd = $"New-Partition -DiskNumber {diskNum} -UseMaximumSize -AssignDriveLetter | Format-Volume -FileSystem NTFS -Confirm:$false";
-                await _processRunner.RunPowerShellAsync(createPartCmd, _log, ct);
-
-                var letterCmd = $"(Get-Partition -DiskNumber {diskNum} | Where-Object {{ $_.DriveLetter }} | Select-Object -First 1).DriveLetter";
-                var letterResult = await _processRunner.RunPowerShellAsync(letterCmd, _log, ct);
-                var letter = letterResult.Trim();
-
-                if (!string.IsNullOrEmpty(letter))
-                {
-                    StatusText = LocExtension.Format("StatusCipherWiping", letter);
-                    await _processRunner.RunExeAsync("cipher", $"/w:{letter}:\\", _log, ct: ct);
-                    _log.Log($"Cipher wipe complete on {letter}:\\.");
-                }
-
-                StatusText = LocExtension.Get("StatusFinalClear");
-                await _processRunner.RunPowerShellAsync(clearCmd, _log, ct);
+                _log.Log($"Disk {diskNum} wipe complete and read back as zeros.");
+                _dialog.ShowInfo(summary, LocExtension.Get("WipeCompleteTitle"));
             }
-
-            _log.Log($"Disk {diskNum} wipe complete.");
-            _dialog.ShowInfo(
-                LocExtension.Format("DiskWipedBody", diskNum),
-                LocExtension.Get("WipeCompleteTitle"));
+            else
+            {
+                _log.Log($"Disk {diskNum} wipe was not confirmed by the read-back.");
+                _dialog.ShowError(summary, LocExtension.Get("WipeNotConfirmedTitle"));
+            }
 
             await RefreshDriveListsAsync();
         }
         catch (OperationCanceledException)
         {
             _log.Log("Disk wipe cancelled.");
+            if (started)
+            {
+                _dialog.ShowError(
+                    LocExtension.Format("WipeCancelledBody", disk.Number),
+                    LocExtension.Get("WipeNotConfirmedTitle"));
+                await RefreshDriveListsAsync();
+            }
         }
         catch (Exception ex)
         {
@@ -1212,10 +1206,102 @@ public class ToolsViewModel : ViewModelBase
         }
         finally
         {
-            foreach (var l in locks) l?.Dispose();
             EndOperation();
         }
     }
+
+    /// <summary>
+    /// Removes the partitions and nothing else. It's quick, and the result says plainly that the files
+    /// are still on the disk.
+    /// </summary>
+    internal async Task RunQuickClearAsync()
+    {
+        if (SelectedWipeDrive is null) return;
+        var disk = SelectedWipeDrive;
+        var diskIdentity = disk.ToIdentitySnapshot();
+
+        if (await RefuseWindowsDiskAsync(disk))
+            return;
+
+        var protectedTargets = await GetBitLockerProtectedTargetsAsync(disk.Number);
+        if (protectedTargets.Count > 0 &&
+            !_dialog.ConfirmDanger(
+                BitLockerPreflight.BuildDestructiveConfirmation(
+                    LocExtension.Format("OpQuickClearDisk", disk.Number),
+                    protectedTargets),
+                LocExtension.Get("BitLockerWipeTitle")))
+        {
+            return;
+        }
+
+        if (!DestructiveWorkflowGuard.ConfirmPrompts(
+                WipeWorkflowService.BuildQuickClearPrompts(diskIdentity, disk.Size), _dialog))
+            return;
+
+        if (!await DestructiveWorkflowGuard.VerifyDiskIdentityBeforeExecuteAsync(
+                diskIdentity, LocExtension.Get("WipeTargetChangedTitle"), _wmiService, _log, _dialog))
+            return;
+
+        var ct = BeginOperation(LocExtension.Format("StatusClearingDisk", disk.Number));
+        try
+        {
+            int diskNum = disk.Number;
+            StatusText = LocExtension.Get("StatusSavingTargetSnapshot");
+            await _backup.SaveSnapshotForDestructiveOperationAsync(diskNum, "partition table clear", ct);
+
+            StatusText = LocExtension.Format("StatusClearingDisk", diskNum);
+            await DiskWipeService.ClearPartitionTableAsync(disk, _wmiService, _processRunner, _log, ct);
+
+            _dialog.ShowInfo(
+                CoreStrings.Format("QuickClearSummary", diskNum),
+                LocExtension.Get("QuickClearCompleteTitle"));
+            await RefreshDriveListsAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            _log.Log("Partition table clear cancelled.");
+        }
+        catch (Exception ex)
+        {
+            _log.Log($"Partition table clear failed: {ex.Message}");
+            _dialog.ShowError(
+                LocExtension.Format("WipeFailed", ex.Message),
+                LocExtension.Get("WipeErrorTitle"));
+        }
+        finally
+        {
+            EndOperation();
+        }
+    }
+
+    private async Task<bool> RefuseWindowsDiskAsync(DiskInfo disk)
+    {
+        try
+        {
+            await DiskWipeService.ValidateTargetAsync(disk, _wmiService);
+            return false;
+        }
+        catch (InvalidOperationException ex)
+        {
+            _log.Log($"Wipe refused: {ex.Message}");
+            _dialog.ShowError(ex.Message, LocExtension.Get("WipeErrorTitle"));
+            return true;
+        }
+    }
+
+    private IProgress<DiskWipeProgress> WipeProgress(int diskNumber) =>
+        new Progress<DiskWipeProgress>(p =>
+        {
+            if (!IsBusy)
+                return;
+
+            var percent = p.PercentComplete.ToString("F1", System.Globalization.CultureInfo.CurrentCulture);
+            StatusText = p.Phase == DiskWipePhase.Writing
+                ? LocExtension.Format("StatusWipeWriting", diskNumber, p.Pass, p.Passes,
+                    SizeUtil.Format(p.BytesDone), SizeUtil.Format(p.TotalBytes), percent)
+                : LocExtension.Format("StatusWipeReadingBack", diskNumber,
+                    SizeUtil.Format(p.BytesDone), SizeUtil.Format(p.TotalBytes), percent);
+        });
 
     private bool ConfirmBitLockerDestructiveVolume(string operation, char letter)
     {

@@ -139,10 +139,17 @@
                                              GroupName="WipeMode"
                                              IsChecked="{Binding WipeIsFreeSpace}"
                                              AutomationProperties.Name="{local:Loc Xaml_WipeFreeSpaceOnly}"/>
+                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_ClearPartitionTableQuick}"
+                                             GroupName="WipeMode"
+                                             IsChecked="{Binding WipeIsQuickClear}"
+                                             Foreground="{DynamicResource DangerBrush}"
+                                             ToolTip="{local:Loc Xaml_ClearPartitionTableQuickTip}"
+                                             AutomationProperties.Name="{local:Loc Xaml_ClearPartitionTableQuick}"/>
                                 <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_EntireDisk}"
                                              GroupName="WipeMode"
                                              IsChecked="{Binding WipeIsFullDisk}"
                                              Foreground="{DynamicResource DangerBrush}"
+                                             ToolTip="{local:Loc Xaml_EntireDiskTip}"
                                              AutomationProperties.Name="{local:Loc Xaml_WipeEntireDisk}"/>
                                 <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_DoD3Pass}"
                                              GroupName="WipeMode"
@@ -182,6 +189,23 @@
                                               ItemTemplate="{StaticResource DiskInfoComboTemplate}"
                                               Height="34"
                                               AutomationProperties.Name="{local:Loc Xaml_WipeDiskSelector}"/>
+                                    <TextBlock Text="{local:Loc Xaml_EntireDiskTip}"
+                                               Style="{StaticResource CaptionText}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,6,0,0"/>
+                                </StackPanel>
+
+                                <StackPanel Visibility="{Binding WipeIsQuickClear, Converter={StaticResource BoolVis}}">
+                                    <TextBlock Text="{local:Loc Xaml_Disk}" Style="{StaticResource FieldLabelText}" Margin="0,0,0,4"/>
+                                    <ComboBox ItemsSource="{Binding AllDisks}"
+                                              SelectedItem="{Binding SelectedWipeDrive}"
+                                              ItemTemplate="{StaticResource DiskInfoComboTemplate}"
+                                              Height="34"
+                                              AutomationProperties.Name="{local:Loc Xaml_QuickClearDiskSelector}"/>
+                                    <TextBlock Text="{local:Loc Xaml_ClearPartitionTableQuickTip}"
+                                               Style="{StaticResource CaptionText}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,6,0,0"/>
                                 </StackPanel>
 
                                 <StackPanel Visibility="{Binding WipeIsDod3Pass, Converter={StaticResource BoolVis}}">

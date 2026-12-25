@@ -208,4 +208,21 @@
   <data name="BootAuditSecureBootLine" xml:space="preserve"><value>この PC のファームウェア: セキュア ブート有効: {0}、DB に Windows UEFI CA 2023: {1}、DBX で PCA 2011 を失効: {2}、UEFICA2023Status: {3}。</value></data>
   <data name="BootAuditPca2011Revoked" xml:space="preserve"><value>この PC のファームウェアは Microsoft Windows Production PCA 2011 を失効させており、セキュア ブートが有効です。古いインストール メディアやレスキュー メディア、2011 年の証明書で署名されたブート ファイルはこの PC では起動しません。ディスクをフォーマットしても失効は元に戻りません。</value></data>
   <data name="BootAuditPca2011RevokedFix" xml:space="preserve"><value>この Windows ボリュームでブート修復を実行して Windows UEFI CA 2023 で署名されたブート ファイルを入れ、古いブート メディアは最新の Windows イメージから作り直してください。</value></data>
+  <data name="RawDiskCannotOpen" xml:space="preserve"><value>ディスク {0} を開けませんでした (Windows エラー {1})。</value></data>
+  <data name="RawDiskNoLength" xml:space="preserve"><value>ディスク {0} のサイズを読み取れませんでした (Windows エラー {1})。</value></data>
+  <data name="RawDiskNoData" xml:space="preserve"><value>オフセット {0} でディスクがデータを転送しませんでした。</value></data>
+  <data name="WipeDiskRunsWindows" xml:space="preserve"><value>ディスク {0} には現在実行中の Windows が入っているため、ここからは消去できません。この PC をレスキュー メディアから起動し、そこからディスクを消去してください。</value></data>
+  <data name="WipeWriteFailed" xml:space="preserve"><value>パス {0}/{1}: オフセット {2} への書き込みに失敗したため、消去を中止しました。{3}&#10;&#10;ディスクは一部しか上書きされていません。消去済みとして扱わないでください。</value></data>
+  <data name="WipeSummaryVerified" xml:space="preserve"><value>ディスク {0} を上書きし、読み戻しました。&#10;&#10;書き込み: {1}&#10;読み戻し: {2}。すべてのバイトがゼロです。</value></data>
+  <data name="WipeSummaryNonZero" xml:space="preserve"><value>ディスク {0} を上書きしましたが、読み戻しでゼロでないバイトが {3} 個見つかりました。最初のものはオフセット {4} にあります。&#10;&#10;書き込み: {1}&#10;読み戻し: {2}&#10;&#10;このディスクは消去されていません。</value></data>
+  <data name="WipeSummaryReadFailed" xml:space="preserve"><value>ディスク {0} を上書きしましたが、読み戻しがオフセット {2} で止まりました: {3}&#10;&#10;書き込み: {1}&#10;&#10;消去を確認できなかったため、このディスクを消去済みとして扱わないでください。</value></data>
+  <data name="WipeSummaryNoReadBack" xml:space="preserve"><value>ディスク {0}: {1} を書き込みました。読み戻しを行っていないため、消去は確認されていません。</value></data>
+  <data name="ReadBackSummaryZero" xml:space="preserve"><value>ディスク {0}: {1} を読み取りました。すべてのバイトがゼロです。</value></data>
+  <data name="ReadBackSummaryNonZero" xml:space="preserve"><value>ディスク {0}: {1} を読み取りました。ゼロでないバイトが {2} 個あります。最初のものはオフセット {3} にあります。</value></data>
+  <data name="ReadBackSummaryReadFailed" xml:space="preserve"><value>ディスク {0}: 読み取りがオフセット {1} で止まりました: {2}</value></data>
+  <data name="QuickClearSummary" xml:space="preserve"><value>ディスク {0} のパーティション テーブルを消去しました。&#10;&#10;ファイルの内容は上書きされておらず、復元ツールで見つけられます。データを破棄するには、ディスク全体の消去を実行してください。</value></data>
+  <data name="QuickClear1Title" xml:space="preserve"><value>パーティション テーブルの消去 -- 確認 1/2</value></data>
+  <data name="QuickClear1Body" xml:space="preserve"><value>次のディスクのすべてのパーティションを削除しようとしています:&#10;{0}&#10;サイズ: {1}&#10;&#10;このディスクのボリュームは Windows から見えなくなります。ファイルの内容は上書きされないため、安全な消去ではありません。&#10;&#10;続行しますか?</value></data>
+  <data name="QuickClearFinalTitle" xml:space="preserve"><value>パーティション テーブルの消去 -- 最終確認</value></data>
+  <data name="QuickClearFinalBody" xml:space="preserve"><value>最終警告: [はい] をクリックすると、パーティション テーブルの消去がすぐに始まります。</value></data>
 </root>
