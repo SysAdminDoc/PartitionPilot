@@ -468,4 +468,14 @@
   <data name="MoveResumeWrongDisk" xml:space="preserve"><value>El movimiento de partición guardado pertenece a un disco distinto del disco {0} ({1}), así que no se cambió nada.</value></data>
   <data name="CloneSmallerNoPartitions" xml:space="preserve"><value>El disco de origen no tiene particiones que copiar.</value></data>
   <data name="CloneSmallerTooSmall" xml:space="preserve"><value>El destino de {0} es demasiado pequeño incluso con cada volumen reducido todo lo que Windows permite. Necesita unos {1}, así que le faltan {2}.</value></data>
+  <data name="CloneSmallerSectorSize" xml:space="preserve"><value>El disco {0} usa sectores de {1} bytes y el disco {2} usa sectores de {3} bytes. Una copia que cambia el tamaño de los volúmenes necesita el mismo tamaño de sector en ambos discos.</value></data>
+  <data name="CloneSmallerDestinationWindows" xml:space="preserve"><value>El disco {0} contiene el Windows en ejecución, así que no puede ser el destino.</value></data>
+  <data name="CloneSmallerBitLocker" xml:space="preserve"><value>BitLocker protege {0}. Desactiva BitLocker en el origen primero, o usa una clonación por sectores en un disco al menos igual de grande.</value></data>
+  <data name="CloneSmallerNotGpt" xml:space="preserve"><value>El disco {0} no tiene una GPT legible. La copia a un disco más pequeño solo funciona con discos GPT.</value></data>
+  <data name="CloneSmallerDoesNotFit" xml:space="preserve"><value>{0} mide {1}, pero su espacio en el destino es de {2}. No se escribió nada en el destino.</value></data>
+  <data name="CloneSmallerNoPartition" xml:space="preserve"><value>La nueva partición en {0} del disco {1} no apareció después de escribir la tabla de particiones.</value></data>
+  <data name="CloneSmallerNoLetter" xml:space="preserve"><value>No hay ninguna letra de unidad libre para abrir el nuevo volumen. Libera una e inténtalo de nuevo.</value></data>
+  <data name="CloneSmallerFileCopyFailed" xml:space="preserve"><value>No se pudieron copiar los archivos de {0}: {1}</value></data>
+  <data name="WimlibMissing" xml:space="preserve"><value>Falta {0}. PartitionPilot lo necesita para copiar un volumen en otro más pequeño. Reinstala PartitionPilot para recuperarlo.</value></data>
+  <data name="WimlibChanged" xml:space="preserve"><value>{0} no es la copia que viene con PartitionPilot, así que no se iniciará. Reinstala PartitionPilot para restaurarla.</value></data>
 </root>

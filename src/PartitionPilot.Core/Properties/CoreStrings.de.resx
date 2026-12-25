@@ -468,4 +468,14 @@
   <data name="MoveResumeWrongDisk" xml:space="preserve"><value>Der gespeicherte Verschiebevorgang gehört zu einem anderen Datenträger als Datenträger {0} ({1}), daher wurde nichts geändert.</value></data>
   <data name="CloneSmallerNoPartitions" xml:space="preserve"><value>Der Quelldatenträger hat keine Partitionen, die kopiert werden können.</value></data>
   <data name="CloneSmallerTooSmall" xml:space="preserve"><value>Das Ziel mit {0} ist zu klein, selbst wenn jedes Volume so weit verkleinert wird, wie Windows es zulässt. Es werden etwa {1} benötigt, es fehlen also {2}.</value></data>
+  <data name="CloneSmallerSectorSize" xml:space="preserve"><value>Datenträger {0} verwendet Sektoren mit {1} Byte und Datenträger {2} Sektoren mit {3} Byte. Eine Kopie, die Volumes in der Größe ändert, braucht auf beiden Datenträgern dieselbe Sektorgröße.</value></data>
+  <data name="CloneSmallerDestinationWindows" xml:space="preserve"><value>Auf Datenträger {0} läuft das aktuelle Windows, daher kann er nicht das Ziel sein.</value></data>
+  <data name="CloneSmallerBitLocker" xml:space="preserve"><value>BitLocker schützt {0}. Schalten Sie BitLocker auf der Quelle zuerst aus, oder verwenden Sie eine Sektorkopie auf einen mindestens gleich großen Datenträger.</value></data>
+  <data name="CloneSmallerNotGpt" xml:space="preserve"><value>Datenträger {0} hat keine lesbare GPT. Das Kopieren auf einen kleineren Datenträger funktioniert nur mit GPT-Datenträgern.</value></data>
+  <data name="CloneSmallerDoesNotFit" xml:space="preserve"><value>{0} ist {1} groß, sein Platz auf dem Ziel aber nur {2}. Auf das Ziel wurde nichts geschrieben.</value></data>
+  <data name="CloneSmallerNoPartition" xml:space="preserve"><value>Die neue Partition bei {0} auf Datenträger {1} ist nach dem Schreiben der Partitionstabelle nicht erschienen.</value></data>
+  <data name="CloneSmallerNoLetter" xml:space="preserve"><value>Es ist kein Laufwerksbuchstabe frei, um das neue Volume zu öffnen. Geben Sie einen frei und versuchen Sie es erneut.</value></data>
+  <data name="CloneSmallerFileCopyFailed" xml:space="preserve"><value>Das Kopieren der Dateien von {0} ist fehlgeschlagen: {1}</value></data>
+  <data name="WimlibMissing" xml:space="preserve"><value>{0} fehlt. PartitionPilot braucht diese Datei, um ein Volume auf ein kleineres zu kopieren. Installieren Sie PartitionPilot neu, um sie wiederherzustellen.</value></data>
+  <data name="WimlibChanged" xml:space="preserve"><value>{0} ist nicht die Kopie, die mit PartitionPilot geliefert wird, daher wird sie nicht gestartet. Installieren Sie PartitionPilot neu, um sie wiederherzustellen.</value></data>
 </root>

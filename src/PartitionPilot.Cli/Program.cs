@@ -102,6 +102,9 @@ int PrintUsage()
     Console.WriteLine("  clone --source N --dest N [--rescue [--map FILE]] [--no-verify]");
     Console.WriteLine("                            Sector-clone one disk onto another (add --apply)");
     Console.WriteLine("                            --map keeps a ddrescue map file; run again with it to carry on");
+    Console.WriteLine("  clone --source N --dest N --to-smaller");
+    Console.WriteLine("                            Clone a GPT disk onto a smaller one (add --apply); the source is only read");
+    Console.WriteLine("                            NTFS volumes that don't fit are copied file by file onto smaller ones");
     Console.WriteLine("  wipe --disk N [--passes 1-7] [--report PATH]");
     Console.WriteLine("                            Overwrite every sector and read the disk back (add --apply)");
     Console.WriteLine("  wipe --disk N --verify-only");
@@ -1309,6 +1312,13 @@ async Task<int> CloneAsync()
     if (sourceDisk is null) return CliError.NotFound(json, $"Source disk {source.Value} not found.");
     if (destDisk is null) return CliError.NotFound(json, $"Destination disk {dest.Value} not found.");
 
+    if (args.Contains("--to-smaller", StringComparer.OrdinalIgnoreCase))
+    {
+        if (rescue || mapPath is not null)
+            return CliError.Usage(json, "--to-smaller copies volume by volume, so it can't be combined with --rescue or --map.");
+        return await CloneToSmallerAsync(sourceDisk, destDisk, apply);
+    }
+
     RescueMapOptions? mapOptions = null;
     string? mapSummary = null;
     try
@@ -1389,6 +1399,129 @@ async Task<int> CloneAsync()
         if (mapOptions is not null && File.Exists(mapOptions.Path))
             Console.Error.WriteLine(CoreStrings.Format("RescueMapCarryOn", mapOptions.Path));
         return CliError.Failed(json, $"Clone failed: {ex.Message}");
+    }
+}
+
+async Task<int> CloneToSmallerAsync(DiskInfo sourceDisk, DiskInfo destDisk, bool apply)
+{
+    SmallerDiskClonePlan plan;
+    try
+    {
+        plan = await SmallerDiskCloneService.PlanAsync(sourceDisk, destDisk, wmi);
+    }
+    catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException
+                                   or System.ComponentModel.Win32Exception)
+    {
+        return CliError.Blocked(json, $"Clone blocked: {ex.Message}");
+    }
+
+    var sourceHoldsWindows = await BootabilityAuditService.HoldsWindowsAsync(
+        await wmi.GetPartitionsAsync(sourceDisk.Number), runner, log);
+    static string ModeText(CloneCopyMode mode) => mode switch
+    {
+        CloneCopyMode.Files => "file copy onto a smaller volume",
+        CloneCopyMode.UsedClusters => "used clusters only",
+        _ => "every sector"
+    };
+
+    if (json)
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            Source = sourceDisk.ToIdentitySnapshot(),
+            Destination = destDisk.ToIdentitySnapshot(),
+            SourceHoldsWindows = sourceHoldsWindows,
+            Partitions = plan.Parts.Select(part => new
+            {
+                part.PartitionNumber,
+                DriveLetter = part.DriveLetter?.ToString(),
+                part.FileSystem,
+                part.UsedBytes,
+                part.Placement.SourceOffset,
+                part.Placement.SourceSize,
+                DestinationOffset = part.Placement.Offset,
+                DestinationSize = part.Placement.Size,
+                CopyMode = part.CopyMode.ToString(),
+                part.HoldsWindows
+            }),
+            WillApply = apply
+        }, new JsonSerializerOptions { WriteIndented = true }));
+    else
+    {
+        Console.WriteLine($"Clone Disk {sourceDisk.Number} -> Disk {destDisk.Number}, onto a smaller disk");
+        Console.WriteLine($"Source:      {sourceDisk.ConfirmationSummary}");
+        Console.WriteLine($"Destination: {destDisk.ConfirmationSummary}");
+        foreach (var part in plan.Parts)
+        {
+            var p = part.Placement;
+            var used = part.IsLetteredNtfs ? $" ({SizeUtil.Format(part.UsedBytes)} used)" : "";
+            Console.WriteLine($"  {part.Describe()}: {SizeUtil.Format(p.SourceSize)}{used} -> {SizeUtil.Format(p.Size)} " +
+                              $"at {SizeUtil.Format(p.Offset)}, {ModeText(part.CopyMode)}");
+        }
+        Console.WriteLine($"Disk {sourceDisk.Number} is only read. The copy gets new disk and partition IDs, so both disks can stay connected" +
+                          (plan.Parts.Any(part => part.HoldsWindows) ? ", and its boot files are rebuilt for it." : "."));
+    }
+
+    if (!apply)
+    {
+        Console.Error.WriteLine("\nDry run. Add --apply to execute.");
+        return 0;
+    }
+
+    Console.Error.Write($"\nWARNING: everything on Disk {destDisk.Number} will be overwritten. Type YES to confirm: ");
+    if (!string.Equals(Console.ReadLine()?.Trim(), "YES", StringComparison.Ordinal))
+        return CliError.Cancelled(json);
+
+    using var cts = new CancellationTokenSource();
+    ConsoleCancelEventHandler cancelHandler = (_, e) =>
+    {
+        e.Cancel = true;
+        cts.Cancel();
+        Console.Error.WriteLine("\nStopping the clone...");
+    };
+    var lastStatus = DateTime.MinValue;
+    void Status(string text)
+    {
+        if (json || DateTime.UtcNow - lastStatus < TimeSpan.FromSeconds(2))
+            return;
+        lastStatus = DateTime.UtcNow;
+        Console.Error.WriteLine(text);
+    }
+
+    Console.CancelKeyPress += cancelHandler;
+    try
+    {
+        var result = await SmallerDiskCloneService.RunAsync(
+            plan, wmi, new PartitionTableBackup(wmi, log), runner, new WmiShadowCopyProvider(), log, Status, cts.Token);
+
+        if (json)
+        {
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                result.BytesCopied,
+                result.BootFiles,
+                result.SnapshotPath
+            }, new JsonSerializerOptions { WriteIndented = true }));
+            return CliExit.Success;
+        }
+
+        var lines = new List<string> { $"Clone: {SizeUtil.Format(result.BytesCopied)} copied onto Disk {destDisk.Number}." };
+        if (result.BootFiles is not null)
+            lines.Add($"Boot files rebuilt on the copy: bcdboot {result.BootFiles}");
+        Console.WriteLine(CloneWorkflowService.WithSysprepNote(string.Join("\n", lines), sourceHoldsWindows));
+        return CliExit.Success;
+    }
+    catch (OperationCanceledException)
+    {
+        Console.Error.WriteLine($"Clone stopped. Disk {destDisk.Number} is incomplete; run the clone again to start over.");
+        return 130;
+    }
+    catch (Exception ex)
+    {
+        return CliError.Failed(json, $"Clone failed: {ex.Message}");
+    }
+    finally
+    {
+        Console.CancelKeyPress -= cancelHandler;
     }
 }
 

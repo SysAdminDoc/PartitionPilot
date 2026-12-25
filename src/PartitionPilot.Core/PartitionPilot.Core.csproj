@@ -17,4 +17,13 @@
   <ItemGroup>
     <InternalsVisibleTo Include="PartitionPilot.Tests" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- wimlib 1.14.5, unmodified upstream Windows build. It runs as its own process beside the app;
+         WimlibTool checks both files against pinned hashes before every start. -->
+    <None Include="..\..\third_party\wimlib\wimlib-imagex.exe;..\..\third_party\wimlib\libwim-15.dll"
+          Link="wimlib\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest"
+          CopyToPublishDirectory="PreserveNewest"
+          ExcludeFromSingleFile="true" />
+  </ItemGroup>
 </Project>

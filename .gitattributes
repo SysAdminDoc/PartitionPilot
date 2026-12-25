@@ -1,2 +1,4 @@
 # Preserve upstream license and notice files byte for byte.
 licenses/** -text
+# Upstream binaries, checked against pinned SHA-256 hashes before they run.
+third_party/** binary

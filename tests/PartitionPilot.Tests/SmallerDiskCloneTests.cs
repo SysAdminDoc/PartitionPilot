@@ -98,4 +98,103 @@ public class SmallerDiskCloneTests
         Assert.Equal("GPT", journal.Table);
         Assert.Equal(1, journal.EntryIndex);
     }
+
+    [Fact]
+    public void Clone_CopiesEachPartitionToItsNewPlaceUnderNewGuids()
+    {
+        // Source: a 64 MB GPT disk with a 1 MB EFI partition and a 16 MB NTFS volume D:.
+        var source = MemoryDisk.Patterned(64 * Mb);
+        var sourceLayout = new GptDiskLayout(Guid.NewGuid(),
+        [
+            new GptPartitionEntry(new Guid("C12A7328-F81F-11D2-BA4B-00A0C93EC93B"), Guid.NewGuid(), 2048, 4095, 0x8000000000000000, "EFI system partition"),
+            new GptPartitionEntry(new Guid("EBD0A0A2-B9E5-4433-87C0-68B6B72699C7"), Guid.NewGuid(), 8192, 40959, 0, "Basic data partition")
+        ]);
+        GptLayout.Write(source, sourceLayout);
+        ClonePartitionSource[] sources = [new(0, 1 * Mb, 1 * Mb, false, 0), new(1, 4 * Mb, 16 * Mb, true, 4 * Mb)];
+        SmallerClonePart[] PartsFor(long destinationBytes)
+        {
+            var placements = SmallerDiskClonePlanner.Plan(sources, destinationBytes, 512);
+            return
+            [
+                new(0, sourceLayout.Entries[0], 1, null, "FAT32", "", 0, false, placements[0]),
+                new(1, sourceLayout.Entries[1], 2, 'D', "NTFS", "Data", 3 * Mb, false, placements[1])
+            ];
+        }
+
+        // On a 12 MB disk D: has to shrink to 9 MB, so its files are copied; the EFI partition goes whole.
+        var smaller = PartsFor(12 * Mb);
+        Assert.Equal((CloneCopyMode.Whole, CloneCopyMode.Files), (smaller[0].CopyMode, smaller[1].CopyMode));
+        Assert.Equal(9 * Mb, smaller[1].Placement.Size);
+
+        // On a 20 MB disk D: fits at its size, so only the clusters its snapshot marks used are copied:
+        // 0-3 and 100-107.
+        var parts = PartsFor(20 * Mb);
+        Assert.Equal(CloneCopyMode.UsedClusters, parts[1].CopyMode);
+        var shadow = MemoryDisk.Patterned(16 * Mb);
+        shadow.Data[0] ^= 0x5A;
+        var volume = new SmallerCloneVolume(shadow, 0, 16 * Mb, [new ClusterRun(0, 4), new ClusterRun(100, 8)], 4096);
+        var destination = MemoryDisk.Filled(20 * Mb, 0);
+        var layout = SmallerDiskCloneService.DestinationLayout(sourceLayout, parts, 512, Guid.NewGuid);
+        long lastDone = 0, lastTotal = 0;
+
+        var copied = SmallerDiskCloneService.Copy(destination, layout,
+            [(parts[0], SmallerCloneVolume.Whole(source, 1 * Mb, 1 * Mb)), (parts[1], volume)],
+            (done, total) => (lastDone, lastTotal) = (done, total), CancellationToken.None);
+
+        // Plus each volume's last sector, where NTFS keeps its backup boot sector.
+        Assert.Equal(1 * Mb + 12 * 4096 + 2 * 512, copied);
+        Assert.Equal((copied, copied), (lastDone, lastTotal));
+        byte[] At(MemoryDisk disk, long offset, long length) => disk.Data.AsSpan((int)offset, (int)length).ToArray();
+        Assert.Equal(At(shadow, 16 * Mb - 512, 512), At(destination, 2 * Mb + 16 * Mb - 512, 512));
+        Assert.Equal(At(source, 1 * Mb, 1 * Mb), At(destination, 1 * Mb, 1 * Mb));
+        Assert.Equal(At(shadow, 0, 4 * 4096), At(destination, 2 * Mb, 4 * 4096));
+        Assert.Equal(At(shadow, 100 * 4096, 8 * 4096), At(destination, 2 * Mb + 100 * 4096, 8 * 4096));
+        Assert.All(At(destination, 2 * Mb + 4 * 4096, 96 * 4096), b => Assert.Equal(0, b));
+
+        // Same types and names at the new places, but a new disk GUID and new partition GUIDs, so Windows
+        // doesn't take the copy offline as a duplicate of the source.
+        var read = GptLayout.Read(destination);
+        Assert.NotNull(read);
+        Assert.Equal(sourceLayout.Entries.Select(e => (e.Type, e.Name)), read.Entries.Select(e => (e.Type, e.Name)));
+        Assert.Equal(new[] { (2048L, 4095L), (4096L, 4096L + 16 * 2048 - 1) }, read.Entries.Select(e => (e.FirstLba, e.LastLba)));
+        Guid[] before = [sourceLayout.DiskGuid, .. sourceLayout.Entries.Select(e => e.Unique)];
+        Guid[] after = [read.DiskGuid, .. read.Entries.Select(e => e.Unique)];
+        Assert.Empty(before.Intersect(after));
+        Assert.Equal(after.Length, after.Distinct().Count());
+
+        // A volume bigger than its place is refused before a byte is written.
+        var untouched = MemoryDisk.Filled(20 * Mb, 0);
+        Assert.Throws<InvalidOperationException>(() => SmallerDiskCloneService.Copy(untouched, layout,
+            [(parts[1], volume with { Bytes = 17 * Mb })], null, CancellationToken.None));
+        Assert.All(untouched.Data, b => Assert.Equal(0, b));
+    }
+
+    [Fact]
+    public void Wimlib_StartsOnlyTheShippedCopy()
+    {
+        // The build puts wimlib beside the app; both files match their pinned hashes.
+        Assert.Equal(Path.Combine(WimlibTool.DefaultFolder, "wimlib-imagex.exe"), WimlibTool.Locate());
+
+        var folder = Directory.CreateTempSubdirectory("pp-wimlib-").FullName;
+        try
+        {
+            Assert.Contains("libwim-15.dll", Assert.Throws<InvalidOperationException>(() =>
+            {
+                File.Copy(Path.Combine(WimlibTool.DefaultFolder, "wimlib-imagex.exe"), Path.Combine(folder, "wimlib-imagex.exe"));
+                WimlibTool.Locate(folder);
+            }).Message);
+
+            var dll = Path.Combine(folder, "libwim-15.dll");
+            File.Copy(Path.Combine(WimlibTool.DefaultFolder, "libwim-15.dll"), dll);
+            var bytes = File.ReadAllBytes(dll);
+            bytes[^1] ^= 1;
+            File.WriteAllBytes(dll, bytes);
+            Assert.Equal(CoreStrings.Format("WimlibChanged", dll),
+                Assert.Throws<InvalidOperationException>(() => WimlibTool.Locate(folder)).Message);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
 }

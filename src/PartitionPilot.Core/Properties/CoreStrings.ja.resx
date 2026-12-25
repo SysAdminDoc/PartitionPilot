@@ -468,4 +468,14 @@
   <data name="MoveResumeWrongDisk" xml:space="preserve"><value>保存されたパーティション移動はディスク {0} とは別のディスクのものです ({1})。何も変更していません。</value></data>
   <data name="CloneSmallerNoPartitions" xml:space="preserve"><value>コピー元ディスクにコピーするパーティションがありません。</value></data>
   <data name="CloneSmallerTooSmall" xml:space="preserve"><value>Windows が許す限り各ボリュームを縮小しても、{0} のコピー先は小さすぎます。約 {1} 必要なため、{2} 足りません。</value></data>
+  <data name="CloneSmallerSectorSize" xml:space="preserve"><value>ディスク {0} は {1} バイトのセクター、ディスク {2} は {3} バイトのセクターを使っています。ボリュームのサイズを変えるコピーには、両方のディスクで同じセクター サイズが必要です。</value></data>
+  <data name="CloneSmallerDestinationWindows" xml:space="preserve"><value>ディスク {0} には実行中の Windows があるため、コピー先にできません。</value></data>
+  <data name="CloneSmallerBitLocker" xml:space="preserve"><value>{0} は BitLocker で保護されています。先にコピー元の BitLocker をオフにするか、同じ容量以上のディスクへのセクター クローンを使ってください。</value></data>
+  <data name="CloneSmallerNotGpt" xml:space="preserve"><value>ディスク {0} には読み取れる GPT がありません。小さいディスクへのコピーは GPT ディスクでのみ使えます。</value></data>
+  <data name="CloneSmallerDoesNotFit" xml:space="preserve"><value>{0} は {1} ですが、コピー先での領域は {2} です。コピー先には何も書き込まれていません。</value></data>
+  <data name="CloneSmallerNoPartition" xml:space="preserve"><value>パーティション テーブルを書き込んだ後、ディスク {1} の {0} にある新しいパーティションが表示されませんでした。</value></data>
+  <data name="CloneSmallerNoLetter" xml:space="preserve"><value>新しいボリュームを開くための空きドライブ文字がありません。1 つ空けてからもう一度お試しください。</value></data>
+  <data name="CloneSmallerFileCopyFailed" xml:space="preserve"><value>{0} のファイルのコピーに失敗しました: {1}</value></data>
+  <data name="WimlibMissing" xml:space="preserve"><value>{0} が見つかりません。PartitionPilot はボリュームを小さいボリュームにコピーするためにこのファイルを使います。PartitionPilot を再インストールして復元してください。</value></data>
+  <data name="WimlibChanged" xml:space="preserve"><value>{0} は PartitionPilot に付属しているものではないため、起動しません。PartitionPilot を再インストールして元に戻してください。</value></data>
 </root>

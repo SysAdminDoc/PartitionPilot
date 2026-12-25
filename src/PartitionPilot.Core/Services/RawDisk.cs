@@ -132,6 +132,16 @@ public sealed class PhysicalDisk : IRawDisk
         [Out] byte[] lpOutBuffer, uint nOutBufferSize,
         out uint lpBytesReturned, nint lpOverlapped);
 
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool DeviceIoControl(
+        SafeFileHandle hDevice, uint dwIoControlCode,
+        ref long lpInBuffer, uint nInBufferSize,
+        [Out] byte[] lpOutBuffer, uint nOutBufferSize,
+        out uint lpBytesReturned, nint lpOverlapped);
+
+    private const uint FSCTL_GET_VOLUME_BITMAP = 0x0009006F;
+    private const int ERROR_MORE_DATA = 234;
+
     private readonly SafeFileHandle _handle;
 
     private PhysicalDisk(SafeFileHandle handle, long length, int sectorSize)
@@ -163,6 +173,71 @@ public sealed class PhysicalDisk : IRawDisk
             throw new ArgumentOutOfRangeException(nameof(driveLetter));
 
         return OpenPath($@"\\.\{letter}:", writable, "RawVolumeCannotOpen", "RawVolumeNoLength", $"{letter}:");
+    }
+
+    /// <summary>
+    /// Opens a VSS shadow copy (<c>\\?\GLOBALROOT\Device\HarddiskVolumeShadowCopyN</c>) read-only, as the
+    /// volume looked when the copy was taken. <paramref name="volumeBytes"/> stands in when the device won't
+    /// report its length, and <paramref name="sectorSize"/> is the sector size of the disk under it.
+    /// </summary>
+    public static PhysicalDisk OpenShadowCopy(string deviceObject, long volumeBytes, int sectorSize)
+    {
+        SimulationGuard.ThrowIfActive();
+        ArgumentException.ThrowIfNullOrWhiteSpace(deviceObject);
+
+        var path = deviceObject.TrimEnd('\\');
+        var handle = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING,
+            FILE_FLAG_NO_BUFFERING, 0);
+        if (handle.IsInvalid)
+        {
+            var error = Marshal.GetLastWin32Error();
+            handle.Dispose();
+            throw new Win32Exception(error, CoreStrings.Format("RawVolumeCannotOpen", path, error));
+        }
+
+        var length = DeviceIoControl(handle, IOCTL_DISK_GET_LENGTH_INFO, 0, 0, out long reported, sizeof(long), out _, 0)
+            && reported > 0
+                ? reported
+                : volumeBytes;
+        return new PhysicalDisk(handle, length, DiskGeometry.NormalizeLogicalSectorSize(sectorSize));
+    }
+
+    /// <summary>
+    /// The volume's cluster bitmap from <c>FSCTL_GET_VOLUME_BITMAP</c>, one bit per cluster with the lowest
+    /// bit first, set where the cluster is in use. Only works on a volume handle (a drive letter or a shadow
+    /// copy), never on a whole disk.
+    /// </summary>
+    public byte[] ReadVolumeBitmap(out long clusterCount)
+    {
+        const int header = 16; // StartingLcn, BitmapSize
+        var output = new byte[header + 1024 * 1024];
+        using var bitmap = new MemoryStream();
+        long startingLcn = 0;
+        clusterCount = 0;
+        while (true)
+        {
+            var input = startingLcn;
+            var ok = DeviceIoControl(_handle, FSCTL_GET_VOLUME_BITMAP, ref input, sizeof(long),
+                output, (uint)output.Length, out var returned, 0);
+            var error = ok ? 0 : Marshal.GetLastWin32Error();
+            if (!ok && error != ERROR_MORE_DATA)
+                throw new Win32Exception(error);
+            if (returned < header)
+                throw new IOException(CoreStrings.Format("RawDiskNoData", startingLcn));
+
+            var returnedStart = BitConverter.ToInt64(output, 0);
+            if (startingLcn == 0)
+                clusterCount = BitConverter.ToInt64(output, 8) + returnedStart;
+            if (returnedStart != startingLcn)
+                throw new IOException(CoreStrings.Format("RawDiskNoData", startingLcn));
+
+            var bytes = (int)returned - header;
+            bitmap.Write(output, header, bytes);
+            if (ok)
+                return bitmap.ToArray();
+
+            startingLcn += bytes * 8L;
+        }
     }
 
     private static PhysicalDisk OpenPath(string path, bool writable, string cannotOpenKey, string noLengthKey, object name)

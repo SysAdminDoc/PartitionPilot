@@ -15,6 +15,16 @@ The following libraries are used without source changes. Each source link opens 
 
 Each component's folder contains the upstream MPL 2.0 license. DiskInfoToolkit's upstream third-party notices are included too.
 
+## wimlib (GPL and LGPL)
+
+The `wimlib` folder beside the app holds wimlib 1.14.5 by Eric Biggers, exactly as its author publishes it for 64-bit Windows: `wimlib-imagex.exe` and `libwim-15.dll`. PartitionPilot starts it as a separate program to copy a volume file by file when cloning onto a smaller disk. It isn't linked into PartitionPilot, and PartitionPilot's MIT license doesn't cover it.
+
+- `wimlib-imagex.exe` is free software under the GNU General Public License, version 3 or (at your option) any later version.
+- `libwim-15.dll` may be used under that license too, or, since the Windows build doesn't link libntfs-3g, under the GNU Lesser General Public License, version 2.1 or later.
+- The library includes libdivsufsort-lite, under an MIT-style license.
+
+All four license files are in [licenses/wimlib-1.14.5](licenses/wimlib-1.14.5/). You can get the complete corresponding source code from the author's site, [wimlib-1.14.5.tar.gz](https://wimlib.net/downloads/wimlib-1.14.5.tar.gz) (SHA-256 `84221a3abd5b91228f15f8e6065c335a336237b5738197b75bf419eea561a194`), or from the [v1.14.5 tag](https://github.com/ebiggers/wimlib/tree/v1.14.5) of its GitHub mirror. The binaries came from [wimlib-1.14.5-windows-x86_64-bin.zip](https://wimlib.net/downloads/wimlib-1.14.5-windows-x86_64-bin.zip) (SHA-256 `2f446d6fa3866582175f1a22a7be198eeee0aec7aba5b4e04ad25c99eae2d265`). PartitionPilot checks both files against the hashes of that release before every start and won't run a changed copy.
+
 ## Other dependencies
 
 | Component | Version | License information |

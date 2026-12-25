@@ -468,4 +468,14 @@
   <data name="MoveResumeWrongDisk" xml:space="preserve"><value>The saved partition move belongs to a different disk than Disk {0} ({1}), so nothing was changed.</value></data>
   <data name="CloneSmallerNoPartitions" xml:space="preserve"><value>The source disk has no partitions to copy.</value></data>
   <data name="CloneSmallerTooSmall" xml:space="preserve"><value>The {0} destination is too small even with every volume shrunk as far as Windows allows. It needs about {1}, so it's {2} short.</value></data>
+  <data name="CloneSmallerSectorSize" xml:space="preserve"><value>Disk {0} uses {1}-byte sectors and Disk {2} uses {3}-byte sectors. A copy that resizes volumes needs both disks to use the same sector size.</value></data>
+  <data name="CloneSmallerDestinationWindows" xml:space="preserve"><value>Disk {0} holds the running Windows, so it can't be the destination.</value></data>
+  <data name="CloneSmallerBitLocker" xml:space="preserve"><value>BitLocker protects {0}. Turn BitLocker off on the source first, or use a sector clone onto a disk at least as large.</value></data>
+  <data name="CloneSmallerNotGpt" xml:space="preserve"><value>Disk {0} doesn't have a readable GPT. Copying onto a smaller disk works with GPT disks only.</value></data>
+  <data name="CloneSmallerDoesNotFit" xml:space="preserve"><value>{0} is {1}, but its place on the destination is {2}. Nothing was written to the destination.</value></data>
+  <data name="CloneSmallerNoPartition" xml:space="preserve"><value>The new partition at {0} on Disk {1} didn't show up after the partition table was written.</value></data>
+  <data name="CloneSmallerNoLetter" xml:space="preserve"><value>There's no free drive letter to open the new volume with. Free one up and try again.</value></data>
+  <data name="CloneSmallerFileCopyFailed" xml:space="preserve"><value>Copying the files of {0} failed: {1}</value></data>
+  <data name="WimlibMissing" xml:space="preserve"><value>{0} is missing. PartitionPilot needs it to copy a volume onto a smaller one. Reinstall PartitionPilot to get it back.</value></data>
+  <data name="WimlibChanged" xml:space="preserve"><value>{0} isn't the copy that ships with PartitionPilot, so it won't be started. Reinstall PartitionPilot to restore it.</value></data>
 </root>
