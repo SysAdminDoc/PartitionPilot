@@ -165,11 +165,7 @@
   <data name="CloneCannotOpenSourceForVerify" xml:space="preserve"><value>No se puede abrir el disco de origen {0} para la verificación</value></data>
   <data name="CloneCannotOpenDestinationForVerify" xml:space="preserve"><value>No se puede abrir el disco de destino {0} para la verificación</value></data>
   <data name="CloneReadFailed" xml:space="preserve"><value>Error de lectura en el desplazamiento {0} durante la clonación por sectores</value></data>
-  <data name="CloneSourceZeroBytes" xml:space="preserve"><value>El origen devolvió cero bytes en el desplazamiento {0} de {1}, así que la clonación está incompleta</value></data>
-  <data name="CloneZeroFillFailed" xml:space="preserve"><value>Error al escribir el relleno de ceros en el desplazamiento {0} durante la clonación de rescate</value></data>
   <data name="CloneWriteFailed" xml:space="preserve"><value>Error de escritura en el desplazamiento {0} durante la clonación por sectores</value></data>
-  <data name="CloneWriteZeroBytes" xml:space="preserve"><value>La escritura devolvió cero bytes en el desplazamiento {0}, así que la clonación está incompleta</value></data>
-  <data name="CloneIncomplete" xml:space="preserve"><value>Clonación por sectores incompleta: se copiaron {0} de {1} bytes</value></data>
   <data name="CloneVerifySourceReadFailed" xml:space="preserve"><value>Error de lectura del origen durante la verificación en el desplazamiento {0}</value></data>
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>Error de lectura del destino durante la verificación en el desplazamiento {0}</value></data>
   <data name="SectorReadEndedEarly" xml:space="preserve"><value>La lectura terminó antes del sector solicitado.</value></data>

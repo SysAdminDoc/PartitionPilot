@@ -88,49 +88,6 @@ public sealed class DiskWipeServiceTests
         Assert.Equal(0, disk.Writes);
     }
 
-    private sealed class MemoryDisk : IRawDisk
-    {
-        public required byte[] Data { get; init; }
-        public long? FailWriteAt { get; set; }
-        public int FailFromPass { get; set; } = 1;
-        public long? StuckByteAt { get; set; }
-        public int Writes { get; private set; }
-        public long BytesWritten { get; private set; }
-
-        // A pass starts with the write at offset 0.
-        private int _pass;
-
-        public long Length => Data.LongLength;
-
-        public static MemoryDisk Filled(long length, byte value)
-        {
-            var data = new byte[length];
-            Array.Fill(data, value);
-            return new MemoryDisk { Data = data };
-        }
-
-        public void WriteAt(long offset, ReadOnlySpan<byte> data)
-        {
-            if (offset == 0)
-                _pass++;
-            if (_pass >= FailFromPass && FailWriteAt is { } failAt && failAt >= offset && failAt < offset + data.Length)
-                throw new IOException("The request could not be performed because of an I/O device error.");
-
-            Writes++;
-            BytesWritten += data.Length;
-            data.CopyTo(Data.AsSpan(checked((int)offset), data.Length));
-            if (StuckByteAt is { } stuck && stuck >= offset && stuck < offset + data.Length)
-                Data[stuck] = 0xAB;
-        }
-
-        public void ReadAt(long offset, Span<byte> buffer) =>
-            Data.AsSpan(checked((int)offset), buffer.Length).CopyTo(buffer);
-
-        public void Dispose()
-        {
-        }
-    }
-
     private sealed class NullLog : IActivityLog
     {
         public void Log(string message)

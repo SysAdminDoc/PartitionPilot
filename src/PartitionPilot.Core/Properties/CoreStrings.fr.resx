@@ -165,11 +165,7 @@
   <data name="CloneCannotOpenSourceForVerify" xml:space="preserve"><value>Impossible d'ouvrir le disque source {0} pour la vérification</value></data>
   <data name="CloneCannotOpenDestinationForVerify" xml:space="preserve"><value>Impossible d'ouvrir le disque de destination {0} pour la vérification</value></data>
   <data name="CloneReadFailed" xml:space="preserve"><value>Échec de la lecture au décalage {0} pendant le clonage secteur par secteur</value></data>
-  <data name="CloneSourceZeroBytes" xml:space="preserve"><value>La source a renvoyé zéro octet au décalage {0} sur {1}, le clonage est donc incomplet</value></data>
-  <data name="CloneZeroFillFailed" xml:space="preserve"><value>Échec de l'écriture du remplissage par zéros au décalage {0} pendant le clonage de secours</value></data>
   <data name="CloneWriteFailed" xml:space="preserve"><value>Échec de l'écriture au décalage {0} pendant le clonage secteur par secteur</value></data>
-  <data name="CloneWriteZeroBytes" xml:space="preserve"><value>L'écriture a renvoyé zéro octet au décalage {0}, le clonage est donc incomplet</value></data>
-  <data name="CloneIncomplete" xml:space="preserve"><value>Clonage secteur par secteur incomplet : {0} octets copiés sur {1}</value></data>
   <data name="CloneVerifySourceReadFailed" xml:space="preserve"><value>Échec de la lecture de la source pendant la vérification au décalage {0}</value></data>
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>Échec de la lecture de la destination pendant la vérification au décalage {0}</value></data>
   <data name="SectorReadEndedEarly" xml:space="preserve"><value>La lecture s'est arrêtée avant le secteur demandé.</value></data>

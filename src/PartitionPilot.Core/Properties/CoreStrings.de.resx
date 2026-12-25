@@ -165,11 +165,7 @@
   <data name="CloneCannotOpenSourceForVerify" xml:space="preserve"><value>Quelldatenträger {0} kann für die Überprüfung nicht geöffnet werden</value></data>
   <data name="CloneCannotOpenDestinationForVerify" xml:space="preserve"><value>Zieldatenträger {0} kann für die Überprüfung nicht geöffnet werden</value></data>
   <data name="CloneReadFailed" xml:space="preserve"><value>Lesen beim Sektorklonen an Offset {0} fehlgeschlagen</value></data>
-  <data name="CloneSourceZeroBytes" xml:space="preserve"><value>Die Quelle hat an Offset {0} von {1} null Bytes geliefert, der Klon ist daher unvollständig</value></data>
-  <data name="CloneZeroFillFailed" xml:space="preserve"><value>Schreiben der Nullfüllung an Offset {0} beim Rettungsklonen fehlgeschlagen</value></data>
   <data name="CloneWriteFailed" xml:space="preserve"><value>Schreiben beim Sektorklonen an Offset {0} fehlgeschlagen</value></data>
-  <data name="CloneWriteZeroBytes" xml:space="preserve"><value>Schreiben hat an Offset {0} null Bytes geliefert, der Klon ist daher unvollständig</value></data>
-  <data name="CloneIncomplete" xml:space="preserve"><value>Sektorklonen unvollständig: {0} von {1} Bytes kopiert</value></data>
   <data name="CloneVerifySourceReadFailed" xml:space="preserve"><value>Lesen der Quelle bei der Überprüfung an Offset {0} fehlgeschlagen</value></data>
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>Lesen des Ziels bei der Überprüfung an Offset {0} fehlgeschlagen</value></data>
   <data name="SectorReadEndedEarly" xml:space="preserve"><value>Der Lesevorgang endete vor dem angeforderten Sektor.</value></data>

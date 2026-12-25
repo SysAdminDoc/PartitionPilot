@@ -12,6 +12,9 @@ public interface IRawDisk : IDisposable
 {
     long Length { get; }
 
+    /// <summary>The logical sector size: the smallest read or write the disk accepts unbuffered.</summary>
+    int SectorSize { get; }
+
     /// <summary>Writes the whole span at <paramref name="offset"/>, or throws.</summary>
     void WriteAt(long offset, ReadOnlySpan<byte> data);
 
@@ -55,6 +58,7 @@ public sealed class PhysicalDisk : IRawDisk
     private const uint FILE_FLAG_NO_BUFFERING = 0x20000000;
     private const uint FILE_FLAG_WRITE_THROUGH = 0x80000000;
     private const uint IOCTL_DISK_GET_LENGTH_INFO = 0x0007405C;
+    private const uint IOCTL_DISK_GET_DRIVE_GEOMETRY = 0x00070000;
     private const uint IOCTL_DISK_UPDATE_PROPERTIES = 0x00070140;
 
     [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
@@ -87,15 +91,25 @@ public sealed class PhysicalDisk : IRawDisk
         nint lpOutBuffer, uint nOutBufferSize,
         out uint lpBytesReturned, nint lpOverlapped);
 
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool DeviceIoControl(
+        SafeFileHandle hDevice, uint dwIoControlCode,
+        nint lpInBuffer, uint nInBufferSize,
+        [Out] byte[] lpOutBuffer, uint nOutBufferSize,
+        out uint lpBytesReturned, nint lpOverlapped);
+
     private readonly SafeFileHandle _handle;
 
-    private PhysicalDisk(SafeFileHandle handle, long length)
+    private PhysicalDisk(SafeFileHandle handle, long length, int sectorSize)
     {
         _handle = handle;
         Length = length;
+        SectorSize = sectorSize;
     }
 
     public long Length { get; }
+
+    public int SectorSize { get; }
 
     /// <summary>
     /// Opens the disk. Without <paramref name="writable"/> the handle has read access only, so nothing
@@ -124,7 +138,13 @@ public sealed class PhysicalDisk : IRawDisk
             throw new Win32Exception(error, CoreStrings.Format("RawDiskNoLength", diskNumber, error));
         }
 
-        return new PhysicalDisk(handle, length);
+        // DISK_GEOMETRY: Cylinders (8 bytes), MediaType, TracksPerCylinder, SectorsPerTrack, BytesPerSector.
+        var geometry = new byte[24];
+        var sectorSize = DeviceIoControl(handle, IOCTL_DISK_GET_DRIVE_GEOMETRY, 0, 0, geometry, (uint)geometry.Length, out _, 0)
+            ? BitConverter.ToInt32(geometry, 20)
+            : 0;
+
+        return new PhysicalDisk(handle, length, DiskGeometry.NormalizeLogicalSectorSize(sectorSize));
     }
 
     public void WriteAt(long offset, ReadOnlySpan<byte> data)

@@ -24,13 +24,16 @@ public class SectorCloneResult
     public long BytesCopied { get; set; }
     public long TotalBytes { get; set; }
     public TimeSpan CopyDuration { get; set; }
-    public List<long> BadSectorOffsets { get; set; } = new();
+    /// <summary>Source ranges that couldn't be read even one sector at a time. They are zeros on the copy.</summary>
+    public List<SkippedRange> SkippedRanges { get; set; } = new();
     public bool VerificationPassed { get; set; }
     public int VerificationMismatches { get; set; }
     public TimeSpan VerifyDuration { get; set; }
     public GptRepairResult? GptRepair { get; set; }
 
-    public bool HasBadSectors => BadSectorOffsets.Count > 0;
+    public bool HasBadSectors => SkippedRanges.Count > 0;
+
+    public long SkippedBytes => SkippedRanges.Sum(range => range.Length);
 
     public string FormatReport()
     {
@@ -41,8 +44,12 @@ public class SectorCloneResult
 
         if (HasBadSectors)
         {
-            long totalBlocks = TotalBytes > 0 ? (TotalBytes + 1048575) / 1048576 : 1;
-            lines.Add($"Bad sectors: {BadSectorOffsets.Count} ({BadSectorOffsets.Count * 100.0 / totalBlocks:F4}% of blocks)");
+            lines.Add($"Unreadable: {SizeUtil.Format(SkippedBytes)} in {SkippedRanges.Count} range(s), zeros on the copy and left out of verification:");
+            const int shown = 20;
+            foreach (var range in SkippedRanges.Take(shown))
+                lines.Add($"  offset {range.Offset}, {range.Length} bytes");
+            if (SkippedRanges.Count > shown)
+                lines.Add($"  ...and {SkippedRanges.Count - shown} more (see the log)");
         }
 
         if (VerifyDuration > TimeSpan.Zero)
@@ -59,6 +66,12 @@ public class SectorCloneResult
     }
 }
 
+/// <summary>A byte range of the source disk that could not be read.</summary>
+public readonly record struct SkippedRange(long Offset, long Length)
+{
+    public long End => Offset + Length;
+}
+
 public static class SectorCloneService
 {
     private const uint GENERIC_READ = 0x80000000;
@@ -66,10 +79,7 @@ public static class SectorCloneService
     private const uint FILE_SHARE_READ = 0x01;
     private const uint FILE_SHARE_WRITE = 0x02;
     private const uint OPEN_EXISTING = 3;
-    private const uint FILE_FLAG_NO_BUFFERING = 0x20000000;
     private const uint FILE_FLAG_WRITE_THROUGH = 0x80000000;
-    private const uint FSCTL_LOCK_VOLUME = 0x00090018;
-    private const uint FSCTL_DISMOUNT_VOLUME = 0x00090020;
     private const int BUFFER_SIZE = 1024 * 1024;
 
     [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
@@ -77,23 +87,6 @@ public static class SectorCloneService
         string lpFileName, uint dwDesiredAccess, uint dwShareMode,
         IntPtr lpSecurityAttributes, uint dwCreationDisposition,
         uint dwFlagsAndAttributes, IntPtr hTemplateFile);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    private static extern bool ReadFile(
-        SafeFileHandle hFile, byte[] lpBuffer, int nNumberOfBytesToRead,
-        out int lpNumberOfBytesRead, IntPtr lpOverlapped);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    private static extern bool WriteFile(
-        SafeFileHandle hFile, byte[] lpBuffer, int nNumberOfBytesToWrite,
-        out int lpNumberOfBytesWritten, IntPtr lpOverlapped);
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    private static extern bool DeviceIoControl(
-        SafeFileHandle hDevice, uint dwIoControlCode,
-        IntPtr lpInBuffer, int nInBufferSize,
-        IntPtr lpOutBuffer, int nOutBufferSize,
-        out int lpBytesReturned, IntPtr lpOverlapped);
 
     public static void ValidateClone(DiskInfo source, DiskInfo destination)
     {
@@ -139,50 +132,23 @@ public static class SectorCloneService
         bool rescue = false, bool verify = true)
     {
         SimulationGuard.ThrowIfActive();
-        var sourcePath = $"\\\\.\\PhysicalDrive{sourceDiskNumber}";
-        var destPath = $"\\\\.\\PhysicalDrive{destDiskNumber}";
         var result = new SectorCloneResult { TotalBytes = sourceSize };
 
         log.Log($"Starting sector clone: Disk {sourceDiskNumber} -> Disk {destDiskNumber} ({SizeUtil.Format(sourceSize)}){(rescue ? " [rescue mode]" : "")}");
 
-        using var sourceHandle = CreateFileW(sourcePath, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
-            IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_NO_BUFFERING, IntPtr.Zero);
-        if (sourceHandle.IsInvalid)
-            throw new Win32Exception(Marshal.GetLastWin32Error(), CoreStrings.Format("CloneCannotOpenSource", sourceDiskNumber));
-
-        using var destHandle = CreateFileW(destPath, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
-            IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_NO_BUFFERING | FILE_FLAG_WRITE_THROUGH, IntPtr.Zero);
-        if (destHandle.IsInvalid)
-            throw new Win32Exception(Marshal.GetLastWin32Error(), CoreStrings.Format("CloneCannotOpenDestination", destDiskNumber));
-
-        DeviceIoControl(destHandle, FSCTL_LOCK_VOLUME, IntPtr.Zero, 0, IntPtr.Zero, 0, out _, IntPtr.Zero);
-        DeviceIoControl(destHandle, FSCTL_DISMOUNT_VOLUME, IntPtr.Zero, 0, IntPtr.Zero, 0, out _, IntPtr.Zero);
-
-        EraseTargetSignatures(destHandle, log);
-
-        var copyResult = await Task.Run(() => CopyLoop(sourceHandle, destHandle, sourceSize, log, progress, ct, rescue), ct);
-        result.BytesCopied = copyResult.BytesCopied;
-        result.CopyDuration = copyResult.CopyDuration;
-        result.BadSectorOffsets = copyResult.BadSectors;
-
-        if (result.HasBadSectors)
-            log.Log($"Sector clone completed with {result.BadSectorOffsets.Count} bad sector(s) zeroed");
-
-        log.Log($"Sector clone complete: {SizeUtil.Format(result.BytesCopied)} copied from Disk {sourceDiskNumber} to Disk {destDiskNumber}");
-
-        if (verify)
+        var copied = await Task.Run(() =>
         {
-            log.Log("Starting post-clone verification...");
-            var verifyResult = await VerifyAsync(sourceDiskNumber, destDiskNumber, sourceSize, log, progress, ct);
-            result.VerificationPassed = verifyResult.Passed;
-            result.VerificationMismatches = verifyResult.Mismatches;
-            result.VerifyDuration = verifyResult.Duration;
+            using var source = OpenOrThrow(sourceDiskNumber, writable: false, "CloneCannotOpenSource");
+            using var destination = OpenOrThrow(destDiskNumber, writable: true, "CloneCannotOpenDestination");
+            return CloneDevices(source, destination, sourceSize, log, progress, ct, rescue, verify);
+        }, ct);
 
-            if (verifyResult.Passed)
-                log.Log($"Verification passed: all {SizeUtil.Format(sourceSize)} verified in {verifyResult.Duration:hh\\:mm\\:ss}");
-            else
-                log.Log($"Verification FAILED: {verifyResult.Mismatches} mismatched block(s) detected");
-        }
+        result.BytesCopied = copied.BytesCopied;
+        result.CopyDuration = copied.CopyDuration;
+        result.SkippedRanges = copied.SkippedRanges;
+        result.VerificationPassed = copied.VerificationPassed;
+        result.VerificationMismatches = copied.VerificationMismatches;
+        result.VerifyDuration = copied.VerifyDuration;
 
         // After verification, never before: the repair rewrites LBA 1, which a byte-for-byte
         // comparison against the smaller source would then report as a mismatch.
@@ -233,167 +199,256 @@ public static class SectorCloneService
     }
 
     public static async Task<VerifyResult> VerifyAsync(int sourceDiskNumber, int destDiskNumber, long totalBytes,
-        IActivityLog log, IProgress<SectorCloneProgress>? progress = null, CancellationToken ct = default)
+        IActivityLog log, IProgress<SectorCloneProgress>? progress = null, CancellationToken ct = default,
+        IReadOnlyList<SkippedRange>? skipped = null)
     {
         SimulationGuard.ThrowIfActive();
-        var sourcePath = $"\\\\.\\PhysicalDrive{sourceDiskNumber}";
-        var destPath = $"\\\\.\\PhysicalDrive{destDiskNumber}";
-
-        using var sourceHandle = CreateFileW(sourcePath, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
-            IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_NO_BUFFERING, IntPtr.Zero);
-        if (sourceHandle.IsInvalid)
-            throw new Win32Exception(Marshal.GetLastWin32Error(), CoreStrings.Format("CloneCannotOpenSourceForVerify", sourceDiskNumber));
-
-        using var destHandle = CreateFileW(destPath, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
-            IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_NO_BUFFERING, IntPtr.Zero);
-        if (destHandle.IsInvalid)
-            throw new Win32Exception(Marshal.GetLastWin32Error(), CoreStrings.Format("CloneCannotOpenDestinationForVerify", destDiskNumber));
-
-        return await Task.Run(() => VerifyLoop(sourceHandle, destHandle, totalBytes, progress, ct), ct);
+        return await Task.Run(() =>
+        {
+            using var source = OpenOrThrow(sourceDiskNumber, writable: false, "CloneCannotOpenSourceForVerify");
+            using var destination = OpenOrThrow(destDiskNumber, writable: false, "CloneCannotOpenDestinationForVerify");
+            return VerifyLoop(source, destination, totalBytes, skipped ?? [], progress, ct);
+        }, ct);
     }
 
-    private static void EraseTargetSignatures(SafeFileHandle destHandle, IActivityLog log)
+    private static PhysicalDisk OpenOrThrow(int diskNumber, bool writable, string messageKey)
+    {
+        try
+        {
+            return PhysicalDisk.Open(diskNumber, writable);
+        }
+        catch (Win32Exception ex)
+        {
+            throw new Win32Exception(ex.NativeErrorCode, CoreStrings.Format(messageKey, diskNumber));
+        }
+    }
+
+    /// <summary>
+    /// Copies <paramref name="totalBytes"/> from one disk to the other and, when asked, compares them.
+    /// Every read and write names its offset, so a failed read can't shift the rest of the copy.
+    /// </summary>
+    internal static SectorCloneResult CloneDevices(IRawDisk source, IRawDisk destination, long totalBytes,
+        IActivityLog log, IProgress<SectorCloneProgress>? progress, CancellationToken ct, bool rescue, bool verify)
+    {
+        var result = new SectorCloneResult { TotalBytes = totalBytes };
+
+        EraseTargetSignatures(destination, log);
+
+        var copy = CopyLoop(source, destination, totalBytes, log, progress, ct, rescue);
+        result.BytesCopied = copy.BytesCopied;
+        result.CopyDuration = copy.CopyDuration;
+        result.SkippedRanges = copy.Skipped;
+
+        if (result.HasBadSectors)
+            log.Log($"Sector clone completed with {SizeUtil.Format(result.SkippedBytes)} unreadable in {result.SkippedRanges.Count} range(s), zeroed on the copy");
+        log.Log($"Sector clone complete: {SizeUtil.Format(result.BytesCopied)} copied");
+
+        if (verify)
+        {
+            log.Log("Starting post-clone verification...");
+            var verified = VerifyLoop(source, destination, totalBytes, result.SkippedRanges, progress, ct);
+            result.VerificationPassed = verified.Passed;
+            result.VerificationMismatches = verified.Mismatches;
+            result.VerifyDuration = verified.Duration;
+
+            log.Log(verified.Passed
+                ? $"Verification passed: {SizeUtil.Format(totalBytes)} verified in {verified.Duration:hh\\:mm\\:ss}"
+                : $"Verification FAILED: {verified.Mismatches} mismatched block(s) detected");
+        }
+
+        return result;
+    }
+
+    private static void EraseTargetSignatures(IRawDisk destination, IActivityLog log)
     {
         const int eraseSize = 65536;
-        var zeroBlock = new byte[eraseSize];
-        if (WriteFile(destHandle, zeroBlock, eraseSize, out int written, IntPtr.Zero) && written == eraseSize)
+        try
+        {
+            destination.WriteAt(0, new AlignedBuffer(eraseSize).Span);
             log.Log("Erased first 64KB of destination to clear existing filesystem signatures");
-        else
-            log.Log("Warning: could not erase destination signatures (clone will overwrite anyway)");
+        }
+        catch (Exception ex)
+        {
+            log.Log($"Warning: could not erase destination signatures (clone will overwrite anyway): {ex.Message}");
+        }
     }
 
-    private static (long BytesCopied, TimeSpan CopyDuration, List<long> BadSectors) CopyLoop(
-        SafeFileHandle source, SafeFileHandle dest, long totalBytes,
+    private static (long BytesCopied, TimeSpan CopyDuration, List<SkippedRange> Skipped) CopyLoop(
+        IRawDisk source, IRawDisk destination, long totalBytes,
         IActivityLog log, IProgress<SectorCloneProgress>? progress, CancellationToken ct, bool rescue)
     {
-        var buffer = new byte[BUFFER_SIZE];
-        var zeroBuffer = rescue ? new byte[BUFFER_SIZE] : null;
-        long copied = 0;
-        var badSectors = new List<long>();
+        var buffer = new AlignedBuffer(BUFFER_SIZE);
+        var skipped = new List<SkippedRange>();
+        long offset = 0;
         var sw = System.Diagnostics.Stopwatch.StartNew();
         var lastReport = sw.Elapsed;
 
-        while (copied < totalBytes)
+        while (offset < totalBytes)
         {
             ct.ThrowIfCancellationRequested();
 
-            int toRead = (int)Math.Min(BUFFER_SIZE, totalBytes - copied);
-            bool readOk = ReadFile(source, buffer, toRead, out int bytesRead, IntPtr.Zero);
-
-            if (!readOk || bytesRead == 0)
+            var block = buffer.Span[..(int)Math.Min(BUFFER_SIZE, totalBytes - offset)];
+            try
+            {
+                source.ReadAt(offset, block);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 if (!rescue)
-                {
-                    if (!readOk)
-                        throw new Win32Exception(Marshal.GetLastWin32Error(),
-                            CoreStrings.Format("CloneReadFailed", copied));
-                    throw new InvalidOperationException(
-                        CoreStrings.Format("CloneSourceZeroBytes", copied, totalBytes));
-                }
+                    throw new IOException(CoreStrings.Format("CloneReadFailed", offset), ex);
 
-                badSectors.Add(copied);
-                log.Log($"Bad sector at offset {copied} ({SizeUtil.Format(copied)}) — zeroing destination block");
-
-                if (!WriteFile(dest, zeroBuffer!, toRead, out _, IntPtr.Zero))
-                    throw new Win32Exception(Marshal.GetLastWin32Error(),
-                        CoreStrings.Format("CloneZeroFillFailed", copied));
-
-                copied += toRead;
-                ReportProgress(progress, copied, totalBytes, sw, ref lastReport, "Copying");
-                continue;
+                log.Log($"Read failed at offset {offset} ({ex.Message}). Re-reading that block one sector at a time.");
+                RescueBlock(source, block, offset, skipped, log);
             }
 
-            int written = 0;
-            while (written < bytesRead)
+            try
             {
-                int remaining = bytesRead - written;
-                bool ok;
-                int bytesWritten;
-                if (written == 0)
-                {
-                    ok = WriteFile(dest, buffer, remaining, out bytesWritten, IntPtr.Zero);
-                }
-                else
-                {
-                    var tail = new byte[remaining];
-                    Buffer.BlockCopy(buffer, written, tail, 0, remaining);
-                    ok = WriteFile(dest, tail, remaining, out bytesWritten, IntPtr.Zero);
-                }
-
-                if (!ok)
-                    throw new Win32Exception(Marshal.GetLastWin32Error(),
-                        CoreStrings.Format("CloneWriteFailed", copied + written));
-                if (bytesWritten == 0)
-                    throw new InvalidOperationException(
-                        CoreStrings.Format("CloneWriteZeroBytes", copied + written));
-                written += bytesWritten;
+                destination.WriteAt(offset, block);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                throw new IOException(CoreStrings.Format("CloneWriteFailed", offset), ex);
             }
 
-            copied += bytesRead;
-            ReportProgress(progress, copied, totalBytes, sw, ref lastReport, "Copying");
+            offset += block.Length;
+            ReportProgress(progress, offset, totalBytes, sw, ref lastReport, "Copying");
         }
-
-        if (copied != totalBytes)
-            throw new InvalidOperationException(
-                CoreStrings.Format("CloneIncomplete", copied, totalBytes));
 
         progress?.Report(new SectorCloneProgress
         {
-            BytesCopied = copied,
+            BytesCopied = offset,
             TotalBytes = totalBytes,
-            BytesPerSecond = sw.Elapsed.TotalSeconds > 0 ? copied / sw.Elapsed.TotalSeconds : 0,
+            BytesPerSecond = sw.Elapsed.TotalSeconds > 0 ? offset / sw.Elapsed.TotalSeconds : 0,
             Elapsed = sw.Elapsed,
             EstimatedRemaining = TimeSpan.Zero,
             Phase = "Copying"
         });
 
-        return (copied, sw.Elapsed, badSectors);
+        return (offset, sw.Elapsed, skipped);
     }
 
-    private static VerifyResult VerifyLoop(SafeFileHandle source, SafeFileHandle dest, long totalBytes,
-        IProgress<SectorCloneProgress>? progress, CancellationToken ct)
+    /// <summary>
+    /// Fills <paramref name="block"/> one sector at a time after a whole-block read failed. Sectors that
+    /// still can't be read are zeroed in the block and recorded, next to each other as one range.
+    /// </summary>
+    private static void RescueBlock(IRawDisk source, Span<byte> block, long blockOffset,
+        List<SkippedRange> skipped, IActivityLog log)
     {
-        var sourceBuffer = new byte[BUFFER_SIZE];
-        var destBuffer = new byte[BUFFER_SIZE];
-        long verified = 0;
+        var sectorSize = source.SectorSize;
+        for (var at = 0; at < block.Length; at += sectorSize)
+        {
+            var sector = block.Slice(at, Math.Min(sectorSize, block.Length - at));
+            var sectorOffset = blockOffset + at;
+            try
+            {
+                source.ReadAt(sectorOffset, sector);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                sector.Clear();
+                if (skipped.Count > 0 && skipped[^1].End == sectorOffset)
+                    skipped[^1] = skipped[^1] with { Length = skipped[^1].Length + sector.Length };
+                else
+                {
+                    skipped.Add(new SkippedRange(sectorOffset, sector.Length));
+                    log.Log($"Unreadable sector at offset {sectorOffset}: {ex.Message}. Writing zeros there.");
+                }
+            }
+        }
+    }
+
+    private static VerifyResult VerifyLoop(IRawDisk source, IRawDisk destination, long totalBytes,
+        IReadOnlyList<SkippedRange> skipped, IProgress<SectorCloneProgress>? progress, CancellationToken ct)
+    {
+        var sourceBuffer = new AlignedBuffer(BUFFER_SIZE);
+        var destBuffer = new AlignedBuffer(BUFFER_SIZE);
+        long offset = 0;
         int mismatches = 0;
         var sw = System.Diagnostics.Stopwatch.StartNew();
         var lastReport = sw.Elapsed;
 
-        while (verified < totalBytes)
+        while (offset < totalBytes)
         {
             ct.ThrowIfCancellationRequested();
 
-            int toRead = (int)Math.Min(BUFFER_SIZE, totalBytes - verified);
+            var length = (int)Math.Min(BUFFER_SIZE, totalBytes - offset);
+            var src = sourceBuffer.Span[..length];
+            var dst = destBuffer.Span[..length];
 
-            if (!ReadFile(source, sourceBuffer, toRead, out int srcRead, IntPtr.Zero) || srcRead == 0)
-                throw new Win32Exception(Marshal.GetLastWin32Error(),
-                    CoreStrings.Format("CloneVerifySourceReadFailed", verified));
+            try
+            {
+                destination.ReadAt(offset, dst);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                throw new IOException(CoreStrings.Format("CloneVerifyDestinationReadFailed", offset), ex);
+            }
 
-            if (!ReadFile(dest, destBuffer, toRead, out int dstRead, IntPtr.Zero) || dstRead == 0)
-                throw new Win32Exception(Marshal.GetLastWin32Error(),
-                    CoreStrings.Format("CloneVerifyDestinationReadFailed", verified));
+            if (!skipped.Any(range => range.Offset < offset + length && range.End > offset))
+            {
+                try
+                {
+                    source.ReadAt(offset, src);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    throw new IOException(CoreStrings.Format("CloneVerifySourceReadFailed", offset), ex);
+                }
 
-            if (srcRead != dstRead)
+                if (!src.SequenceEqual(dst))
+                    mismatches++;
+            }
+            else if (!SectorsMatchOutsideSkipped(source, src, dst, offset, skipped))
+            {
                 mismatches++;
-            else if (!sourceBuffer.AsSpan(0, srcRead).SequenceEqual(destBuffer.AsSpan(0, dstRead)))
-                mismatches++;
+            }
 
-            verified += Math.Min(srcRead, dstRead);
-            ReportProgress(progress, verified, totalBytes, sw, ref lastReport, "Verifying");
+            offset += length;
+            ReportProgress(progress, offset, totalBytes, sw, ref lastReport, "Verifying");
         }
 
         progress?.Report(new SectorCloneProgress
         {
-            BytesCopied = verified,
+            BytesCopied = offset,
             TotalBytes = totalBytes,
-            BytesPerSecond = sw.Elapsed.TotalSeconds > 0 ? verified / sw.Elapsed.TotalSeconds : 0,
+            BytesPerSecond = sw.Elapsed.TotalSeconds > 0 ? offset / sw.Elapsed.TotalSeconds : 0,
             Elapsed = sw.Elapsed,
             EstimatedRemaining = TimeSpan.Zero,
             Phase = "Verifying"
         });
 
         return new VerifyResult { Passed = mismatches == 0, Mismatches = mismatches, Duration = sw.Elapsed };
+    }
+
+    /// <summary>
+    /// Compares a block that overlaps a skipped range sector by sector, never reading the skipped sectors
+    /// from the source again.
+    /// </summary>
+    private static bool SectorsMatchOutsideSkipped(IRawDisk source, Span<byte> src, ReadOnlySpan<byte> dst,
+        long blockOffset, IReadOnlyList<SkippedRange> skipped)
+    {
+        var sectorSize = source.SectorSize;
+        for (var at = 0; at < src.Length; at += sectorSize)
+        {
+            var sectorOffset = blockOffset + at;
+            if (skipped.Any(range => sectorOffset >= range.Offset && sectorOffset < range.End))
+                continue;
+
+            var length = Math.Min(sectorSize, src.Length - at);
+            try
+            {
+                source.ReadAt(sectorOffset, src.Slice(at, length));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                throw new IOException(CoreStrings.Format("CloneVerifySourceReadFailed", sectorOffset), ex);
+            }
+
+            if (!src.Slice(at, length).SequenceEqual(dst.Slice(at, length)))
+                return false;
+        }
+
+        return true;
     }
 
     private static void ReportProgress(IProgress<SectorCloneProgress>? progress,

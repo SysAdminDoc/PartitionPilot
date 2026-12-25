@@ -111,10 +111,12 @@ public class SectorCloneServiceTests
             BytesCopied = 1_048_576,
             TotalBytes = 1_048_576,
             CopyDuration = TimeSpan.FromSeconds(5),
-            BadSectorOffsets = new List<long> { 0, 1_048_576 }
+            SkippedRanges = [new SkippedRange(4096, 512), new SkippedRange(1_048_576, 1024)]
         };
         var report = result.FormatReport();
-        Assert.Contains("Bad sectors: 2", report);
+        Assert.Contains("in 2 range(s)", report);
+        Assert.Contains("offset 4096, 512 bytes", report);
+        Assert.Contains("offset 1048576, 1024 bytes", report);
     }
 
     [Fact]
@@ -154,5 +156,63 @@ public class SectorCloneServiceTests
     {
         var result = new SectorCloneResult();
         Assert.False(result.HasBadSectors);
+    }
+
+    private const long EightMb = 8L * 1024 * 1024;
+
+    [Fact]
+    public void Rescue_OneBadSector_IsTheOnlyDifferenceAndIsReportedAsOneRange()
+    {
+        const long bad = 4L * 1024 * 1024 + 3 * 512;
+        var source = MemoryDisk.Patterned(EightMb);
+        source.MakeUnreadable(bad, 512);
+        var destination = MemoryDisk.Filled(EightMb, 0xEE);
+
+        var result = SectorCloneService.CloneDevices(source, destination, EightMb, new NullLog(), null,
+            TestContext.Current.CancellationToken, rescue: true, verify: true);
+
+        Assert.Equal([new SkippedRange(bad, 512)], result.SkippedRanges);
+        Assert.True(destination.Data.AsSpan(0, (int)bad).SequenceEqual(source.Data.AsSpan(0, (int)bad)));
+        Assert.Equal(-1, destination.Data.AsSpan((int)bad, 512).IndexOfAnyExcept((byte)0));
+        Assert.True(destination.Data.AsSpan((int)bad + 512).SequenceEqual(source.Data.AsSpan((int)bad + 512)));
+        Assert.True(result.VerificationPassed);
+    }
+
+    [Fact]
+    public void Rescue_TwoBadRegions_LeaveEveryByteAfterThemAligned()
+    {
+        var source = MemoryDisk.Patterned(EightMb);
+        source.MakeUnreadable(1_048_576 + 512, 3 * 512);
+        source.MakeUnreadable(6L * 1024 * 1024 - 512, 1024);
+        var destination = MemoryDisk.Filled(EightMb, 0xEE);
+
+        var result = SectorCloneService.CloneDevices(source, destination, EightMb, new NullLog(), null,
+            TestContext.Current.CancellationToken, rescue: true, verify: true);
+
+        Assert.Equal(2, result.SkippedRanges.Count);
+        var after = (int)result.SkippedRanges[1].End;
+        Assert.True(destination.Data.AsSpan(after).SequenceEqual(source.Data.AsSpan(after)));
+        Assert.True(result.VerificationPassed);
+        Assert.Equal(0, result.VerificationMismatches);
+    }
+
+    [Fact]
+    public void WithoutRescue_AReadErrorStopsTheCloneAndNamesTheOffset()
+    {
+        var source = MemoryDisk.Patterned(EightMb);
+        source.MakeUnreadable(2L * 1024 * 1024, 512);
+
+        var error = Assert.Throws<IOException>(() => SectorCloneService.CloneDevices(source,
+            MemoryDisk.Filled(EightMb, 0), EightMb, new NullLog(), null,
+            TestContext.Current.CancellationToken, rescue: false, verify: false));
+
+        Assert.Equal(CoreStrings.Format("CloneReadFailed", 2L * 1024 * 1024), error.Message);
+    }
+
+    private sealed class NullLog : IActivityLog
+    {
+        public void Log(string message)
+        {
+        }
     }
 }

@@ -165,11 +165,7 @@
   <data name="CloneCannotOpenSourceForVerify" xml:space="preserve"><value>検証のためにソース ディスク {0} を開けません</value></data>
   <data name="CloneCannotOpenDestinationForVerify" xml:space="preserve"><value>検証のためにコピー先ディスク {0} を開けません</value></data>
   <data name="CloneReadFailed" xml:space="preserve"><value>セクター クローン中にオフセット {0} で読み取りに失敗しました</value></data>
-  <data name="CloneSourceZeroBytes" xml:space="preserve"><value>ソースがオフセット {0} / {1} で 0 バイトを返したため、クローンは不完全です</value></data>
-  <data name="CloneZeroFillFailed" xml:space="preserve"><value>レスキュー クローン中にオフセット {0} でゼロ埋めの書き込みに失敗しました</value></data>
   <data name="CloneWriteFailed" xml:space="preserve"><value>セクター クローン中にオフセット {0} で書き込みに失敗しました</value></data>
-  <data name="CloneWriteZeroBytes" xml:space="preserve"><value>オフセット {0} で書き込みが 0 バイトを返したため、クローンは不完全です</value></data>
-  <data name="CloneIncomplete" xml:space="preserve"><value>セクター クローンが不完全です: {1} バイト中 {0} バイトをコピーしました</value></data>
   <data name="CloneVerifySourceReadFailed" xml:space="preserve"><value>検証中にオフセット {0} でソースの読み取りに失敗しました</value></data>
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>検証中にオフセット {0} でコピー先の読み取りに失敗しました</value></data>
   <data name="SectorReadEndedEarly" xml:space="preserve"><value>要求したセクターの前で読み取りが終了しました。</value></data>

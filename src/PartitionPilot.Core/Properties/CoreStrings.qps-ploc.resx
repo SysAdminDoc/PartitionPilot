@@ -165,11 +165,7 @@
   <data name="CloneCannotOpenSourceForVerify" xml:space="preserve"><value>[Cannot open source disk {0} for verification!!!!]</value></data>
   <data name="CloneCannotOpenDestinationForVerify" xml:space="preserve"><value>[Cannot open destination disk {0} for verification!!!!]</value></data>
   <data name="CloneReadFailed" xml:space="preserve"><value>[Read failed at offset {0} during sector clone!!!!]</value></data>
-  <data name="CloneSourceZeroBytes" xml:space="preserve"><value>[Source returned zero bytes at offset {0} of {1}, so the clone is incomplete!!!!!!!]</value></data>
-  <data name="CloneZeroFillFailed" xml:space="preserve"><value>[Write of zero-fill failed at offset {0} during rescue clone!!!!!]</value></data>
   <data name="CloneWriteFailed" xml:space="preserve"><value>[Write failed at offset {0} during sector clone!!!!]</value></data>
-  <data name="CloneWriteZeroBytes" xml:space="preserve"><value>[Write returned zero bytes at offset {0}, so the clone is incomplete!!!!!!]</value></data>
-  <data name="CloneIncomplete" xml:space="preserve"><value>[Sector clone incomplete: copied {0} of {1} bytes!!!!]</value></data>
   <data name="CloneVerifySourceReadFailed" xml:space="preserve"><value>[Source read failed during verification at offset {0}!!!!!]</value></data>
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>[Destination read failed during verification at offset {0}!!!!!]</value></data>
   <data name="SectorReadEndedEarly" xml:space="preserve"><value>[The read ended before the requested sector.!!!]</value></data>
