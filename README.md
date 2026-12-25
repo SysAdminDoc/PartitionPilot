@@ -187,7 +187,7 @@ Every wipe and NVMe sanitize leaves an erase report: a JSON file and a printable
 | 5 | A required precondition failed |
 | 6 | A safety guard blocked the operation before writing |
 | 7 | Cancelled at confirmation |
-| 130 | A deep recovery scan was interrupted and saved its resume state |
+| 130 | Stopped part way with Ctrl+C: a recovery scan (a deep scan saves its resume state) or a wipe |
 
 Run `pp` without arguments to see every command. JSON output is available for automation.
 

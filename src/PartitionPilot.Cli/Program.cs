@@ -128,9 +128,7 @@ int PrintUsage()
 
 int PrintUnknown(string cmd)
 {
-    Console.Error.WriteLine($"Unknown command: {cmd}");
-    Console.Error.WriteLine("Run 'pp help' for usage.");
-    return 1;
+    return new CliError("usage", $"Unknown command: {cmd}", "Run 'pp help' for usage.").Report(json, CliExit.UsageError);
 }
 
 int? ParseDiskArg()
@@ -273,10 +271,7 @@ async Task<int> ShowSmartAsync()
         : physicals;
 
     if (targets.Count == 0)
-    {
-        Console.Error.WriteLine(diskNum.HasValue ? $"No physical disk found with ID {diskNum.Value}." : "No physical disks found.");
-        return 1;
-    }
+        return CliError.NotFound(json, diskNum.HasValue ? $"No physical disk found with ID {diskNum.Value}." : "No physical disks found.");
 
     var results = new List<object>();
     foreach (var phys in targets)
@@ -417,10 +412,7 @@ async Task<int> CaptureSnapshotAsync()
 {
     var diskNum = ParseDiskArg();
     if (!diskNum.HasValue)
-    {
-        Console.Error.WriteLine("--disk N is required for snapshot command.");
-        return 1;
-    }
+        return CliError.Usage(json, "--disk N is required for snapshot command.");
 
     var backup = new PartitionTableBackup(wmi, log);
     await backup.SaveSnapshotAsync(diskNum.Value);
@@ -450,10 +442,7 @@ async Task<int> CaptureSnapshotAsync()
 async Task<int> PlanOperationAsync()
 {
     if (args.Length < 2)
-    {
-        Console.Error.WriteLine("Usage: pp plan <operation> [args] [--apply]");
-        return 1;
-    }
+        return CliError.Usage(json, "Usage: pp plan <operation> [args] [--apply]");
 
     var op = args[1].ToLowerInvariant();
     var diskNum = ParseDiskArg();
@@ -481,8 +470,7 @@ async Task<int> PlanOperationAsync()
     }
     catch (Exception ex) when (ex is ArgumentException or FormatException or OverflowException)
     {
-        Console.Error.WriteLine(ex.Message);
-        return 1;
+        return CliError.Usage(json, ex.Message);
     }
 
     DiskInfo? targetDisk = null;
@@ -492,10 +480,7 @@ async Task<int> PlanOperationAsync()
         var disks = await wmi.GetDisksAsync();
         targetDisk = disks.FirstOrDefault(d => d.Number == planResult.DiskNumber.Value);
         if (targetDisk is null)
-        {
-            Console.Error.WriteLine($"Disk {planResult.DiskNumber.Value} not found.");
-            return 1;
-        }
+            return CliError.NotFound(json, $"Disk {planResult.DiskNumber.Value} not found.");
         targetIdentity = targetDisk.ToIdentitySnapshot();
     }
 
@@ -535,16 +520,24 @@ async Task<int> PlanOperationAsync()
         Console.Error.Write($"\nWARNING: This is a destructive operation. Type YES to confirm: ");
         var confirm = Console.ReadLine()?.Trim();
         if (!string.Equals(confirm, "YES", StringComparison.Ordinal))
+            return CliError.Cancelled(json);
+    }
+
+    // A disk swapped or renumbered since the plan was shown is refused before anything is written.
+    if (targetIdentity is not null)
+    {
+        try
         {
-            Console.Error.WriteLine("Cancelled.");
-            return 1;
+            await targetIdentity.VerifyCurrentAsync(wmi);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return CliError.Blocked(json, ex.Message);
         }
     }
 
     try
     {
-        if (targetIdentity is not null)
-            await targetIdentity.VerifyCurrentAsync(wmi);
         Console.Error.WriteLine($"Executing: {planResult.Description}...");
         await runner.RunDiskpartAsync(planResult.DiskpartScript, log);
         Console.Error.WriteLine("Operation completed successfully.");
@@ -705,10 +698,7 @@ async Task<int> BootAuditAsync()
 {
     var diskNum = ParseDiskArg();
     if (!diskNum.HasValue)
-    {
-        Console.Error.WriteLine("--disk N is required for boot-audit.");
-        return 1;
-    }
+        return CliError.Usage(json, "--disk N is required for boot-audit.");
 
     var knownWindowsDrive = ParseDriveLetterArg("--windows");
     var report = await BootabilityAuditService.AuditAsync(
@@ -795,10 +785,7 @@ async Task<int> ReleaseManifestAsync()
     if (!string.IsNullOrWhiteSpace(validDaysText))
     {
         if (!int.TryParse(validDaysText, out var parsedDays) || parsedDays <= 0)
-        {
-            Console.Error.WriteLine("--manifest-valid-days must be a positive whole number of days.");
-            return 1;
-        }
+            return CliError.Usage(json, "--manifest-valid-days must be a positive whole number of days.");
         validDays = parsedDays;
     }
 
@@ -806,10 +793,7 @@ async Task<int> ReleaseManifestAsync()
     if (!string.IsNullOrWhiteSpace(signKeyPath))
     {
         if (!File.Exists(signKeyPath))
-        {
-            Console.Error.WriteLine($"Manifest signing key not found: {signKeyPath}");
-            return 1;
-        }
+            return CliError.NotFound(json, $"Manifest signing key not found: {signKeyPath}");
         signingKeyPem = File.ReadAllText(signKeyPath);
     }
 
@@ -916,10 +900,7 @@ async Task<int> RunBenchmarkAsync()
 {
     var driveStr = ParseStringArg("--drive");
     if (string.IsNullOrEmpty(driveStr) || driveStr.Length != 1 || !char.IsLetter(driveStr[0]))
-    {
-        Console.Error.WriteLine("--drive C required (single drive letter).");
-        return 1;
-    }
+        return CliError.Usage(json, "--drive C required (single drive letter).");
 
     var letter = char.ToUpperInvariant(driveStr[0]);
     Console.Error.WriteLine($"Ensuring DiskSpd is available...");
@@ -954,7 +935,7 @@ async Task<int> RunBenchmarkAsync()
 async Task<int> ShowSmartHistoryAsync()
 {
     var diskNum = ParseDiskArg();
-    if (!diskNum.HasValue) { Console.Error.WriteLine("--disk N required."); return 1; }
+    if (!diskNum.HasValue) return CliError.Usage(json, "--disk N required.");
 
     var history = new SmartHistoryService(log);
     var readings = await history.GetHistoryAsync(diskNum.Value.ToString());
@@ -994,7 +975,7 @@ async Task<int> ShowSmartHistoryAsync()
 async Task<int> ShowSmartTrendsAsync()
 {
     var diskNum = ParseDiskArg();
-    if (!diskNum.HasValue) { Console.Error.WriteLine("--disk N required."); return 1; }
+    if (!diskNum.HasValue) return CliError.Usage(json, "--disk N required.");
 
     var history = new SmartHistoryService(log);
     var readings = await history.GetHistoryAsync(diskNum.Value.ToString());
@@ -1062,19 +1043,16 @@ async Task<int> ApplyLayoutAsync()
     var apply = args.Contains("--apply", StringComparer.OrdinalIgnoreCase);
     var replace = args.Contains("--replace", StringComparer.OrdinalIgnoreCase);
 
-    if (string.IsNullOrEmpty(filePath)) { Console.Error.WriteLine("--file <path> required."); return 1; }
-    if (!diskNum.HasValue) { Console.Error.WriteLine("--disk N required."); return 1; }
-    if (!File.Exists(filePath)) { Console.Error.WriteLine($"Layout file not found: {filePath}"); return 1; }
+    if (string.IsNullOrEmpty(filePath)) return CliError.Usage(json, "--file <path> required.");
+    if (!diskNum.HasValue) return CliError.Usage(json, "--disk N required.");
+    if (!File.Exists(filePath)) return CliError.NotFound(json, $"Layout file not found: {filePath}");
 
     var specJson = File.ReadAllText(filePath);
     var spec = JsonSerializer.Deserialize<PartitionLayoutSpec>(specJson,
         new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
 
     if (spec is null || spec.Partitions.Count == 0)
-    {
-        Console.Error.WriteLine("Layout spec is empty or invalid.");
-        return 1;
-    }
+        return CliError.Precondition(json, "Layout spec is empty or invalid.");
 
     try
     {
@@ -1082,14 +1060,13 @@ async Task<int> ApplyLayoutAsync()
     }
     catch (ArgumentException ex)
     {
-        Console.Error.WriteLine($"Invalid layout spec: {ex.Message}");
-        return 1;
+        return CliError.Precondition(json, $"Invalid layout spec: {ex.Message}");
     }
 
     var disks = await wmi.GetDisksAsync();
     var disk = disks.FirstOrDefault(d => d.Number == diskNum.Value);
-    if (disk is null) { Console.Error.WriteLine($"Disk {diskNum.Value} not found."); return 1; }
-    if (!ValidateExpectedDiskIdentity(spec, disk)) return 1;
+    if (disk is null) return CliError.NotFound(json, $"Disk {diskNum.Value} not found.");
+    if (!ValidateExpectedDiskIdentity(spec, disk)) return CliExit.BlockedByGuard;
     var targetIdentity = disk.ToIdentitySnapshot();
 
     var currentPartitions = await wmi.GetPartitionsAsync(diskNum.Value);
@@ -1111,7 +1088,7 @@ async Task<int> ApplyLayoutAsync()
     if (blocked.Count > 0)
     {
         Console.Error.WriteLine("\nPlan cannot be applied without --replace because the current disk layout differs from the spec.");
-        return apply ? 1 : 0;
+        return apply ? CliExit.BlockedByGuard : CliExit.Success;
     }
 
     if (!apply)
@@ -1127,10 +1104,7 @@ async Task<int> ApplyLayoutAsync()
         Console.Error.Write("\nWARNING: This plan includes destructive operations. Type YES to confirm: ");
         var confirm = Console.ReadLine()?.Trim();
         if (!string.Equals(confirm, "YES", StringComparison.Ordinal))
-        {
-            Console.Error.WriteLine("Cancelled.");
-            return 1;
-        }
+            return CliError.Cancelled(json);
     }
 
     foreach (var step in diff)
@@ -1700,17 +1674,11 @@ async Task<int> ShrinkBlockersAsync()
 {
     var drive = ParseStringArg("--drive");
     if (string.IsNullOrWhiteSpace(drive) || drive.TrimEnd(':').Length != 1)
-    {
-        Console.Error.WriteLine("--drive X required (a single drive letter).");
-        return 1;
-    }
+        return CliError.Usage(json, "--drive X required (a single drive letter).");
 
     var letter = char.ToUpperInvariant(drive.TrimEnd(':')[0]);
     if (letter is < 'A' or > 'Z')
-    {
-        Console.Error.WriteLine("--drive must be a single letter A-Z.");
-        return 1;
-    }
+        return CliError.Usage(json, "--drive must be a single letter A-Z.");
 
     // Supplementary context only. Get-PartitionSupportedSize needs elevation, and the blocker report is
     // still worth printing without it rather than failing the whole command.
