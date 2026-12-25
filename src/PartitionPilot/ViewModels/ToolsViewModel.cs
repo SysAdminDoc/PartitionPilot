@@ -652,6 +652,21 @@ public class ToolsViewModel : ViewModelBase
                         volume.EncryptionStatus = status;
                 }
 
+                // Clearing a list makes its ComboBox push null into the bound selection, so every choice is
+                // read before anything is cleared. Otherwise a refresh with the Tools tab open moved the wipe
+                // target and the other disk pickers back to the first disk.
+                var mbrDisk = SelectedMbrDisk;
+                var fat32Volume = SelectedFat32Volume;
+                var checkVolume = SelectedCheckVolume;
+                var optVolume = SelectedOptVolume;
+                var windowsInstall = SelectedWindowsInstall;
+                var surfaceTestVolume = SelectedSurfaceTestVolume;
+                var capacityCheckDisk = SelectedCapacityCheckDisk;
+                var benchDrive = SelectedBenchDrive;
+                var devDriveLetter = SelectedDevDriveLetter;
+                var wipeVolume = SelectedWipeVolume;
+                var wipeDrive = SelectedWipeDrive;
+
                 MbrDisks.Clear();
                 foreach (var d in mbrOnly)
                     MbrDisks.Add(d);
@@ -682,18 +697,29 @@ public class ToolsViewModel : ViewModelBase
                 foreach (var l in fat32Letters)
                     Fat32Volumes.Add(l);
 
-                SelectedMbrDisk = PickDiskSelection(MbrDisks, SelectedMbrDisk, autoSelect: false);
-                SelectedFat32Volume = PickDriveSelection(Fat32Volumes, SelectedFat32Volume, autoSelect: false);
-                SelectedCheckVolume = PickDriveSelection(DriveLetters, SelectedCheckVolume, autoSelect: true);
-                SelectedOptVolume = PickDriveSelection(DriveLetters, SelectedOptVolume, autoSelect: true);
-                SelectedWindowsInstall = PickDriveSelection(DriveLetters, SelectedWindowsInstall, autoSelect: false);
-                SelectedSurfaceTestVolume = PickDriveSelection(DriveLetters, SelectedSurfaceTestVolume, autoSelect: true);
-                SelectedCapacityCheckDisk = PickDiskSelection(CapacityCheckDisks, SelectedCapacityCheckDisk, autoSelect: true);
-                SelectedBenchDrive = PickDriveSelection(DriveLetters, SelectedBenchDrive, autoSelect: true);
-                SelectedDevDriveLetter = PickDriveSelection(DriveLetters, SelectedDevDriveLetter, autoSelect: false);
-                SelectedWipeVolume = PickVolumeSelection(WipeVolumes, SelectedWipeVolume, autoSelect: true);
-                SelectedWipeDrive = PickDiskSelection(AllDisks, SelectedWipeDrive, autoSelect: true);
+                SelectedMbrDisk = PickDiskSelection(MbrDisks, mbrDisk, autoSelect: false);
+                SelectedFat32Volume = PickDriveSelection(Fat32Volumes, fat32Volume, autoSelect: false);
+                SelectedCheckVolume = PickDriveSelection(DriveLetters, checkVolume, autoSelect: true);
+                SelectedOptVolume = PickDriveSelection(DriveLetters, optVolume, autoSelect: true);
+                SelectedWindowsInstall = PickDriveSelection(DriveLetters, windowsInstall, autoSelect: false);
+                SelectedSurfaceTestVolume = PickDriveSelection(DriveLetters, surfaceTestVolume, autoSelect: true);
+                SelectedCapacityCheckDisk = PickDiskSelection(CapacityCheckDisks, capacityCheckDisk, autoSelect: true);
+                SelectedBenchDrive = PickDriveSelection(DriveLetters, benchDrive, autoSelect: true);
+                SelectedDevDriveLetter = PickDriveSelection(DriveLetters, devDriveLetter, autoSelect: false);
+                SelectedWipeVolume = PickVolumeSelection(WipeVolumes, wipeVolume, autoSelect: true);
+                SelectedWipeDrive = PickDiskSelection(AllDisks, wipeDrive, autoSelect: true);
                 SelectedWipeTarget = SelectedWipeDrive;
+
+                // The null a cleared list pushes can't become a char, so the drive letter properties kept their
+                // value, but their boxes went blank with a conversion error. A letter that didn't change raises
+                // nothing, so each one is announced again to put the letter back in its box.
+                foreach (var name in new[]
+                         {
+                             nameof(SelectedFat32Volume), nameof(SelectedCheckVolume), nameof(SelectedOptVolume),
+                             nameof(SelectedWindowsInstall), nameof(SelectedSurfaceTestVolume),
+                             nameof(SelectedBenchDrive), nameof(SelectedDevDriveLetter)
+                         })
+                    OnPropertyChanged(name);
                 OnPropertyChanged(nameof(IsNvmeSanitizeAvailable));
                 OnPropertyChanged(nameof(NvmeSanitizeAvailabilityText));
             });
