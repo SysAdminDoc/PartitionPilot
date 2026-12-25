@@ -1274,12 +1274,16 @@ async Task<int> CloneAsync()
     }
 
     var identity = destDisk.ToIdentitySnapshot();
+    // Checked on the source: a clone whose disk ID collides comes up offline with no drive letters.
+    var sourceHoldsWindows = await BootabilityAuditService.HoldsWindowsAsync(
+        await wmi.GetPartitionsAsync(sourceDisk.Number), runner, log);
 
     if (json)
         Console.WriteLine(JsonSerializer.Serialize(new
         {
             Source = sourceDisk.ToIdentitySnapshot(),
             Destination = identity,
+            SourceHoldsWindows = sourceHoldsWindows,
             BytesToCopy = sourceDisk.Size,
             RescueMode = rescue,
             RescueMap = mapOptions?.Path,
@@ -1322,7 +1326,7 @@ async Task<int> CloneAsync()
                 destDisk.Size, destDisk.LogicalSectorSize,
                 log, progress: null, ct: token, rescue: rescue, verify: !skipVerify, map: mapOptions));
 
-        Console.WriteLine(result!.FormatReport());
+        Console.WriteLine(CloneWorkflowService.WithSysprepNote(result!.FormatReport(), sourceHoldsWindows));
         return result.HasBadSectors || (!skipVerify && !result.VerificationPassed)
             ? CliExit.CompletedWithWarnings
             : CliExit.Success;

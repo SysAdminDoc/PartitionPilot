@@ -319,4 +319,5 @@
   <data name="LostRestoreNoAnswer" xml:space="preserve"><value>Windows から新しいパーティションの情報が返されませんでした: {0}</value></data>
   <data name="LostRestoreMisplaced" xml:space="preserve"><value>Windows はパーティションをバイト {2} ({3} バイト) ではなくバイト {0} ({1} バイト) に作成しました。エントリは削除したため、テーブルは元のままです。</value></data>
   <data name="LostRestoreAlreadyThere" xml:space="preserve"><value>これはパーティション {0} で、すでにパーティション テーブルにあります。</value></data>
+  <data name="WindowsCopyOnePcOrSysprep" xml:space="preserve"><value>これは Windows のコピーです。1 台の PC でのみ使用するか、他の PC で使用する前に Sysprep を実行してください。Windows 11 24H2 以降では、Sysprep していないコピー同士のネットワーク サインインが失敗します (KB5070568)。</value></data>
 </root>

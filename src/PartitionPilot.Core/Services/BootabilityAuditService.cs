@@ -409,6 +409,17 @@ public static class BootabilityAuditService
         return null;
     }
 
+    /// <summary>
+    /// True when one of the partitions' drive letters holds a Windows installation (the same SYSTEM hive test
+    /// the audit uses). Clone and restore summaries use it to add the one-PC-or-Sysprep line.
+    /// </summary>
+    public static async Task<bool> HoldsWindowsAsync(
+        IReadOnlyList<PartitionInfo> partitions,
+        IProcessRunner runner,
+        IActivityLog log,
+        CancellationToken ct = default) =>
+        await FindWindowsDriveAsync(partitions, runner, log, null, ct) is not null;
+
     private static Task<bool> LooksLikeWindowsInstallAsync(char driveLetter, IProcessRunner runner, IActivityLog log, CancellationToken ct) =>
         TestPathAsync($@"{driveLetter}:\Windows\System32\Config\SYSTEM", runner, log, ct);
 

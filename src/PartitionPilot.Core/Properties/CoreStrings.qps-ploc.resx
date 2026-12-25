@@ -319,4 +319,5 @@
   <data name="LostRestoreNoAnswer" xml:space="preserve"><value>[Windows didn't report the new partition: {0}!!!]</value></data>
   <data name="LostRestoreMisplaced" xml:space="preserve"><value>[Windows put the partition at byte {0}, {1} bytes long, instead of byte {2}, {3} bytes long. The entry was removed again, so the table is as it was.!!!!!!!!]</value></data>
   <data name="LostRestoreAlreadyThere" xml:space="preserve"><value>[This is partition {0}, which is already in the partition table.!!!!]</value></data>
+  <data name="WindowsCopyOnePcOrSysprep" xml:space="preserve"><value>[This is a copy of Windows. Use it on one PC only, or run Sysprep on it before using it on other PCs. On Windows 11 24H2 and later, copies that weren't Sysprepped fail network sign-ins with each other (KB5070568).!!!!!!!!!!!]</value></data>
 </root>

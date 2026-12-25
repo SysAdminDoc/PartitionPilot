@@ -110,9 +110,19 @@ public static class CloneWorkflowService
         int sourceDiskNumber,
         int destinationDiskNumber,
         string cloneReport,
-        string bootAuditReport)
+        string bootAuditReport,
+        bool windowsCopy = false)
     {
-        return CoreStrings.Format("SectorCloneCompleteBody",
-            sourceDiskNumber, destinationDiskNumber, cloneReport, bootAuditReport);
+        return WithSysprepNote(
+            CoreStrings.Format("SectorCloneCompleteBody",
+                sourceDiskNumber, destinationDiskNumber, cloneReport, bootAuditReport),
+            windowsCopy);
     }
+
+    /// <summary>
+    /// Windows 11 24H2 and later refuse Kerberos and NTLM sign-ins between copies of one installation that
+    /// wasn't Sysprepped (KB5070568), so a clone or restore of Windows says so when it finishes.
+    /// </summary>
+    public static string WithSysprepNote(string summary, bool windowsCopy) =>
+        windowsCopy ? $"{summary}\n\n{CoreStrings.Get("WindowsCopyOnePcOrSysprep")}" : summary;
 }

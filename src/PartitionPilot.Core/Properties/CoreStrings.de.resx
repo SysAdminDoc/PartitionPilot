@@ -319,4 +319,5 @@
   <data name="LostRestoreNoAnswer" xml:space="preserve"><value>Windows hat die neue Partition nicht gemeldet: {0}</value></data>
   <data name="LostRestoreMisplaced" xml:space="preserve"><value>Windows hat die Partition bei Byte {0} mit {1} Byte Länge angelegt statt bei Byte {2} mit {3} Byte. Der Eintrag wurde wieder entfernt, die Tabelle ist unverändert.</value></data>
   <data name="LostRestoreAlreadyThere" xml:space="preserve"><value>Das ist Partition {0}, die bereits in der Partitionstabelle steht.</value></data>
+  <data name="WindowsCopyOnePcOrSysprep" xml:space="preserve"><value>Dies ist eine Kopie von Windows. Verwenden Sie sie nur auf einem PC, oder führen Sie Sysprep aus, bevor Sie sie auf weiteren PCs verwenden. Ab Windows 11 24H2 schlagen Netzwerkanmeldungen zwischen Kopien ohne Sysprep fehl (KB5070568).</value></data>
 </root>

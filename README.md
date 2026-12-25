@@ -98,6 +98,7 @@ These screens come from the production WPF interface running against PartitionPi
 - Validate sidecar manifests and image hashes before a target is cleared.
 - Audit Windows bootability after restore or clone work. The audit also reads a copy of the cloned Windows' registry, so it can tell you when the storage driver for the new disk's bus won't load at boot (the usual cause of INACCESSIBLE_BOOT_DEVICE after moving to NVMe) or when C: still points at the old disk, along with the `reg` commands that fix it. For the running Windows it also shows how full the Recovery partition is and warns when Windows RE updates won't have room.
 - Give a cloned disk its own disk ID and rebuild its boot files, so it no longer collides with the original.
+- A clone or restore of Windows ends with a reminder to use the copy on one PC only, or Sysprep it first. On Windows 11 24H2 and later, copies of one install that weren't Sysprepped fail network sign-ins with each other ([KB5070568](https://support.microsoft.com/help/5070568)).
 
 ### Diagnose and maintain Windows storage
 

@@ -12,6 +12,28 @@ public class BootabilityAuditServiceTests
         Assert.Equal(expected, BootabilityAuditExitCode.FromStatus(status));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task CloneSummary_AddsTheSysprepLineOnlyForACopyOfWindows(bool holdsWindows)
+    {
+        var partitions = new List<PartitionInfo>
+        {
+            new() { DiskNumber = 1, PartitionNumber = 1, DriveLetter = 'S', Type = "System", FileSystem = "FAT32", IsSystem = true },
+            new() { DiskNumber = 1, PartitionNumber = 2, DriveLetter = 'D', Type = "Basic", FileSystem = "NTFS" }
+        };
+        var runner = new FakeRunner(
+            existingPaths: holdsWindows ? [@"D:\Windows\System32\Config\SYSTEM"] : [@"D:\Windows\notepad.exe"],
+            reagentcOutput: "");
+
+        var windowsCopy = await BootabilityAuditService.HoldsWindowsAsync(partitions, runner, new TestLog());
+        var summary = CloneWorkflowService.BuildCompletionSummary(1, 2, "clone ok", "boot ok", windowsCopy);
+
+        Assert.Equal(holdsWindows, windowsCopy);
+        Assert.Equal(holdsWindows, summary.Contains("Sysprep", StringComparison.Ordinal));
+        Assert.Equal(holdsWindows, summary.Contains("KB5070568", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task AuditAsync_PassesForGptWindowsInstallWithEspBcdAndWinRe()
     {

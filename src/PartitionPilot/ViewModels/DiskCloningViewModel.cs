@@ -674,7 +674,9 @@ public class DiskCloningViewModel : ViewModelBase
             _log.Log($"Image restored to Disk {diskNum}.");
             _log.Log(bootAuditReport);
 
-            var restoreSummary = LocExtension.Format("RestoreCompleteBody", diskNum, bootAuditReport);
+            var restoreSummary = CloneWorkflowService.WithSysprepNote(
+                LocExtension.Format("RestoreCompleteBody", diskNum, bootAuditReport),
+                bootAudit.WindowsDriveLetter is not null);
             if (bootAudit.Status == BootabilityAuditStatus.Pass)
                 _dialog.ShowInfo(restoreSummary, LocExtension.Get("RestoreCompleteTitle"));
             else
@@ -762,6 +764,11 @@ public class DiskCloningViewModel : ViewModelBase
             StatusText = LocExtension.Get("StatusSavingDestSnapshot");
             await _backup.SaveSnapshotForDestructiveOperationAsync(CloneDestDisk.Number, "sector clone", ct);
 
+            // Checked on the source before its volumes are locked: a clone whose disk ID collides comes up
+            // offline with no drive letters, so the copy itself can't be looked at afterwards.
+            var sourceHoldsWindows = await BootabilityAuditService.HoldsWindowsAsync(
+                await _wmiService.GetPartitionsAsync(CloneSourceDisk.Number), _processRunner, _log, ct);
+
             // The source is only read, but its volumes are locked as well so it holds still through the
             // copy and the verification. Each lock goes into the list as it is taken, so one that fails
             // doesn't leave the earlier ones behind.
@@ -798,7 +805,8 @@ public class DiskCloningViewModel : ViewModelBase
                 CloneSourceDisk.Number,
                 CloneDestDisk.Number,
                 cloneResult.FormatReport(),
-                bootAuditReport);
+                bootAuditReport,
+                sourceHoldsWindows);
             if (cloneResult.HasBadSectors || !cloneResult.VerificationPassed || bootAudit.Status != BootabilityAuditStatus.Pass)
                 _dialog.ShowWarning(summary, LocExtension.Get("CloneCompleteWarningsTitle"));
             else

@@ -319,4 +319,5 @@
   <data name="LostRestoreNoAnswer" xml:space="preserve"><value>Windows n'a pas signalé la nouvelle partition : {0}</value></data>
   <data name="LostRestoreMisplaced" xml:space="preserve"><value>Windows a placé la partition à l'octet {0}, longue de {1} octets, au lieu de l'octet {2}, longue de {3} octets. L'entrée a été retirée, la table est donc inchangée.</value></data>
   <data name="LostRestoreAlreadyThere" xml:space="preserve"><value>Il s'agit de la partition {0}, déjà présente dans la table de partitions.</value></data>
+  <data name="WindowsCopyOnePcOrSysprep" xml:space="preserve"><value>Ceci est une copie de Windows. Utilisez-la sur un seul PC, ou exécutez Sysprep avant de l'utiliser sur d'autres PC. À partir de Windows 11 24H2, les copies sans Sysprep échouent aux connexions réseau entre elles (KB5070568).</value></data>
 </root>

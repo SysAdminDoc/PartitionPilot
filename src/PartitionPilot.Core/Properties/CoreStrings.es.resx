@@ -319,4 +319,5 @@
   <data name="LostRestoreNoAnswer" xml:space="preserve"><value>Windows no informó de la nueva partición: {0}</value></data>
   <data name="LostRestoreMisplaced" xml:space="preserve"><value>Windows creó la partición en el byte {0}, con {1} bytes, en lugar del byte {2}, con {3} bytes. La entrada se quitó de nuevo, así que la tabla quedó como estaba.</value></data>
   <data name="LostRestoreAlreadyThere" xml:space="preserve"><value>Es la partición {0}, que ya está en la tabla de particiones.</value></data>
+  <data name="WindowsCopyOnePcOrSysprep" xml:space="preserve"><value>Esta es una copia de Windows. Úsela solo en un equipo o ejecute Sysprep antes de usarla en otros equipos. A partir de Windows 11 24H2, las copias sin Sysprep no pueden iniciar sesión en red entre sí (KB5070568).</value></data>
 </root>
