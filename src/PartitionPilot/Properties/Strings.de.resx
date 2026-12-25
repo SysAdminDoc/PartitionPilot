@@ -446,7 +446,6 @@
   <data name="EncryptionLine" xml:space="preserve"><value>&#10;Verschlüsselung: {0}</value></data>
   <data name="ConfirmDeletePrompt" xml:space="preserve"><value>Partition {0} auf Datenträger {1} löschen?&#10;Ziel:&#10;{2}&#10;&#10;Buchstabe: {3}, Größe: {4}{5}&#10;&#10;ALLE DATEN AUF DIESER PARTITION GEHEN VERLOREN.&#10;&#10;Das Löschen wird in die Warteschlange gestellt und ausgeführt, wenn Sie auf „Alle übernehmen“ klicken.</value></data>
   <data name="ConfirmDeleteTitle" xml:space="preserve"><value>Löschen bestätigen</value></data>
-  <data name="ExtendWarningRecovery" xml:space="preserve"><value>Dies ist eine Wiederherstellungspartition. Die Wiederherstellungsumgebung muss möglicherweise zuerst verschoben werden.</value></data>
   <data name="ExtendWarningPagefile" xml:space="preserve"><value>Diese Partition enthält die Windows-Auslagerungsdatei. Sie müssen sie möglicherweise vorübergehend deaktivieren.</value></data>
   <data name="MergeNotAvailableBody" xml:space="preserve"><value>Zusammenführen ist nur möglich, wenn auf die zu behaltende Partition unmittelbar die Partition folgt, die entfernt wird.</value></data>
   <data name="MergeNotAvailableTitle" xml:space="preserve"><value>Zusammenführen nicht möglich</value></data>
@@ -458,7 +457,6 @@
   <data name="OpFormatDrive" xml:space="preserve"><value>{0}: formatieren</value></data>
   <data name="VerbMerge" xml:space="preserve"><value>zusammenführen</value></data>
   <data name="VerbDelete" xml:space="preserve"><value>löschen</value></data>
-  <data name="RecoveryGuardBody" xml:space="preserve"><value>PartitionPilot wird eine Wiederherstellungspartition nicht automatisch {0}, weil dadurch Windows RE deaktiviert oder die Wiederherstellungsumgebung entfernt werden kann.&#10;&#10;Verwenden Sie einen dedizierten Workflow zum Verschieben der Wiederherstellungsumgebung, bevor Sie diese Partition ändern.&#10;&#10;{1}</value></data>
   <data name="RecoveryGuardTitle" xml:space="preserve"><value>Schutz der Wiederherstellungsumgebung</value></data>
   <data name="ReagentUnavailable" xml:space="preserve"><value>Windows-RE-Status kann nicht gelesen werden: {0}</value></data>
   <data name="StoragePoolGuardBody" xml:space="preserve"><value>{0} betrifft:&#10;{1}&#10;&#10;Dieser Datenträger gehört zum Speicherpool „{2}“ (Speicherplätze).&#10;&#10;Das Ändern von Datenträgern in einem Pool kann die Integrität des Pools zerstören und zu Datenverlust im gesamten Pool führen. Verwenden Sie „Speicherplätze verwalten“ in Windows, um Datenträger in einem Pool zu ändern.</value></data>
@@ -993,4 +991,13 @@
   <data name="SurfaceTestReportSaved" xml:space="preserve"><value>Bericht gespeichert unter {0}</value></data>
   <data name="StatusUpdateReadyUnsigned" xml:space="preserve"><value>Update v{0} bereit, Neustart zum Anwenden (unsignierter Kanal: nur die Prüfsumme des Feeds wurde geprüft)</value></data>
   <data name="StatusUpdateNotTrusted" xml:space="preserve"><value>Update v{0} nicht heruntergeladen: Das signierte Release-Manifest war nicht in Ordnung (siehe Protokoll)</value></data>
+  <data name="RecoveryGuardBody" xml:space="preserve"><value>PartitionPilot wird eine Wiederherstellungspartition nicht selbständig {0}, weil dadurch Windows RE ausgeschaltet oder entfernt werden kann.&#10;&#10;Klicken Sie stattdessen mit der rechten Maustaste auf die Wiederherstellungspartition und wählen Sie „Platz für Windows RE schaffen“, um die von Windows-Updates verlangten 250 MB hinzuzufügen, oder „Wiederherstellung ans Ende des Datenträgers verschieben“, damit die Windows-Partition in den freien Platz dahinter wachsen kann.&#10;&#10;{1}</value></data>
+  <data name="Xaml_MakeRoomForWinRE" xml:space="preserve"><value>Platz für Windows RE schaffen</value></data>
+  <data name="Xaml_MoveRecoveryToEnd" xml:space="preserve"><value>Wiederherstellung ans Ende des Datenträgers verschieben</value></data>
+  <data name="WinReMakeRoomTitle" xml:space="preserve"><value>Platz für Windows RE schaffen</value></data>
+  <data name="WinReMoveTitle" xml:space="preserve"><value>Wiederherstellungspartition verschieben</value></data>
+  <data name="WinReMakeRoomPrompt" xml:space="preserve"><value>250 MB von {0}: nehmen und damit die Wiederherstellungspartition {1} auf Datenträger {2} neu anlegen?&#10;&#10;Währenddessen ist Windows RE aus, am Ende wird es wieder eingeschaltet. Vorher wird ein Snapshot der Partitionstabelle gespeichert.</value></data>
+  <data name="WinReMovePrompt" xml:space="preserve"><value>Wiederherstellungspartition {1} auf Datenträger {2} löschen, {0}: den freien Platz dahinter geben und die Wiederherstellungspartition am Ende des Datenträgers neu anlegen?&#10;&#10;Währenddessen ist Windows RE aus, am Ende wird es wieder eingeschaltet. Vorher wird ein Snapshot der Partitionstabelle gespeichert.</value></data>
+  <data name="WinReFailed" xml:space="preserve"><value>Die Wiederherstellungspartition konnte nicht neu angelegt werden.&#10;{0}&#10;&#10;Windows RE wurde wieder eingeschaltet. Mit reagentc /info sehen Sie, wo es liegt. Jeder Schritt steht im Aktivitätsprotokoll.</value></data>
+  <data name="ExtendBlockedByRecovery" xml:space="preserve"><value>{0} kann nicht wachsen, weil direkt dahinter die Wiederherstellungspartition liegt. Klicken Sie mit der rechten Maustaste auf die Wiederherstellungspartition und wählen Sie „Wiederherstellung ans Ende des Datenträgers verschieben“, um {0} den freien Platz dahinter zu geben.</value></data>
 </root>

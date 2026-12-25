@@ -223,9 +223,10 @@ public class LocExtensionTests
                 LocExtension.Format("OpFormatDrive", 'E'), "Linux", "Disk 1 Partition 2", "100 GB"));
 
         Assert.Equal(
-            "PartitionPilot will not delete a Recovery partition automatically because that can disable " +
-            "Windows RE or remove the recovery environment.\n\n" +
-            "Use a dedicated recovery relocation workflow before changing this partition.\n\nreagentc output",
+            "PartitionPilot won't delete a Recovery partition on its own, because that can turn off Windows RE " +
+            "or remove it.\n\nRight-click the Recovery partition instead and choose \"Make room for Windows RE\" " +
+            "to add the 250 MB Windows updates ask for, or \"Move Recovery to the end of the disk\" to let the " +
+            "Windows partition grow into the free space behind it.\n\nreagentc output",
             LocExtension.Format("RecoveryGuardBody", LocExtension.Get("VerbDelete"), "reagentc output"));
     }
 

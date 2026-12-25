@@ -41,8 +41,9 @@ public static class LegacyBiosBoot
     public static async Task<int?> FindDiskAsync(
         IEnumerable<DiskInfo> disks, IWmiDiskService wmi, IProcessRunner runner, IActivityLog? log, CancellationToken ct = default)
     {
+        // Simulated disks aren't this PC's, so there's no firmware to ask about.
         var mbrDisks = disks.Where(d => d.PartitionStyle.Equals("MBR", StringComparison.OrdinalIgnoreCase)).ToList();
-        if (mbrDisks.Count == 0)
+        if (mbrDisks.Count == 0 || SimulationGuard.IsActive)
             return null;
 
         var state = await ReadAsync(runner, log, ct);

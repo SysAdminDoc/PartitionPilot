@@ -446,7 +446,6 @@
   <data name="EncryptionLine" xml:space="preserve"><value>&#10;Chiffrement : {0}</value></data>
   <data name="ConfirmDeletePrompt" xml:space="preserve"><value>Supprimer la partition {0} du disque {1} ?&#10;Cible :&#10;{2}&#10;&#10;Lettre : {3}, Taille : {4}{5}&#10;&#10;TOUTES LES DONNÉES DE CETTE PARTITION SERONT PERDUES.&#10;&#10;La suppression sera mise en file d'attente et appliquée lorsque vous cliquerez sur « Tout appliquer ».</value></data>
   <data name="ConfirmDeleteTitle" xml:space="preserve"><value>Confirmer la suppression</value></data>
-  <data name="ExtendWarningRecovery" xml:space="preserve"><value>Il s'agit d'une partition de récupération. L'environnement de récupération devra peut-être être déplacé au préalable.</value></data>
   <data name="ExtendWarningPagefile" xml:space="preserve"><value>Cette partition contient le fichier d'échange de Windows. Vous devrez peut-être le désactiver temporairement.</value></data>
   <data name="MergeNotAvailableBody" xml:space="preserve"><value>La fusion n'est possible que si la partition conservée est immédiatement suivie de la partition qui sera supprimée.</value></data>
   <data name="MergeNotAvailableTitle" xml:space="preserve"><value>Fusion indisponible</value></data>
@@ -458,7 +457,6 @@
   <data name="OpFormatDrive" xml:space="preserve"><value>Formater {0}:</value></data>
   <data name="VerbMerge" xml:space="preserve"><value>fusionner</value></data>
   <data name="VerbDelete" xml:space="preserve"><value>supprimer</value></data>
-  <data name="RecoveryGuardBody" xml:space="preserve"><value>PartitionPilot refuse de {0} automatiquement une partition de récupération, car cela peut désactiver Windows RE ou supprimer l'environnement de récupération.&#10;&#10;Utilisez un flux de travail dédié au déplacement de la récupération avant de modifier cette partition.&#10;&#10;{1}</value></data>
   <data name="RecoveryGuardTitle" xml:space="preserve"><value>Protection de l'environnement de récupération</value></data>
   <data name="ReagentUnavailable" xml:space="preserve"><value>Impossible de lire l'état de Windows RE : {0}</value></data>
   <data name="StoragePoolGuardBody" xml:space="preserve"><value>{0} concerne :&#10;{1}&#10;&#10;Ce disque appartient au pool d'espaces de stockage « {2} ».&#10;&#10;Modifier des disques d'un pool peut rompre l'intégrité du pool et entraîner une perte de données sur l'ensemble du pool. Utilisez la gestion des espaces de stockage de Windows pour modifier les disques d'un pool.</value></data>
@@ -993,4 +991,13 @@
   <data name="SurfaceTestReportSaved" xml:space="preserve"><value>Rapport enregistré dans {0}</value></data>
   <data name="StatusUpdateReadyUnsigned" xml:space="preserve"><value>Mise à jour v{0} prête, redémarrez pour l'appliquer (canal non signé : seule la somme de contrôle du flux a été vérifiée)</value></data>
   <data name="StatusUpdateNotTrusted" xml:space="preserve"><value>Mise à jour v{0} non téléchargée : son manifeste signé n'a pas passé la vérification (voir le journal)</value></data>
+  <data name="RecoveryGuardBody" xml:space="preserve"><value>PartitionPilot refuse de {0} de lui-même une partition de récupération, car cela peut désactiver ou supprimer Windows RE.&#10;&#10;Faites plutôt un clic droit sur la partition de récupération et choisissez « Faire de la place pour Windows RE » pour ajouter les 250 Mo que demandent les mises à jour Windows, ou « Déplacer la récupération à la fin du disque » pour que la partition Windows puisse s'étendre dans l'espace libre situé derrière.&#10;&#10;{1}</value></data>
+  <data name="Xaml_MakeRoomForWinRE" xml:space="preserve"><value>Faire de la place pour Windows RE</value></data>
+  <data name="Xaml_MoveRecoveryToEnd" xml:space="preserve"><value>Déplacer la récupération à la fin du disque</value></data>
+  <data name="WinReMakeRoomTitle" xml:space="preserve"><value>Faire de la place pour Windows RE</value></data>
+  <data name="WinReMoveTitle" xml:space="preserve"><value>Déplacer la partition de récupération</value></data>
+  <data name="WinReMakeRoomPrompt" xml:space="preserve"><value>Prendre 250 Mo à {0}: et recréer avec eux la partition de récupération {1} du disque {2} ?&#10;&#10;Windows RE est désactivé pendant l'opération et réactivé à la fin. Un instantané de la table de partitions est enregistré avant.</value></data>
+  <data name="WinReMovePrompt" xml:space="preserve"><value>Supprimer la partition de récupération {1} du disque {2}, donner à {0}: l'espace libre situé derrière et recréer la partition de récupération à la fin du disque ?&#10;&#10;Windows RE est désactivé pendant l'opération et réactivé à la fin. Un instantané de la table de partitions est enregistré avant.</value></data>
+  <data name="WinReFailed" xml:space="preserve"><value>La partition de récupération n'a pas pu être recréée.&#10;{0}&#10;&#10;Windows RE a été réactivé. Exécutez reagentc /info pour voir où il se trouve, et consultez le journal d'activité pour chaque étape.</value></data>
+  <data name="ExtendBlockedByRecovery" xml:space="preserve"><value>{0} ne peut pas s'agrandir, car la partition de récupération se trouve juste derrière. Faites un clic droit sur la partition de récupération et choisissez « Déplacer la récupération à la fin du disque » pour donner à {0} l'espace libre qui suit.</value></data>
 </root>

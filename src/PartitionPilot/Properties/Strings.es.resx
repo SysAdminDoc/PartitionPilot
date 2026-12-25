@@ -446,7 +446,6 @@
   <data name="EncryptionLine" xml:space="preserve"><value>&#10;Cifrado: {0}</value></data>
   <data name="ConfirmDeletePrompt" xml:space="preserve"><value>¿Eliminar la partición {0} del disco {1}?&#10;Destino:&#10;{2}&#10;&#10;Letra: {3}, Tamaño: {4}{5}&#10;&#10;SE PERDERÁN TODOS LOS DATOS DE ESTA PARTICIÓN.&#10;&#10;La eliminación se pondrá en cola y se aplicará cuando haga clic en «Aplicar todo».</value></data>
   <data name="ConfirmDeleteTitle" xml:space="preserve"><value>Confirmar eliminación</value></data>
-  <data name="ExtendWarningRecovery" xml:space="preserve"><value>Esta es una partición de recuperación. Puede que primero haya que mover el entorno de recuperación.</value></data>
   <data name="ExtendWarningPagefile" xml:space="preserve"><value>Esta partición contiene el archivo de paginación de Windows. Puede que tenga que desactivarlo temporalmente.</value></data>
   <data name="MergeNotAvailableBody" xml:space="preserve"><value>La combinación solo está disponible cuando a la partición principal le sigue inmediatamente la partición que se va a eliminar.</value></data>
   <data name="MergeNotAvailableTitle" xml:space="preserve"><value>Combinación no disponible</value></data>
@@ -458,7 +457,6 @@
   <data name="OpFormatDrive" xml:space="preserve"><value>Formatear {0}:</value></data>
   <data name="VerbMerge" xml:space="preserve"><value>combinar</value></data>
   <data name="VerbDelete" xml:space="preserve"><value>eliminar</value></data>
-  <data name="RecoveryGuardBody" xml:space="preserve"><value>PartitionPilot no va a {0} una partición de recuperación automáticamente porque eso puede desactivar Windows RE o quitar el entorno de recuperación.&#10;&#10;Use un flujo de trabajo específico de reubicación de recuperación antes de cambiar esta partición.&#10;&#10;{1}</value></data>
   <data name="RecoveryGuardTitle" xml:space="preserve"><value>Protección del entorno de recuperación</value></data>
   <data name="ReagentUnavailable" xml:space="preserve"><value>No se puede leer el estado de Windows RE: {0}</value></data>
   <data name="StoragePoolGuardBody" xml:space="preserve"><value>{0} afecta a:&#10;{1}&#10;&#10;Este disco pertenece al grupo de Espacios de almacenamiento &quot;{2}&quot;.&#10;&#10;Modificar discos agrupados puede romper la integridad del grupo y provocar la pérdida de datos en todo el grupo. Use la administración de Espacios de almacenamiento de Windows para modificar discos agrupados.</value></data>
@@ -993,4 +991,13 @@
   <data name="SurfaceTestReportSaved" xml:space="preserve"><value>Informe guardado en {0}</value></data>
   <data name="StatusUpdateReadyUnsigned" xml:space="preserve"><value>Actualización v{0} lista, reinicie para aplicarla (canal sin firma: solo se comprobó la suma del feed)</value></data>
   <data name="StatusUpdateNotTrusted" xml:space="preserve"><value>Actualización v{0} no descargada: su manifiesto firmado no superó la comprobación (vea el registro)</value></data>
+  <data name="RecoveryGuardBody" xml:space="preserve"><value>PartitionPilot no va a {0} una partición de recuperación por su cuenta, porque eso puede desactivar Windows RE o quitarlo.&#10;&#10;Haga clic con el botón derecho en la partición de recuperación y elija "Hacer espacio para Windows RE" para añadir los 250 MB que piden las actualizaciones de Windows, o "Mover la recuperación al final del disco" para que la partición de Windows crezca hacia el espacio libre que hay detrás.&#10;&#10;{1}</value></data>
+  <data name="Xaml_MakeRoomForWinRE" xml:space="preserve"><value>Hacer espacio para Windows RE</value></data>
+  <data name="Xaml_MoveRecoveryToEnd" xml:space="preserve"><value>Mover la recuperación al final del disco</value></data>
+  <data name="WinReMakeRoomTitle" xml:space="preserve"><value>Hacer espacio para Windows RE</value></data>
+  <data name="WinReMoveTitle" xml:space="preserve"><value>Mover partición de recuperación</value></data>
+  <data name="WinReMakeRoomPrompt" xml:space="preserve"><value>¿Tomar 250 MB de {0}: y volver a crear con ellos la partición de recuperación {1} del disco {2}?&#10;&#10;Windows RE se desactiva mientras tanto y se vuelve a activar al final. Antes se guarda una instantánea de la tabla de particiones.</value></data>
+  <data name="WinReMovePrompt" xml:space="preserve"><value>¿Eliminar la partición de recuperación {1} del disco {2}, dar a {0}: el espacio libre que hay detrás y volver a crear la partición de recuperación al final del disco?&#10;&#10;Windows RE se desactiva mientras tanto y se vuelve a activar al final. Antes se guarda una instantánea de la tabla de particiones.</value></data>
+  <data name="WinReFailed" xml:space="preserve"><value>No se pudo volver a crear la partición de recuperación.&#10;{0}&#10;&#10;Windows RE se volvió a activar. Ejecute reagentc /info para ver dónde está y revise el registro de actividad para cada paso.</value></data>
+  <data name="ExtendBlockedByRecovery" xml:space="preserve"><value>{0} no puede crecer porque la partición de recuperación está justo detrás. Haga clic con el botón derecho en la partición de recuperación y elija "Mover la recuperación al final del disco" para darle a {0} el espacio libre que hay después.</value></data>
 </root>

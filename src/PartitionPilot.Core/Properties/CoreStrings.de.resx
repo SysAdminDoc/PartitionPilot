@@ -241,4 +241,18 @@
   <data name="BootAuditEspSmallFix" xml:space="preserve"><value>Solange Platz ist, ist nichts zu tun. Wenn sie voll wird, vergrößern Sie sie mit Platz von der nächsten Partition oder legen Sie sie mit 260 MB oder mehr neu an.</value></data>
   <data name="LegacyBiosBootReason" xml:space="preserve"><value>Dieser PC startet Windows von Datenträger {0} im Legacy-BIOS-Modus. Laut Microsoft können so startende PCs das nächste Windows-Funktionsupdate nicht installieren, denn es setzt UEFI voraus.</value></data>
   <data name="LegacyBiosBootFix" xml:space="preserve"><value>Konvertieren Sie den Datenträger mit „MBR zu GPT konvertieren“ auf der Registerkarte „Werkzeuge“ und führen Sie vorher „Überprüfen“ aus. Ist BitLocker aktiv, setzen Sie es vor dem Konvertieren aus. Stellen Sie danach im Firmware-Setup des PCs den Startmodus von Legacy bzw. CSM auf UEFI um, sonst startet Windows nicht.</value></data>
+  <data name="WinReNeedsGptOrMbr" xml:space="preserve"><value>Datenträger {0} ist weder GPT noch MBR, daher kann seine Wiederherstellungspartition nicht neu angelegt werden.</value></data>
+  <data name="WinReNotAfterWindows" xml:space="preserve"><value>Das funktioniert nur mit einer Wiederherstellungspartition direkt hinter der Partition des laufenden Windows ({0}:). Diese liegt nicht dort und bleibt daher unverändert.</value></data>
+  <data name="WinReOperation" xml:space="preserve"><value>Das Neuanlegen der Wiederherstellungspartition</value></data>
+  <data name="WinReNotOnThisPartition" xml:space="preserve"><value>Windows RE liegt auf Datenträger {0}, Partition {1}, nicht auf dieser Wiederherstellungspartition. Es wurde nichts geändert.</value></data>
+  <data name="WinReImageMissing" xml:space="preserve"><value>Windows RE ist aus und sein Abbild liegt nicht unter {0}. Es wurde nichts geändert. Schalten Sie Windows RE mit reagentc /enable ein und versuchen Sie es erneut.</value></data>
+  <data name="WinReImageNotCopied" xml:space="preserve"><value>Beim Ausschalten von Windows RE wurde sein Abbild nicht nach {0} zurückgelegt. Es wurde nichts geändert und Windows RE wieder eingeschaltet.</value></data>
+  <data name="WinReNoRoomToShrink" xml:space="preserve"><value>{0}: kann nur {1} abgeben, Windows RE braucht aber 250 MB. Schaffen Sie auf {0}: Platz und versuchen Sie es erneut.</value></data>
+  <data name="WinReNoSpaceAfterRecovery" xml:space="preserve"><value>Hinter der Wiederherstellungspartition ist kein freier Platz, ein Verschieben würde {0}: also nichts bringen.</value></data>
+  <data name="WinReStepFailed" xml:space="preserve"><value>Ein Partitionsschritt ist fehlgeschlagen: {0}</value></data>
+  <data name="WinReUnreadableSize" xml:space="preserve"><value>Windows hat eine Partitionsgröße gemeldet, die PartitionPilot nicht lesen konnte: {0}</value></data>
+  <data name="WinReMadeRoom" xml:space="preserve"><value>Die Wiederherstellungspartition ist jetzt {0} groß, und Windows RE liegt darauf.</value></data>
+  <data name="WinReMoved" xml:space="preserve"><value>{0}: ist um {1} gewachsen. Die Wiederherstellungspartition ({2}) liegt jetzt am Ende des Datenträgers, und Windows RE liegt darauf.</value></data>
+  <data name="WinReLandedOnWindows" xml:space="preserve"><value>Die Partitionen wurden geändert, aber Windows RE liegt jetzt auf {0}: statt auf einer Wiederherstellungspartition. Prüfen Sie es mit reagentc /info.</value></data>
+  <data name="WinReOffAfter" xml:space="preserve"><value>Die Partitionen wurden geändert, aber Windows RE ist aus. Führen Sie reagentc /enable in einer Eingabeaufforderung mit Administratorrechten aus, um es wieder einzuschalten.</value></data>
 </root>

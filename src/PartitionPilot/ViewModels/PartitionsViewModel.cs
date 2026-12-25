@@ -135,6 +135,8 @@ public class PartitionsViewModel : ViewModelBase
     public ICommand RefreshCommand { get; }
     public ICommand DeleteCommand { get; }
     public ICommand ExtendCommand { get; }
+    public ICommand MakeRoomForWinReCommand { get; }
+    public ICommand MoveRecoveryToEndCommand { get; }
     public ICommand SetActiveCommand { get; }
     public ICommand HideCommand { get; }
     public ICommand InitializeDiskCommand { get; }
@@ -172,7 +174,11 @@ public class PartitionsViewModel : ViewModelBase
         RefreshCommand = new AsyncRelayCommand(_ => LoadDisksAsync());
         DeleteCommand = new AsyncRelayCommand(_ => ExecuteDeleteAsync(), _ => SelectedPartition is not null);
         ExtendCommand = new AsyncRelayCommand(_ => ExecuteExtendAsync(), _ => SelectedPartition is not null);
-        SetActiveCommand = new AsyncRelayCommand(_ => ExecuteSetActiveAsync(), _ => SelectedPartition is not null);
+        MakeRoomForWinReCommand = new AsyncRelayCommand(
+            _ => ExecuteWinReAsync(WinReAction.MakeRoom), _ => SelectedPartition is { } p && IsRecoveryPartition(p));
+        MoveRecoveryToEndCommand = new AsyncRelayCommand(
+            _ => ExecuteWinReAsync(WinReAction.MoveToEnd), _ => SelectedPartition is { } p && IsRecoveryPartition(p));
+        SetActiveCommand =new AsyncRelayCommand(_ => ExecuteSetActiveAsync(), _ => SelectedPartition is not null);
         HideCommand = new AsyncRelayCommand(_ => ExecuteHideToggleAsync(), _ => SelectedPartition is not null);
         InitializeDiskCommand = new AsyncRelayCommand(_ => ExecuteInitializeDiskAsync(), _ => SelectedDisk?.IsRaw == true);
         ApplyQueueCommand = new AsyncRelayCommand(_ => ApplyQueueAsync(), _ => Queue.HasPending);
@@ -1033,10 +1039,19 @@ public class PartitionsViewModel : ViewModelBase
         if (!GuardFilesystemCapability(FilesystemOperation.Extend, part.FileSystem, LocExtension.Format("OpExtendPartition", part.PartitionNumber)))
             return;
 
-        // Warn about recovery / pagefile / system partitions
+        // A Windows partition with Recovery right behind it can't grow until Recovery moves.
+        if (part.DriveLetter is { } letter && NextPartitionOnDisk(part) is { } next && IsRecoveryPartition(next))
+        {
+            var supported = await _wmiService.GetPartitionSupportedSizeAsync(letter);
+            if (supported.Max <= part.Size)
+            {
+                _dialog.ShowInfo(LocExtension.Format("ExtendBlockedByRecovery", part.LetterDisplay), LocExtension.Get("ConfirmExtendTitle"));
+                return;
+            }
+        }
+
+        // Warn about pagefile / system partitions
         var warnings = new List<string>();
-        if (part.Type.Equals("Recovery", StringComparison.OrdinalIgnoreCase))
-            warnings.Add(LocExtension.Get("ExtendWarningRecovery"));
         if (part.HasPagefile)
             warnings.Add(LocExtension.Get("ExtendWarningPagefile"));
         if (part.IsSystem)
@@ -1059,40 +1074,7 @@ public class PartitionsViewModel : ViewModelBase
                 ? VolumeLockService.RequireLock(part.DriveLetter.Value, _log)
                 : null;
 
-            if (part.Type.Equals("Recovery", StringComparison.OrdinalIgnoreCase))
-            {
-                // For recovery partitions, we need a more complex sequence:
-                // 1. Delete the recovery partition
-                // 2. Extend the previous partition
-                // 3. Recreate recovery (user handles this)
-                _log.Log("Recovery partition detected. Removing recovery env attributes...");
-
-                var reagentOff = await _processRunner.RunExeAsync("reagentc", "/disable", _log);
-                _log.Log($"reagentc /disable: {reagentOff.Trim()}");
-
-                string deleteScript = $"""
-                    select disk {SelectedDisk.Number}
-                    select partition {part.PartitionNumber}
-                    delete partition override
-                    """;
-                await _processRunner.RunDiskpartAsync(deleteScript, _log);
-                _log.Log("Recovery partition deleted.");
-
-                // Now find the partition right before it and extend
-                var prevPart = Partitions
-                    .Where(p => p.PartitionNumber < part.PartitionNumber && p.DriveLetter.HasValue)
-                    .OrderByDescending(p => p.PartitionNumber)
-                    .FirstOrDefault();
-
-                if (prevPart?.DriveLetter is not null)
-                {
-                    var extendCmd = $"Resize-Partition -DriveLetter '{prevPart.DriveLetter}' " +
-                                    $"-Size (Get-PartitionSupportedSize -DriveLetter '{prevPart.DriveLetter}').SizeMax";
-                    await _processRunner.RunPowerShellAsync(extendCmd, _log);
-                    _log.Log($"Extended {prevPart.DriveLetter}: to maximum size.");
-                }
-            }
-            else if (part.HasPagefile)
+            if (part.HasPagefile)
             {
                 _log.Log("Pagefile detected on partition. Attempting extend with pagefile awareness...");
 
@@ -1142,6 +1124,59 @@ public class PartitionsViewModel : ViewModelBase
 
     public static bool IsRecoveryPartition(PartitionInfo partition) =>
         partition.Type.Equals("Recovery", StringComparison.OrdinalIgnoreCase);
+
+    private PartitionInfo? NextPartitionOnDisk(PartitionInfo partition) =>
+        Partitions
+            .Where(p => p.DiskNumber == partition.DiskNumber && p.Offset > partition.Offset)
+            .OrderBy(p => p.Offset)
+            .FirstOrDefault();
+
+    private static char RunningWindowsDrive() =>
+        char.ToUpperInvariant(Environment.GetFolderPath(Environment.SpecialFolder.Windows)[0]);
+
+    /// <summary>"Make room for Windows RE" and "Move Recovery to the end of the disk" on the selected Recovery partition.</summary>
+    private async Task ExecuteWinReAsync(WinReAction action)
+    {
+        if (SelectedPartition is not { } recovery || SelectedDisk is not { } disk || !IsRecoveryPartition(recovery))
+            return;
+
+        var title = LocExtension.Get(action == WinReAction.MakeRoom ? "WinReMakeRoomTitle" : "WinReMoveTitle");
+        if (WinReWorkflowService.CheckLayout(disk, Partitions.ToList(), recovery, RunningWindowsDrive(), out var checkedLayout) is { } refusal)
+        {
+            _log.Log($"Recovery partition {action} refused on Disk {disk.Number}: {refusal}");
+            _dialog.ShowError(refusal, title);
+            return;
+        }
+
+        var layout = checkedLayout!;
+        var prompt = LocExtension.Format(
+            action == WinReAction.MakeRoom ? "WinReMakeRoomPrompt" : "WinReMovePrompt",
+            layout.WindowsDrive, recovery.PartitionNumber, disk.Number);
+        if (!_dialog.Confirm(prompt, title)) return;
+
+        IsBusy = true;
+        try
+        {
+            await _backup.SaveSnapshotAsync(disk.Number);
+            _log.Log($"Recovery partition {action}: Disk {disk.Number}, Windows partition {layout.Windows.PartitionNumber}, Recovery partition {recovery.PartitionNumber}.");
+            var result = await WinReWorkflowService.RunAsync(action, layout, _processRunner, _log);
+            await LoadPartitionsAsync();
+            if (result.WinReOnRecoveryPartition)
+                _dialog.ShowInfo(result.Summary(), title);
+            else
+                _dialog.ShowWarning(result.Summary(), title);
+        }
+        catch (Exception ex)
+        {
+            _log.Log($"Recovery partition {action} failed: {ex.Message}");
+            _dialog.ShowError(LocExtension.Format("WinReFailed", ex.Message), title);
+            await LoadPartitionsAsync();
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
 
     /// <summary>
     /// <paramref name="operation"/> is the English verb for the activity log, which stays English because it

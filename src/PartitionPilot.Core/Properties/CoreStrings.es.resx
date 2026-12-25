@@ -241,4 +241,18 @@
   <data name="BootAuditEspSmallFix" xml:space="preserve"><value>Mientras tenga espacio, no hay nada que hacer. Si se llena, amplíela con espacio de la partición siguiente o vuelva a crearla con 260 MB o más.</value></data>
   <data name="LegacyBiosBootReason" xml:space="preserve"><value>Este PC inicia Windows desde el disco {0} en modo BIOS heredado. Microsoft indica que los equipos que arrancan así no pueden instalar la próxima actualización de características de Windows, que requiere UEFI.</value></data>
   <data name="LegacyBiosBootFix" xml:space="preserve"><value>Convierta el disco con Convertir MBR a GPT en la pestaña Herramientas, ejecutando antes Validar. Si BitLocker está activado, suspéndalo antes de convertir. Después, abra la configuración del firmware del PC y cambie el modo de arranque de Legacy o CSM a UEFI, o Windows no se iniciará.</value></data>
+  <data name="WinReNeedsGptOrMbr" xml:space="preserve"><value>El disco {0} no es GPT ni MBR, así que su partición de recuperación no se puede volver a crear.</value></data>
+  <data name="WinReNotAfterWindows" xml:space="preserve"><value>Esto solo funciona con una partición de recuperación situada justo después de la partición del Windows en ejecución ({0}:). Esta no lo está, así que no se toca.</value></data>
+  <data name="WinReOperation" xml:space="preserve"><value>La reconstrucción de la partición de recuperación</value></data>
+  <data name="WinReNotOnThisPartition" xml:space="preserve"><value>Windows RE está en el disco {0}, partición {1}, no en esta partición de recuperación, así que no se cambió nada.</value></data>
+  <data name="WinReImageMissing" xml:space="preserve"><value>Windows RE está desactivado y su imagen no está en {0}, así que no se cambió nada. Actívelo con reagentc /enable y vuelva a intentarlo.</value></data>
+  <data name="WinReImageNotCopied" xml:space="preserve"><value>Al desactivar Windows RE, su imagen no volvió a {0}, así que no se cambió nada y Windows RE se volvió a activar.</value></data>
+  <data name="WinReNoRoomToShrink" xml:space="preserve"><value>{0}: solo puede ceder {1} y Windows RE necesita 250 MB. Libere espacio en {0}: y vuelva a intentarlo.</value></data>
+  <data name="WinReNoSpaceAfterRecovery" xml:space="preserve"><value>No hay espacio libre después de la partición de recuperación, así que moverla no le daría espacio a {0}:.</value></data>
+  <data name="WinReStepFailed" xml:space="preserve"><value>Falló un paso de partición: {0}</value></data>
+  <data name="WinReUnreadableSize" xml:space="preserve"><value>Windows informó un tamaño de partición que PartitionPilot no pudo leer: {0}</value></data>
+  <data name="WinReMadeRoom" xml:space="preserve"><value>La partición de recuperación ahora mide {0} y Windows RE está en ella.</value></data>
+  <data name="WinReMoved" xml:space="preserve"><value>{0}: creció {1}. La partición de recuperación ({2}) está ahora al final del disco y Windows RE está en ella.</value></data>
+  <data name="WinReLandedOnWindows" xml:space="preserve"><value>Las particiones se cambiaron, pero Windows RE quedó en {0}: en lugar de en una partición de recuperación. Ejecute reagentc /info para comprobarlo.</value></data>
+  <data name="WinReOffAfter" xml:space="preserve"><value>Las particiones se cambiaron, pero Windows RE está desactivado. Ejecute reagentc /enable en un símbolo del sistema con privilegios de administrador para volver a activarlo.</value></data>
 </root>

@@ -241,4 +241,18 @@
   <data name="BootAuditEspSmallFix" xml:space="preserve"><value>空きがある間は何もする必要はありません。いっぱいになったら、次のパーティションから領域を取って拡張するか、260 MB 以上で作り直してください。</value></data>
   <data name="LegacyBiosBootReason" xml:space="preserve"><value>この PC はディスク {0} から従来の BIOS モードで Windows を起動しています。Microsoft によると、この方法で起動する PC は次の Windows 機能更新プログラムをインストールできません。この更新には UEFI が必要です。</value></data>
   <data name="LegacyBiosBootFix" xml:space="preserve"><value>[ツール] タブの「MBRをGPTに変換」で、先に「検証」を実行してからディスクを変換してください。BitLocker が有効な場合は、変換前に一時停止してください。変換後は PC のファームウェア設定を開き、ブート モードを Legacy または CSM から UEFI に切り替えてください。切り替えないと Windows が起動しません。</value></data>
+  <data name="WinReNeedsGptOrMbr" xml:space="preserve"><value>ディスク {0} は GPT でも MBR でもないため、回復パーティションを作り直せません。</value></data>
+  <data name="WinReNotAfterWindows" xml:space="preserve"><value>この操作は、実行中の Windows のパーティション ({0}:) の直後にある回復パーティションでのみ使えます。このパーティションは該当しないため、変更しません。</value></data>
+  <data name="WinReOperation" xml:space="preserve"><value>回復パーティションの再作成</value></data>
+  <data name="WinReNotOnThisPartition" xml:space="preserve"><value>Windows RE はこの回復パーティションではなく、ディスク {0} のパーティション {1} にあります。何も変更していません。</value></data>
+  <data name="WinReImageMissing" xml:space="preserve"><value>Windows RE が無効で、イメージが {0} にありません。何も変更していません。reagentc /enable で Windows RE を有効にしてから、もう一度試してください。</value></data>
+  <data name="WinReImageNotCopied" xml:space="preserve"><value>Windows RE を無効にしても、イメージが {0} に戻りませんでした。何も変更せず、Windows RE を再び有効にしました。</value></data>
+  <data name="WinReNoRoomToShrink" xml:space="preserve"><value>{0}: から確保できるのは {1} だけですが、Windows RE には 250 MB 必要です。{0}: の空き領域を増やしてから、もう一度試してください。</value></data>
+  <data name="WinReNoSpaceAfterRecovery" xml:space="preserve"><value>回復パーティションの後ろに空き領域がないため、移動しても {0}: の容量は増えません。</value></data>
+  <data name="WinReStepFailed" xml:space="preserve"><value>パーティション操作の手順が失敗しました: {0}</value></data>
+  <data name="WinReUnreadableSize" xml:space="preserve"><value>Windows が報告したパーティション サイズを PartitionPilot で読み取れませんでした: {0}</value></data>
+  <data name="WinReMadeRoom" xml:space="preserve"><value>回復パーティションは {0} になり、Windows RE はそこにあります。</value></data>
+  <data name="WinReMoved" xml:space="preserve"><value>{0}: が {1} 大きくなりました。回復パーティション ({2}) はディスクの末尾に移り、Windows RE はそこにあります。</value></data>
+  <data name="WinReLandedOnWindows" xml:space="preserve"><value>パーティションは変更されましたが、Windows RE は回復パーティションではなく {0}: に配置されました。reagentc /info で確認してください。</value></data>
+  <data name="WinReOffAfter" xml:space="preserve"><value>パーティションは変更されましたが、Windows RE が無効になっています。管理者として実行したコマンド プロンプトで reagentc /enable を実行し、有効に戻してください。</value></data>
 </root>

@@ -125,6 +125,11 @@
                                     <MenuItem Header="{local:Loc Xaml_SplitPartition}" Click="OnSplit"/>
                                     <MenuItem Header="{local:Loc Xaml_ChangeDriveLetter}" Click="OnChangeLetter"/>
                                     <Separator/>
+                                    <MenuItem Header="{local:Loc Xaml_MakeRoomForWinRE}"
+                                              Command="{Binding PlacementTarget.DataContext.MakeRoomForWinReCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <MenuItem Header="{local:Loc Xaml_MoveRecoveryToEnd}"
+                                              Command="{Binding PlacementTarget.DataContext.MoveRecoveryToEndCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    <Separator/>
                                     <MenuItem Header="{local:Loc SetActive}"
                                               Command="{Binding PlacementTarget.DataContext.SetActiveCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <MenuItem Header="{local:Loc Xaml_HideOrUnhide}"

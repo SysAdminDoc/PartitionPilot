@@ -241,4 +241,18 @@
   <data name="BootAuditEspSmallFix" xml:space="preserve"><value>Nothing to do while it has room. If it fills up, grow it into space taken from the next partition, or recreate it at 260 MB or more.</value></data>
   <data name="LegacyBiosBootReason" xml:space="preserve"><value>This PC starts Windows from disk {0} in legacy BIOS mode. Microsoft says PCs that start this way can't install the next Windows feature update, which needs UEFI.</value></data>
   <data name="LegacyBiosBootFix" xml:space="preserve"><value>Convert the disk with Convert MBR to GPT on the Tools tab, running Validate first. If BitLocker is on, suspend it before converting. Afterwards, open the PC's firmware setup and switch the boot mode from Legacy or CSM to UEFI, or Windows won't start.</value></data>
+  <data name="WinReNeedsGptOrMbr" xml:space="preserve"><value>Disk {0} isn't a GPT or MBR disk, so its Recovery partition can't be rebuilt.</value></data>
+  <data name="WinReNotAfterWindows" xml:space="preserve"><value>This only works on a Recovery partition that sits right after the partition of the Windows that's running ({0}:). This one doesn't, so it's left alone.</value></data>
+  <data name="WinReOperation" xml:space="preserve"><value>Rebuilding the Recovery partition</value></data>
+  <data name="WinReNotOnThisPartition" xml:space="preserve"><value>Windows RE is on disk {0}, partition {1}, not on this Recovery partition, so nothing was changed.</value></data>
+  <data name="WinReImageMissing" xml:space="preserve"><value>Windows RE is off and its image isn't at {0}, so nothing was changed. Turn Windows RE on with reagentc /enable, then try again.</value></data>
+  <data name="WinReImageNotCopied" xml:space="preserve"><value>Turning Windows RE off didn't put its image back at {0}, so nothing was changed and Windows RE was turned back on.</value></data>
+  <data name="WinReNoRoomToShrink" xml:space="preserve"><value>{0}: can give up only {1}, and Windows RE needs 250 MB. Free some space on {0}: and try again.</value></data>
+  <data name="WinReNoSpaceAfterRecovery" xml:space="preserve"><value>There's no free space after the Recovery partition, so moving it wouldn't give {0}: any room.</value></data>
+  <data name="WinReStepFailed" xml:space="preserve"><value>A partition step failed: {0}</value></data>
+  <data name="WinReUnreadableSize" xml:space="preserve"><value>Windows reported a partition size PartitionPilot couldn't read: {0}</value></data>
+  <data name="WinReMadeRoom" xml:space="preserve"><value>The Recovery partition is now {0}, and Windows RE is on it.</value></data>
+  <data name="WinReMoved" xml:space="preserve"><value>{0}: grew by {1}. The Recovery partition ({2}) is at the end of the disk now, and Windows RE is on it.</value></data>
+  <data name="WinReLandedOnWindows" xml:space="preserve"><value>The partitions were changed, but Windows RE ended up on {0}: instead of a Recovery partition. Run reagentc /info to check it.</value></data>
+  <data name="WinReOffAfter" xml:space="preserve"><value>The partitions were changed, but Windows RE is off. Run reagentc /enable from an elevated prompt to turn it back on.</value></data>
 </root>

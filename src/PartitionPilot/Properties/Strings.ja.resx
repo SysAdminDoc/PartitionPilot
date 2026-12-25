@@ -542,7 +542,6 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
 
 削除はキューに追加され、[すべて適用] をクリックすると実行されます。</value></data>
   <data name="ConfirmDeleteTitle" xml:space="preserve"><value>削除の確認</value></data>
-  <data name="ExtendWarningRecovery" xml:space="preserve"><value>これは回復パーティションです。先に回復環境を移動する必要がある場合があります。</value></data>
   <data name="ExtendWarningPagefile" xml:space="preserve"><value>このパーティションには Windows のページ ファイルがあります。一時的に無効にする必要がある場合があります。</value></data>
   <data name="MergeNotAvailableBody" xml:space="preserve"><value>結合できるのは、削除するパーティションが結合先パーティションの直後にある場合のみです。</value></data>
   <data name="MergeNotAvailableTitle" xml:space="preserve"><value>結合できません</value></data>
@@ -554,11 +553,6 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="OpFormatDrive" xml:space="preserve"><value>{0}: をフォーマット</value></data>
   <data name="VerbMerge" xml:space="preserve"><value>結合</value></data>
   <data name="VerbDelete" xml:space="preserve"><value>削除</value></data>
-  <data name="RecoveryGuardBody" xml:space="preserve"><value>PartitionPilot は回復パーティションを自動的に{0}しません。Windows RE が無効になるか、回復環境が削除される可能性があるためです。
-
-このパーティションを変更する前に、専用の回復環境移動ワークフローを使用してください。
-
-{1}</value></data>
   <data name="RecoveryGuardTitle" xml:space="preserve"><value>回復環境の保護</value></data>
   <data name="ReagentUnavailable" xml:space="preserve"><value>Windows RE の状態を読み取れません: {0}</value></data>
   <data name="StoragePoolGuardBody" xml:space="preserve"><value>{0} の対象:
@@ -1131,4 +1125,13 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="SurfaceTestReportSaved" xml:space="preserve"><value>レポートの保存先: {0}</value></data>
   <data name="StatusUpdateReadyUnsigned" xml:space="preserve"><value>更新 v{0} の準備ができました。再起動で適用されます (署名なしチャネル: フィードのチェックサムのみ確認)</value></data>
   <data name="StatusUpdateNotTrusted" xml:space="preserve"><value>更新 v{0} はダウンロードされませんでした: 署名付きリリース マニフェストの確認に失敗しました (ログを参照)</value></data>
+  <data name="RecoveryGuardBody" xml:space="preserve"><value>PartitionPilot は回復パーティションを自動的に{0}しません。Windows RE が無効になったり削除されたりするおそれがあるためです。&#10;&#10;代わりに回復パーティションを右クリックし、Windows Update が求める 250 MB を追加するには「Windows RE 用の領域を確保」を、Windows パーティションを後ろの空き領域まで広げるには「回復パーティションをディスクの末尾に移動」を選んでください。&#10;&#10;{1}</value></data>
+  <data name="Xaml_MakeRoomForWinRE" xml:space="preserve"><value>Windows RE 用の領域を確保</value></data>
+  <data name="Xaml_MoveRecoveryToEnd" xml:space="preserve"><value>回復パーティションをディスクの末尾に移動</value></data>
+  <data name="WinReMakeRoomTitle" xml:space="preserve"><value>Windows RE 用の領域を確保</value></data>
+  <data name="WinReMoveTitle" xml:space="preserve"><value>回復パーティションの移動</value></data>
+  <data name="WinReMakeRoomPrompt" xml:space="preserve"><value>{0}: から 250 MB を取り、ディスク {2} の回復パーティション {1} を作り直しますか?&#10;&#10;実行中は Windows RE が無効になり、最後に再び有効になります。先にパーティション テーブルのスナップショットを保存します。</value></data>
+  <data name="WinReMovePrompt" xml:space="preserve"><value>ディスク {2} の回復パーティション {1} を削除し、後ろの空き領域を {0}: に追加して、回復パーティションをディスクの末尾に作り直しますか?&#10;&#10;実行中は Windows RE が無効になり、最後に再び有効になります。先にパーティション テーブルのスナップショットを保存します。</value></data>
+  <data name="WinReFailed" xml:space="preserve"><value>回復パーティションを作り直せませんでした。&#10;{0}&#10;&#10;Windows RE は再び有効にしました。reagentc /info で場所を確認し、各手順はアクティビティ ログで確認してください。</value></data>
+  <data name="ExtendBlockedByRecovery" xml:space="preserve"><value>直後に回復パーティションがあるため、{0} を拡張できません。回復パーティションを右クリックして「回復パーティションをディスクの末尾に移動」を選ぶと、後ろの空き領域を {0} に追加できます。</value></data>
 </root>
