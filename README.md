@@ -248,9 +248,15 @@ The capture tool starts the production interface on a private Windows desktop, e
 dotnet run --project .\tools\PartitionPilot.MarketingCapture\PartitionPilot.MarketingCapture.csproj -c Release -- --output .\assets\screenshots
 ```
 
+Add `--theme light` for the light theme, or `--theme contrast` to see the contrast theme's layout drawn in your PC's current system colors.
+
 ## Languages
 
 The interface includes English, German, Spanish, French, Japanese, and a pseudo-locale for translation review. Language changes apply immediately and are remembered between runs.
+
+## Themes
+
+Dark, light, or whatever Windows uses, from the theme button in the header. With a Windows contrast theme on, the app switches to that theme's colors no matter which one you picked, and it follows you when you turn contrast on or off or pick a different contrast theme.
 
 ## Brand assets
 

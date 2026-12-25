@@ -12,6 +12,7 @@ public partial class MainWindow : Window
     private const int DwmwaUseImmersiveDarkModeBefore20h1 = 19;
     private const int DwmwaCaptionColor = 35;
     private const int DwmwaTextColor = 36;
+    private const int DwmColorDefault = unchecked((int)0xFFFFFFFF);
 
     private const double DefaultActivityLogHeight = 184;
     private double _restoredActivityLogHeight = DefaultActivityLogHeight;
@@ -177,12 +178,16 @@ public partial class MainWindow : Window
         if (hwnd == IntPtr.Zero)
             return;
 
-        var useDarkMode = ThemeService.IsDarkMode ? 1 : 0;
+        var contrast = ThemeService.IsHighContrast;
+        var useDarkMode = ThemeService.IsDarkMode && !contrast ? 1 : 0;
         if (DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkMode, ref useDarkMode, sizeof(int)) != 0)
             DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkModeBefore20h1, ref useDarkMode, sizeof(int));
 
-        var captionColor = ThemeService.IsDarkMode ? ToColorRef(0x11, 0x13, 0x15) : ToColorRef(0xF0, 0xF2, 0xF5);
-        var textColor = ThemeService.IsDarkMode ? ToColorRef(0xF4, 0xF7, 0xFA) : ToColorRef(0x1A, 0x1D, 0x21);
+        // A contrast theme draws the title bar in its own colours; DWMWA_COLOR_DEFAULT hands it back.
+        var captionColor = contrast ? DwmColorDefault
+            : ThemeService.IsDarkMode ? ToColorRef(0x11, 0x13, 0x15) : ToColorRef(0xF0, 0xF2, 0xF5);
+        var textColor = contrast ? DwmColorDefault
+            : ThemeService.IsDarkMode ? ToColorRef(0xF4, 0xF7, 0xFA) : ToColorRef(0x1A, 0x1D, 0x21);
         DwmSetWindowAttribute(hwnd, DwmwaCaptionColor, ref captionColor, sizeof(int));
         DwmSetWindowAttribute(hwnd, DwmwaTextColor, ref textColor, sizeof(int));
     }

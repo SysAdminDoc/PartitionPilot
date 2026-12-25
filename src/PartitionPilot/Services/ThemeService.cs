@@ -23,6 +23,7 @@ public static class ThemeService
         if (!_isListeningForSystemChanges)
         {
             SystemEvents.UserPreferenceChanged += OnSystemPreferenceChanged;
+            SystemParameters.StaticPropertyChanged += OnSystemParameterChanged;
             _isListeningForSystemChanges = true;
         }
     }
@@ -33,6 +34,7 @@ public static class ThemeService
             return;
 
         SystemEvents.UserPreferenceChanged -= OnSystemPreferenceChanged;
+        SystemParameters.StaticPropertyChanged -= OnSystemParameterChanged;
         _isListeningForSystemChanges = false;
     }
 
@@ -59,26 +61,59 @@ public static class ThemeService
         _ => "ThemeDarkMode"
     });
 
+    /// <summary>The key every theme dictionary (Dark, Light, HighContrast) defines, holding its name.</summary>
+    public const string ThemeDictionaryKey = "ThemeDictionary";
+
+    /// <summary>A Windows contrast theme is on, so the app is drawn in its colours whatever the preference.</summary>
+    public static bool IsHighContrast => ForceHighContrast || SystemParameters.HighContrast;
+
+    /// <summary>Draws the contrast theme with the current system colours; the screenshot tool sets it.</summary>
+    public static bool ForceHighContrast { get; private set; }
+
+    private static bool _appliedHighContrast;
+
+    /// <summary>
+    /// The application's own theme dictionary is swapped and nothing else. This used to replace whatever
+    /// sat first in the merged list, which after the app set <see cref="Application.ThemeMode"/> was WPF's
+    /// Fluent dictionary: the app's dark colours stayed behind it and won every lookup, so Light never
+    /// showed, and each switch left one more dictionary behind. The app's look comes from AppStyles.xaml
+    /// on WPF's classic control styles, so Fluent isn't turned on either.
+    /// </summary>
     private static void ApplyTheme()
     {
-        var dark = ResolveIsDark();
-
-        Application.Current.ThemeMode = Preference switch
+        // Named by assembly, so it also resolves when another program hosts the window (the screenshot tool).
+        var assembly = typeof(ThemeService).Assembly.GetName().Name;
+        var themeDict = new ResourceDictionary
         {
-            ThemePreference.System => ThemeMode.System,
-            ThemePreference.Light => ThemeMode.Light,
-            _ => ThemeMode.Dark
+            Source = new Uri($"pack://application:,,,/{assembly};component/{ResolveThemeFile()}", UriKind.Absolute)
         };
-
-        var themeUri = new Uri(dark ? "Themes/DarkTheme.xaml" : "Themes/LightTheme.xaml", UriKind.Relative);
-        var themeDict = new ResourceDictionary { Source = themeUri };
-        var merged = Application.Current.Resources.MergedDictionaries;
-        if (merged.Count > 0)
-            merged[0] = themeDict;
-        else
-            merged.Insert(0, themeDict);
+        ReplaceThemeDictionary(Application.Current.Resources.MergedDictionaries, themeDict);
+        _appliedHighContrast = IsHighContrast;
 
         ThemeChanged?.Invoke(null, EventArgs.Empty);
+    }
+
+    public static string ResolveThemeFile() => ResolveThemeFile(IsHighContrast, ResolveIsDark());
+
+    public static string ResolveThemeFile(bool highContrast, bool dark) =>
+        highContrast ? "Themes/HighContrastTheme.xaml" : dark ? "Themes/DarkTheme.xaml" : "Themes/LightTheme.xaml";
+
+    /// <summary>
+    /// Puts <paramref name="themeDict"/> where the first theme dictionary was (or first, if there was none)
+    /// and removes every theme dictionary, so stale ones can't outrank it. Other dictionaries stay put.
+    /// </summary>
+    public static void ReplaceThemeDictionary(IList<ResourceDictionary> merged, ResourceDictionary themeDict)
+    {
+        var index = -1;
+        for (var i = merged.Count - 1; i >= 0; i--)
+        {
+            if (!merged[i].Contains(ThemeDictionaryKey))
+                continue;
+            merged.RemoveAt(i);
+            index = i;
+        }
+
+        merged.Insert(index < 0 ? 0 : index, themeDict);
     }
 
     private static bool ResolveIsDark()
@@ -103,11 +138,27 @@ public static class ThemeService
         }
     }
 
+    /// <summary>WPF raises this once it has read the new value, so it's the signal for contrast on or off.</summary>
+    private static void OnSystemParameterChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SystemParameters.HighContrast))
+            QueueApplyTheme();
+    }
+
     private static void OnSystemPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
     {
         if (!_isListeningForSystemChanges) return;
-        if (e.Category != UserPreferenceCategory.General) return;
-        if (Preference != ThemePreference.System) return;
+
+        // Switching from one contrast theme to another changes the colours but not HighContrast.
+        if (e.Category == UserPreferenceCategory.Color && (_appliedHighContrast || IsHighContrast))
+            QueueApplyTheme();
+        else if (e.Category == UserPreferenceCategory.General && Preference == ThemePreference.System)
+            QueueApplyTheme();
+    }
+
+    private static void QueueApplyTheme()
+    {
+        if (!_isListeningForSystemChanges) return;
 
         var dispatcher = Application.Current?.Dispatcher;
         if (dispatcher is null || dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished)

@@ -47,12 +47,22 @@ internal static class Program
         // Review mode is for translators and layout checks: every tab and every dialog in the chosen
         // language, written beside the four marketing views instead of replacing them.
         var review = args.Contains("--review", StringComparer.OrdinalIgnoreCase);
+
+        // dark (the marketing default), light, or contrast: the contrast theme drawn in this PC's
+        // current system colours, which shows its layout without switching Windows to a contrast theme.
+        var theme = (GetOption(args, "--theme") ?? "dark").ToLowerInvariant();
+        if (theme is not ("dark" or "light" or "contrast"))
+        {
+            Console.Error.WriteLine($"Unknown theme '{theme}'. Use dark, light or contrast.");
+            return 3;
+        }
+
         return args.Contains("--worker", StringComparer.OrdinalIgnoreCase)
-            ? RunWorker(output, language, review)
-            : RunOnPrivateDesktop(output, language, review);
+            ? RunWorker(output, language, review, theme)
+            : RunOnPrivateDesktop(output, language, review, theme);
     }
 
-    private static int RunOnPrivateDesktop(string output, string language, bool review)
+    private static int RunOnPrivateDesktop(string output, string language, bool review, string theme)
     {
         Directory.CreateDirectory(output);
         var desktopName = $"PartitionPilotCapture_{Environment.ProcessId}_{DateTime.UtcNow.Ticks}";
@@ -75,6 +85,7 @@ internal static class Program
                 commandLine.Append($" --language \"{language}\"");
             if (review)
                 commandLine.Append(" --review");
+            commandLine.Append($" --theme {theme}");
             var startup = new StartupInfo
             {
                 Size = Marshal.SizeOf<StartupInfo>(),
@@ -120,7 +131,7 @@ internal static class Program
         }
     }
 
-    private static int RunWorker(string output, string language, bool review)
+    private static int RunWorker(string output, string language, bool review, string theme)
     {
         if (string.Equals(GetCurrentDesktopName(), "Default", StringComparison.OrdinalIgnoreCase))
         {
@@ -130,7 +141,7 @@ internal static class Program
 
         Directory.CreateDirectory(output);
         File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "portable.txt"), "capture\n");
-        File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "settings.txt"), "dark\n");
+        File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "settings.txt"), theme == "light" ? "light\n" : "dark\n");
         File.WriteAllText(
             Path.Combine(AppContext.BaseDirectory, "shell.json"),
             $$"""
@@ -162,6 +173,14 @@ internal static class Program
         {
             Source = new Uri("pack://application:,,,/PartitionPilot;component/Themes/AppStyles.xaml")
         });
+        if (theme == "contrast")
+        {
+            typeof(ThemeService)
+                .GetProperty(nameof(ThemeService.ForceHighContrast), BindingFlags.Public | BindingFlags.Static)!
+                .GetSetMethod(nonPublic: true)!
+                .Invoke(null, [true]);
+        }
+        ThemeService.LoadAndApply();
         LanguageService.LoadAndApply(language);
 
         var exitCode = 0;

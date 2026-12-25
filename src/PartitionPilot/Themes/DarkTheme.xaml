@@ -1,5 +1,9 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- ThemeService finds the theme dictionary to swap by this key, never by its position. -->
+    <sys:String x:Key="ThemeDictionary">Dark</sys:String>
 
     <Color x:Key="WindowBgColor">#111315</Color>
     <Color x:Key="PanelBgColor">#171A1F</Color>
@@ -61,8 +65,10 @@
     <!-- Interactive state tokens -->
     <SolidColorBrush x:Key="ItemHoverBrush" Color="#242A31"/>
     <SolidColorBrush x:Key="ItemSelectedBrush" Color="#263845"/>
+    <SolidColorBrush x:Key="ItemSelectedTextBrush" Color="{StaticResource TextColor}"/>
     <SolidColorBrush x:Key="DropdownHighlightBrush" Color="#263845"/>
     <SolidColorBrush x:Key="DropdownSelectedBrush" Color="#20303B"/>
+    <SolidColorBrush x:Key="DropdownSelectedTextBrush" Color="{StaticResource PrimaryColor}"/>
     <SolidColorBrush x:Key="NavHoverBrush" Color="#1D2228"/>
     <SolidColorBrush x:Key="HeaderBgBrush" Color="#171A1F"/>
     <SolidColorBrush x:Key="OverlayBrush" Color="#B8111315"/>
