@@ -312,6 +312,8 @@ public static class SmallerDiskCloneService
                         status?.Invoke("Writing the clone's boot files...");
                         var repair = await BootRepairService.RunAsync(runner, letters[windows.EntryIndex], null, cleanup, log, token);
                         bootFiles = repair.BcdbootArguments;
+                        await RemapSystemDriveAsync(runner, OfflineSystemHiveReader.Default, letters[windows.EntryIndex],
+                            windows.Entry.Unique, layout.Entries[windows.EntryIndex].Unique, log, token);
                     }
                 },
                 ct);
@@ -326,6 +328,41 @@ public static class SmallerDiskCloneService
             foreach (var snapshot in snapshots)
                 await snapshot.DisposeAsync();
         }
+    }
+
+    /// <summary>
+    /// The copy's MountedDevices still gives C: to the source's Windows partition, whose GUID the copy doesn't
+    /// have, so Windows started from the copy would put its own volume on another letter. When the value names
+    /// that partition it's rewritten for the copy's partition (what the boot audit's StaleSystemDriveMapping fix
+    /// does); any other value is left alone. Returns whether it was rewritten.
+    /// </summary>
+    internal static async Task<bool> RemapSystemDriveAsync(IProcessRunner runner, IOfflineSystemHiveReader hiveReader,
+        char copyWindows, Guid sourcePartition, Guid copyPartition, IActivityLog log, CancellationToken ct)
+    {
+        byte[] GptMapping(Guid partition) => [.. "DMIO:ID:"u8, .. partition.ToByteArray()];
+
+        var mapping = hiveReader.Read(copyWindows, [], log).SystemDriveMapping;
+        if (mapping is null || !mapping.AsSpan().SequenceEqual(GptMapping(sourcePartition)))
+        {
+            log.Log($"The copy's C: mapping doesn't name the source partition ({(mapping is null ? "none" : MountedDeviceValue.Describe(mapping, english: true))}); left as it is.");
+            return false;
+        }
+
+        var hive = $@"{char.ToUpperInvariant(copyWindows)}:\Windows\System32\config\SYSTEM";
+        var mount = @"HKLM\PP_CLONE_" + Guid.NewGuid().ToString("N")[..12];
+        await runner.RunExeAsync("reg", $"load {mount} {hive}", log, false, ct);
+        try
+        {
+            await runner.RunExeAsync("reg",
+                $@"add {mount}\MountedDevices /v \DosDevices\C: /t REG_BINARY /d {Convert.ToHexString(GptMapping(copyPartition))} /f",
+                log, false, ct);
+        }
+        finally
+        {
+            await runner.RunExeAsync("reg", $"unload {mount}", log, false, CancellationToken.None);
+        }
+        log.Log($"The copy's C: now maps to its own partition {copyPartition:B} instead of {sourcePartition:B}.");
+        return true;
     }
 
     private static void Report(Action<string> status, string what, long done, long total) =>

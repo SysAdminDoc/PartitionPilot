@@ -197,4 +197,63 @@ public class SmallerDiskCloneTests
             Directory.Delete(folder, recursive: true);
         }
     }
+
+    [Fact]
+    public async Task RemapSystemDrive_PointsTheCopysCAtItsOwnPartitionOnly()
+    {
+        var source = Guid.Parse("{a1b2c3d4-0000-0000-0000-000000000001}");
+        var copy = Guid.Parse("{11223344-5566-7788-99aa-bbccddeeff00}");
+        byte[] sourceMapping = [.. "DMIO:ID:"u8, .. source.ToByteArray()];
+        var log = new ListLog();
+
+        var runner = new RecordingRunner();
+        Assert.True(await SmallerDiskCloneService.RemapSystemDriveAsync(
+            runner, new MappingReader(sourceMapping), 'w', source, copy, log, CancellationToken.None));
+        Assert.Equal(3, runner.Calls.Count);
+        Assert.Matches(@"^reg load HKLM\\PP_CLONE_[0-9a-f]{12} W:\\Windows\\System32\\config\\SYSTEM$", runner.Calls[0]);
+        var mount = runner.Calls[0].Split(' ')[2];
+        // "DMIO:ID:" then the GUID in its little-endian byte order, as Windows writes a GPT partition's entry.
+        Assert.Equal($@"reg add {mount}\MountedDevices /v \DosDevices\C: /t REG_BINARY " +
+                     "/d 444D494F3A49443A443322116655887799AABBCCDDEEFF00 /f", runner.Calls[1]);
+        Assert.Equal($"reg unload {mount}", runner.Calls[2]);
+
+        // A value naming any other partition, or no value, is left alone.
+        var untouched = new RecordingRunner();
+        byte[] otherMapping = [.. "DMIO:ID:"u8, .. copy.ToByteArray()];
+        Assert.False(await SmallerDiskCloneService.RemapSystemDriveAsync(
+            untouched, new MappingReader(otherMapping), 'W', source, copy, log, CancellationToken.None));
+        Assert.False(await SmallerDiskCloneService.RemapSystemDriveAsync(
+            untouched, new MappingReader(null), 'W', source, copy, log, CancellationToken.None));
+        Assert.Empty(untouched.Calls);
+    }
+
+    private sealed class ListLog : IActivityLog
+    {
+        public List<string> Messages { get; } = new();
+        public void Log(string message) => Messages.Add(message);
+    }
+
+    private sealed class MappingReader(byte[]? mapping) : IOfflineSystemHiveReader
+    {
+        public OfflineSystemHiveFacts Read(char windowsDrive, IReadOnlyList<string> drivers, IActivityLog log) =>
+            new("ControlSet001", [], mapping);
+    }
+
+    private sealed class RecordingRunner : IProcessRunner
+    {
+        public List<string> Calls { get; } = new();
+
+        public Task<string> RunDiskpartAsync(string script, IActivityLog? log = null, CancellationToken ct = default) =>
+            throw new InvalidOperationException("no diskpart here");
+
+        public Task<string> RunPowerShellAsync(string command, IActivityLog? log = null, CancellationToken ct = default) =>
+            throw new InvalidOperationException("no PowerShell here");
+
+        public Task<string> RunExeAsync(string fileName, string arguments, IActivityLog? log = null,
+            bool ignoreStderrOnSuccess = false, CancellationToken ct = default)
+        {
+            Calls.Add($"{fileName} {arguments}");
+            return Task.FromResult("");
+        }
+    }
 }

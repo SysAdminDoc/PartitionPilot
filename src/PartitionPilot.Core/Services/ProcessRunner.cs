@@ -30,6 +30,7 @@ public class ProcessRunner : IProcessRunner
         ["mbr2gpt"] = "mbr2gpt.exe",
         ["powershell"] = @"WindowsPowerShell\v1.0\powershell.exe",
         ["reagentc"] = "reagentc.exe",
+        ["reg"] = "reg.exe",
         ["robocopy"] = "robocopy.exe",
         ["vssadmin"] = "vssadmin.exe",
         ["where"] = "where.exe",
