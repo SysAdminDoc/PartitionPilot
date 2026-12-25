@@ -157,8 +157,16 @@ public partial class MainViewModel : ViewModelBase
                 StatusText = LocExtension.Format("StatusUpdateAvailable", veloUpdate.TargetFullRelease.Version);
                 try
                 {
-                    if (await UpdateService.DownloadAndApplyAsync(veloUpdate, Log))
-                        SetStatus(LocExtension.Format("StatusUpdateReady", veloUpdate.TargetFullRelease.Version));
+                    if (await UpdateService.DownloadAndApplyAsync(veloUpdate, Log) is { } trust)
+                        SetStatus(LocExtension.Format(
+                            trust.Trust == ManifestTrust.Trusted ? "StatusUpdateReady" : "StatusUpdateReadyUnsigned",
+                            veloUpdate.TargetFullRelease.Version));
+                }
+                catch (UpdateTrustException)
+                {
+                    SetStatus(
+                        LocExtension.Format("StatusUpdateNotTrusted", veloUpdate.TargetFullRelease.Version),
+                        StatusSeverity.Warning);
                 }
                 catch
                 {

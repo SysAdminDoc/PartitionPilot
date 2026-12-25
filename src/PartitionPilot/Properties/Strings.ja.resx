@@ -1129,4 +1129,6 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="Xaml_SurfaceScanCaption" xml:space="preserve"><value>ボリュームのすべてのブロックを読み取り、読み取れないセクターと読み取りが遅いブロックを一覧表示します。何も書き込まず、ボリュームはマウントされたままです。</value></data>
   <data name="StatusSurfaceScanProgress" xml:space="preserve"><value>{0} の表面テスト: {1}% 読み取り済み...</value></data>
   <data name="SurfaceTestReportSaved" xml:space="preserve"><value>レポートの保存先: {0}</value></data>
+  <data name="StatusUpdateReadyUnsigned" xml:space="preserve"><value>更新 v{0} の準備ができました。再起動で適用されます (署名なしチャネル: フィードのチェックサムのみ確認)</value></data>
+  <data name="StatusUpdateNotTrusted" xml:space="preserve"><value>更新 v{0} はダウンロードされませんでした: 署名付きリリース マニフェストの確認に失敗しました (ログを参照)</value></data>
 </root>

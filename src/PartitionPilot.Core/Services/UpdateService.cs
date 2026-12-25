@@ -10,6 +10,12 @@ public sealed record ReleaseVerificationResult(string Status, string Detail)
     public bool IsVerified => Status.Equals("Verified", StringComparison.OrdinalIgnoreCase);
 }
 
+/// <summary>Whether an update package may be downloaded, and why.</summary>
+public sealed record UpdateTrustDecision(bool MayDownload, ManifestTrust Trust, string Detail);
+
+/// <summary>The update's signed release manifest didn't check out, so nothing was downloaded.</summary>
+public sealed class UpdateTrustException(string message) : Exception(message);
+
 public static class UpdateService
 {
     private const string RepoUrl = "https://github.com/SysAdminDoc/PartitionPilot";
@@ -91,34 +97,109 @@ public static class UpdateService
     }
 
     /// <summary>
-    /// Downloads the update to apply on the next restart. Returns false, without downloading, when the
-    /// update check was turned off after the check found the update.
+    /// Checks the update against its release's signed manifest, then downloads it to apply on the next
+    /// restart. Returns null, without downloading, when the update check was turned off after the check
+    /// found the update. Throws <see cref="UpdateTrustException"/> when the manifest doesn't check out.
     /// </summary>
-    public static async Task<bool> DownloadAndApplyAsync(UpdateInfo update, IActivityLog? log = null)
+    public static async Task<UpdateTrustDecision?> DownloadAndApplyAsync(UpdateInfo update, IActivityLog? log = null)
     {
         if (!MayGoOnline(log, "Update download"))
-            return false;
+            return null;
 
         try
         {
-            var mgr = new UpdateManager(new GithubSource(RepoUrl, null, false));
-            log?.Log($"Downloading update v{update.TargetFullRelease.Version}...");
-            var expectedHash = FirstNonEmpty(update.TargetFullRelease.SHA256, update.TargetFullRelease.SHA1);
+            var target = update.TargetFullRelease;
+            var expectedHash = FirstNonEmpty(target.SHA256, target.SHA1);
             if (string.IsNullOrWhiteSpace(expectedHash))
                 throw new InvalidOperationException("Update package does not publish an expected checksum.");
 
+            var trust = await CheckPackageTrustAsync(target.Version.ToString(), target.FileName, target.SHA256,
+                ReleaseManifestPublicKeyPem, GetCurrentVersion(), DateTimeOffset.UtcNow, log);
+            log?.Log($"Update v{target.Version} manifest check: {trust.Trust}. {trust.Detail}");
+            if (!trust.MayDownload)
+                throw new UpdateTrustException(trust.Detail);
+
+            var mgr = new UpdateManager(new GithubSource(RepoUrl, null, false));
+            log?.Log($"Downloading update v{target.Version}...");
             await mgr.DownloadUpdatesAsync(update);
-            var hashStatus = string.IsNullOrWhiteSpace(update.TargetFullRelease.SHA256)
+            var hashStatus = string.IsNullOrWhiteSpace(target.SHA256)
                 ? "SHA1 checksum verified by Velopack; SHA256 unavailable in release metadata."
                 : "SHA256 checksum verified by Velopack.";
             log?.Log($"Update downloaded. {hashStatus} Applying on next restart.");
-            return true;
+            return trust;
         }
         catch (Exception ex)
         {
             log?.Log($"Update download failed: {ex.Message}");
             throw;
         }
+    }
+
+    /// <summary>The manifest a release publishes beside its packages.</summary>
+    public static string BuildManifestUrl(string version) =>
+        $"{RepoUrl}/releases/download/v{version.TrimStart('v', 'V')}/SHA256SUMS.json";
+
+    /// <summary>
+    /// Decides whether the package Velopack is about to fetch may be downloaded. Without a compiled-in
+    /// key the channel is unsigned and the download goes ahead on the feed's own hash, as before. With a
+    /// key, the release's manifest has to carry a valid signature, must not be expired or older than the
+    /// running version, and has to list the package under its file name with the hash the feed gives.
+    /// </summary>
+    public static async Task<UpdateTrustDecision> CheckPackageTrustAsync(
+        string targetVersion,
+        string packageFileName,
+        string? packageSha256,
+        string publicKeyPem,
+        string installedVersion,
+        DateTimeOffset now,
+        IActivityLog? log = null,
+        CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(publicKeyPem))
+            return new UpdateTrustDecision(true, ManifestTrust.Unsigned,
+                "No release signing key is compiled into this build, so only the feed's own checksum is checked.");
+
+        if (!MayGoOnline(log, "Release manifest check"))
+            return new UpdateTrustDecision(false, ManifestTrust.Rejected, "The update check is off.");
+
+        ReleaseArtifactManifest? manifest;
+        var url = BuildManifestUrl(targetVersion);
+        try
+        {
+            using var client = HandlerOverride is { } handler
+                ? new HttpClient(handler, disposeHandler: false)
+                : new HttpClient();
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("PartitionPilot/" + installedVersion);
+            client.Timeout = TimeSpan.FromSeconds(15);
+            var json = await client.GetStringAsync(url, ct);
+            manifest = JsonSerializer.Deserialize<ReleaseArtifactManifest>(json,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            return new UpdateTrustDecision(false, ManifestTrust.Rejected,
+                $"The release manifest for v{targetVersion} couldn't be read from {url} ({ex.Message}).");
+        }
+
+        if (manifest is null)
+            return new UpdateTrustDecision(false, ManifestTrust.Rejected,
+                $"The release manifest for v{targetVersion} is empty.");
+
+        var verdict = ReleaseManifestSigning.Verify(manifest, publicKeyPem, installedVersion, now);
+        if (verdict.Trust != ManifestTrust.Trusted)
+            return new UpdateTrustDecision(false, ManifestTrust.Rejected, verdict.Detail);
+
+        var listed = manifest.Artifacts.FirstOrDefault(artifact =>
+            artifact.FileName.Equals(packageFileName, StringComparison.OrdinalIgnoreCase));
+        if (listed is null || string.IsNullOrWhiteSpace(packageSha256) ||
+            !listed.Sha256.Equals(packageSha256, StringComparison.OrdinalIgnoreCase))
+        {
+            return new UpdateTrustDecision(false, ManifestTrust.Rejected,
+                $"{packageFileName} isn't listed in the signed manifest with the hash the feed gives.");
+        }
+
+        return new UpdateTrustDecision(true, ManifestTrust.Trusted,
+            $"{packageFileName} is listed in the manifest signed for v{manifest.AppVersion}.");
     }
 
     public static void ApplyAndRestart(UpdateInfo update, IActivityLog? log = null)

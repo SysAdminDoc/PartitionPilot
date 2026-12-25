@@ -991,4 +991,6 @@
   <data name="Xaml_SurfaceScanCaption" xml:space="preserve"><value>Liest jeden Block des Volumes und listet die unlesbaren Sektoren und die langsam gelesenen Blöcke auf. Es wird nichts geschrieben, und das Volume bleibt eingebunden.</value></data>
   <data name="StatusSurfaceScanProgress" xml:space="preserve"><value>Oberflächentest von {0}: {1} % gelesen...</value></data>
   <data name="SurfaceTestReportSaved" xml:space="preserve"><value>Bericht gespeichert unter {0}</value></data>
+  <data name="StatusUpdateReadyUnsigned" xml:space="preserve"><value>Update v{0} bereit, Neustart zum Anwenden (unsignierter Kanal: nur die Prüfsumme des Feeds wurde geprüft)</value></data>
+  <data name="StatusUpdateNotTrusted" xml:space="preserve"><value>Update v{0} nicht heruntergeladen: Das signierte Release-Manifest war nicht in Ordnung (siehe Protokoll)</value></data>
 </root>

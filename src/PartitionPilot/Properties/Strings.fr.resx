@@ -991,4 +991,6 @@
   <data name="Xaml_SurfaceScanCaption" xml:space="preserve"><value>Lit chaque bloc du volume et liste les secteurs illisibles et les blocs lents à lire. Rien n'est écrit et le volume reste monté.</value></data>
   <data name="StatusSurfaceScanProgress" xml:space="preserve"><value>Test de surface de {0} : {1} % lu...</value></data>
   <data name="SurfaceTestReportSaved" xml:space="preserve"><value>Rapport enregistré dans {0}</value></data>
+  <data name="StatusUpdateReadyUnsigned" xml:space="preserve"><value>Mise à jour v{0} prête, redémarrez pour l'appliquer (canal non signé : seule la somme de contrôle du flux a été vérifiée)</value></data>
+  <data name="StatusUpdateNotTrusted" xml:space="preserve"><value>Mise à jour v{0} non téléchargée : son manifeste signé n'a pas passé la vérification (voir le journal)</value></data>
 </root>

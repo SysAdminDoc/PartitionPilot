@@ -991,4 +991,6 @@
   <data name="Xaml_SurfaceScanCaption" xml:space="preserve"><value>Reads every block of the volume and lists the sectors that can't be read and the blocks that read slowly. Nothing is written, and the volume stays mounted.</value></data>
   <data name="StatusSurfaceScanProgress" xml:space="preserve"><value>Surface test of {0}: {1}% read...</value></data>
   <data name="SurfaceTestReportSaved" xml:space="preserve"><value>Report saved to {0}</value></data>
+  <data name="StatusUpdateReadyUnsigned" xml:space="preserve"><value>Update v{0} ready, restart to apply (unsigned channel: only the feed's checksum was checked)</value></data>
+  <data name="StatusUpdateNotTrusted" xml:space="preserve"><value>Update v{0} not downloaded: its signed release manifest didn't check out (see the log)</value></data>
 </root>

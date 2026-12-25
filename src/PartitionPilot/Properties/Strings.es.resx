@@ -991,4 +991,6 @@
   <data name="Xaml_SurfaceScanCaption" xml:space="preserve"><value>Lee cada bloque del volumen y enumera los sectores que no se pueden leer y los bloques que se leen despacio. No se escribe nada y el volumen sigue montado.</value></data>
   <data name="StatusSurfaceScanProgress" xml:space="preserve"><value>Prueba de superficie de {0}: {1} % leído...</value></data>
   <data name="SurfaceTestReportSaved" xml:space="preserve"><value>Informe guardado en {0}</value></data>
+  <data name="StatusUpdateReadyUnsigned" xml:space="preserve"><value>Actualización v{0} lista, reinicie para aplicarla (canal sin firma: solo se comprobó la suma del feed)</value></data>
+  <data name="StatusUpdateNotTrusted" xml:space="preserve"><value>Actualización v{0} no descargada: su manifiesto firmado no superó la comprobación (vea el registro)</value></data>
 </root>
