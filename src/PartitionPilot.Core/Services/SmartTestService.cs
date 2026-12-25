@@ -15,7 +15,13 @@ public sealed class SmartctlInfo
     public string Version { get; set; } = "";
     public string Path { get; set; } = "";
     public string Detail { get; set; } = "";
+
+    /// <summary>English, for diagnostics and support files.</summary>
     public string Remediation { get; set; } = "";
+
+    /// <summary>The same advice in the interface language, for the window.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string RemediationDisplay { get; set; } = "";
 }
 
 public sealed class SmartctlDeviceSpec
@@ -45,22 +51,21 @@ public sealed class SmartctlCapability
 
 public static class SmartTestService
 {
-    private const string SmartctlInstallRemediation =
-        "Install smartmontools, add smartctl.exe to PATH, then refresh disk health diagnostics.";
-
     public static async Task<SmartTestResult> StartTestAsync(
         int diskNumber, SmartTestType testType, IProcessRunner runner, IActivityLog log)
     {
         return await StartTestAsync(new PhysicalDiskInfo { DeviceId = diskNumber.ToString() }, testType, runner, log);
     }
 
+    /// <param name="smartctl">Where smartctl.exe is; found with <see cref="SmartctlLocator.Locate()"/> when null.</param>
     public static async Task<SmartTestResult> StartTestAsync(
-        PhysicalDiskInfo disk, SmartTestType testType, IProcessRunner runner, IActivityLog log)
+        PhysicalDiskInfo disk, SmartTestType testType, IProcessRunner runner, IActivityLog log,
+        SmartctlLocation? smartctl = null)
     {
         // Refuse before the smartctl probe, which would report the refusal as "smartctl not available"
         // and tell the user to install it.
         SimulationGuard.ThrowIfActive();
-        var capability = await GetSelfTestCapabilityAsync(disk, runner, log);
+        var capability = await GetSelfTestCapabilityAsync(disk, runner, log, smartctl);
         if (!capability.CanRunSelfTest)
         {
             log.Log($"SMART self-test unavailable: {capability.Detail}");
@@ -80,7 +85,7 @@ public static class SmartTestService
 
         try
         {
-            var output = await runner.RunExeAsync("smartctl", $"{device.DeviceModePrefix}-t {testFlag} {device.DevicePath}", log);
+            var output = await runner.RunExeAsync(capability.Path, $"{device.DeviceModePrefix}-t {testFlag} {device.DevicePath}", log);
             var started = output.Contains("Testing has begun", StringComparison.OrdinalIgnoreCase) ||
                           output.Contains("self-test has begun", StringComparison.OrdinalIgnoreCase);
 
@@ -128,9 +133,13 @@ public static class SmartTestService
         if (!device.IsSupported)
             return device.Detail;
 
+        var info = await GetSmartctlInfoAsync(runner, log);
+        if (!info.IsAvailable)
+            return $"Could not read self-test log: {info.Detail}";
+
         try
         {
-            var output = await runner.RunExeAsync("smartctl", $"{device.DeviceModePrefix}-l selftest {device.DevicePath}", log,
+            var output = await runner.RunExeAsync(info.Path, $"{device.DeviceModePrefix}-l selftest {device.DevicePath}", log,
                 ignoreStderrOnSuccess: true);
             return output;
         }
@@ -146,41 +155,54 @@ public static class SmartTestService
         return info.IsAvailable;
     }
 
-    public static async Task<SmartctlInfo> GetSmartctlInfoAsync(IProcessRunner runner, IActivityLog log)
+    /// <param name="smartctl">Where smartctl.exe is; found with <see cref="SmartctlLocator.Locate()"/> when null.</param>
+    public static async Task<SmartctlInfo> GetSmartctlInfoAsync(
+        IProcessRunner runner, IActivityLog log, SmartctlLocation? smartctl = null)
     {
+        var location = smartctl ?? SmartctlLocator.Locate();
+        if (location.Path is null)
+        {
+            return location.RefusedPath is null
+                ? Unavailable("smartctl not found under Program Files.", "SmartctlInstallRemediation")
+                : Unavailable(
+                    $"smartctl not available: found only at {location.RefusedPath}, outside Program Files.",
+                    "SmartctlOutsideProgramFiles");
+        }
+
         try
         {
-            var versionOutput = await runner.RunExeAsync("smartctl", "--version", log, ignoreStderrOnSuccess: true);
+            var versionOutput = await runner.RunExeAsync(location.Path, "--version", log, ignoreStderrOnSuccess: true);
             var versionLine = versionOutput
                 .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
                 .FirstOrDefault()?.Trim() ?? "smartctl available";
-            var path = await TryResolveSmartctlPathAsync(runner, log);
 
             return new SmartctlInfo
             {
                 IsAvailable = true,
                 Version = ParseSmartctlVersion(versionLine),
-                Path = path,
-                Detail = string.IsNullOrWhiteSpace(path)
-                    ? $"{versionLine}; smartctl is available on PATH"
-                    : $"{versionLine}; path: {path}"
+                Path = location.Path,
+                Detail = $"{versionLine}; path: {location.Path}"
             };
         }
         catch (Exception ex)
         {
-            return new SmartctlInfo
-            {
-                IsAvailable = false,
-                Detail = $"smartctl not available: {ex.Message}",
-                Remediation = SmartctlInstallRemediation
-            };
+            return Unavailable($"smartctl not available: {ex.Message}", "SmartctlInstallRemediation");
         }
     }
 
-    public static async Task<SmartctlCapability> GetSelfTestCapabilityAsync(
-        PhysicalDiskInfo? disk, IProcessRunner runner, IActivityLog log)
+    private static SmartctlInfo Unavailable(string detail, string remediationKey) => new()
     {
-        var info = await GetSmartctlInfoAsync(runner, log);
+        IsAvailable = false,
+        Detail = detail,
+        Remediation = CoreStrings.English(remediationKey),
+        RemediationDisplay = CoreStrings.Get(remediationKey)
+    };
+
+    /// <param name="smartctl">Where smartctl.exe is; found with <see cref="SmartctlLocator.Locate()"/> when null.</param>
+    public static async Task<SmartctlCapability> GetSelfTestCapabilityAsync(
+        PhysicalDiskInfo? disk, IProcessRunner runner, IActivityLog log, SmartctlLocation? smartctl = null)
+    {
+        var info = await GetSmartctlInfoAsync(runner, log, smartctl);
         if (!info.IsAvailable)
         {
             return new SmartctlCapability
@@ -188,7 +210,7 @@ public static class SmartTestService
                 CanRunSelfTest = false,
                 Status = "Missing",
                 Detail = info.Detail,
-                Remediation = info.Remediation
+                Remediation = info.RemediationDisplay
             };
         }
 
@@ -286,19 +308,6 @@ public static class SmartTestService
                 ? "Default Windows physical disk path selected."
                 : $"{busType} physical disk path selected."
         };
-    }
-
-    private static async Task<string> TryResolveSmartctlPathAsync(IProcessRunner runner, IActivityLog log)
-    {
-        try
-        {
-            var output = await runner.RunExeAsync("where.exe", "smartctl", log, ignoreStderrOnSuccess: true);
-            return output.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.Trim() ?? "";
-        }
-        catch
-        {
-            return "";
-        }
     }
 
     private static string ParseSmartctlVersion(string versionLine)

@@ -247,16 +247,17 @@ public static class EnvironmentDiagnostics
         return checks;
     }
 
-    public static async Task<DiagnosticCheck> CheckSmartctlAsync(IProcessRunner runner, IActivityLog log)
+    public static async Task<DiagnosticCheck> CheckSmartctlAsync(
+        IProcessRunner runner, IActivityLog log, SmartctlLocation? smartctl = null)
     {
-        var info = await SmartTestService.GetSmartctlInfoAsync(runner, log);
+        var info = await SmartTestService.GetSmartctlInfoAsync(runner, log, smartctl);
         return new DiagnosticCheck
         {
             Category = "Native Tools",
             Name = "smartctl",
             Status = info.IsAvailable ? "OK" : "Error",
             Detail = info.IsAvailable
-                ? $"SMART self-tests available - version {info.Version}, path: {(string.IsNullOrWhiteSpace(info.Path) ? "PATH lookup unavailable" : info.Path)}"
+                ? $"SMART self-tests available - version {info.Version}, path: {info.Path}"
                 : info.Detail,
             Remediation = info.IsAvailable ? "" : info.Remediation
         };

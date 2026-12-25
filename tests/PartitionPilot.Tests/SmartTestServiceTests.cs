@@ -2,28 +2,44 @@ namespace PartitionPilot.Tests;
 
 public class SmartTestServiceTests
 {
+    private const string Smartctl = @"C:\Program Files\smartmontools\bin\smartctl.exe";
+    private static readonly SmartctlLocation Installed = new(Smartctl);
+
     [Fact]
     public async Task GetSmartctlInfoAsync_ReportsVersionAndPath()
     {
         var runner = new FakeRunner()
-            .Respond("smartctl", "--version", "smartctl 7.5 2025-04-30 r5714 [x86_64-w64-mingw32] (sf-7.5-1)")
-            .Respond("where.exe", "smartctl", "C:\\Tools\\smartctl.exe\r\n");
+            .Respond(Smartctl, "--version", "smartctl 7.5 2025-04-30 r5714 [x86_64-w64-mingw32] (sf-7.5-1)");
 
-        var info = await SmartTestService.GetSmartctlInfoAsync(runner, new TestLog());
+        var info = await SmartTestService.GetSmartctlInfoAsync(runner, new TestLog(), Installed);
 
         Assert.True(info.IsAvailable);
         Assert.Equal("7.5", info.Version);
-        Assert.Equal("C:\\Tools\\smartctl.exe", info.Path);
+        Assert.Equal(Smartctl, info.Path);
         Assert.Contains("path:", info.Detail);
+    }
+
+    [Fact]
+    public async Task GetSmartctlInfoAsync_NeverStartsASmartctlFoundOutsideProgramFiles()
+    {
+        var runner = new FakeRunner();
+
+        var info = await SmartTestService.GetSmartctlInfoAsync(
+            runner, new TestLog(), new SmartctlLocation(null, @"C:\Users\me\tools\smartctl.exe"));
+
+        Assert.False(info.IsAvailable);
+        Assert.Empty(runner.Calls);
+        Assert.Contains(@"C:\Users\me\tools\smartctl.exe", info.Detail);
+        Assert.Equal(CoreStrings.English("SmartctlOutsideProgramFiles"), info.Remediation);
     }
 
     [Fact]
     public async Task CheckSmartctlAsync_ReportsMissingToolWithRemediation()
     {
         var runner = new FakeRunner()
-            .Throw("smartctl", "--version", new InvalidOperationException("not found"));
+            .Throw(Smartctl, "--version", new InvalidOperationException("not found"));
 
-        var check = await EnvironmentDiagnostics.CheckSmartctlAsync(runner, new TestLog());
+        var check = await EnvironmentDiagnostics.CheckSmartctlAsync(runner, new TestLog(), Installed);
 
         Assert.Equal("Native Tools", check.Category);
         Assert.Equal("smartctl", check.Name);
@@ -58,13 +74,13 @@ public class SmartTestServiceTests
     public async Task GetSelfTestCapabilityAsync_RejectsUnsupportedDeviceId()
     {
         var runner = new FakeRunner()
-            .Respond("smartctl", "--version", "smartctl 7.5")
-            .Respond("where.exe", "smartctl", "C:\\Tools\\smartctl.exe");
+            .Respond(Smartctl, "--version", "smartctl 7.5");
 
         var capability = await SmartTestService.GetSelfTestCapabilityAsync(
             new PhysicalDiskInfo { DeviceId = "PhysicalDrive0", BusType = "SATA" },
             runner,
-            new TestLog());
+            new TestLog(),
+            Installed);
 
         Assert.False(capability.CanRunSelfTest);
         Assert.Equal("UnsupportedDevice", capability.Status);
@@ -75,18 +91,18 @@ public class SmartTestServiceTests
     public async Task StartTestAsync_UsesSelectedDeviceMode()
     {
         var runner = new FakeRunner()
-            .Respond("smartctl", "--version", "smartctl 7.5")
-            .Respond("where.exe", "smartctl", "C:\\Tools\\smartctl.exe")
-            .Respond("smartctl", "-d nvme -t short /dev/pd3", "Testing has begun.\nPlease wait 2 minutes for test to complete after polling.");
+            .Respond(Smartctl, "--version", "smartctl 7.5")
+            .Respond(Smartctl, "-d nvme -t short /dev/pd3", "Testing has begun.\nPlease wait 2 minutes for test to complete after polling.");
 
         var result = await SmartTestService.StartTestAsync(
             new PhysicalDiskInfo { DeviceId = "3", BusType = "NVMe" },
             SmartTestType.Short,
             runner,
-            new TestLog());
+            new TestLog(),
+            Installed);
 
         Assert.True(result.Started);
-        Assert.Contains(runner.Calls, call => call.FileName == "smartctl" && call.Arguments == "-d nvme -t short /dev/pd3");
+        Assert.Contains(runner.Calls, call => call.FileName == Smartctl && call.Arguments == "-d nvme -t short /dev/pd3");
     }
 
     private sealed class TestLog : IActivityLog

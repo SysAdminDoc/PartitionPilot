@@ -181,4 +181,6 @@
   <data name="BootRepairDiskNotFound" xml:space="preserve"><value>Le disque qui contient {0}: est introuvable. La réparation du démarrage n'a rien modifié.</value></data>
   <data name="BootRepairNoEsp" xml:space="preserve"><value>Le disque {0}, qui contient {1}:, n'a pas de partition système EFI. La réparation du démarrage n'a rien modifié et n'écrit jamais de fichiers de démarrage sur un autre disque.</value></data>
   <data name="BootRepairEspNotMounted" xml:space="preserve"><value>Impossible d'attribuer une lettre de lecteur temporaire à la partition système EFI du disque {0}. La réparation du démarrage n'a rien modifié.</value></data>
+  <data name="SmartctlInstallRemediation" xml:space="preserve"><value>Installez smartmontools dans son dossier par défaut sous Program Files, puis actualisez l'état du disque.</value></data>
+  <data name="SmartctlOutsideProgramFiles" xml:space="preserve"><value>PartitionPilot ne lance smartctl que depuis Program Files, car il l'exécute avec des droits d'administrateur. Installez smartmontools dans son dossier par défaut à cet endroit, ou demandez à un administrateur de définir la stratégie SmartctlPath.</value></data>
 </root>

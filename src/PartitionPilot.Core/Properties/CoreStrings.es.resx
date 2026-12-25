@@ -181,4 +181,6 @@
   <data name="BootRepairDiskNotFound" xml:space="preserve"><value>No se encontró el disco que contiene {0}:, así que la reparación de arranque no cambió nada.</value></data>
   <data name="BootRepairNoEsp" xml:space="preserve"><value>El disco {0}, que contiene {1}:, no tiene partición del sistema EFI. La reparación de arranque no cambió nada y nunca escribe archivos de arranque en otro disco.</value></data>
   <data name="BootRepairEspNotMounted" xml:space="preserve"><value>No se pudo asignar una letra de unidad temporal a la partición del sistema EFI del disco {0}, así que la reparación de arranque no cambió nada.</value></data>
+  <data name="SmartctlInstallRemediation" xml:space="preserve"><value>Instale smartmontools en su carpeta predeterminada dentro de Program Files y actualice después el estado del disco.</value></data>
+  <data name="SmartctlOutsideProgramFiles" xml:space="preserve"><value>PartitionPilot solo inicia smartctl desde Program Files, porque lo ejecuta con derechos de administrador. Instale smartmontools en su carpeta predeterminada allí o pida a un administrador que configure la directiva SmartctlPath.</value></data>
 </root>

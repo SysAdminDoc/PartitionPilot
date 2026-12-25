@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.IO;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text.RegularExpressions;
 
 namespace PartitionPilot;
@@ -10,10 +12,98 @@ public class ProcessRunner : IProcessRunner
         @"\b(error|failed|cannot|unable to|not found|access is denied|the specified .+ does not exist)\b",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+    /// <summary>
+    /// Windows tools the app starts, by the name callers use, and where each one lives under System32.
+    /// They never start by bare name: CreateProcess would then look in the app's folder and the current
+    /// directory before System32, and this app runs with administrator rights.
+    /// </summary>
+    private static readonly Dictionary<string, string> SystemTools = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["bcdboot"] = "bcdboot.exe",
+        ["chkdsk"] = "chkdsk.exe",
+        ["cipher"] = "cipher.exe",
+        ["convert"] = "convert.exe",
+        ["diskpart"] = "diskpart.exe",
+        ["dism"] = "dism.exe",
+        ["fsutil"] = "fsutil.exe",
+        ["mbr2gpt"] = "mbr2gpt.exe",
+        ["powershell"] = @"WindowsPowerShell\v1.0\powershell.exe",
+        ["reagentc"] = "reagentc.exe",
+        ["robocopy"] = "robocopy.exe",
+        ["vssadmin"] = "vssadmin.exe",
+        ["where"] = "where.exe",
+    };
+
+    /// <summary>
+    /// The full path <see cref="RunExeAsync"/> starts for <paramref name="fileName"/>: a known Windows
+    /// tool's place under System32, or the path itself when the caller already gave a full one. Any other
+    /// bare or relative name is refused.
+    /// </summary>
+    public static string ResolveExecutable(string fileName)
+    {
+        if (string.IsNullOrWhiteSpace(fileName))
+            throw new ArgumentException("A program name is required.", nameof(fileName));
+
+        if (Path.IsPathFullyQualified(fileName))
+            return fileName;
+
+        var name = fileName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? fileName[..^4] : fileName;
+        if (SystemTools.TryGetValue(name, out var relativePath))
+            return Path.Combine(Environment.SystemDirectory, relativePath);
+
+        throw new ArgumentException(
+            $"'{fileName}' is not a Windows tool PartitionPilot knows. Other programs start by full path only.",
+            nameof(fileName));
+    }
+
+    /// <summary>
+    /// Where a diskpart script waits to be read: Windows' own Temp folder. A standard user can add files
+    /// there but can't replace someone else's. The user's %TEMP% is writable by every unelevated program
+    /// of that user, which could swap the script before the elevated diskpart opened it.
+    /// </summary>
+    internal static string DiskpartScriptDirectory =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp");
+
+    /// <summary>
+    /// Writes <paramref name="script"/> to a new file that only administrators and SYSTEM can open. The
+    /// script stays a file because diskpart stops at the first failed command, and returns an error code,
+    /// only in /s mode; fed through stdin it carries on and exits 0. An unelevated caller keeps access to
+    /// its own file so it can delete it again; diskpart won't start for that caller anyway.
+    /// </summary>
+    internal static string WriteAdminOnlyScript(string directory, string script, bool elevated)
+    {
+        var security = new FileSecurity();
+        security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+        var owners = new List<SecurityIdentifier>
+        {
+            new(WellKnownSidType.BuiltinAdministratorsSid, null),
+            new(WellKnownSidType.LocalSystemSid, null)
+        };
+        using (var identity = WindowsIdentity.GetCurrent())
+        {
+            if (!elevated && identity.User is { } user)
+                owners.Add(user);
+        }
+        foreach (var sid in owners)
+            security.AddAccessRule(new FileSystemAccessRule(sid, FileSystemRights.FullControl, AccessControlType.Allow));
+
+        var file = new FileInfo(Path.Combine(directory, $"pp_diskpart_{Guid.NewGuid():N}.txt"));
+        using (var stream = file.Create(FileMode.CreateNew, FileSystemRights.Write, FileShare.None, 4096, FileOptions.None, security))
+        using (var writer = new StreamWriter(stream))
+            writer.Write(script);
+        return file.FullName;
+    }
+
+    private static bool IsElevated()
+    {
+        using var identity = WindowsIdentity.GetCurrent();
+        return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+    }
+
     public async Task<string> RunDiskpartAsync(string script, IActivityLog? log = null, CancellationToken ct = default)
     {
         SimulationGuard.ThrowIfActive();
-        var tempFile = Path.Combine(Path.GetTempPath(), $"pp_diskpart_{Guid.NewGuid():N}.txt");
+        var tempFile = WriteAdminOnlyScript(DiskpartScriptDirectory, script, IsElevated());
         var record = new OperationRecord
         {
             CommandKind = "diskpart",
@@ -23,7 +113,6 @@ public class ProcessRunner : IProcessRunner
         var sw = System.Diagnostics.Stopwatch.StartNew();
         try
         {
-            await File.WriteAllTextAsync(tempFile, script, ct);
             log?.Log($"diskpart /s \"{tempFile}\"");
             var output = await RunExeAsync("diskpart", $"/s \"{tempFile}\"", log, ct: ct);
 
@@ -100,15 +189,7 @@ public class ProcessRunner : IProcessRunner
         SimulationGuard.ThrowIfActive();
         log?.Log($"Run: {fileName} {arguments}");
 
-        var psi = new ProcessStartInfo
-        {
-            FileName = fileName,
-            Arguments = arguments,
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            CreateNoWindow = true
-        };
+        var psi = BuildStartInfo(fileName, arguments);
 
         using var process = new Process { StartInfo = psi };
         process.Start();
@@ -126,8 +207,8 @@ public class ProcessRunner : IProcessRunner
         var stdout = await stdoutTask;
         var stderr = await stderrTask;
 
-        var isRobocopy = fileName.Equals("robocopy", StringComparison.OrdinalIgnoreCase) ||
-                         fileName.Equals("robocopy.exe", StringComparison.OrdinalIgnoreCase);
+        var isRobocopy = Path.GetFileNameWithoutExtension(psi.FileName)
+            .Equals("robocopy", StringComparison.OrdinalIgnoreCase);
         var isFatalExit = isRobocopy ? process.ExitCode >= 8 : process.ExitCode != 0;
 
         if (isFatalExit)
@@ -143,6 +224,16 @@ public class ProcessRunner : IProcessRunner
 
         return stdout;
     }
+
+    internal static ProcessStartInfo BuildStartInfo(string fileName, string arguments) => new()
+    {
+        FileName = ResolveExecutable(fileName),
+        Arguments = arguments,
+        UseShellExecute = false,
+        RedirectStandardOutput = true,
+        RedirectStandardError = true,
+        CreateNoWindow = true
+    };
 
     public static string SanitizeLabel(string label)
     {

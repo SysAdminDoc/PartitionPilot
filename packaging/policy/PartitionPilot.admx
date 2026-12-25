@@ -2,7 +2,8 @@
 <!--
   Group Policy template for PartitionPilot. Copy this file to C:\Windows\PolicyDefinitions (or the domain's
   central store) and en-US\PartitionPilot.adml to the en-US folder beside it.
-  The app reads Software\Policies\SysAdminDoc\PartitionPilot under HKLM first, then HKCU.
+  The app reads Software\Policies\SysAdminDoc\PartitionPilot under HKLM first, then HKCU. The smartctl
+  path is a computer setting and is read under HKLM only.
 -->
 <policyDefinitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                    revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
@@ -26,6 +27,15 @@
       <disabledValue>
         <decimal value="0" />
       </disabledValue>
+    </policy>
+    <policy name="SmartctlPath" class="Machine" displayName="$(string.SmartctlPath)"
+            explainText="$(string.SmartctlPath_Help)" key="Software\Policies\SysAdminDoc\PartitionPilot"
+            presentation="$(presentation.SmartctlPath)">
+      <parentCategory ref="PartitionPilot" />
+      <supportedOn ref="windows:SUPPORTED_Windows_10_0" />
+      <elements>
+        <text id="SmartctlPathValue" valueName="SmartctlPath" required="true" />
+      </elements>
     </policy>
   </policies>
 </policyDefinitions>

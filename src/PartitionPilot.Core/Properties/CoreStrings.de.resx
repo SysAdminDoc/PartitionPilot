@@ -181,4 +181,6 @@
   <data name="BootRepairDiskNotFound" xml:space="preserve"><value>Der Datenträger mit {0}: wurde nicht gefunden. Die Startreparatur hat nichts geändert.</value></data>
   <data name="BootRepairNoEsp" xml:space="preserve"><value>Datenträger {0}, auf dem {1}: liegt, hat keine EFI-Systempartition. Die Startreparatur hat nichts geändert und schreibt nie Startdateien auf einen anderen Datenträger.</value></data>
   <data name="BootRepairEspNotMounted" xml:space="preserve"><value>Der EFI-Systempartition auf Datenträger {0} konnte kein temporärer Laufwerkbuchstabe zugewiesen werden. Die Startreparatur hat nichts geändert.</value></data>
+  <data name="SmartctlInstallRemediation" xml:space="preserve"><value>Installieren Sie smartmontools in den Standardordner unter Program Files und aktualisieren Sie dann den Datenträgerzustand.</value></data>
+  <data name="SmartctlOutsideProgramFiles" xml:space="preserve"><value>PartitionPilot startet smartctl nur aus Program Files, weil es mit Administratorrechten ausgeführt wird. Installieren Sie smartmontools dort in den Standardordner oder lassen Sie einen Administrator die Richtlinie SmartctlPath festlegen.</value></data>
 </root>

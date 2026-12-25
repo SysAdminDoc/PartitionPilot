@@ -200,7 +200,7 @@ PartitionPilot installs no kernel driver.
 
 Its direct NVMe and SATA health reads use `IOCTL_STORAGE_QUERY_PROPERTY`, a documented Windows interface. LibreHardwareMonitor is included for additional vendor attributes, but PartitionPilot enables only its storage category. The vulnerable WinRing0 path used for CPU, GPU, and motherboard sensors is not loaded.
 
-`smartctl` is optional. PartitionPilot reports its path and version when it is available, and explains what is missing when it is not.
+`smartctl` is optional. PartitionPilot reports its path and version when it is available, and explains what is missing when it is not. It only uses a copy under Program Files (the smartmontools installer's default), because it starts it with administrator rights. A copy somewhere else on your PATH is ignored unless an administrator names it with the `SmartctlPath` policy in `packaging/policy`.
 
 ## Privacy and network use
 

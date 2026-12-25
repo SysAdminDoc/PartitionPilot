@@ -14,6 +14,20 @@ Disabled: the check never runs, and users can't turn it on.
 Not configured: each user decides with the "Check for updates" switch in the app.
 
 The computer setting wins over the user setting.</string>
+      <string id="SmartctlPath">Location of smartctl.exe</string>
+      <string id="SmartctlPath_Help">PartitionPilot starts smartctl.exe (from smartmontools) for SMART self-tests, and it does so with administrator rights. It only looks under Program Files, where a standard user can't replace the file.
+
+Enabled: PartitionPilot uses the smartctl.exe at the full path you enter, and nothing else. Point it at a folder only administrators can write to.
+Disabled or not configured: PartitionPilot uses smartmontools' default folder under Program Files.
+
+This is a computer setting only.</string>
     </stringTable>
+    <presentationTable>
+      <presentation id="SmartctlPath">
+        <textBox refId="SmartctlPathValue">
+          <label>Full path to smartctl.exe:</label>
+        </textBox>
+      </presentation>
+    </presentationTable>
   </resources>
 </policyDefinitionResources>
