@@ -360,7 +360,9 @@
                     <TextBlock Text="{Binding StatusText}"
                                Foreground="{DynamicResource TextBrush}"
                                FontSize="13"
-                               TextAlignment="Center"/>
+                               TextAlignment="Center"
+                               local:LiveRegion.Announce="True"
+                               local:LiveRegion.Percent="{Binding StatusPercent}"/>
                     <TextBlock Text="{local:Loc Xaml_OutputIsBeingCapturedInTheActivityLog}"
                                Style="{StaticResource CaptionText}"
                                Margin="0,6,0,0"

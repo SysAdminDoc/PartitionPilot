@@ -5,6 +5,7 @@
     <BooleanToVisibilityConverter x:Key="BoolVis"/>
     <local:InverseBooleanToVisibilityConverter x:Key="BoolVisInverse"/>
     <local:StatusSeverityToBrushConverter x:Key="StatusSeverityBrush"/>
+    <local:StatusSeverityToLiveSettingConverter x:Key="StatusSeverityLiveSetting"/>
     <local:InverseBooleanConverter x:Key="InverseBool"/>
     <local:LocalizedValueConverter x:Key="LocalizedValue"/>
     <local:ProportionToWidthConverter x:Key="ProportionToWidth" MaxWidth="140"/>

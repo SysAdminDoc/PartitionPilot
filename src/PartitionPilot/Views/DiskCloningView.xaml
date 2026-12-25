@@ -185,7 +185,9 @@
                     <TextBlock Text="{Binding StatusText}"
                                Foreground="{DynamicResource TextBrush}"
                                FontSize="13"
-                               TextAlignment="Center"/>
+                               TextAlignment="Center"
+                               local:LiveRegion.Announce="True"
+                               local:LiveRegion.Percent="{Binding StatusPercent}"/>
                     <Button Content="{local:Loc Cancel}"
                             Command="{Binding CancelCommand}"
                             Style="{StaticResource ToolbarButton}"

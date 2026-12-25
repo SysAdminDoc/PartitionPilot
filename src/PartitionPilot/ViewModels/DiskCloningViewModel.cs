@@ -173,10 +173,29 @@ public class DiskCloningViewModel : ViewModelBase
     }
 
     private string _statusText = "";
+    /// <summary>Busy-panel status. Setting it ends any progress reporting (<see cref="StatusPercent"/> goes back to NaN).</summary>
     public string StatusText
     {
         get => _statusText;
-        set => SetProperty(ref _statusText, value);
+        set
+        {
+            StatusPercent = double.NaN;
+            SetProperty(ref _statusText, value);
+        }
+    }
+
+    private double _statusPercent = double.NaN;
+    /// <summary>The percentage <see cref="StatusText"/> reports, or NaN; screen readers hear progress in 25 percent steps.</summary>
+    public double StatusPercent
+    {
+        get => _statusPercent;
+        private set => SetProperty(ref _statusPercent, value);
+    }
+
+    private void SetProgressStatus(string text, double percent)
+    {
+        SetProperty(ref _statusText, text, nameof(StatusText));
+        StatusPercent = percent;
     }
 
     private CancellationTokenSource? _cts;
@@ -728,8 +747,8 @@ public class DiskCloningViewModel : ViewModelBase
                 CloneProgressText = LocExtension.Format("CloneProgressLine",
                     p.ProgressText, p.RateText, p.EstimatedRemaining.ToString(@"hh\:mm\:ss", CultureInfo.CurrentCulture));
                 CloneProgressPercent = p.PercentComplete;
-                StatusText = LocExtension.Format("StatusCloningPercent",
-                p.PercentComplete.ToString("F1", CultureInfo.CurrentCulture));
+                SetProgressStatus(LocExtension.Format("StatusCloningPercent",
+                    p.PercentComplete.ToString("F1", CultureInfo.CurrentCulture)), p.PercentComplete);
             });
 
             var cloneResult = await SectorCloneService.CloneAsync(

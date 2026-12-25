@@ -476,10 +476,29 @@ public class ToolsViewModel : ViewModelBase
     }
 
     private string _statusText = "";
+    /// <summary>Busy-panel status. Setting it ends any progress reporting (<see cref="StatusPercent"/> goes back to NaN).</summary>
     public string StatusText
     {
         get => _statusText;
-        set => SetProperty(ref _statusText, value);
+        set
+        {
+            StatusPercent = double.NaN;
+            SetProperty(ref _statusText, value);
+        }
+    }
+
+    private double _statusPercent = double.NaN;
+    /// <summary>The percentage <see cref="StatusText"/> reports, or NaN; screen readers hear progress in 25 percent steps.</summary>
+    public double StatusPercent
+    {
+        get => _statusPercent;
+        private set => SetProperty(ref _statusPercent, value);
+    }
+
+    private void SetProgressStatus(string text, double percent)
+    {
+        SetProperty(ref _statusText, text, nameof(StatusText));
+        StatusPercent = percent;
     }
 
     // ──────────────────────── Commands ────────────────────────
@@ -1047,7 +1066,7 @@ public class ToolsViewModel : ViewModelBase
             _log.Log($"Starting NVMe sanitize ({method}) on Disk {diskNum}...");
 
             var progress = new Progress<double>(percent =>
-                StatusText = LocExtension.Format("StatusSanitizeProgress", Math.Floor(percent), diskNum));
+                SetProgressStatus(LocExtension.Format("StatusSanitizeProgress", Math.Floor(percent), diskNum), percent));
             var result = await SecureEraseService.SanitizeAsync(disk, method, _wmiService, _log, progress, ct);
 
             var summary = result.Summary(diskNum);
@@ -1272,11 +1291,11 @@ public class ToolsViewModel : ViewModelBase
                 return;
 
             var percent = p.PercentComplete.ToString("F1", System.Globalization.CultureInfo.CurrentCulture);
-            StatusText = p.Phase == DiskWipePhase.Writing
+            SetProgressStatus(p.Phase == DiskWipePhase.Writing
                 ? LocExtension.Format("StatusWipeWriting", diskNumber, p.Pass, p.Passes,
                     SizeUtil.Format(p.BytesDone), SizeUtil.Format(p.TotalBytes), percent)
                 : LocExtension.Format("StatusWipeReadingBack", diskNumber,
-                    SizeUtil.Format(p.BytesDone), SizeUtil.Format(p.TotalBytes), percent);
+                    SizeUtil.Format(p.BytesDone), SizeUtil.Format(p.TotalBytes), percent), p.PercentComplete);
         });
 
     private bool ConfirmBitLockerDestructiveVolume(string operation, char letter)
@@ -1391,7 +1410,8 @@ public class ToolsViewModel : ViewModelBase
         try
         {
             var progress = new Progress<SurfaceScanProgress>(p =>
-                StatusText = LocExtension.Format("StatusSurfaceScanProgress", letter, Math.Floor(p.PercentComplete)));
+                SetProgressStatus(LocExtension.Format("StatusSurfaceScanProgress", letter, Math.Floor(p.PercentComplete)),
+                    p.PercentComplete));
             var report = await SurfaceScanService.ScanVolumeAsync(letter, _log, progress, ct);
 
             var saved = LocExtension.Format("SurfaceTestReportSaved", SurfaceScanService.SaveReport(report));

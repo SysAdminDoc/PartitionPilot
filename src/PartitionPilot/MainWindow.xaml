@@ -392,7 +392,9 @@
                                Foreground="{DynamicResource SubtextBrush}"
                                FontSize="12"
                                TextTrimming="CharacterEllipsis"
-                               AutomationProperties.Name="{local:Loc Xaml_Status}"/>
+                               AutomationProperties.HelpText="{local:Loc Xaml_Status}"
+                               AutomationProperties.LiveSetting="{Binding StatusSeverity, Converter={StaticResource StatusSeverityLiveSetting}}"
+                               local:LiveRegion.Announce="True"/>
                 </StackPanel>
             </DockPanel>
         </Border>
