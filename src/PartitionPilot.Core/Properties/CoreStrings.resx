@@ -293,4 +293,14 @@
   <data name="RescueMapSaveFailed" xml:space="preserve"><value>The rescue map couldn't be saved to {0}, so the clone stopped to keep it in step with the copy: {1}</value></data>
   <data name="RescueMapNeedsRescue" xml:space="preserve"><value>--map keeps track of a rescue copy, so it needs --rescue.</value></data>
   <data name="RescueMapCarryOn" xml:space="preserve"><value>The rescue map is saved at {0}. Run the clone again with the same map to carry on from where it stopped.</value></data>
+  <data name="BootAuditHiveUnreadable" xml:space="preserve"><value>The registry of the Windows on {0}: couldn't be read, so the storage driver and drive letter checks were skipped: {1}</value></data>
+  <data name="BootAuditDriverReason" xml:space="preserve"><value>The copied Windows doesn't load {0}, the driver for {1} disks, when it starts ({2}). On this {1} disk it would stop with INACCESSIBLE_BOOT_DEVICE, unless a vendor driver handles the disk.</value></data>
+  <data name="BootAuditDriverReasonUsb" xml:space="preserve"><value>This disk is on USB now. If it goes inside a PC as a {1} disk, the copied Windows won't load {0} when it starts ({2}) and would stop with INACCESSIBLE_BOOT_DEVICE.</value></data>
+  <data name="BootAuditDriverFix" xml:space="preserve"><value>Set it to load at boot from an administrator command prompt, with the disk attached:&#10;{0}</value></data>
+  <data name="BootAuditStaleMappingReason" xml:space="preserve"><value>The copied Windows still gives C: to {0}, but it's on {1} now. It may start with its Windows partition under another letter, which breaks sign-in and installed programs.</value></data>
+  <data name="BootAuditStaleMappingFix" xml:space="preserve"><value>Point C: at this partition from an administrator command prompt, with the disk attached:&#10;{0}</value></data>
+  <data name="MountedDeviceGpt" xml:space="preserve"><value>GPT partition {0}</value></data>
+  <data name="MountedDeviceMbr" xml:space="preserve"><value>the partition at byte offset {1} on the MBR disk with signature {0}</value></data>
+  <data name="OfflineHiveNotOpened" xml:space="preserve"><value>The hive copy loaded at HKLM\{0} couldn't be opened.</value></data>
+  <data name="OfflineHiveNeedsPrivilege" xml:space="preserve"><value>Reading another Windows' registry needs {0}, which only an elevated administrator has. Run PartitionPilot as administrator.</value></data>
 </root>

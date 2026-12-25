@@ -923,7 +923,8 @@ public class DiskCloningViewModel : ViewModelBase
                 _processRunner,
                 _log,
                 knownWindowsDrive,
-                ct);
+                ct,
+                OfflineSystemHiveReader.Default);
         }
         catch (OperationCanceledException)
         {

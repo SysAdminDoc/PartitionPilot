@@ -239,6 +239,89 @@ public class BootabilityAuditServiceTests
         }
     }
 
+    [Fact]
+    public async Task OfflineHive_NvmeDriverOffAtBootAndStaleCMapping_AreReportedWithTheExactFix()
+    {
+        var windowsGuid = Guid.Parse("8c2f4a1e-5b6d-4e7f-9a0b-1c2d3e4f5a6b");
+        var oldGuid = Guid.Parse("11111111-2222-3333-4444-555555555555");
+        var disk = new DiskInfo { Number = 2, PartitionStyle = "GPT", BusType = "NVMe" };
+        var partitions = new List<PartitionInfo>
+        {
+            new() { DiskNumber = 2, PartitionNumber = 1, DriveLetter = 'S', Type = "System", FileSystem = "FAT32", Label = "EFI", IsSystem = true, Size = 260L * 1024 * 1024 },
+            new() { DiskNumber = 2, PartitionNumber = 2, DriveLetter = 'W', Type = "Basic", FileSystem = "NTFS", Label = "Windows", Guid = windowsGuid.ToString("B") }
+        };
+        var runner = new FakeRunner(
+            existingPaths: [@"W:\Windows\System32\Config\SYSTEM", @"S:\EFI\Microsoft\Boot\BCD"],
+            reagentcOutput: "Windows RE status: Enabled");
+        // MountedDevices on GPT: "DMIO:ID:" and the partition GUID's 16 bytes.
+        byte[] staleMapping = [.. "DMIO:ID:"u8, .. oldGuid.ToByteArray()];
+        var hive = new FakeHiveReader(new OfflineSystemHiveFacts(
+            "ControlSet002",
+            [new StorageDriverStart("stornvme", 3, new Dictionary<string, int> { ["0"] = 3 })],
+            staleMapping));
+
+        var report = await BootabilityAuditService.AuditAsync(
+            disk, partitions, runner, new TestLog(), knownWindowsDrive: 'W', hiveReader: hive);
+
+        Assert.Equal('W', hive.Drive);
+        Assert.Equal(["stornvme"], hive.Drivers);
+        Assert.Equal(BootabilityAuditStatus.Warning, report.Status);
+
+        var driver = Assert.Single(report.Issues, i => i.Code == "StorageDriverNotBootStart");
+        Assert.Equal(BootabilityAuditStatus.Warning, driver.Severity);
+        Assert.Contains("Start = 3, StartOverride 0 = 3", driver.Message);
+        Assert.Contains(@"reg load HKLM\PP_OFFLINE W:\Windows\System32\config\SYSTEM", driver.Remediation);
+        Assert.Contains(@"reg add HKLM\PP_OFFLINE\ControlSet002\Services\stornvme /v Start /t REG_DWORD /d 0 /f", driver.Remediation);
+        Assert.Contains(@"reg delete HKLM\PP_OFFLINE\ControlSet002\Services\stornvme\StartOverride /f", driver.Remediation);
+
+        var mapping = Assert.Single(report.Issues, i => i.Code == "StaleSystemDriveMapping");
+        Assert.Contains(oldGuid.ToString("B"), mapping.Message);
+        Assert.Contains(windowsGuid.ToString("B"), mapping.Message);
+        byte[] expected = [.. "DMIO:ID:"u8, .. windowsGuid.ToByteArray()];
+        Assert.Contains($@"reg add HKLM\PP_OFFLINE\MountedDevices /v \DosDevices\C: /t REG_BINARY /d {Convert.ToHexString(expected)} /f", mapping.Remediation);
+        Assert.Contains("reg unload HKLM\\PP_OFFLINE", mapping.Remediation);
+    }
+
+    [Fact]
+    public async Task OfflineHive_SataDriverAtBootAndMatchingMbrMapping_AddNothing()
+    {
+        var disk = new DiskInfo { Number = 1, PartitionStyle = "MBR", BusType = "SATA", Signature = 0x12345678 };
+        var partitions = new List<PartitionInfo>
+        {
+            new() { DiskNumber = 1, PartitionNumber = 1, DriveLetter = 'S', Type = "Basic", FileSystem = "NTFS", IsActive = true, Offset = 1048576 },
+            new() { DiskNumber = 1, PartitionNumber = 2, DriveLetter = 'W', Type = "Basic", FileSystem = "NTFS", Offset = 105906176 }
+        };
+        var runner = new FakeRunner(
+            existingPaths: [@"W:\Windows\System32\Config\SYSTEM", @"S:\Boot\BCD"],
+            reagentcOutput: "Windows RE status: Enabled");
+        // MountedDevices on MBR: the disk signature, then the partition's byte offset, both little-endian.
+        byte[] mapping = [0x78, 0x56, 0x34, 0x12, .. BitConverter.GetBytes(105906176L)];
+        var hive = new FakeHiveReader(new OfflineSystemHiveFacts(
+            "ControlSet001",
+            [new StorageDriverStart("storahci", 0, new Dictionary<string, int>())],
+            mapping));
+
+        var report = await BootabilityAuditService.AuditAsync(
+            disk, partitions, runner, new TestLog(), knownWindowsDrive: 'W', hiveReader: hive);
+
+        Assert.Equal(["storahci"], hive.Drivers);
+        Assert.DoesNotContain(report.Issues, i => i.Code is "StorageDriverNotBootStart" or "StaleSystemDriveMapping" or "OfflineHiveUnreadable");
+        Assert.Equal(BootabilityAuditStatus.Pass, report.Status);
+    }
+
+    private sealed class FakeHiveReader(OfflineSystemHiveFacts facts) : IOfflineSystemHiveReader
+    {
+        public char? Drive { get; private set; }
+        public List<string> Drivers { get; } = [];
+
+        public OfflineSystemHiveFacts Read(char windowsDrive, IReadOnlyList<string> drivers, IActivityLog log)
+        {
+            Drive = windowsDrive;
+            Drivers.AddRange(drivers);
+            return facts;
+        }
+    }
+
     private sealed class FakeRunner(
         IEnumerable<string> existingPaths, string reagentcOutput, string? secureBoot = null, string? espSpace = null, string? volumeBcd = null,
         string? firmware = null) : IProcessRunner

@@ -293,4 +293,14 @@
   <data name="RescueMapSaveFailed" xml:space="preserve"><value>Die Rettungs-Map konnte nicht unter {0} gespeichert werden. Der Klon wurde angehalten, damit sie zur Kopie passt: {1}</value></data>
   <data name="RescueMapNeedsRescue" xml:space="preserve"><value>--map protokolliert eine Rettungskopie und benötigt daher --rescue.</value></data>
   <data name="RescueMapCarryOn" xml:space="preserve"><value>Die Rettungs-Map ist unter {0} gespeichert. Starten Sie den Klon mit derselben Map erneut, um dort fortzufahren, wo er angehalten hat.</value></data>
+  <data name="BootAuditHiveUnreadable" xml:space="preserve"><value>Die Registrierung des Windows auf {0}: konnte nicht gelesen werden, daher wurden die Prüfungen für Speichertreiber und Laufwerksbuchstaben übersprungen: {1}</value></data>
+  <data name="BootAuditDriverReason" xml:space="preserve"><value>Das kopierte Windows lädt {0}, den Treiber für {1}-Datenträger, beim Start nicht ({2}). Auf diesem {1}-Datenträger würde es mit INACCESSIBLE_BOOT_DEVICE anhalten, sofern kein Herstellertreiber den Datenträger übernimmt.</value></data>
+  <data name="BootAuditDriverReasonUsb" xml:space="preserve"><value>Dieser Datenträger hängt gerade an USB. Wird er als {1}-Datenträger in einen PC eingebaut, lädt das kopierte Windows {0} beim Start nicht ({2}) und würde mit INACCESSIBLE_BOOT_DEVICE anhalten.</value></data>
+  <data name="BootAuditDriverFix" xml:space="preserve"><value>Stellen Sie ihn bei angeschlossenem Datenträger in einer Administrator-Eingabeaufforderung auf Laden beim Start um:&#10;{0}</value></data>
+  <data name="BootAuditStaleMappingReason" xml:space="preserve"><value>Das kopierte Windows weist C: noch {0} zu, liegt jetzt aber auf {1}. Es startet womöglich mit seiner Windows-Partition unter einem anderen Buchstaben, was die Anmeldung und installierte Programme stört.</value></data>
+  <data name="BootAuditStaleMappingFix" xml:space="preserve"><value>Weisen Sie C: bei angeschlossenem Datenträger in einer Administrator-Eingabeaufforderung dieser Partition zu:&#10;{0}</value></data>
+  <data name="MountedDeviceGpt" xml:space="preserve"><value>GPT-Partition {0}</value></data>
+  <data name="MountedDeviceMbr" xml:space="preserve"><value>die Partition bei Byte-Offset {1} auf dem MBR-Datenträger mit der Signatur {0}</value></data>
+  <data name="OfflineHiveNotOpened" xml:space="preserve"><value>Die unter HKLM\{0} geladene Hive-Kopie konnte nicht geöffnet werden.</value></data>
+  <data name="OfflineHiveNeedsPrivilege" xml:space="preserve"><value>Zum Lesen der Registrierung einer anderen Windows-Installation ist {0} nötig, das nur ein Administrator mit erhöhten Rechten hat. Starten Sie PartitionPilot als Administrator.</value></data>
 </root>

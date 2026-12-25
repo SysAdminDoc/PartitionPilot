@@ -11,6 +11,8 @@ public class DiskInfo
     public string Model { get; set; } = "";
     public long Size { get; set; }
     public string PartitionStyle { get; set; } = ""; // "MBR", "GPT", "RAW"
+    /// <summary>The MBR disk signature (MSFT_Disk.Signature), or null on a GPT or RAW disk.</summary>
+    public uint? Signature { get; set; }
     public string UniqueId { get; set; } = "";
     public string SerialNumber { get; set; } = "";
     public string Path { get; set; } = "";

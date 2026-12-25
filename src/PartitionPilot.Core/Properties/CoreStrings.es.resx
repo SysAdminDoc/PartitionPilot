@@ -293,4 +293,14 @@
   <data name="RescueMapSaveFailed" xml:space="preserve"><value>No se pudo guardar el mapa de rescate en {0}, así que la clonación se detuvo para que siga al día con la copia: {1}</value></data>
   <data name="RescueMapNeedsRescue" xml:space="preserve"><value>--map registra una copia de rescate, así que necesita --rescue.</value></data>
   <data name="RescueMapCarryOn" xml:space="preserve"><value>El mapa de rescate está guardado en {0}. Vuelve a ejecutar la clonación con el mismo mapa para seguir desde donde se detuvo.</value></data>
+  <data name="BootAuditHiveUnreadable" xml:space="preserve"><value>No se pudo leer el registro del Windows en {0}:, así que se omitieron las comprobaciones del controlador de almacenamiento y la letra de unidad: {1}</value></data>
+  <data name="BootAuditDriverReason" xml:space="preserve"><value>El Windows copiado no carga {0}, el controlador para discos {1}, al arrancar ({2}). En este disco {1} se detendría con INACCESSIBLE_BOOT_DEVICE, salvo que un controlador del fabricante se encargue del disco.</value></data>
+  <data name="BootAuditDriverReasonUsb" xml:space="preserve"><value>Este disco está conectado por USB. Si se instala dentro de un PC como disco {1}, el Windows copiado no cargará {0} al arrancar ({2}) y se detendría con INACCESSIBLE_BOOT_DEVICE.</value></data>
+  <data name="BootAuditDriverFix" xml:space="preserve"><value>Configúralo para que cargue al arrancar desde un símbolo del sistema de administrador, con el disco conectado:&#10;{0}</value></data>
+  <data name="BootAuditStaleMappingReason" xml:space="preserve"><value>El Windows copiado sigue asignando C: a {0}, pero ahora está en {1}. Puede arrancar con su partición de Windows bajo otra letra, lo que rompe el inicio de sesión y los programas instalados.</value></data>
+  <data name="BootAuditStaleMappingFix" xml:space="preserve"><value>Asigna C: a esta partición desde un símbolo del sistema de administrador, con el disco conectado:&#10;{0}</value></data>
+  <data name="MountedDeviceGpt" xml:space="preserve"><value>la partición GPT {0}</value></data>
+  <data name="MountedDeviceMbr" xml:space="preserve"><value>la partición en el desplazamiento {1} del disco MBR con firma {0}</value></data>
+  <data name="OfflineHiveNotOpened" xml:space="preserve"><value>No se pudo abrir la copia del subárbol cargada en HKLM\{0}.</value></data>
+  <data name="OfflineHiveNeedsPrivilege" xml:space="preserve"><value>Leer el registro de otro Windows requiere {0}, que solo tiene un administrador con privilegios elevados. Ejecute PartitionPilot como administrador.</value></data>
 </root>

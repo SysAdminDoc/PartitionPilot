@@ -24,6 +24,9 @@ public class PartitionInfo
     /// <summary>A logical drive inside an MBR extended partition.</summary>
     public bool IsLogical { get; set; }
 
+    /// <summary>The GPT partition GUID (MSFT_Partition.Guid, "{...}"), empty on an MBR disk.</summary>
+    public string Guid { get; set; } = "";
+
     private static readonly HashSet<string> UnsupportedTypes = new(StringComparer.OrdinalIgnoreCase)
         { "Linux", "Linux Swap", "Linux Home", "Linux Root (x86-64)", "LUKS", "HFS+", "APFS", "LDM Metadata", "LDM Data" };
 

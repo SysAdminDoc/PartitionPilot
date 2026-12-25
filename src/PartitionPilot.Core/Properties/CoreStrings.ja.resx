@@ -293,4 +293,14 @@
   <data name="RescueMapSaveFailed" xml:space="preserve"><value>レスキューマップを {0} に保存できなかったため、コピーとの整合を保つためにクローンを停止しました: {1}</value></data>
   <data name="RescueMapNeedsRescue" xml:space="preserve"><value>--map はレスキューコピーの記録用なので、--rescue が必要です。</value></data>
   <data name="RescueMapCarryOn" xml:space="preserve"><value>レスキューマップは {0} に保存されています。同じマップでクローンを再実行すると、停止した位置から続行します。</value></data>
+  <data name="BootAuditHiveUnreadable" xml:space="preserve"><value>{0}: の Windows のレジストリを読み取れなかったため、ストレージドライバーとドライブ文字の確認をスキップしました: {1}</value></data>
+  <data name="BootAuditDriverReason" xml:space="preserve"><value>コピーされた Windows は、起動時に {1} ディスク用のドライバー {0} を読み込みません ({2})。この {1} ディスクでは、メーカーのドライバーが扱わない限り INACCESSIBLE_BOOT_DEVICE で停止します。</value></data>
+  <data name="BootAuditDriverReasonUsb" xml:space="preserve"><value>このディスクは現在 USB 接続です。{1} ディスクとして PC 内部に取り付けると、コピーされた Windows は起動時に {0} を読み込まず ({2})、INACCESSIBLE_BOOT_DEVICE で停止します。</value></data>
+  <data name="BootAuditDriverFix" xml:space="preserve"><value>ディスクを接続した状態で、管理者のコマンドプロンプトから起動時に読み込むよう設定してください:&#10;{0}</value></data>
+  <data name="BootAuditStaleMappingReason" xml:space="preserve"><value>コピーされた Windows は C: をまだ {0} に割り当てていますが、現在は {1} にあります。Windows パーティションが別の文字で起動し、サインインやインストール済みのプログラムが動かなくなる可能性があります。</value></data>
+  <data name="BootAuditStaleMappingFix" xml:space="preserve"><value>ディスクを接続した状態で、管理者のコマンドプロンプトから C: をこのパーティションに割り当ててください:&#10;{0}</value></data>
+  <data name="MountedDeviceGpt" xml:space="preserve"><value>GPT パーティション {0}</value></data>
+  <data name="MountedDeviceMbr" xml:space="preserve"><value>署名 {0} の MBR ディスク上、バイトオフセット {1} のパーティション</value></data>
+  <data name="OfflineHiveNotOpened" xml:space="preserve"><value>HKLM\{0} に読み込んだハイブのコピーを開けませんでした。</value></data>
+  <data name="OfflineHiveNeedsPrivilege" xml:space="preserve"><value>別の Windows のレジストリを読み取るには {0} が必要で、これは昇格した管理者だけが持っています。PartitionPilot を管理者として実行してください。</value></data>
 </root>

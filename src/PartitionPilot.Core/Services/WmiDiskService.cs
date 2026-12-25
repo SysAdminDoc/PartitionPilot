@@ -97,6 +97,9 @@ public class WmiDiskService : IWmiDiskService
                         Model = GetString(obj, "Model").Trim(),
                         Size = GetInt64(obj, "Size"),
                         PartitionStyle = style switch { 1 => "MBR", 2 => "GPT", _ => "RAW" },
+                        Signature = style == 1 && obj["Signature"] is { } signature
+                            ? Convert.ToUInt32(signature, System.Globalization.CultureInfo.InvariantCulture)
+                            : null,
                         UniqueId = GetString(obj, "UniqueId"),
                         SerialNumber = GetString(obj, "SerialNumber"),
                         Path = GetString(obj, "Path"),
@@ -153,7 +156,8 @@ public class WmiDiskService : IWmiDiskService
                         IsHidden = Convert.ToBoolean(obj["IsHidden"] ?? false),
                         DiskNumber = diskNumber,
                         Type = type,
-                        MbrType = mbrType
+                        MbrType = mbrType,
+                        Guid = obj["Guid"]?.ToString() ?? ""
                     });
                 }
             }

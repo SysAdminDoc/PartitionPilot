@@ -293,4 +293,14 @@
   <data name="RescueMapSaveFailed" xml:space="preserve"><value>Impossible d'enregistrer la carte de sauvetage dans {0}, le clonage s'est donc arrêté pour qu'elle reste à jour avec la copie : {1}</value></data>
   <data name="RescueMapNeedsRescue" xml:space="preserve"><value>--map suit une copie de sauvetage, il faut donc aussi --rescue.</value></data>
   <data name="RescueMapCarryOn" xml:space="preserve"><value>La carte de sauvetage est enregistrée dans {0}. Relancez le clonage avec la même carte pour reprendre là où il s'est arrêté.</value></data>
+  <data name="BootAuditHiveUnreadable" xml:space="preserve"><value>Impossible de lire le registre du Windows sur {0}:, les vérifications du pilote de stockage et de la lettre de lecteur ont donc été ignorées : {1}</value></data>
+  <data name="BootAuditDriverReason" xml:space="preserve"><value>Le Windows copié ne charge pas {0}, le pilote des disques {1}, au démarrage ({2}). Sur ce disque {1}, il s'arrêterait avec INACCESSIBLE_BOOT_DEVICE, sauf si un pilote du fabricant gère le disque.</value></data>
+  <data name="BootAuditDriverReasonUsb" xml:space="preserve"><value>Ce disque est branché en USB. S'il est installé dans un PC comme disque {1}, le Windows copié ne chargera pas {0} au démarrage ({2}) et s'arrêterait avec INACCESSIBLE_BOOT_DEVICE.</value></data>
+  <data name="BootAuditDriverFix" xml:space="preserve"><value>Configurez-le pour qu'il se charge au démarrage depuis une invite de commandes administrateur, disque branché :&#10;{0}</value></data>
+  <data name="BootAuditStaleMappingReason" xml:space="preserve"><value>Le Windows copié attribue encore C: à {0}, mais il se trouve désormais sur {1}. Il risque de démarrer avec sa partition Windows sous une autre lettre, ce qui casse l'ouverture de session et les programmes installés.</value></data>
+  <data name="BootAuditStaleMappingFix" xml:space="preserve"><value>Attribuez C: à cette partition depuis une invite de commandes administrateur, disque branché :&#10;{0}</value></data>
+  <data name="MountedDeviceGpt" xml:space="preserve"><value>la partition GPT {0}</value></data>
+  <data name="MountedDeviceMbr" xml:space="preserve"><value>la partition au décalage {1} sur le disque MBR de signature {0}</value></data>
+  <data name="OfflineHiveNotOpened" xml:space="preserve"><value>Impossible d'ouvrir la copie de la ruche chargée dans HKLM\{0}.</value></data>
+  <data name="OfflineHiveNeedsPrivilege" xml:space="preserve"><value>La lecture du registre d'une autre installation de Windows nécessite {0}, que seul un administrateur avec élévation possède. Exécutez PartitionPilot en tant qu'administrateur.</value></data>
 </root>

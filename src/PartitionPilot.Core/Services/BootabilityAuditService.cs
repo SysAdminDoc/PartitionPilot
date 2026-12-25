@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json.Serialization;
 
@@ -116,7 +117,8 @@ public static class BootabilityAuditService
         IProcessRunner runner,
         IActivityLog log,
         char? knownWindowsDrive = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        IOfflineSystemHiveReader? hiveReader = null)
     {
         var disks = await wmi.GetDisksAsync();
         var disk = disks.FirstOrDefault(d => d.Number == diskNumber);
@@ -142,16 +144,21 @@ public static class BootabilityAuditService
         }
 
         var partitions = await wmi.GetPartitionsAsync(diskNumber);
-        return await AuditAsync(disk, partitions, runner, log, knownWindowsDrive, ct);
+        return await AuditAsync(disk, partitions, runner, log, knownWindowsDrive, ct, hiveReader);
     }
 
+    /// <param name="hiveReader">
+    /// Reads the copied Windows' SYSTEM hive for the storage driver and drive letter checks. Without one those
+    /// checks are skipped.
+    /// </param>
     public static async Task<BootabilityAuditReport> AuditAsync(
         DiskInfo disk,
         IReadOnlyList<PartitionInfo> partitions,
         IProcessRunner runner,
         IActivityLog log,
         char? knownWindowsDrive = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        IOfflineSystemHiveReader? hiveReader = null)
     {
         var report = new BootabilityAuditReport
         {
@@ -257,9 +264,114 @@ public static class BootabilityAuditService
         await CheckWinReAsync(report, detectedWindowsDrive, runner, log, ct);
         if (isGpt)
             await CheckSecureBootAsync(report, runner, log, ct);
+        if (hiveReader is not null)
+            CheckOfflineSystemHive(report, disk, partitions, detectedWindowsDrive, hiveReader, log);
         report.SuggestedBootRepairPlan = BuildBootRepairPlan(report, isGpt, isMbr);
         FinalizeReport(report);
         return report;
+    }
+
+    /// <summary>The in-box driver Windows needs loaded at boot to start from each bus.</summary>
+    internal static readonly IReadOnlyDictionary<string, string> BootStorageDrivers =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["NVMe"] = "stornvme",
+            ["SATA"] = "storahci"
+        };
+
+    private const string OfflineHiveMount = @"HKLM\PP_OFFLINE";
+
+    /// <summary>
+    /// Two reasons a copy won't start that only its registry shows: the storage driver for the disk's bus not
+    /// loading at boot (INACCESSIBLE_BOOT_DEVICE), and MountedDevices still giving C: to the partition it was
+    /// copied from. The findings say what to change and how; the audit itself changes nothing.
+    /// </summary>
+    internal static void CheckOfflineSystemHive(BootabilityAuditReport report, DiskInfo disk,
+        IReadOnlyList<PartitionInfo> partitions, char windowsDrive, IOfflineSystemHiveReader hiveReader, IActivityLog log)
+    {
+        windowsDrive = char.ToUpperInvariant(windowsDrive);
+        // The running Windows holds its hive open and is plainly starting from where it is.
+        if (Path.GetPathRoot(Environment.SystemDirectory) is { Length: > 0 } systemRoot &&
+            char.ToUpperInvariant(systemRoot[0]) == windowsDrive)
+            return;
+
+        // In a USB enclosure the disk's final bus is unknown, so both are checked and reported as notes.
+        var onUsb = disk.BusType.Equals("USB", StringComparison.OrdinalIgnoreCase);
+        List<string> drivers = onUsb
+            ? BootStorageDrivers.Values.ToList()
+            : BootStorageDrivers.TryGetValue(disk.BusType, out var driverForBus) ? [driverForBus] : [];
+
+        OfflineSystemHiveFacts facts;
+        try
+        {
+            facts = hiveReader.Read(windowsDrive, drivers, log);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception
+                                       or System.Security.SecurityException or ArgumentException)
+        {
+            log.Log($"Offline SYSTEM hive on {windowsDrive}: not read ({ex.Message}).");
+            report.Issues.Add(new BootabilityAuditIssue
+            {
+                Severity = BootabilityAuditStatus.Note,
+                Code = "OfflineHiveUnreadable",
+                Message = CoreStrings.English("BootAuditHiveUnreadable", windowsDrive, ex.Message),
+                MessageDisplay = CoreStrings.Format("BootAuditHiveUnreadable", windowsDrive, ex.Message)
+            });
+            return;
+        }
+
+        var hivePath = $@"{windowsDrive}:\Windows\System32\config\SYSTEM";
+        foreach (var driver in facts.Drivers.Where(d => !d.LoadsAtBoot))
+        {
+            var bus = BootStorageDrivers.First(pair => pair.Value.Equals(driver.Driver, StringComparison.OrdinalIgnoreCase)).Key;
+            var value = $"Start = {(driver.Start?.ToString(CultureInfo.InvariantCulture) ?? "missing")}" +
+                string.Concat(driver.StartOverrides.Where(o => o.Value != 0).Select(o => $", StartOverride {o.Key} = {o.Value}"));
+            var service = $@"{OfflineHiveMount}\{facts.ControlSet}\Services\{driver.Driver}";
+            var commands = new List<string>
+            {
+                $"reg load {OfflineHiveMount} {hivePath}",
+                $"reg add {service} /v Start /t REG_DWORD /d 0 /f"
+            };
+            if (driver.StartOverrides.Values.Any(v => v != 0))
+                commands.Add($@"reg delete {service}\StartOverride /f");
+            commands.Add($"reg unload {OfflineHiveMount}");
+            var fix = string.Join("\n", commands);
+            var reasonKey = onUsb ? "BootAuditDriverReasonUsb" : "BootAuditDriverReason";
+
+            report.Issues.Add(new BootabilityAuditIssue
+            {
+                Severity = onUsb ? BootabilityAuditStatus.Note : BootabilityAuditStatus.Warning,
+                Code = "StorageDriverNotBootStart",
+                Message = CoreStrings.English(reasonKey, driver.Driver, bus, value),
+                MessageDisplay = CoreStrings.Format(reasonKey, driver.Driver, bus, value),
+                Remediation = CoreStrings.English("BootAuditDriverFix", fix),
+                RemediationDisplay = CoreStrings.Format("BootAuditDriverFix", fix)
+            });
+        }
+
+        var windowsPartition = partitions.FirstOrDefault(p =>
+            p.DriveLetter is { } letter && char.ToUpperInvariant(letter) == windowsDrive);
+        if (facts.SystemDriveMapping is { } mapping && windowsPartition is not null &&
+            MountedDeviceValue.IsPartitionMapping(mapping) &&
+            MountedDeviceValue.For(disk, windowsPartition) is { } expected &&
+            !mapping.AsSpan().SequenceEqual(expected))
+        {
+            var fix = string.Join("\n",
+                $"reg load {OfflineHiveMount} {hivePath}",
+                $@"reg add {OfflineHiveMount}\MountedDevices /v \DosDevices\C: /t REG_BINARY /d {Convert.ToHexString(expected)} /f",
+                $"reg unload {OfflineHiveMount}");
+            report.Issues.Add(new BootabilityAuditIssue
+            {
+                Severity = BootabilityAuditStatus.Warning,
+                Code = "StaleSystemDriveMapping",
+                Message = CoreStrings.English("BootAuditStaleMappingReason",
+                    MountedDeviceValue.Describe(mapping, english: true), MountedDeviceValue.Describe(expected, english: true)),
+                MessageDisplay = CoreStrings.Format("BootAuditStaleMappingReason",
+                    MountedDeviceValue.Describe(mapping), MountedDeviceValue.Describe(expected)),
+                Remediation = CoreStrings.English("BootAuditStaleMappingFix", fix),
+                RemediationDisplay = CoreStrings.Format("BootAuditStaleMappingFix", fix)
+            });
+        }
     }
 
     private static async Task<char?> FindWindowsDriveAsync(

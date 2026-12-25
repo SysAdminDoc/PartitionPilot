@@ -684,7 +684,8 @@ async Task<int> BootAuditAsync()
         wmi,
         runner,
         log,
-        knownWindowsDrive);
+        knownWindowsDrive,
+        hiveReader: OfflineSystemHiveReader.Default);
 
     if (json)
     {
