@@ -45,6 +45,34 @@ public sealed class DiskWipeServiceTests
         Assert.Equal(stuckAt, result.ReadBack.FirstNonZeroOffset);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void EachPass_WritesTheWholeDiskOnce_ThroughRawWritesOnly(int passes)
+    {
+        var disk = MemoryDisk.Filled(DiskLength, 0x5A);
+
+        var result = DiskWipeService.Wipe(disk, passes, new NullLog());
+
+        Assert.True(result.Wiped);
+        Assert.Equal(passes, result.PassesCompleted);
+        Assert.Equal(passes * DiskLength, disk.BytesWritten);
+    }
+
+    [Fact]
+    public void AWriteErrorInPassTwoOfThree_NamesPassTwoAndTheOffset()
+    {
+        const long failAt = 9L * 1024 * 1024;
+        var disk = MemoryDisk.Filled(DiskLength, 0x5A);
+        disk.FailWriteAt = failAt;
+        disk.FailFromPass = 2;
+
+        var error = Assert.Throws<DiskWipeException>(() => DiskWipeService.Wipe(disk, passes: 3, new NullLog()));
+
+        Assert.Equal(2, error.Pass);
+        Assert.Equal(failAt, error.Offset);
+    }
+
     [Fact]
     public void ReadBack_CountsTheNonZeroBytes_AndWritesNothing()
     {
@@ -64,8 +92,13 @@ public sealed class DiskWipeServiceTests
     {
         public required byte[] Data { get; init; }
         public long? FailWriteAt { get; set; }
+        public int FailFromPass { get; set; } = 1;
         public long? StuckByteAt { get; set; }
         public int Writes { get; private set; }
+        public long BytesWritten { get; private set; }
+
+        // A pass starts with the write at offset 0.
+        private int _pass;
 
         public long Length => Data.LongLength;
 
@@ -78,10 +111,13 @@ public sealed class DiskWipeServiceTests
 
         public void WriteAt(long offset, ReadOnlySpan<byte> data)
         {
-            if (FailWriteAt is { } failAt && failAt >= offset && failAt < offset + data.Length)
+            if (offset == 0)
+                _pass++;
+            if (_pass >= FailFromPass && FailWriteAt is { } failAt && failAt >= offset && failAt < offset + data.Length)
                 throw new IOException("The request could not be performed because of an I/O device error.");
 
             Writes++;
+            BytesWritten += data.Length;
             data.CopyTo(Data.AsSpan(checked((int)offset), data.Length));
             if (StuckByteAt is { } stuck && stuck >= offset && stuck < offset + data.Length)
                 Data[stuck] = 0xAB;

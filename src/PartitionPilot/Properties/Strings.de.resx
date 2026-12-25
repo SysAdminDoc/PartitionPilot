@@ -238,11 +238,7 @@
   <data name="SanitizeCompleteTitle" xml:space="preserve"><value>Sanitize abgeschlossen</value></data>
   <data name="SanitizeFailed" xml:space="preserve"><value>NVMe-Sanitize fehlgeschlagen:&#10;{0}&#10;&#10;Das Laufwerk unterstützt diese Sanitize-Methode möglicherweise nicht.</value></data>
   <data name="SanitizeErrorTitle" xml:space="preserve"><value>Sanitize-Fehler</value></data>
-  <data name="OpDodWipeDisk" xml:space="preserve"><value>DoD-Löschung mit {0} Durchgängen für Datenträger {1}</value></data>
   <data name="BitLockerWipeTitle" xml:space="preserve"><value>BitLocker-geschütztes Löschen bestätigen</value></data>
-  <data name="StatusDodWipe" xml:space="preserve"><value>DoD-Löschung mit {0} Durchgängen auf Datenträger {1}...</value></data>
-  <data name="DodWipeCompleteBody" xml:space="preserve"><value>DoD-Löschung mit {0} Durchgängen auf Datenträger {1} abgeschlossen.</value></data>
-  <data name="DodWipeFailed" xml:space="preserve"><value>DoD-Löschung fehlgeschlagen:&#10;{0}</value></data>
   <data name="OpWipeDisk" xml:space="preserve"><value>Datenträger {0} löschen</value></data>
   <data name="StatusWipingDisk" xml:space="preserve"><value>Datenträger {0} wird gelöscht...</value></data>
   <data name="StatusClearingDisk" xml:space="preserve"><value>Datenträger {0} wird geleert...</value></data>
@@ -689,8 +685,6 @@
   <data name="Xaml_Disk" xml:space="preserve"><value>Datenträger</value></data>
   <data name="Xaml_DiskBenchmark" xml:space="preserve"><value>Datenträger-Benchmark</value></data>
   <data name="Xaml_DiskCloningTab" xml:space="preserve"><value>Registerkarte „Datenträger klonen“</value></data>
-  <data name="Xaml_DiskDoD3Pass" xml:space="preserve"><value>Datenträger (DoD, 3 Durchgänge)</value></data>
-  <data name="Xaml_DiskDoD7Pass" xml:space="preserve"><value>Datenträger (DoD, 7 Durchgänge)</value></data>
   <data name="Xaml_DiskHealthStatus" xml:space="preserve"><value>Datenträgerzustand</value></data>
   <data name="Xaml_DiskHealthTab" xml:space="preserve"><value>Registerkarte „Datenträgerzustand“</value></data>
   <data name="Xaml_DiskImagesTab" xml:space="preserve"><value>Registerkarte „Datenträgerabbilder“</value></data>
@@ -704,14 +698,6 @@
   <data name="Xaml_DiskUsageTreemap" xml:space="preserve"><value>Treemap der Speichernutzung</value></data>
   <data name="Xaml_DismountSelected" xml:space="preserve"><value>Auswahl trennen</value></data>
   <data name="Xaml_DismountSelectedImage" xml:space="preserve"><value>Ausgewähltes Abbild trennen</value></data>
-  <data name="Xaml_DoD3Pass" xml:space="preserve"><value>DoD (3 Durchgänge)</value></data>
-  <data name="Xaml_DoD3PassWipe" xml:space="preserve"><value>DoD-Löschung mit 3 Durchgängen</value></data>
-  <data name="Xaml_DoD3PassWipeDiskSelector" xml:space="preserve"><value>Datenträgerauswahl für DoD-Löschung mit 3 Durchgängen</value></data>
-  <data name="Xaml_DoD522022M3PassOverwriteZerosOnesRandom" xml:space="preserve"><value>DoD 5220.22-M: Überschreiben in 3 Durchgängen (Nullen, Einsen, Zufallsdaten)</value></data>
-  <data name="Xaml_DoD522022M7PassOverwrite" xml:space="preserve"><value>DoD 5220.22-M: Überschreiben in 7 Durchgängen</value></data>
-  <data name="Xaml_DoD7Pass" xml:space="preserve"><value>DoD (7 Durchgänge)</value></data>
-  <data name="Xaml_DoD7PassWipe" xml:space="preserve"><value>DoD-Löschung mit 7 Durchgängen</value></data>
-  <data name="Xaml_DoD7PassWipeDiskSelector" xml:space="preserve"><value>Datenträgerauswahl für DoD-Löschung mit 7 Durchgängen</value></data>
   <data name="Xaml_Drive" xml:space="preserve"><value>Laufwerk</value></data>
   <data name="Xaml_DriveLetter" xml:space="preserve"><value>Laufwerkbuchstabe</value></data>
   <data name="Xaml_DriveLetterSelector" xml:space="preserve"><value>Auswahl des Laufwerkbuchstabens</value></data>
@@ -720,7 +706,6 @@
   <data name="Xaml_EncryptDiskImage" xml:space="preserve"><value>Datenträgerabbild verschlüsseln</value></data>
   <data name="Xaml_EncryptImageAES256GCM" xml:space="preserve"><value>Abbild verschlüsseln (AES-256-GCM)</value></data>
   <data name="Xaml_EnduranceStatus" xml:space="preserve"><value>Lebensdauerstatus</value></data>
-  <data name="Xaml_EntireDisk" xml:space="preserve"><value>Gesamter Datenträger</value></data>
   <data name="Xaml_EntireDiskWipeIsDestructiveConfirmTheSelectedTargetBeforeStarting" xml:space="preserve"><value>Das Löschen des gesamten Datenträgers ist destruktiv. Überprüfen Sie das ausgewählte Ziel, bevor Sie beginnen.</value></data>
   <data name="Xaml_ErrorLogEntries" xml:space="preserve"><value>Fehlerprotokolleinträge</value></data>
   <data name="Xaml_ExFAT" xml:space="preserve"><value>exFAT</value></data>
@@ -965,7 +950,6 @@
   <data name="CloneSourceChangedTitle" xml:space="preserve"><value>Klonquelle hat sich geändert</value></data>
   <data name="CloneDestinationChangedTitle" xml:space="preserve"><value>Klonziel hat sich geändert</value></data>
   <data name="NvmeSanitizeTargetChangedTitle" xml:space="preserve"><value>Ziel für NVMe-Sanitize hat sich geändert</value></data>
-  <data name="DodWipeTargetChangedTitle" xml:space="preserve"><value>Ziel der DoD-Löschung hat sich geändert</value></data>
   <data name="WipeTargetChangedTitle" xml:space="preserve"><value>Löschziel hat sich geändert</value></data>
   <data name="Initialize" xml:space="preserve"><value>Initialisieren</value></data>
   <data name="RiskDestructive" xml:space="preserve"><value>Destruktiv</value></data>
@@ -996,4 +980,11 @@
   <data name="QuickClearCompleteTitle" xml:space="preserve"><value>Partitionstabelle gelöscht</value></data>
   <data name="WipeNotConfirmedTitle" xml:space="preserve"><value>Löschen nicht bestätigt</value></data>
   <data name="WipeCancelledBody" xml:space="preserve"><value>Das Löschen von Datenträger {0} wurde mittendrin abgebrochen.&#10;&#10;Die Partitionstabelle ist entfernt und ein Teil des Datenträgers überschrieben, der Rest enthält aber noch alte Daten. Führen Sie das Löschen erneut aus, um es abzuschließen.</value></data>
+  <data name="OpMultiPassWipeDisk" xml:space="preserve"><value>Löschen von Datenträger {1} mit {0} Durchgängen</value></data>
+  <data name="Xaml_OnePassZeros" xml:space="preserve"><value>1 Durchgang (Nullen)</value></data>
+  <data name="Xaml_ThreePasses" xml:space="preserve"><value>3 Durchgänge</value></data>
+  <data name="Xaml_SevenPasses" xml:space="preserve"><value>7 Durchgänge</value></data>
+  <data name="Xaml_ThreePassesTip" xml:space="preserve"><value>Zweimal Zufallsdaten, dann Nullen, dann ein Zurücklesen des gesamten Datenträgers</value></data>
+  <data name="Xaml_SevenPassesTip" xml:space="preserve"><value>Sechsmal Zufallsdaten, dann Nullen, dann ein Zurücklesen des gesamten Datenträgers</value></data>
+  <data name="Xaml_OverwriteFlashNote" xml:space="preserve"><value>Für eine Festplatte genügt ein Durchgang. SSDs, USB-Sticks und Speicherkarten behalten alte Daten in Reservezellen, die ein Überschreiben nicht erreicht. Verwenden Sie dort die NVMe-Firmware-Löschung, wenn das Laufwerk sie anbietet.</value></data>
 </root>

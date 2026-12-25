@@ -39,10 +39,6 @@
   <data name="WipeDisk2Body" xml:space="preserve"><value>¿Está completamente seguro de que desea borrar el disco {0}?&#10;&#10;Destino:&#10;{1}&#10;Tamaño: {2}&#10;Modo: {3}&#10;&#10;Esto NO se puede deshacer.</value></data>
   <data name="WipeDiskFinalTitle" xml:space="preserve"><value>Borrar disco -- Confirmación FINAL</value></data>
   <data name="WipeDiskFinalBody" xml:space="preserve"><value>ADVERTENCIA FINAL: haga clic en «Sí» para empezar a borrar el disco de inmediato.</value></data>
-  <data name="DodWipe1Title" xml:space="preserve"><value>Borrado DoD de {0} pasadas -- Confirmación 1 de 2</value></data>
-  <data name="DodWipe1Body" xml:space="preserve"><value>Destino del BORRADO DoD 5220.22-M DE {0} PASADAS:&#10;{1}&#10;&#10;Tamaño: {2}&#10;&#10;TODOS LOS DATOS SE DESTRUIRÁN DE FORMA PERMANENTE mediante varias pasadas de sobrescritura.&#10;&#10;¿Continuar?</value></data>
-  <data name="DodWipeFinalTitle" xml:space="preserve"><value>Borrado DoD de {0} pasadas -- Confirmación FINAL</value></data>
-  <data name="DodWipeFinalBody" xml:space="preserve"><value>ADVERTENCIA FINAL: el borrado de {0} pasadas escribirá todo el disco {0} veces. En unidades grandes puede tardar horas. Haga clic en «Sí» para empezar.</value></data>
   <data name="NvmeSanitize1Title" xml:space="preserve"><value>Sanitize de NVMe -- Confirmación 1 de 2</value></data>
   <data name="NvmeSanitize1Body" xml:space="preserve"><value>Destino del BORRADO POR FIRMWARE NVMe:&#10;{0}&#10;&#10;Método: {1}&#10;&#10;Esto envía un comando Sanitize a nivel de firmware directamente al controlador de la unidad. TODOS LOS DATOS SE DESTRUIRÁN DE FORMA PERMANENTE E IRREVERSIBLE.&#10;&#10;Esta operación no se puede cancelar una vez iniciada.</value></data>
   <data name="NvmeSanitizeFinalTitle" xml:space="preserve"><value>Sanitize de NVMe -- Confirmación FINAL</value></data>
@@ -176,7 +172,6 @@
   <data name="CloneIncomplete" xml:space="preserve"><value>Clonación por sectores incompleta: se copiaron {0} de {1} bytes</value></data>
   <data name="CloneVerifySourceReadFailed" xml:space="preserve"><value>Error de lectura del origen durante la verificación en el desplazamiento {0}</value></data>
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>Error de lectura del destino durante la verificación en el desplazamiento {0}</value></data>
-  <data name="WipeNoDriveLetter" xml:space="preserve"><value>No se pudo asignar una letra de unidad para las pasadas de borrado.</value></data>
   <data name="SectorReadEndedEarly" xml:space="preserve"><value>La lectura terminó antes del sector solicitado.</value></data>
   <data name="BootRepairDiskNotFound" xml:space="preserve"><value>No se encontró el disco que contiene {0}:, así que la reparación de arranque no cambió nada.</value></data>
   <data name="BootRepairNoEsp" xml:space="preserve"><value>El disco {0}, que contiene {1}:, no tiene partición del sistema EFI. La reparación de arranque no cambió nada y nunca escribe archivos de arranque en otro disco.</value></data>
@@ -225,4 +220,8 @@
   <data name="QuickClear1Body" xml:space="preserve"><value>Está a punto de quitar todas las particiones de:&#10;{0}&#10;Tamaño: {1}&#10;&#10;Los volúmenes de este disco desaparecerán de Windows. El contenido de los archivos no se sobrescribe, así que esto no es un borrado seguro.&#10;&#10;¿Continuar?</value></data>
   <data name="QuickClearFinalTitle" xml:space="preserve"><value>Borrar tabla de particiones -- Confirmación FINAL</value></data>
   <data name="QuickClearFinalBody" xml:space="preserve"><value>ADVERTENCIA FINAL: haga clic en «Sí» para borrar la tabla de particiones de inmediato.</value></data>
+  <data name="MultiPassWipe1Title" xml:space="preserve"><value>Borrado de {0} pasadas -- Confirmación 1 de 2</value></data>
+  <data name="MultiPassWipe1Body" xml:space="preserve"><value>Destino del BORRADO DE {0} PASADAS:&#10;{1}&#10;&#10;Tamaño: {2}&#10;&#10;Cada sector se escribe {0} veces, primero con datos aleatorios y con ceros en la última pasada, y luego se vuelve a leer el disco entero.&#10;&#10;TODOS LOS DATOS SE DESTRUIRÁN DE FORMA PERMANENTE.&#10;&#10;¿Continuar?</value></data>
+  <data name="MultiPassWipeFinalTitle" xml:space="preserve"><value>Borrado de {0} pasadas -- Confirmación FINAL</value></data>
+  <data name="MultiPassWipeFinalBody" xml:space="preserve"><value>ADVERTENCIA FINAL: el borrado escribe el disco entero {0} veces y luego lo vuelve a leer. En unidades grandes puede tardar horas. Haga clic en «Sí» para empezar.</value></data>
 </root>

@@ -47,22 +47,16 @@ public class CoreStringsTests
     }
 
     [Fact]
-    public void DodPrompts_ReproduceTheEnglishTextTheyReplaced()
+    public void MultiPassPrompts_NameThePassCountAndNoStandard()
     {
-        var prompts = WipeWorkflowService.BuildDodPrompts(Identity, 7, 512_000);
+        var prompts = WipeWorkflowService.BuildMultiPassPrompts(Identity, 7, 512_000);
 
-        Assert.Equal("DoD 7-Pass Wipe -- Confirmation 1 of 2", prompts[0].Title);
-        Assert.Equal(
-            $"DoD 5220.22-M 7-PASS WIPE target:\n{Identity.ConfirmationSummary}\n\n" +
-            $"Size: {SizeUtil.Format(512_000)}\n\n" +
-            "ALL DATA WILL BE PERMANENTLY DESTROYED with multiple overwrite passes.\n\nContinue?",
-            prompts[0].Message);
-
-        Assert.Equal("DoD 7-Pass Wipe -- FINAL Confirmation", prompts[1].Title);
-        Assert.Equal(
-            "FINAL WARNING: 7-pass wipe will write the entire disk 7 times. " +
-            "This may take hours on large drives. Click Yes to begin.",
-            prompts[1].Message);
+        Assert.Equal("7-Pass Wipe -- Confirmation 1 of 2", prompts[0].Title);
+        Assert.Contains(Identity.ConfirmationSummary, prompts[0].Message);
+        Assert.Contains(SizeUtil.Format(512_000), prompts[0].Message);
+        Assert.Equal("7-Pass Wipe -- FINAL Confirmation", prompts[1].Title);
+        Assert.Contains("7 times", prompts[1].Message);
+        Assert.All(prompts, prompt => Assert.DoesNotContain("DoD", prompt.Title + prompt.Message));
     }
 
     [Fact]
@@ -425,7 +419,7 @@ public class CoreStringsTests
 
         Assert.Contains("BuildFreeSpacePrompt", names);
         Assert.Contains("BuildFullDiskPrompts", names);
-        Assert.Contains("BuildDodPrompts", names);
+        Assert.Contains("BuildMultiPassPrompts", names);
         Assert.Contains("BuildNvmeSanitizePrompts", names);
 
         var planted = MethodBody("void BuildXPrompts() { var a = \"all data will be destroyed\"; }", 0);

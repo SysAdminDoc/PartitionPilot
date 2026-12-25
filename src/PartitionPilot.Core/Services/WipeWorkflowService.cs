@@ -57,7 +57,7 @@ public static class WipeWorkflowService
         ];
     }
 
-    public static IReadOnlyList<WorkflowPrompt> BuildDodPrompts(
+    public static IReadOnlyList<WorkflowPrompt> BuildMultiPassPrompts(
         DiskIdentitySnapshot diskIdentity,
         int passCount,
         long diskSize)
@@ -65,13 +65,13 @@ public static class WipeWorkflowService
         return
         [
             new WorkflowPrompt(
-                CoreStrings.Format("DodWipe1Title", passCount),
-                CoreStrings.Format("DodWipe1Body",
+                CoreStrings.Format("MultiPassWipe1Title", passCount),
+                CoreStrings.Format("MultiPassWipe1Body",
                     passCount, diskIdentity.ConfirmationSummary, SizeUtil.Format(diskSize)),
                 false),
             new WorkflowPrompt(
-                CoreStrings.Format("DodWipeFinalTitle", passCount),
-                CoreStrings.Format("DodWipeFinalBody", passCount),
+                CoreStrings.Format("MultiPassWipeFinalTitle", passCount),
+                CoreStrings.Format("MultiPassWipeFinalBody", passCount),
                 true)
         ];
     }

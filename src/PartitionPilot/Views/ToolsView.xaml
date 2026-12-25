@@ -145,24 +145,24 @@
                                              Foreground="{DynamicResource DangerBrush}"
                                              ToolTip="{local:Loc Xaml_ClearPartitionTableQuickTip}"
                                              AutomationProperties.Name="{local:Loc Xaml_ClearPartitionTableQuick}"/>
-                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_EntireDisk}"
+                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_OnePassZeros}"
                                              GroupName="WipeMode"
                                              IsChecked="{Binding WipeIsFullDisk}"
                                              Foreground="{DynamicResource DangerBrush}"
                                              ToolTip="{local:Loc Xaml_EntireDiskTip}"
                                              AutomationProperties.Name="{local:Loc Xaml_WipeEntireDisk}"/>
-                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_DoD3Pass}"
+                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_ThreePasses}"
                                              GroupName="WipeMode"
-                                             IsChecked="{Binding WipeIsDod3Pass}"
+                                             IsChecked="{Binding WipeIsThreePass}"
                                              Foreground="{DynamicResource DangerBrush}"
-                                             ToolTip="{local:Loc Xaml_DoD522022M3PassOverwriteZerosOnesRandom}"
-                                             AutomationProperties.Name="{local:Loc Xaml_DoD3PassWipe}"/>
-                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_DoD7Pass}"
+                                             ToolTip="{local:Loc Xaml_ThreePassesTip}"
+                                             AutomationProperties.Name="{local:Loc Xaml_ThreePasses}"/>
+                                <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_SevenPasses}"
                                              GroupName="WipeMode"
-                                             IsChecked="{Binding WipeIsDod7Pass}"
+                                             IsChecked="{Binding WipeIsSevenPass}"
                                              Foreground="{DynamicResource DangerBrush}"
-                                             ToolTip="{local:Loc Xaml_DoD522022M7PassOverwrite}"
-                                             AutomationProperties.Name="{local:Loc Xaml_DoD7PassWipe}"/>
+                                             ToolTip="{local:Loc Xaml_SevenPassesTip}"
+                                             AutomationProperties.Name="{local:Loc Xaml_SevenPasses}"/>
                                 <RadioButton Margin="0,0,16,4" Content="{local:Loc Xaml_NVMeFirmwareErase}"
                                              GroupName="WipeMode"
                                              IsChecked="{Binding WipeIsNvmeSanitize}"
@@ -182,7 +182,7 @@
                                               AutomationProperties.Name="{local:Loc Xaml_WipeVolumeSelector}"/>
                                 </StackPanel>
 
-                                <StackPanel Visibility="{Binding WipeIsFullDisk, Converter={StaticResource BoolVis}}">
+                                <StackPanel Visibility="{Binding WipeIsOverwrite, Converter={StaticResource BoolVis}}">
                                     <TextBlock Text="{local:Loc Xaml_Disk}" Style="{StaticResource FieldLabelText}" Margin="0,0,0,4"/>
                                     <ComboBox ItemsSource="{Binding AllDisks}"
                                               SelectedItem="{Binding SelectedWipeDrive}"
@@ -193,6 +193,10 @@
                                                Style="{StaticResource CaptionText}"
                                                TextWrapping="Wrap"
                                                Margin="0,6,0,0"/>
+                                    <TextBlock Text="{local:Loc Xaml_OverwriteFlashNote}"
+                                               Style="{StaticResource CaptionText}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,4,0,0"/>
                                 </StackPanel>
 
                                 <StackPanel Visibility="{Binding WipeIsQuickClear, Converter={StaticResource BoolVis}}">
@@ -206,24 +210,6 @@
                                                Style="{StaticResource CaptionText}"
                                                TextWrapping="Wrap"
                                                Margin="0,6,0,0"/>
-                                </StackPanel>
-
-                                <StackPanel Visibility="{Binding WipeIsDod3Pass, Converter={StaticResource BoolVis}}">
-                                    <TextBlock Text="{local:Loc Xaml_DiskDoD3Pass}" Style="{StaticResource FieldLabelText}" Margin="0,0,0,4"/>
-                                    <ComboBox ItemsSource="{Binding AllDisks}"
-                                              SelectedItem="{Binding SelectedWipeDrive}"
-                                              ItemTemplate="{StaticResource DiskInfoComboTemplate}"
-                                              Height="34"
-                                              AutomationProperties.Name="{local:Loc Xaml_DoD3PassWipeDiskSelector}"/>
-                                </StackPanel>
-
-                                <StackPanel Visibility="{Binding WipeIsDod7Pass, Converter={StaticResource BoolVis}}">
-                                    <TextBlock Text="{local:Loc Xaml_DiskDoD7Pass}" Style="{StaticResource FieldLabelText}" Margin="0,0,0,4"/>
-                                    <ComboBox ItemsSource="{Binding AllDisks}"
-                                              SelectedItem="{Binding SelectedWipeDrive}"
-                                              ItemTemplate="{StaticResource DiskInfoComboTemplate}"
-                                              Height="34"
-                                              AutomationProperties.Name="{local:Loc Xaml_DoD7PassWipeDiskSelector}"/>
                                 </StackPanel>
 
                                 <StackPanel Visibility="{Binding WipeIsNvmeSanitize, Converter={StaticResource BoolVis}}">

@@ -248,12 +248,7 @@
 
 このドライブは指定したサニタイズ方式に対応していない可能性があります。</value></data>
   <data name="SanitizeErrorTitle" xml:space="preserve"><value>サニタイズ エラー</value></data>
-  <data name="OpDodWipeDisk" xml:space="preserve"><value>ディスク {1} を DoD {0} 回上書き消去</value></data>
   <data name="BitLockerWipeTitle" xml:space="preserve"><value>BitLocker で保護されたドライブの消去の確認</value></data>
-  <data name="StatusDodWipe" xml:space="preserve"><value>ディスク {1} を DoD {0} 回上書き消去中...</value></data>
-  <data name="DodWipeCompleteBody" xml:space="preserve"><value>ディスク {1} の DoD {0} 回上書き消去が完了しました。</value></data>
-  <data name="DodWipeFailed" xml:space="preserve"><value>DoD 消去に失敗しました:
-{0}</value></data>
   <data name="OpWipeDisk" xml:space="preserve"><value>ディスク {0} を消去</value></data>
   <data name="StatusWipingDisk" xml:space="preserve"><value>ディスク {0} を消去中...</value></data>
   <data name="StatusClearingDisk" xml:space="preserve"><value>ディスク {0} をクリア中...</value></data>
@@ -831,8 +826,6 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="Xaml_Disk" xml:space="preserve"><value>ディスク</value></data>
   <data name="Xaml_DiskBenchmark" xml:space="preserve"><value>ディスクベンチマーク</value></data>
   <data name="Xaml_DiskCloningTab" xml:space="preserve"><value>ディスククローンタブ</value></data>
-  <data name="Xaml_DiskDoD3Pass" xml:space="preserve"><value>ディスク（DoD 3パス）</value></data>
-  <data name="Xaml_DiskDoD7Pass" xml:space="preserve"><value>ディスク（DoD 7パス）</value></data>
   <data name="Xaml_DiskHealthStatus" xml:space="preserve"><value>正常性の状態</value></data>
   <data name="Xaml_DiskHealthTab" xml:space="preserve"><value>[ディスクの正常性]タブ</value></data>
   <data name="Xaml_DiskImagesTab" xml:space="preserve"><value>[ディスクイメージ]タブ</value></data>
@@ -846,14 +839,6 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="Xaml_DiskUsageTreemap" xml:space="preserve"><value>ディスク使用率ツリーマップ</value></data>
   <data name="Xaml_DismountSelected" xml:space="preserve"><value>選択項目をマウント解除</value></data>
   <data name="Xaml_DismountSelectedImage" xml:space="preserve"><value>選択したイメージをマウント解除</value></data>
-  <data name="Xaml_DoD3Pass" xml:space="preserve"><value>DoD 3 パス</value></data>
-  <data name="Xaml_DoD3PassWipe" xml:space="preserve"><value>DoD 3 パス消去</value></data>
-  <data name="Xaml_DoD3PassWipeDiskSelector" xml:space="preserve"><value>DoD 3パス消去のディスクセレクター</value></data>
-  <data name="Xaml_DoD522022M3PassOverwriteZerosOnesRandom" xml:space="preserve"><value>DoD 5220.22-M 3パス上書き（0、1、ランダム）</value></data>
-  <data name="Xaml_DoD522022M7PassOverwrite" xml:space="preserve"><value>DoD 5220.22-M 7パス上書き</value></data>
-  <data name="Xaml_DoD7Pass" xml:space="preserve"><value>DoD 7 パス</value></data>
-  <data name="Xaml_DoD7PassWipe" xml:space="preserve"><value>DoD 7 パス消去</value></data>
-  <data name="Xaml_DoD7PassWipeDiskSelector" xml:space="preserve"><value>DoD 7パス消去のディスクセレクター</value></data>
   <data name="Xaml_Drive" xml:space="preserve"><value>ドライブ</value></data>
   <data name="Xaml_DriveLetter" xml:space="preserve"><value>ドライブ文字</value></data>
   <data name="Xaml_DriveLetterSelector" xml:space="preserve"><value>ドライブ文字セレクター</value></data>
@@ -862,7 +847,6 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="Xaml_EncryptDiskImage" xml:space="preserve"><value>ディスクイメージを暗号化する</value></data>
   <data name="Xaml_EncryptImageAES256GCM" xml:space="preserve"><value>イメージの暗号化（AES-256-GCM）</value></data>
   <data name="Xaml_EnduranceStatus" xml:space="preserve"><value>耐久ステータス</value></data>
-  <data name="Xaml_EntireDisk" xml:space="preserve"><value>ディスク全体</value></data>
   <data name="Xaml_EntireDiskWipeIsDestructiveConfirmTheSelectedTargetBeforeStarting" xml:space="preserve"><value>ディスク全体の消去は破壊的な操作です。開始前に選択した対象を確認してください。</value></data>
   <data name="Xaml_ErrorLogEntries" xml:space="preserve"><value>エラーログエントリ</value></data>
   <data name="Xaml_ExFAT" xml:space="preserve"><value>exFAT</value></data>
@@ -1107,7 +1091,6 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="CloneSourceChangedTitle" xml:space="preserve"><value>クローン元が変更されました</value></data>
   <data name="CloneDestinationChangedTitle" xml:space="preserve"><value>クローン先が変更されました</value></data>
   <data name="NvmeSanitizeTargetChangedTitle" xml:space="preserve"><value>NVMe サニタイズの対象が変更されました</value></data>
-  <data name="DodWipeTargetChangedTitle" xml:space="preserve"><value>DoD 消去の対象が変更されました</value></data>
   <data name="WipeTargetChangedTitle" xml:space="preserve"><value>消去の対象が変更されました</value></data>
   <data name="Initialize" xml:space="preserve"><value>初期化</value></data>
   <data name="RiskDestructive" xml:space="preserve"><value>破壊的</value></data>
@@ -1138,4 +1121,11 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="QuickClearCompleteTitle" xml:space="preserve"><value>パーティション テーブルを消去しました</value></data>
   <data name="WipeNotConfirmedTitle" xml:space="preserve"><value>消去は確認されていません</value></data>
   <data name="WipeCancelledBody" xml:space="preserve"><value>ディスク {0} の消去は途中でキャンセルされました。&#10;&#10;パーティション テーブルは削除され、ディスクの一部は上書きされましたが、残りには古いデータが残っています。消去をもう一度実行して完了してください。</value></data>
+  <data name="OpMultiPassWipeDisk" xml:space="preserve"><value>ディスク {1} の {0} パス消去</value></data>
+  <data name="Xaml_OnePassZeros" xml:space="preserve"><value>1 パス (ゼロ)</value></data>
+  <data name="Xaml_ThreePasses" xml:space="preserve"><value>3 パス</value></data>
+  <data name="Xaml_SevenPasses" xml:space="preserve"><value>7 パス</value></data>
+  <data name="Xaml_ThreePassesTip" xml:space="preserve"><value>ランダム データを 2 回、次にゼロ、最後にディスク全体を読み戻します</value></data>
+  <data name="Xaml_SevenPassesTip" xml:space="preserve"><value>ランダム データを 6 回、次にゼロ、最後にディスク全体を読み戻します</value></data>
+  <data name="Xaml_OverwriteFlashNote" xml:space="preserve"><value>ハード ディスクなら 1 パスで十分です。SSD、USB メモリ、メモリ カードは上書きの届かない予備セルに古いデータを保持するため、ドライブが対応していれば NVMe ファームウェア消去を使ってください。</value></data>
 </root>

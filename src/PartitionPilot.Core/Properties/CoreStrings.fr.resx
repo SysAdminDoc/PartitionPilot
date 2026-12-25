@@ -39,10 +39,6 @@
   <data name="WipeDisk2Body" xml:space="preserve"><value>Êtes-vous absolument sûr de vouloir effacer le disque {0} ?&#10;&#10;Cible :&#10;{1}&#10;Taille : {2}&#10;Mode : {3}&#10;&#10;Cette opération est IRRÉVERSIBLE.</value></data>
   <data name="WipeDiskFinalTitle" xml:space="preserve"><value>Effacement du disque : confirmation FINALE</value></data>
   <data name="WipeDiskFinalBody" xml:space="preserve"><value>DERNIER AVERTISSEMENT : cliquez sur Oui pour lancer immédiatement l'effacement du disque.</value></data>
-  <data name="DodWipe1Title" xml:space="preserve"><value>Effacement DoD en {0} passes : confirmation 1 sur 2</value></data>
-  <data name="DodWipe1Body" xml:space="preserve"><value>Cible de l'EFFACEMENT DoD 5220.22-M EN {0} PASSES :&#10;{1}&#10;&#10;Taille : {2}&#10;&#10;TOUTES LES DONNÉES SERONT DÉFINITIVEMENT DÉTRUITES par plusieurs passes d'écrasement.&#10;&#10;Continuer ?</value></data>
-  <data name="DodWipeFinalTitle" xml:space="preserve"><value>Effacement DoD en {0} passes : confirmation FINALE</value></data>
-  <data name="DodWipeFinalBody" xml:space="preserve"><value>DERNIER AVERTISSEMENT : l'effacement en {0} passes va écrire {0} fois sur la totalité du disque. Cela peut prendre des heures sur les disques de grande capacité. Cliquez sur Oui pour commencer.</value></data>
   <data name="NvmeSanitize1Title" xml:space="preserve"><value>Sanitize NVMe : confirmation 1 sur 2</value></data>
   <data name="NvmeSanitize1Body" xml:space="preserve"><value>Cible de l'EFFACEMENT NVMe PAR LE MICROLOGICIEL :&#10;{0}&#10;&#10;Méthode : {1}&#10;&#10;Cette opération envoie une commande sanitize de niveau micrologiciel directement au contrôleur du disque. TOUTES LES DONNÉES SERONT DÉFINITIVEMENT ET IRRÉVERSIBLEMENT DÉTRUITES.&#10;&#10;Une fois lancée, cette opération ne peut pas être annulée.</value></data>
   <data name="NvmeSanitizeFinalTitle" xml:space="preserve"><value>Sanitize NVMe : confirmation FINALE</value></data>
@@ -176,7 +172,6 @@
   <data name="CloneIncomplete" xml:space="preserve"><value>Clonage secteur par secteur incomplet : {0} octets copiés sur {1}</value></data>
   <data name="CloneVerifySourceReadFailed" xml:space="preserve"><value>Échec de la lecture de la source pendant la vérification au décalage {0}</value></data>
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>Échec de la lecture de la destination pendant la vérification au décalage {0}</value></data>
-  <data name="WipeNoDriveLetter" xml:space="preserve"><value>Impossible d'attribuer une lettre de lecteur pour les passes d'effacement.</value></data>
   <data name="SectorReadEndedEarly" xml:space="preserve"><value>La lecture s'est arrêtée avant le secteur demandé.</value></data>
   <data name="BootRepairDiskNotFound" xml:space="preserve"><value>Le disque qui contient {0}: est introuvable. La réparation du démarrage n'a rien modifié.</value></data>
   <data name="BootRepairNoEsp" xml:space="preserve"><value>Le disque {0}, qui contient {1}:, n'a pas de partition système EFI. La réparation du démarrage n'a rien modifié et n'écrit jamais de fichiers de démarrage sur un autre disque.</value></data>
@@ -225,4 +220,8 @@
   <data name="QuickClear1Body" xml:space="preserve"><value>Vous allez supprimer toutes les partitions de :&#10;{0}&#10;Taille : {1}&#10;&#10;Les volumes de ce disque disparaîtront de Windows. Le contenu des fichiers n'est pas écrasé, ce n'est donc pas un effacement sécurisé.&#10;&#10;Continuer ?</value></data>
   <data name="QuickClearFinalTitle" xml:space="preserve"><value>Effacer la table de partitions -- Confirmation FINALE</value></data>
   <data name="QuickClearFinalBody" xml:space="preserve"><value>DERNIER AVERTISSEMENT : cliquez sur « Oui » pour effacer immédiatement la table de partitions.</value></data>
+  <data name="MultiPassWipe1Title" xml:space="preserve"><value>Effacement en {0} passes -- Confirmation 1 sur 2</value></data>
+  <data name="MultiPassWipe1Body" xml:space="preserve"><value>Cible de l'EFFACEMENT EN {0} PASSES :&#10;{1}&#10;&#10;Taille : {2}&#10;&#10;Chaque secteur est écrit {0} fois, d'abord avec des données aléatoires puis avec des zéros à la dernière passe, et tout le disque est ensuite relu.&#10;&#10;TOUTES LES DONNÉES SERONT DÉFINITIVEMENT DÉTRUITES.&#10;&#10;Continuer ?</value></data>
+  <data name="MultiPassWipeFinalTitle" xml:space="preserve"><value>Effacement en {0} passes -- Confirmation FINALE</value></data>
+  <data name="MultiPassWipeFinalBody" xml:space="preserve"><value>DERNIER AVERTISSEMENT : l'effacement écrit tout le disque {0} fois puis le relit. Cela peut prendre des heures sur les gros disques. Cliquez sur « Oui » pour commencer.</value></data>
 </root>

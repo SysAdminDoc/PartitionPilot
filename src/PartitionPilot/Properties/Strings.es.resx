@@ -238,11 +238,7 @@
   <data name="SanitizeCompleteTitle" xml:space="preserve"><value>Sanitize completado</value></data>
   <data name="SanitizeFailed" xml:space="preserve"><value>Error en el sanitize de NVMe:&#10;{0}&#10;&#10;Puede que la unidad no admita este método de sanitize.</value></data>
   <data name="SanitizeErrorTitle" xml:space="preserve"><value>Error de sanitize</value></data>
-  <data name="OpDodWipeDisk" xml:space="preserve"><value>Borrado DoD de {0} pasadas del disco {1}</value></data>
   <data name="BitLockerWipeTitle" xml:space="preserve"><value>Confirmar el borrado de datos protegidos por BitLocker</value></data>
-  <data name="StatusDodWipe" xml:space="preserve"><value>Borrado DoD de {0} pasadas en el disco {1}...</value></data>
-  <data name="DodWipeCompleteBody" xml:space="preserve"><value>Borrado DoD de {0} pasadas completado en el disco {1}.</value></data>
-  <data name="DodWipeFailed" xml:space="preserve"><value>Error en el borrado DoD:&#10;{0}</value></data>
   <data name="OpWipeDisk" xml:space="preserve"><value>Borrar el disco {0}</value></data>
   <data name="StatusWipingDisk" xml:space="preserve"><value>Borrando el disco {0}...</value></data>
   <data name="StatusClearingDisk" xml:space="preserve"><value>Borrando el contenido del disco {0}...</value></data>
@@ -689,8 +685,6 @@
   <data name="Xaml_Disk" xml:space="preserve"><value>Disco</value></data>
   <data name="Xaml_DiskBenchmark" xml:space="preserve"><value>Prueba de rendimiento del disco</value></data>
   <data name="Xaml_DiskCloningTab" xml:space="preserve"><value>Pestaña Clonación de disco</value></data>
-  <data name="Xaml_DiskDoD3Pass" xml:space="preserve"><value>Disco (DoD de 3 pasadas)</value></data>
-  <data name="Xaml_DiskDoD7Pass" xml:space="preserve"><value>Disco (DoD de 7 pasadas)</value></data>
   <data name="Xaml_DiskHealthStatus" xml:space="preserve"><value>Estado del disco</value></data>
   <data name="Xaml_DiskHealthTab" xml:space="preserve"><value>Pestaña Estado del disco</value></data>
   <data name="Xaml_DiskImagesTab" xml:space="preserve"><value>Pestaña Imágenes de disco</value></data>
@@ -704,14 +698,6 @@
   <data name="Xaml_DiskUsageTreemap" xml:space="preserve"><value>Gráfico de rectángulos del uso de disco</value></data>
   <data name="Xaml_DismountSelected" xml:space="preserve"><value>Desmontar selección</value></data>
   <data name="Xaml_DismountSelectedImage" xml:space="preserve"><value>Desmontar la imagen seleccionada</value></data>
-  <data name="Xaml_DoD3Pass" xml:space="preserve"><value>DoD de 3 pasadas</value></data>
-  <data name="Xaml_DoD3PassWipe" xml:space="preserve"><value>Borrado DoD de 3 pasadas</value></data>
-  <data name="Xaml_DoD3PassWipeDiskSelector" xml:space="preserve"><value>Selector de disco para el borrado DoD de 3 pasadas</value></data>
-  <data name="Xaml_DoD522022M3PassOverwriteZerosOnesRandom" xml:space="preserve"><value>Sobrescritura DoD 5220.22-M de 3 pasadas (ceros, unos, aleatorio)</value></data>
-  <data name="Xaml_DoD522022M7PassOverwrite" xml:space="preserve"><value>Sobrescritura DoD 5220.22-M de 7 pasadas</value></data>
-  <data name="Xaml_DoD7Pass" xml:space="preserve"><value>DoD de 7 pasadas</value></data>
-  <data name="Xaml_DoD7PassWipe" xml:space="preserve"><value>Borrado DoD de 7 pasadas</value></data>
-  <data name="Xaml_DoD7PassWipeDiskSelector" xml:space="preserve"><value>Selector de disco para el borrado DoD de 7 pasadas</value></data>
   <data name="Xaml_Drive" xml:space="preserve"><value>Unidad</value></data>
   <data name="Xaml_DriveLetter" xml:space="preserve"><value>Letra de unidad</value></data>
   <data name="Xaml_DriveLetterSelector" xml:space="preserve"><value>Selector de letra de unidad</value></data>
@@ -720,7 +706,6 @@
   <data name="Xaml_EncryptDiskImage" xml:space="preserve"><value>Cifrar imagen de disco</value></data>
   <data name="Xaml_EncryptImageAES256GCM" xml:space="preserve"><value>Cifrar imagen (AES-256-GCM)</value></data>
   <data name="Xaml_EnduranceStatus" xml:space="preserve"><value>Estado de resistencia</value></data>
-  <data name="Xaml_EntireDisk" xml:space="preserve"><value>Disco completo</value></data>
   <data name="Xaml_EntireDiskWipeIsDestructiveConfirmTheSelectedTargetBeforeStarting" xml:space="preserve"><value>El borrado del disco completo es destructivo. Confirme el destino seleccionado antes de empezar.</value></data>
   <data name="Xaml_ErrorLogEntries" xml:space="preserve"><value>Entradas del registro de errores</value></data>
   <data name="Xaml_ExFAT" xml:space="preserve"><value>exFAT</value></data>
@@ -965,7 +950,6 @@
   <data name="CloneSourceChangedTitle" xml:space="preserve"><value>El origen de la clonación ha cambiado</value></data>
   <data name="CloneDestinationChangedTitle" xml:space="preserve"><value>El destino de la clonación ha cambiado</value></data>
   <data name="NvmeSanitizeTargetChangedTitle" xml:space="preserve"><value>El destino del Sanitize de NVMe ha cambiado</value></data>
-  <data name="DodWipeTargetChangedTitle" xml:space="preserve"><value>El destino del borrado DoD ha cambiado</value></data>
   <data name="WipeTargetChangedTitle" xml:space="preserve"><value>El destino del borrado ha cambiado</value></data>
   <data name="Initialize" xml:space="preserve"><value>Inicializar</value></data>
   <data name="RiskDestructive" xml:space="preserve"><value>Destructiva</value></data>
@@ -996,4 +980,11 @@
   <data name="QuickClearCompleteTitle" xml:space="preserve"><value>Tabla de particiones borrada</value></data>
   <data name="WipeNotConfirmedTitle" xml:space="preserve"><value>Borrado no confirmado</value></data>
   <data name="WipeCancelledBody" xml:space="preserve"><value>El borrado del disco {0} se canceló a medias.&#10;&#10;La tabla de particiones ya no existe y parte del disco está sobrescrita, pero el resto aún contiene datos antiguos. Ejecute el borrado de nuevo para terminarlo.</value></data>
+  <data name="OpMultiPassWipeDisk" xml:space="preserve"><value>Borrado de {0} pasadas del disco {1}</value></data>
+  <data name="Xaml_OnePassZeros" xml:space="preserve"><value>1 pasada (ceros)</value></data>
+  <data name="Xaml_ThreePasses" xml:space="preserve"><value>3 pasadas</value></data>
+  <data name="Xaml_SevenPasses" xml:space="preserve"><value>7 pasadas</value></data>
+  <data name="Xaml_ThreePassesTip" xml:space="preserve"><value>Datos aleatorios dos veces, luego ceros y después una relectura del disco entero</value></data>
+  <data name="Xaml_SevenPassesTip" xml:space="preserve"><value>Datos aleatorios seis veces, luego ceros y después una relectura del disco entero</value></data>
+  <data name="Xaml_OverwriteFlashNote" xml:space="preserve"><value>Para un disco duro basta una pasada. Los SSD, las memorias USB y las tarjetas de memoria guardan datos antiguos en celdas de reserva que una sobrescritura no alcanza, así que use el borrado por firmware NVMe cuando la unidad lo ofrezca.</value></data>
 </root>

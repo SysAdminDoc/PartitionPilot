@@ -238,11 +238,7 @@
   <data name="SanitizeCompleteTitle" xml:space="preserve"><value>Sanitize Complete</value></data>
   <data name="SanitizeFailed" xml:space="preserve"><value>NVMe sanitize failed:&#10;{0}&#10;&#10;The drive may not support this sanitize method.</value></data>
   <data name="SanitizeErrorTitle" xml:space="preserve"><value>Sanitize Error</value></data>
-  <data name="OpDodWipeDisk" xml:space="preserve"><value>DoD {0}-pass wipe Disk {1}</value></data>
   <data name="BitLockerWipeTitle" xml:space="preserve"><value>Confirm BitLocker-Protected Wipe</value></data>
-  <data name="StatusDodWipe" xml:space="preserve"><value>DoD {0}-pass wipe on Disk {1}...</value></data>
-  <data name="DodWipeCompleteBody" xml:space="preserve"><value>DoD {0}-pass wipe complete on Disk {1}.</value></data>
-  <data name="DodWipeFailed" xml:space="preserve"><value>DoD wipe failed:&#10;{0}</value></data>
   <data name="OpWipeDisk" xml:space="preserve"><value>Wipe Disk {0}</value></data>
   <data name="StatusWipingDisk" xml:space="preserve"><value>Wiping Disk {0}...</value></data>
   <data name="StatusClearingDisk" xml:space="preserve"><value>Clearing Disk {0}...</value></data>
@@ -689,8 +685,6 @@
   <data name="Xaml_Disk" xml:space="preserve"><value>Disk</value></data>
   <data name="Xaml_DiskBenchmark" xml:space="preserve"><value>Disk Benchmark</value></data>
   <data name="Xaml_DiskCloningTab" xml:space="preserve"><value>Disk Cloning tab</value></data>
-  <data name="Xaml_DiskDoD3Pass" xml:space="preserve"><value>Disk (DoD 3-pass)</value></data>
-  <data name="Xaml_DiskDoD7Pass" xml:space="preserve"><value>Disk (DoD 7-pass)</value></data>
   <data name="Xaml_DiskHealthStatus" xml:space="preserve"><value>Disk health status</value></data>
   <data name="Xaml_DiskHealthTab" xml:space="preserve"><value>Disk Health tab</value></data>
   <data name="Xaml_DiskImagesTab" xml:space="preserve"><value>Disk Images tab</value></data>
@@ -704,14 +698,6 @@
   <data name="Xaml_DiskUsageTreemap" xml:space="preserve"><value>Disk usage treemap</value></data>
   <data name="Xaml_DismountSelected" xml:space="preserve"><value>Dismount Selected</value></data>
   <data name="Xaml_DismountSelectedImage" xml:space="preserve"><value>Dismount selected image</value></data>
-  <data name="Xaml_DoD3Pass" xml:space="preserve"><value>DoD 3-pass</value></data>
-  <data name="Xaml_DoD3PassWipe" xml:space="preserve"><value>DoD 3-pass wipe</value></data>
-  <data name="Xaml_DoD3PassWipeDiskSelector" xml:space="preserve"><value>DoD 3-pass wipe disk selector</value></data>
-  <data name="Xaml_DoD522022M3PassOverwriteZerosOnesRandom" xml:space="preserve"><value>DoD 5220.22-M 3-pass overwrite (zeros, ones, random)</value></data>
-  <data name="Xaml_DoD522022M7PassOverwrite" xml:space="preserve"><value>DoD 5220.22-M 7-pass overwrite</value></data>
-  <data name="Xaml_DoD7Pass" xml:space="preserve"><value>DoD 7-pass</value></data>
-  <data name="Xaml_DoD7PassWipe" xml:space="preserve"><value>DoD 7-pass wipe</value></data>
-  <data name="Xaml_DoD7PassWipeDiskSelector" xml:space="preserve"><value>DoD 7-pass wipe disk selector</value></data>
   <data name="Xaml_Drive" xml:space="preserve"><value>Drive</value></data>
   <data name="Xaml_DriveLetter" xml:space="preserve"><value>Drive letter</value></data>
   <data name="Xaml_DriveLetterSelector" xml:space="preserve"><value>Drive letter selector</value></data>
@@ -720,7 +706,6 @@
   <data name="Xaml_EncryptDiskImage" xml:space="preserve"><value>Encrypt disk image</value></data>
   <data name="Xaml_EncryptImageAES256GCM" xml:space="preserve"><value>Encrypt image (AES-256-GCM)</value></data>
   <data name="Xaml_EnduranceStatus" xml:space="preserve"><value>Endurance status</value></data>
-  <data name="Xaml_EntireDisk" xml:space="preserve"><value>Entire disk</value></data>
   <data name="Xaml_EntireDiskWipeIsDestructiveConfirmTheSelectedTargetBeforeStarting" xml:space="preserve"><value>Entire disk wipe is destructive. Confirm the selected target before starting.</value></data>
   <data name="Xaml_ErrorLogEntries" xml:space="preserve"><value>Error Log Entries</value></data>
   <data name="Xaml_ExFAT" xml:space="preserve"><value>exFAT</value></data>
@@ -965,7 +950,6 @@
   <data name="CloneSourceChangedTitle" xml:space="preserve"><value>Clone Source Changed</value></data>
   <data name="CloneDestinationChangedTitle" xml:space="preserve"><value>Clone Destination Changed</value></data>
   <data name="NvmeSanitizeTargetChangedTitle" xml:space="preserve"><value>NVMe Sanitize Target Changed</value></data>
-  <data name="DodWipeTargetChangedTitle" xml:space="preserve"><value>DoD Wipe Target Changed</value></data>
   <data name="WipeTargetChangedTitle" xml:space="preserve"><value>Wipe Target Changed</value></data>
   <data name="Initialize" xml:space="preserve"><value>Initialize</value></data>
   <data name="RiskDestructive" xml:space="preserve"><value>Destructive</value></data>
@@ -996,4 +980,11 @@
   <data name="QuickClearCompleteTitle" xml:space="preserve"><value>Partition Table Cleared</value></data>
   <data name="WipeNotConfirmedTitle" xml:space="preserve"><value>Wipe Not Confirmed</value></data>
   <data name="WipeCancelledBody" xml:space="preserve"><value>The wipe of Disk {0} was cancelled partway through.&#10;&#10;Its partition table is gone and part of the disk has been overwritten, but the rest still holds old data. Run the wipe again to finish it.</value></data>
+  <data name="OpMultiPassWipeDisk" xml:space="preserve"><value>{0}-pass wipe of Disk {1}</value></data>
+  <data name="Xaml_OnePassZeros" xml:space="preserve"><value>1 pass (zeros)</value></data>
+  <data name="Xaml_ThreePasses" xml:space="preserve"><value>3 passes</value></data>
+  <data name="Xaml_SevenPasses" xml:space="preserve"><value>7 passes</value></data>
+  <data name="Xaml_ThreePassesTip" xml:space="preserve"><value>Random data twice, then zeros, then a read-back of the whole disk</value></data>
+  <data name="Xaml_SevenPassesTip" xml:space="preserve"><value>Random data six times, then zeros, then a read-back of the whole disk</value></data>
+  <data name="Xaml_OverwriteFlashNote" xml:space="preserve"><value>One pass is enough for a hard disk. SSDs, USB sticks and memory cards keep old data in spare cells that an overwrite can't reach, so use NVMe firmware erase where the drive offers it.</value></data>
 </root>

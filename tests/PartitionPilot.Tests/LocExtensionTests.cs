@@ -248,7 +248,7 @@ public class LocExtensionTests
     {
         Assert.Equal("Wipe Disk 3", LocExtension.Format("OpWipeDisk", 3));
         Assert.Equal("NVMe sanitize Disk 3", LocExtension.Format("OpNvmeSanitizeDisk", 3));
-        Assert.Equal("DoD 7-pass wipe Disk 3", LocExtension.Format("OpDodWipeDisk", 7, 3));
+        Assert.Equal("7-pass wipe of Disk 3", LocExtension.Format("OpMultiPassWipeDisk", 7, 3));
         Assert.Equal("Wipe free space on E:", LocExtension.Format("OpWipeFreeSpace", 'E'));
 
         Assert.Equal(

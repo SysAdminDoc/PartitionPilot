@@ -51,8 +51,9 @@ public sealed class SimulationGuardTests : IDisposable
             SectorCloneService.CloneAsync(250, 251, 1_048_576, 1_048_576, 512, _log));
         await Assert.ThrowsAsync<SimulationModeException>(() =>
             SectorCloneService.VerifyAsync(250, 251, 1_048_576, _log));
-        await Assert.ThrowsAsync<SimulationModeException>(() =>
-            SecureEraseService.ExecuteMultiPassWipeAsync(250, 3, new ProcessRunner(), _log, CancellationToken.None));
+        Assert.Throws<SimulationModeException>(() => PhysicalDisk.Open(250, writable: true));
+        Assert.Throws<SimulationModeException>(() => PhysicalDisk.Open(250, writable: false));
+        await Assert.ThrowsAsync<SimulationModeException>(() => DiskWipeService.ReadBackDiskAsync(250, _log));
         Assert.Throws<SimulationModeException>(() =>
             SecureEraseService.ExecuteNvmeSanitize(250, SecureEraseService.SanitizeMethod.BlockErase, _log));
         await Assert.ThrowsAsync<SimulationModeException>(() =>
@@ -82,8 +83,8 @@ public sealed class SimulationGuardTests : IDisposable
     [Fact]
     public async Task MultiPassWipe_RefusesBeforeAnnouncingTheWipe()
     {
-        await Assert.ThrowsAsync<SimulationModeException>(() =>
-            SecureEraseService.ExecuteMultiPassWipeAsync(250, 3, new ProcessRunner(), _log, CancellationToken.None));
+        await Assert.ThrowsAsync<SimulationModeException>(() => DiskWipeService.WipeDiskAsync(
+            new DiskInfo { Number = 250, PartitionStyle = "GPT" }, 3, new SimulatedDiskService(), new ProcessRunner(), _log));
 
         Assert.Equal("", _log.FullText);
     }

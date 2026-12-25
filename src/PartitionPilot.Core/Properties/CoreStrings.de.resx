@@ -39,10 +39,6 @@
   <data name="WipeDisk2Body" xml:space="preserve"><value>Sind Sie absolut sicher, dass Sie Datenträger {0} löschen möchten?&#10;&#10;Ziel:&#10;{1}&#10;Größe: {2}&#10;Modus: {3}&#10;&#10;Dies kann NICHT rückgängig gemacht werden.</value></data>
   <data name="WipeDiskFinalTitle" xml:space="preserve"><value>Datenträger löschen (LETZTE Bestätigung)</value></data>
   <data name="WipeDiskFinalBody" xml:space="preserve"><value>LETZTE WARNUNG: Klicken Sie auf „Ja“, um das Löschen des Datenträgers sofort zu starten.</value></data>
-  <data name="DodWipe1Title" xml:space="preserve"><value>DoD-Löschung mit {0} Durchgängen (Bestätigung 1 von 2)</value></data>
-  <data name="DodWipe1Body" xml:space="preserve"><value>Ziel der LÖSCHUNG MIT {0} DURCHGÄNGEN nach DoD 5220.22-M:&#10;{1}&#10;&#10;Größe: {2}&#10;&#10;ALLE DATEN WERDEN durch mehrfaches Überschreiben UNWIDERRUFLICH ZERSTÖRT.&#10;&#10;Fortfahren?</value></data>
-  <data name="DodWipeFinalTitle" xml:space="preserve"><value>DoD-Löschung mit {0} Durchgängen (LETZTE Bestätigung)</value></data>
-  <data name="DodWipeFinalBody" xml:space="preserve"><value>LETZTE WARNUNG: Die Löschung mit {0} Durchgängen beschreibt den gesamten Datenträger {0}-mal. Auf großen Laufwerken kann dies Stunden dauern. Klicken Sie auf „Ja“, um zu beginnen.</value></data>
   <data name="NvmeSanitize1Title" xml:space="preserve"><value>NVMe-Sanitize (Bestätigung 1 von 2)</value></data>
   <data name="NvmeSanitize1Body" xml:space="preserve"><value>Ziel der NVMe-LÖSCHUNG PER FIRMWARE:&#10;{0}&#10;&#10;Methode: {1}&#10;&#10;Dadurch wird ein Sanitize-Befehl auf Firmwareebene direkt an den Laufwerkcontroller gesendet. ALLE DATEN WERDEN DAUERHAFT UND UNWIDERRUFLICH ZERSTÖRT.&#10;&#10;Dieser Vorgang kann nach dem Start nicht abgebrochen werden.</value></data>
   <data name="NvmeSanitizeFinalTitle" xml:space="preserve"><value>NVMe-Sanitize (LETZTE Bestätigung)</value></data>
@@ -176,7 +172,6 @@
   <data name="CloneIncomplete" xml:space="preserve"><value>Sektorklonen unvollständig: {0} von {1} Bytes kopiert</value></data>
   <data name="CloneVerifySourceReadFailed" xml:space="preserve"><value>Lesen der Quelle bei der Überprüfung an Offset {0} fehlgeschlagen</value></data>
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>Lesen des Ziels bei der Überprüfung an Offset {0} fehlgeschlagen</value></data>
-  <data name="WipeNoDriveLetter" xml:space="preserve"><value>Für die Löschdurchgänge konnte kein Laufwerksbuchstabe zugewiesen werden.</value></data>
   <data name="SectorReadEndedEarly" xml:space="preserve"><value>Der Lesevorgang endete vor dem angeforderten Sektor.</value></data>
   <data name="BootRepairDiskNotFound" xml:space="preserve"><value>Der Datenträger mit {0}: wurde nicht gefunden. Die Startreparatur hat nichts geändert.</value></data>
   <data name="BootRepairNoEsp" xml:space="preserve"><value>Datenträger {0}, auf dem {1}: liegt, hat keine EFI-Systempartition. Die Startreparatur hat nichts geändert und schreibt nie Startdateien auf einen anderen Datenträger.</value></data>
@@ -225,4 +220,8 @@
   <data name="QuickClear1Body" xml:space="preserve"><value>Sie sind dabei, alle Partitionen zu entfernen auf:&#10;{0}&#10;Größe: {1}&#10;&#10;Die Volumes auf diesem Datenträger verschwinden aus Windows. Die Dateiinhalte werden nicht überschrieben, dies ist also kein sicheres Löschen.&#10;&#10;Fortfahren?</value></data>
   <data name="QuickClearFinalTitle" xml:space="preserve"><value>Partitionstabelle löschen -- LETZTE Bestätigung</value></data>
   <data name="QuickClearFinalBody" xml:space="preserve"><value>LETZTE WARNUNG: Klicken Sie auf „Ja“, um die Partitionstabelle sofort zu löschen.</value></data>
+  <data name="MultiPassWipe1Title" xml:space="preserve"><value>Löschen mit {0} Durchgängen -- Bestätigung 1 von 2</value></data>
+  <data name="MultiPassWipe1Body" xml:space="preserve"><value>Ziel des Löschens mit {0} DURCHGÄNGEN:&#10;{1}&#10;&#10;Größe: {2}&#10;&#10;Jeder Sektor wird {0}-mal beschrieben, zuerst mit Zufallsdaten und im letzten Durchgang mit Nullen. Danach wird der gesamte Datenträger zurückgelesen.&#10;&#10;ALLE DATEN WERDEN UNWIDERRUFLICH VERNICHTET.&#10;&#10;Fortfahren?</value></data>
+  <data name="MultiPassWipeFinalTitle" xml:space="preserve"><value>Löschen mit {0} Durchgängen -- LETZTE Bestätigung</value></data>
+  <data name="MultiPassWipeFinalBody" xml:space="preserve"><value>LETZTE WARNUNG: Das Löschen beschreibt den gesamten Datenträger {0}-mal und liest ihn danach zurück. Bei großen Laufwerken kann das Stunden dauern. Klicken Sie auf „Ja“, um zu beginnen.</value></data>
 </root>

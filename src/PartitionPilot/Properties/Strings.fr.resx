@@ -238,11 +238,7 @@
   <data name="SanitizeCompleteTitle" xml:space="preserve"><value>Sanitize terminé</value></data>
   <data name="SanitizeFailed" xml:space="preserve"><value>Échec du sanitize NVMe :&#10;{0}&#10;&#10;Le lecteur ne prend peut-être pas en charge cette méthode de sanitize.</value></data>
   <data name="SanitizeErrorTitle" xml:space="preserve"><value>Erreur de sanitize</value></data>
-  <data name="OpDodWipeDisk" xml:space="preserve"><value>Effacement DoD en {0} passes du disque {1}</value></data>
   <data name="BitLockerWipeTitle" xml:space="preserve"><value>Confirmer l'effacement protégé par BitLocker</value></data>
-  <data name="StatusDodWipe" xml:space="preserve"><value>Effacement DoD en {0} passes sur le disque {1}...</value></data>
-  <data name="DodWipeCompleteBody" xml:space="preserve"><value>Effacement DoD en {0} passes terminé sur le disque {1}.</value></data>
-  <data name="DodWipeFailed" xml:space="preserve"><value>Échec de l'effacement DoD :&#10;{0}</value></data>
   <data name="OpWipeDisk" xml:space="preserve"><value>Effacer le disque {0}</value></data>
   <data name="StatusWipingDisk" xml:space="preserve"><value>Effacement du disque {0}...</value></data>
   <data name="StatusClearingDisk" xml:space="preserve"><value>Vidage du disque {0}...</value></data>
@@ -689,8 +685,6 @@
   <data name="Xaml_Disk" xml:space="preserve"><value>Disque</value></data>
   <data name="Xaml_DiskBenchmark" xml:space="preserve"><value>Banc d'essai du disque</value></data>
   <data name="Xaml_DiskCloningTab" xml:space="preserve"><value>Onglet Clonage de disque</value></data>
-  <data name="Xaml_DiskDoD3Pass" xml:space="preserve"><value>Disque (DoD 3 passes)</value></data>
-  <data name="Xaml_DiskDoD7Pass" xml:space="preserve"><value>Disque (DoD 7 passes)</value></data>
   <data name="Xaml_DiskHealthStatus" xml:space="preserve"><value>État du disque</value></data>
   <data name="Xaml_DiskHealthTab" xml:space="preserve"><value>Onglet État du disque</value></data>
   <data name="Xaml_DiskImagesTab" xml:space="preserve"><value>Onglet Images disque</value></data>
@@ -704,14 +698,6 @@
   <data name="Xaml_DiskUsageTreemap" xml:space="preserve"><value>Carte proportionnelle de l'utilisation du disque</value></data>
   <data name="Xaml_DismountSelected" xml:space="preserve"><value>Démonter la sélection</value></data>
   <data name="Xaml_DismountSelectedImage" xml:space="preserve"><value>Démonter l'image sélectionnée</value></data>
-  <data name="Xaml_DoD3Pass" xml:space="preserve"><value>DoD 3 passes</value></data>
-  <data name="Xaml_DoD3PassWipe" xml:space="preserve"><value>Effacement DoD en 3 passes</value></data>
-  <data name="Xaml_DoD3PassWipeDiskSelector" xml:space="preserve"><value>Sélecteur du disque pour l'effacement DoD en 3 passes</value></data>
-  <data name="Xaml_DoD522022M3PassOverwriteZerosOnesRandom" xml:space="preserve"><value>Écrasement DoD 5220.22-M en 3 passes (zéros, uns, aléatoire)</value></data>
-  <data name="Xaml_DoD522022M7PassOverwrite" xml:space="preserve"><value>Écrasement DoD 5220.22-M en 7 passes</value></data>
-  <data name="Xaml_DoD7Pass" xml:space="preserve"><value>DoD 7 passes</value></data>
-  <data name="Xaml_DoD7PassWipe" xml:space="preserve"><value>Effacement DoD en 7 passes</value></data>
-  <data name="Xaml_DoD7PassWipeDiskSelector" xml:space="preserve"><value>Sélecteur du disque pour l'effacement DoD en 7 passes</value></data>
   <data name="Xaml_Drive" xml:space="preserve"><value>Lecteur</value></data>
   <data name="Xaml_DriveLetter" xml:space="preserve"><value>Lettre de lecteur</value></data>
   <data name="Xaml_DriveLetterSelector" xml:space="preserve"><value>Sélecteur de lettre de lecteur</value></data>
@@ -720,7 +706,6 @@
   <data name="Xaml_EncryptDiskImage" xml:space="preserve"><value>Chiffrer l'image disque</value></data>
   <data name="Xaml_EncryptImageAES256GCM" xml:space="preserve"><value>Chiffrer l'image (AES-256-GCM)</value></data>
   <data name="Xaml_EnduranceStatus" xml:space="preserve"><value>État d'endurance</value></data>
-  <data name="Xaml_EntireDisk" xml:space="preserve"><value>Disque entier</value></data>
   <data name="Xaml_EntireDiskWipeIsDestructiveConfirmTheSelectedTargetBeforeStarting" xml:space="preserve"><value>L'effacement du disque entier est destructeur. Confirmez la cible sélectionnée avant de commencer.</value></data>
   <data name="Xaml_ErrorLogEntries" xml:space="preserve"><value>Entrées du journal d'erreurs</value></data>
   <data name="Xaml_ExFAT" xml:space="preserve"><value>exFAT</value></data>
@@ -965,7 +950,6 @@
   <data name="CloneSourceChangedTitle" xml:space="preserve"><value>La source du clonage a changé</value></data>
   <data name="CloneDestinationChangedTitle" xml:space="preserve"><value>La destination du clonage a changé</value></data>
   <data name="NvmeSanitizeTargetChangedTitle" xml:space="preserve"><value>La cible du sanitize NVMe a changé</value></data>
-  <data name="DodWipeTargetChangedTitle" xml:space="preserve"><value>La cible de l'effacement DoD a changé</value></data>
   <data name="WipeTargetChangedTitle" xml:space="preserve"><value>La cible de l'effacement a changé</value></data>
   <data name="Initialize" xml:space="preserve"><value>Initialiser</value></data>
   <data name="RiskDestructive" xml:space="preserve"><value>Destructrice</value></data>
@@ -996,4 +980,11 @@
   <data name="QuickClearCompleteTitle" xml:space="preserve"><value>Table de partitions effacée</value></data>
   <data name="WipeNotConfirmedTitle" xml:space="preserve"><value>Effacement non confirmé</value></data>
   <data name="WipeCancelledBody" xml:space="preserve"><value>L'effacement du disque {0} a été annulé en cours de route.&#10;&#10;Sa table de partitions a disparu et une partie du disque est écrasée, mais le reste contient encore d'anciennes données. Relancez l'effacement pour le terminer.</value></data>
+  <data name="OpMultiPassWipeDisk" xml:space="preserve"><value>Effacement en {0} passes du disque {1}</value></data>
+  <data name="Xaml_OnePassZeros" xml:space="preserve"><value>1 passe (zéros)</value></data>
+  <data name="Xaml_ThreePasses" xml:space="preserve"><value>3 passes</value></data>
+  <data name="Xaml_SevenPasses" xml:space="preserve"><value>7 passes</value></data>
+  <data name="Xaml_ThreePassesTip" xml:space="preserve"><value>Deux fois des données aléatoires, puis des zéros, puis une relecture de tout le disque</value></data>
+  <data name="Xaml_SevenPassesTip" xml:space="preserve"><value>Six fois des données aléatoires, puis des zéros, puis une relecture de tout le disque</value></data>
+  <data name="Xaml_OverwriteFlashNote" xml:space="preserve"><value>Une passe suffit pour un disque dur. Les SSD, clés USB et cartes mémoire gardent d'anciennes données dans des cellules de réserve qu'un écrasement n'atteint pas : utilisez l'effacement par firmware NVMe quand le disque le propose.</value></data>
 </root>

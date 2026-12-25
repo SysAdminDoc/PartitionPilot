@@ -39,10 +39,6 @@
   <data name="WipeDisk2Body" xml:space="preserve"><value>ディスク {0} を本当に消去してもよろしいですか?&#10;&#10;対象:&#10;{1}&#10;サイズ: {2}&#10;モード: {3}&#10;&#10;この操作は元に戻せません。</value></data>
   <data name="WipeDiskFinalTitle" xml:space="preserve"><value>ディスクの消去 -- 最終確認</value></data>
   <data name="WipeDiskFinalBody" xml:space="preserve"><value>最終警告: [はい] をクリックすると、ディスクの消去がただちに開始されます。</value></data>
-  <data name="DodWipe1Title" xml:space="preserve"><value>DoD {0} パス消去 -- 確認 1/2</value></data>
-  <data name="DodWipe1Body" xml:space="preserve"><value>DoD 5220.22-M {0} パス消去の対象:&#10;{1}&#10;&#10;サイズ: {2}&#10;&#10;複数回の上書きにより、すべてのデータが完全に破棄されます。&#10;&#10;続行しますか?</value></data>
-  <data name="DodWipeFinalTitle" xml:space="preserve"><value>DoD {0} パス消去 -- 最終確認</value></data>
-  <data name="DodWipeFinalBody" xml:space="preserve"><value>最終警告: {0} パス消去では、ディスク全体に {0} 回書き込みます。大容量ドライブでは数時間かかる場合があります。[はい] をクリックすると開始されます。</value></data>
   <data name="NvmeSanitize1Title" xml:space="preserve"><value>NVMe サニタイズ -- 確認 1/2</value></data>
   <data name="NvmeSanitize1Body" xml:space="preserve"><value>NVMe ファームウェアによる消去の対象:&#10;{0}&#10;&#10;方法: {1}&#10;&#10;ファームウェアレベルのサニタイズ コマンドをドライブ コントローラーに直接送信します。すべてのデータが完全に破棄され、元に戻すことはできません。&#10;&#10;この操作は、開始するとキャンセルできません。</value></data>
   <data name="NvmeSanitizeFinalTitle" xml:space="preserve"><value>NVMe サニタイズ -- 最終確認</value></data>
@@ -176,7 +172,6 @@
   <data name="CloneIncomplete" xml:space="preserve"><value>セクター クローンが不完全です: {1} バイト中 {0} バイトをコピーしました</value></data>
   <data name="CloneVerifySourceReadFailed" xml:space="preserve"><value>検証中にオフセット {0} でソースの読み取りに失敗しました</value></data>
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>検証中にオフセット {0} でコピー先の読み取りに失敗しました</value></data>
-  <data name="WipeNoDriveLetter" xml:space="preserve"><value>消去パス用のドライブ文字を割り当てられませんでした。</value></data>
   <data name="SectorReadEndedEarly" xml:space="preserve"><value>要求したセクターの前で読み取りが終了しました。</value></data>
   <data name="BootRepairDiskNotFound" xml:space="preserve"><value>{0}: があるディスクが見つからなかったため、ブート修復は何も変更していません。</value></data>
   <data name="BootRepairNoEsp" xml:space="preserve"><value>{1}: があるディスク {0} には EFI システム パーティションがありません。ブート修復は何も変更しておらず、別のディスクにブート ファイルを書き込むこともありません。</value></data>
@@ -225,4 +220,8 @@
   <data name="QuickClear1Body" xml:space="preserve"><value>次のディスクのすべてのパーティションを削除しようとしています:&#10;{0}&#10;サイズ: {1}&#10;&#10;このディスクのボリュームは Windows から見えなくなります。ファイルの内容は上書きされないため、安全な消去ではありません。&#10;&#10;続行しますか?</value></data>
   <data name="QuickClearFinalTitle" xml:space="preserve"><value>パーティション テーブルの消去 -- 最終確認</value></data>
   <data name="QuickClearFinalBody" xml:space="preserve"><value>最終警告: [はい] をクリックすると、パーティション テーブルの消去がすぐに始まります。</value></data>
+  <data name="MultiPassWipe1Title" xml:space="preserve"><value>{0} パス消去 -- 確認 1/2</value></data>
+  <data name="MultiPassWipe1Body" xml:space="preserve"><value>{0} パス消去の対象:&#10;{1}&#10;&#10;サイズ: {2}&#10;&#10;すべてのセクターを {0} 回書き込みます。最初はランダム データ、最後のパスはゼロです。その後、ディスク全体を読み戻します。&#10;&#10;すべてのデータが完全に破棄されます。&#10;&#10;続行しますか?</value></data>
+  <data name="MultiPassWipeFinalTitle" xml:space="preserve"><value>{0} パス消去 -- 最終確認</value></data>
+  <data name="MultiPassWipeFinalBody" xml:space="preserve"><value>最終警告: ディスク全体を {0} 回書き込んでから読み戻します。大容量ドライブでは数時間かかることがあります。[はい] をクリックすると開始します。</value></data>
 </root>

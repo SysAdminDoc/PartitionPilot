@@ -220,8 +220,9 @@ public class ToolsViewModel : ViewModelBase
                 OnPropertyChanged(nameof(WipeIsFreeSpace));
                 OnPropertyChanged(nameof(WipeIsFullDisk));
                 OnPropertyChanged(nameof(WipeIsQuickClear));
-                OnPropertyChanged(nameof(WipeIsDod3Pass));
-                OnPropertyChanged(nameof(WipeIsDod7Pass));
+                OnPropertyChanged(nameof(WipeIsThreePass));
+                OnPropertyChanged(nameof(WipeIsSevenPass));
+                OnPropertyChanged(nameof(WipeIsOverwrite));
                 OnPropertyChanged(nameof(WipeIsNvmeSanitize));
                 OnPropertyChanged(nameof(IsNvmeSanitizeAvailable));
                 OnPropertyChanged(nameof(NvmeSanitizeAvailabilityText));
@@ -248,17 +249,23 @@ public class ToolsViewModel : ViewModelBase
         set { if (value) WipeMode = "QuickClear"; }
     }
 
-    public bool WipeIsDod3Pass
+    public bool WipeIsThreePass
     {
-        get => WipeMode == "DoD3Pass";
-        set { if (value) WipeMode = "DoD3Pass"; }
+        get => WipeMode == "ThreePass";
+        set { if (value) WipeMode = "ThreePass"; }
     }
 
-    public bool WipeIsDod7Pass
+    public bool WipeIsSevenPass
     {
-        get => WipeMode == "DoD7Pass";
-        set { if (value) WipeMode = "DoD7Pass"; }
+        get => WipeMode == "SevenPass";
+        set { if (value) WipeMode = "SevenPass"; }
     }
+
+    /// <summary>One of the modes that overwrites the whole disk sector by sector.</summary>
+    public bool WipeIsOverwrite => WipeIsFullDisk || WipeIsThreePass || WipeIsSevenPass;
+
+    /// <summary>How many times the chosen overwrite mode writes the disk.</summary>
+    internal int WipePassCount => WipeIsSevenPass ? 7 : WipeIsThreePass ? 3 : 1;
 
     public bool WipeIsNvmeSanitize
     {
@@ -509,7 +516,7 @@ public class ToolsViewModel : ViewModelBase
         if (WipeIsFreeSpace)
             return SelectedWipeVolume?.DriveLetter is not null;
 
-        if (WipeIsDod3Pass || WipeIsDod7Pass)
+        if (WipeIsThreePass || WipeIsSevenPass)
             return SelectedWipeDrive is not null;
 
         if (SelectedWipeDrive is null)
@@ -1042,69 +1049,6 @@ public class ToolsViewModel : ViewModelBase
         }
     }
 
-    private async Task RunDodWipeAsync(int passCount)
-    {
-        if (SelectedWipeDrive is null) return;
-        var diskIdentity = SelectedWipeDrive.ToIdentitySnapshot();
-
-        var protectedTargets = await GetBitLockerProtectedTargetsAsync(SelectedWipeDrive.Number);
-        if (protectedTargets.Count > 0 &&
-            !_dialog.ConfirmDanger(
-                BitLockerPreflight.BuildDestructiveConfirmation(
-                    LocExtension.Format("OpDodWipeDisk", passCount, SelectedWipeDrive.Number),
-                    protectedTargets),
-                LocExtension.Get("BitLockerWipeTitle")))
-        {
-            return;
-        }
-
-        if (!DestructiveWorkflowGuard.ConfirmPrompts(
-                WipeWorkflowService.BuildDodPrompts(diskIdentity, passCount, SelectedWipeDrive.Size), _dialog))
-            return;
-
-        if (!await DestructiveWorkflowGuard.VerifyDiskIdentityBeforeExecuteAsync(
-                diskIdentity, LocExtension.Get("DodWipeTargetChangedTitle"), _wmiService, _log, _dialog))
-            return;
-
-        var ct = BeginOperation(LocExtension.Format("StatusDodWipe", passCount, SelectedWipeDrive.Number));
-        var locks = new List<VolumeLock>();
-        try
-        {
-            int diskNum = SelectedWipeDrive.Number;
-            StatusText = LocExtension.Get("StatusSavingTargetSnapshot");
-            await _backup.SaveSnapshotForDestructiveOperationAsync(diskNum, $"DoD {passCount}-pass wipe", ct);
-
-            var partitions = await _wmiService.GetPartitionsAsync(diskNum);
-            locks = partitions
-                .Where(p => p.DriveLetter.HasValue)
-                .Select(p => VolumeLockService.RequireLock(p.DriveLetter!.Value, _log))
-                .ToList();
-
-            await SecureEraseService.ExecuteMultiPassWipeAsync(diskNum, passCount, _processRunner, _log, ct);
-
-            _dialog.ShowInfo(
-                LocExtension.Format("DodWipeCompleteBody", passCount, diskNum),
-                LocExtension.Get("WipeCompleteTitle"));
-            await RefreshDriveListsAsync();
-        }
-        catch (OperationCanceledException)
-        {
-            _log.Log("DoD wipe cancelled.");
-        }
-        catch (Exception ex)
-        {
-            _log.Log($"DoD wipe failed: {ex.Message}");
-            _dialog.ShowError(
-                LocExtension.Format("DodWipeFailed", ex.Message),
-                LocExtension.Get("WipeErrorTitle"));
-        }
-        finally
-        {
-            foreach (var l in locks) l?.Dispose();
-            EndOperation();
-        }
-    }
-
     private async Task RunWipeAsync()
     {
         if (WipeIsFreeSpace)
@@ -1119,12 +1063,6 @@ public class ToolsViewModel : ViewModelBase
             return;
         }
 
-        if (WipeIsDod3Pass || WipeIsDod7Pass)
-        {
-            await RunDodWipeAsync(WipeIsDod7Pass ? 7 : 3);
-            return;
-        }
-
         if (WipeIsQuickClear)
         {
             await RunQuickClearAsync();
@@ -1134,6 +1072,7 @@ public class ToolsViewModel : ViewModelBase
         if (SelectedWipeDrive is null) return;
         var disk = SelectedWipeDrive;
         var diskIdentity = disk.ToIdentitySnapshot();
+        var passes = WipePassCount;
 
         if (await RefuseWindowsDiskAsync(disk))
             return;
@@ -1142,15 +1081,19 @@ public class ToolsViewModel : ViewModelBase
         if (protectedTargets.Count > 0 &&
             !_dialog.ConfirmDanger(
                 BitLockerPreflight.BuildDestructiveConfirmation(
-                    LocExtension.Format("OpWipeDisk", disk.Number),
+                    passes == 1
+                        ? LocExtension.Format("OpWipeDisk", disk.Number)
+                        : LocExtension.Format("OpMultiPassWipeDisk", passes, disk.Number),
                     protectedTargets),
                 LocExtension.Get("BitLockerWipeTitle")))
         {
             return;
         }
 
-        if (!DestructiveWorkflowGuard.ConfirmPrompts(
-                WipeWorkflowService.BuildFullDiskPrompts(diskIdentity, WipeMode, disk.Size), _dialog))
+        var prompts = passes == 1
+            ? WipeWorkflowService.BuildFullDiskPrompts(diskIdentity, LocExtension.Get("Xaml_OnePassZeros"), disk.Size)
+            : WipeWorkflowService.BuildMultiPassPrompts(diskIdentity, passes, disk.Size);
+        if (!DestructiveWorkflowGuard.ConfirmPrompts(prompts, _dialog))
             return;
 
         if (!await DestructiveWorkflowGuard.VerifyDiskIdentityBeforeExecuteAsync(
@@ -1163,14 +1106,15 @@ public class ToolsViewModel : ViewModelBase
         {
             int diskNum = disk.Number;
             StatusText = LocExtension.Get("StatusSavingTargetSnapshot");
-            await _backup.SaveSnapshotForDestructiveOperationAsync(diskNum, "disk wipe", ct);
+            await _backup.SaveSnapshotForDestructiveOperationAsync(
+                diskNum, passes == 1 ? "disk wipe" : $"{passes}-pass wipe", ct);
 
-            _log.Log($"Wiping Disk {diskNum}: every sector is overwritten, then the disk is read back.");
+            _log.Log($"Wiping Disk {diskNum}: every sector is overwritten {passes} time(s), then the disk is read back.");
 
             StatusText = LocExtension.Format("StatusClearingDisk", diskNum);
             started = true;
             var result = await DiskWipeService.WipeDiskAsync(
-                disk, 1, _wmiService, _processRunner, _log, WipeProgress(diskNum), ct);
+                disk, passes, _wmiService, _processRunner, _log, WipeProgress(diskNum), ct);
 
             var summary = result.Summary(diskNum);
             if (result.Wiped)

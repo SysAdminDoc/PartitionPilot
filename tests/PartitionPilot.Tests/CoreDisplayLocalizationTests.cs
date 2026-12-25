@@ -396,23 +396,6 @@ public class CoreDisplayLocalizationTests : IDisposable
         Assert.NotEqual(In("en-US", Refusal), In(culture, Refusal));
     }
 
-    [Theory]
-    [MemberData(nameof(Cultures))]
-    public async Task WipeWithoutADriveLetter_IsTranslated(string culture)
-    {
-        // The fake runner answers every command with nothing, so the wipe stops at the drive-letter check
-        // without touching a disk.
-        async Task<string> Refusal() => (await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            SecureEraseService.ExecuteMultiPassWipeAsync(250, 3, new SilentRunner(), new NullLog(), TestContext.Current.CancellationToken))).Message;
-
-        var english = await InAsync("en-US", Refusal);
-        var translated = await InAsync(culture, Refusal);
-
-        Assert.Equal(CoreStrings.English("WipeNoDriveLetter"), english);
-        Assert.Equal(In(culture, () => CoreStrings.Get("WipeNoDriveLetter")), translated);
-        Assert.NotEqual(english, translated);
-    }
-
     [Fact]
     public async Task Cli_JsonIsEnglishWhilePlainOutputFollowsTheWindowsLanguage()
     {

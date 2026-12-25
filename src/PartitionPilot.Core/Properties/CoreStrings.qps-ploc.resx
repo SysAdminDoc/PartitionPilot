@@ -39,10 +39,6 @@
   <data name="WipeDisk2Body" xml:space="preserve"><value>[Are you absolutely sure you want to wipe Disk {0}?&#10;&#10;Target:&#10;{1}&#10;Size: {2}&#10;Mode: {3}&#10;&#10;This CANNOT be undone.!!!]</value></data>
   <data name="WipeDiskFinalTitle" xml:space="preserve"><value>[Wipe Disk -- FINAL Confirmation!!!]</value></data>
   <data name="WipeDiskFinalBody" xml:space="preserve"><value>[FINAL WARNING: Click Yes to begin disk wipe immediately.!!!]</value></data>
-  <data name="DodWipe1Title" xml:space="preserve"><value>[DoD {0}-Pass Wipe -- Confirmation 1 of 2!!!]</value></data>
-  <data name="DodWipe1Body" xml:space="preserve"><value>[DoD 5220.22-M {0}-PASS WIPE target:&#10;{1}&#10;&#10;Size: {2}&#10;&#10;ALL DATA WILL BE PERMANENTLY DESTROYED with multiple overwrite passes.&#10;&#10;Continue?!!!]</value></data>
-  <data name="DodWipeFinalTitle" xml:space="preserve"><value>[DoD {0}-Pass Wipe -- FINAL Confirmation!!!]</value></data>
-  <data name="DodWipeFinalBody" xml:space="preserve"><value>[FINAL WARNING: {0}-pass wipe will write the entire disk {0} times. This may take hours on large drives. Click Yes to begin.!!!]</value></data>
   <data name="NvmeSanitize1Title" xml:space="preserve"><value>[NVMe Sanitize -- Confirmation 1 of 2!!!]</value></data>
   <data name="NvmeSanitize1Body" xml:space="preserve"><value>[NVMe FIRMWARE ERASE target:&#10;{0}&#10;&#10;Method: {1}&#10;&#10;This sends a firmware-level sanitize command directly to the drive controller. ALL DATA WILL BE PERMANENTLY AND IRREVERSIBLY DESTROYED.&#10;&#10;This operation cannot be cancelled once started.!!!]</value></data>
   <data name="NvmeSanitizeFinalTitle" xml:space="preserve"><value>[NVMe Sanitize -- FINAL Confirmation!!!]</value></data>
@@ -176,7 +172,6 @@
   <data name="CloneIncomplete" xml:space="preserve"><value>[Sector clone incomplete: copied {0} of {1} bytes!!!!]</value></data>
   <data name="CloneVerifySourceReadFailed" xml:space="preserve"><value>[Source read failed during verification at offset {0}!!!!!]</value></data>
   <data name="CloneVerifyDestinationReadFailed" xml:space="preserve"><value>[Destination read failed during verification at offset {0}!!!!!]</value></data>
-  <data name="WipeNoDriveLetter" xml:space="preserve"><value>[Couldn't assign a drive letter for the wipe passes.!!!]</value></data>
   <data name="SectorReadEndedEarly" xml:space="preserve"><value>[The read ended before the requested sector.!!!]</value></data>
   <data name="BootRepairDiskNotFound" xml:space="preserve"><value>[Couldn't find the disk that holds {0}:, so boot repair changed nothing.!!!!]</value></data>
   <data name="BootRepairNoEsp" xml:space="preserve"><value>[Disk {0}, which holds {1}:, has no EFI System Partition. Boot repair changed nothing, and it never writes boot files to another disk.!!!!!!!]</value></data>
@@ -225,4 +220,8 @@
   <data name="QuickClear1Body" xml:space="preserve"><value>[You are about to remove every partition on:&#10;{0}&#10;Size: {1}&#10;&#10;The volumes on this disk will disappear from Windows. File contents are not overwritten, so this is not a secure wipe.&#10;&#10;Continue?!!!!!!!!!!]</value></data>
   <data name="QuickClearFinalTitle" xml:space="preserve"><value>[Clear Partition Table -- FINAL Confirmation!!!]</value></data>
   <data name="QuickClearFinalBody" xml:space="preserve"><value>[FINAL WARNING: Click Yes to clear the partition table immediately.!!!!]</value></data>
+  <data name="MultiPassWipe1Title" xml:space="preserve"><value>[{0}-Pass Wipe -- Confirmation 1 of 2!!]</value></data>
+  <data name="MultiPassWipe1Body" xml:space="preserve"><value>[{0}-PASS WIPE target:&#10;{1}&#10;&#10;Size: {2}&#10;&#10;Every sector is written {0} times, random data first and zeros on the last pass, and then the whole disk is read back.&#10;&#10;ALL DATA WILL BE PERMANENTLY DESTROYED.&#10;&#10;Continue?!!!!!!!!!!!]</value></data>
+  <data name="MultiPassWipeFinalTitle" xml:space="preserve"><value>[{0}-Pass Wipe -- FINAL Confirmation!!]</value></data>
+  <data name="MultiPassWipeFinalBody" xml:space="preserve"><value>[FINAL WARNING: the wipe writes the entire disk {0} times and then reads it back. This may take hours on large drives. Click Yes to begin.!!!!!!!]</value></data>
 </root>
