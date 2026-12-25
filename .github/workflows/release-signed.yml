@@ -52,9 +52,9 @@ jobs:
           # runtime 10.0.16, the version the notices and the ILLink pin in Directory.Build.targets name.
           dotnet-version: 10.0.405
 
-      - name: Install vpk 1.2.0
+      - name: Install vpk 1.2.161
         shell: pwsh
-        run: dotnet tool install --global vpk --version 1.2.0
+        run: dotnet tool install --global vpk --version 1.2.161
 
       - name: Publish the app and the CLI
         id: app

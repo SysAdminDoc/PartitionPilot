@@ -212,8 +212,8 @@
       },
       "Velopack": {
         "type": "Transitive",
-        "resolved": "1.2.0",
-        "contentHash": "Rz67gJL619fSBS6omaSINUxyDuwhIxkm5mmubf7uLd5Qgi6LLKaKCha+QFP6n+Bw/UjA0vutnH4JQfYzn6ANtw=="
+        "resolved": "1.2.161",
+        "contentHash": "OpHNacIumnkhaaX3ZlQ/TCR4YPOJvud2/PAOoWb6o+mIrLwIVA275I5wAgt4q/1O2VrJeDwR1qFQyqzG4lUArg=="
       },
       "partitionpilot.core": {
         "type": "Project",
@@ -221,7 +221,7 @@
           "LibreHardwareMonitorLib": "[0.9.6, )",
           "System.Diagnostics.PerformanceCounter": "[10.0.16, )",
           "System.Management": "[10.0.16, )",
-          "Velopack": "[1.2.0, )"
+          "Velopack": "[1.2.161, )"
         }
       }
     },

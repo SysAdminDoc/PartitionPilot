@@ -20,7 +20,7 @@ Each component's folder contains the upstream MPL 2.0 license. DiskInfoToolkit's
 | Component | Version | License information |
 | --- | --- | --- |
 | HidSharp | 2.6.4 | Apache 2.0. Copyright James F. Bellinger. The full notice and license are copied from its NuGet package. |
-| Velopack | 1.2.0 | MIT. Copyright Caelan Sayler and Velopack Ltd. [Package source](https://github.com/velopack/velopack/tree/f2edcbcafb81da5b3c884aaea330e225ad91d8b6). |
+| Velopack | 1.2.161 | MIT. Copyright Caelan Sayler and Velopack Ltd. [Package source](https://github.com/velopack/velopack/tree/92d6a1c91716729d449034df5c50307dcce39493). |
 | Mono.Posix.NETStandard | 1.0.0 | Microsoft and Mono notices. Its NuGet license link points to [Mono's license collection](https://github.com/mono/mono/blob/0f53e9e151d92944cacab3e24ac359410c606df6/LICENSE). That collection and the patent grant are included unchanged. |
 | System.IO.FileSystem.AccessControl | 5.0.0 | MIT and included third-party notices. |
 | System.IO.Ports | 10.0.3 | MIT and included third-party notices. |
