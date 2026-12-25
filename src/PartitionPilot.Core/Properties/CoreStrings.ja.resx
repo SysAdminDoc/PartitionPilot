@@ -466,4 +466,6 @@
   <data name="MoveUnfinished" xml:space="preserve"><value>ディスク {0} のパーティション移動が完了していません。別の移動を始める前に再開してください (pp move-partition --disk {0} --resume)。</value></data>
   <data name="MoveNothingToResume" xml:space="preserve"><value>ディスク {0} に未完了のパーティション移動はありません。</value></data>
   <data name="MoveResumeWrongDisk" xml:space="preserve"><value>保存されたパーティション移動はディスク {0} とは別のディスクのものです ({1})。何も変更していません。</value></data>
+  <data name="CloneSmallerNoPartitions" xml:space="preserve"><value>コピー元ディスクにコピーするパーティションがありません。</value></data>
+  <data name="CloneSmallerTooSmall" xml:space="preserve"><value>Windows が許す限り各ボリュームを縮小しても、{0} のコピー先は小さすぎます。約 {1} 必要なため、{2} 足りません。</value></data>
 </root>

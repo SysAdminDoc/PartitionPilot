@@ -466,4 +466,6 @@
   <data name="MoveUnfinished" xml:space="preserve"><value>Ein Verschiebevorgang auf Datenträger {0} wurde nicht abgeschlossen. Setzen Sie ihn fort, bevor Sie einen neuen starten (pp move-partition --disk {0} --resume).</value></data>
   <data name="MoveNothingToResume" xml:space="preserve"><value>Auf Datenträger {0} gibt es keinen unvollständigen Verschiebevorgang.</value></data>
   <data name="MoveResumeWrongDisk" xml:space="preserve"><value>Der gespeicherte Verschiebevorgang gehört zu einem anderen Datenträger als Datenträger {0} ({1}), daher wurde nichts geändert.</value></data>
+  <data name="CloneSmallerNoPartitions" xml:space="preserve"><value>Der Quelldatenträger hat keine Partitionen, die kopiert werden können.</value></data>
+  <data name="CloneSmallerTooSmall" xml:space="preserve"><value>Das Ziel mit {0} ist zu klein, selbst wenn jedes Volume so weit verkleinert wird, wie Windows es zulässt. Es werden etwa {1} benötigt, es fehlen also {2}.</value></data>
 </root>

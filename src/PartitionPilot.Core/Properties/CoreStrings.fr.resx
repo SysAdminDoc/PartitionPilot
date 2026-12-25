@@ -466,4 +466,6 @@
   <data name="MoveUnfinished" xml:space="preserve"><value>Un déplacement de partition sur le disque {0} n'est pas terminé. Reprenez-le avant d'en lancer un autre (pp move-partition --disk {0} --resume).</value></data>
   <data name="MoveNothingToResume" xml:space="preserve"><value>Il n'y a aucun déplacement de partition inachevé sur le disque {0}.</value></data>
   <data name="MoveResumeWrongDisk" xml:space="preserve"><value>Le déplacement de partition enregistré concerne un autre disque que le disque {0} ({1}), rien n'a donc été modifié.</value></data>
+  <data name="CloneSmallerNoPartitions" xml:space="preserve"><value>Le disque source n'a aucune partition à copier.</value></data>
+  <data name="CloneSmallerTooSmall" xml:space="preserve"><value>La destination de {0} est trop petite même en réduisant chaque volume autant que Windows le permet. Il faut environ {1}, il manque donc {2}.</value></data>
 </root>
