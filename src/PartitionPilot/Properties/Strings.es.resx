@@ -1010,4 +1010,6 @@
   <data name="NewDiskIdFailed" xml:space="preserve"><value>No se pudo cambiar el ID del disco:&#10;{0}</value></data>
   <data name="QueueDescClearActive" xml:space="preserve"><value>Quitar la marca de activa de la partición {0} (disco {1})</value></data>
   <data name="Mbr2GptClearActiveQueued" xml:space="preserve"><value>Quitar la marca de activa de la partición {0} está en cola en la pestaña Particiones. Aplíquelo allí con "Aplicar todo" y vuelva a validar.</value></data>
+  <data name="EraseReportSaved" xml:space="preserve"><value>Informe de borrado guardado: {0}</value></data>
+  <data name="EraseReportNotSaved" xml:space="preserve"><value>No se pudo guardar el informe de borrado: {0}</value></data>
 </root>

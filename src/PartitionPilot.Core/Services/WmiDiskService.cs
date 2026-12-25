@@ -93,6 +93,8 @@ public class WmiDiskService : IWmiDiskService
                     {
                         Number = GetInt32(obj, "Number"),
                         FriendlyName = GetString(obj, "FriendlyName"),
+                        Manufacturer = GetString(obj, "Manufacturer").Trim(),
+                        Model = GetString(obj, "Model").Trim(),
                         Size = GetInt64(obj, "Size"),
                         PartitionStyle = style switch { 1 => "MBR", 2 => "GPT", _ => "RAW" },
                         UniqueId = GetString(obj, "UniqueId"),

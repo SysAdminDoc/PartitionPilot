@@ -1010,4 +1010,6 @@
   <data name="NewDiskIdFailed" xml:space="preserve"><value>[The disk ID couldn't be changed:&#10;{0}!!]</value></data>
   <data name="QueueDescClearActive" xml:space="preserve"><value>[Clear Active on partition {0} (Disk {1})!!]</value></data>
   <data name="Mbr2GptClearActiveQueued" xml:space="preserve"><value>[Clearing Active on partition {0} is queued on the Partitions tab. Apply it there with Apply All, then validate again.!!!!!!]</value></data>
+  <data name="EraseReportSaved" xml:space="preserve"><value>[Erase report saved: {0}!!]</value></data>
+  <data name="EraseReportNotSaved" xml:space="preserve"><value>[The erase report couldn't be saved: {0}!!]</value></data>
 </root>

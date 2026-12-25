@@ -1010,4 +1010,6 @@
   <data name="NewDiskIdFailed" xml:space="preserve"><value>Die Datenträger-ID konnte nicht geändert werden:&#10;{0}</value></data>
   <data name="QueueDescClearActive" xml:space="preserve"><value>Markierung als aktiv bei Partition {0} entfernen (Datenträger {1})</value></data>
   <data name="Mbr2GptClearActiveQueued" xml:space="preserve"><value>Das Entfernen der Markierung als aktiv bei Partition {0} steht auf der Registerkarte Partitionen in der Warteschlange. Führen Sie es dort mit "Alle übernehmen" aus und prüfen Sie dann erneut.</value></data>
+  <data name="EraseReportSaved" xml:space="preserve"><value>Löschbericht gespeichert: {0}</value></data>
+  <data name="EraseReportNotSaved" xml:space="preserve"><value>Der Löschbericht konnte nicht gespeichert werden: {0}</value></data>
 </root>

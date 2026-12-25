@@ -97,12 +97,13 @@ int PrintUsage()
     Console.WriteLine("  shrink-blockers --drive C Explain what is limiting how far a volume can shrink");
     Console.WriteLine("  clone --source N --dest N [--rescue] [--no-verify]");
     Console.WriteLine("                            Sector-clone one disk onto another (add --apply)");
-    Console.WriteLine("  wipe --disk N [--passes 1-7]");
+    Console.WriteLine("  wipe --disk N [--passes 1-7] [--report PATH]");
     Console.WriteLine("                            Overwrite every sector and read the disk back (add --apply)");
     Console.WriteLine("  wipe --disk N --verify-only");
     Console.WriteLine("                            Read a disk and count the bytes that aren't zero (read-only)");
-    Console.WriteLine("  wipe --disk N --sanitize block|crypto");
+    Console.WriteLine("  wipe --disk N --sanitize block|crypto [--report PATH]");
     Console.WriteLine("                            Have an NVMe drive erase itself and report its status (add --apply)");
+    Console.WriteLine("                            --report saves a JSON erase report and an HTML copy beside it");
     Console.WriteLine("  surface-scan --disk N | --volume X [--slow-ms 500]");
     Console.WriteLine("                            Read every block and list unreadable sectors and slow reads (read-only)");
     Console.WriteLine("  release-manifest --artifacts DIR [--cert-thumbprint THUMB]");
@@ -1316,10 +1317,11 @@ async Task<int> WipeAsync()
     var verifyOnly = args.Contains("--verify-only", StringComparer.OrdinalIgnoreCase);
     var passesText = ParseStringArg("--passes");
     var sanitizeText = ParseStringArg("--sanitize");
+    var reportPath = ParseStringArg("--report");
 
     if (!diskNum.HasValue) return CliError.Usage(json, "--disk N required.");
-    if (verifyOnly && (apply || passesText is not null || sanitizeText is not null))
-        return CliError.Usage(json, "--verify-only only reads the disk, so it can't be combined with --apply, --passes or --sanitize.");
+    if (verifyOnly && (apply || passesText is not null || sanitizeText is not null || reportPath is not null))
+        return CliError.Usage(json, "--verify-only only reads the disk, so it can't be combined with --apply, --passes, --sanitize or --report.");
     if (sanitizeText is not null && passesText is not null)
         return CliError.Usage(json, "--sanitize has the drive erase itself, so it can't be combined with --passes.");
 
@@ -1348,7 +1350,7 @@ async Task<int> WipeAsync()
     var identity = disk.ToIdentitySnapshot();
 
     if (sanitizeMethod is { } method)
-        return await SanitizeDiskAsync(disk, identity, method, apply);
+        return await SanitizeDiskAsync(disk, identity, method, apply, reportPath);
 
     if (verifyOnly)
     {
@@ -1414,18 +1416,26 @@ async Task<int> WipeAsync()
         return CliError.Cancelled(json);
 
     var backup = new PartitionTableBackup(wmi, log);
+    var physical = await FindPhysicalDiskAsync(disk.Number);
+    var startedAt = DateTimeOffset.Now;
+    DiskWipeResult? result = null;
     try
     {
-        DiskWipeResult? result = null;
         // The wipe takes the volumes down itself (lock, dismount, then delete the partitions), so the
         // gate doesn't hold locks that would stand in the way of that.
         await DestructiveOperationService.RunAsync(
             new DestructiveOperationRequest(disk.Number, identity, $"{passes}-pass wipe", LockVolumes: false),
             wmi, backup, log,
-            async token => result = await DiskWipeService.WipeDiskAsync(
-                disk, passes, wmi, runner, log, json ? null : CliWipeProgress(), token));
+            async token =>
+            {
+                startedAt = DateTimeOffset.Now;
+                result = await DiskWipeService.WipeDiskAsync(
+                    disk, passes, wmi, runner, log, json ? null : CliWipeProgress(), token);
+            });
 
         if (!json) Console.Error.WriteLine();
+        WriteEraseReport(reportPath,
+            EraseReport.FromWipe(disk, physical, passes, result, null, startedAt, DateTimeOffset.Now));
         if (json)
             Console.WriteLine(JsonSerializer.Serialize(new
             {
@@ -1446,12 +1456,37 @@ async Task<int> WipeAsync()
     }
     catch (Exception ex)
     {
+        WriteEraseReport(reportPath,
+            EraseReport.FromWipe(disk, physical, passes, result, ex, startedAt, DateTimeOffset.Now));
         return CliError.Failed(json, $"Wipe failed: {ex.Message}");
     }
 }
 
+async Task<PhysicalDiskInfo?> FindPhysicalDiskAsync(int diskNumber)
+{
+    var deviceId = diskNumber.ToString(CultureInfo.InvariantCulture);
+    return (await wmi.GetPhysicalDisksAsync()).FirstOrDefault(p => p.DeviceId == deviceId);
+}
+
+// --report writes the erase record (JSON plus a printable page). It goes to stderr like the progress, so
+// --json output stays one document.
+void WriteEraseReport(string? path, EraseReport report)
+{
+    if (path is null)
+        return;
+    try
+    {
+        var (jsonPath, htmlPath) = EraseReportWriter.Write(report, path);
+        Console.Error.WriteLine($"Erase report saved: {jsonPath} and {htmlPath}");
+    }
+    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+    {
+        Console.Error.WriteLine($"Erase report not saved: {ex.Message}");
+    }
+}
+
 async Task<int> SanitizeDiskAsync(
-    DiskInfo disk, DiskIdentitySnapshot identity, SecureEraseService.SanitizeMethod method, bool apply)
+    DiskInfo disk, DiskIdentitySnapshot identity, SecureEraseService.SanitizeMethod method, bool apply, string? reportPath)
 {
     if (!SecureEraseService.CanSanitizeDisk(disk, await wmi.GetPhysicalDisksAsync(), out var reason))
         return CliError.Blocked(json, reason);
@@ -1489,9 +1524,11 @@ async Task<int> SanitizeDiskAsync(
         return CliError.Cancelled(json);
 
     var backup = new PartitionTableBackup(wmi, log);
+    var physical = await FindPhysicalDiskAsync(disk.Number);
+    var startedAt = DateTimeOffset.Now;
+    SanitizeResult? result = null;
     try
     {
-        SanitizeResult? result = null;
         IProgress<double>? progress = json
             ? null
             : new Progress<double>(percent => Console.Error.Write($"\rSanitizing: {Math.Floor(percent)}% done, as reported by the drive   "));
@@ -1499,9 +1536,15 @@ async Task<int> SanitizeDiskAsync(
         await DestructiveOperationService.RunAsync(
             new DestructiveOperationRequest(disk.Number, identity, "NVMe sanitize", LockVolumes: false),
             wmi, backup, log,
-            async token => result = await SecureEraseService.SanitizeAsync(disk, method, wmi, log, progress, token));
+            async token =>
+            {
+                startedAt = DateTimeOffset.Now;
+                result = await SecureEraseService.SanitizeAsync(disk, method, wmi, log, progress, token);
+            });
 
         if (!json) Console.Error.WriteLine();
+        WriteEraseReport(reportPath,
+            EraseReport.FromSanitize(disk, physical, method, result, null, startedAt, DateTimeOffset.Now));
         if (json)
             Console.WriteLine(JsonSerializer.Serialize(new
             {
@@ -1520,6 +1563,8 @@ async Task<int> SanitizeDiskAsync(
     }
     catch (Exception ex)
     {
+        WriteEraseReport(reportPath,
+            EraseReport.FromSanitize(disk, physical, method, result, ex, startedAt, DateTimeOffset.Now));
         return CliError.Failed(json, $"Sanitize failed: {ex.Message}");
     }
 }

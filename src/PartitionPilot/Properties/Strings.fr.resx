@@ -1010,4 +1010,6 @@
   <data name="NewDiskIdFailed" xml:space="preserve"><value>L'ID du disque n'a pas pu être changé :&#10;{0}</value></data>
   <data name="QueueDescClearActive" xml:space="preserve"><value>Retirer l'indicateur actif de la partition {0} (disque {1})</value></data>
   <data name="Mbr2GptClearActiveQueued" xml:space="preserve"><value>Le retrait de l'indicateur actif de la partition {0} est en file d'attente dans l'onglet Partitions. Appliquez-le avec « Tout appliquer », puis relancez la validation.</value></data>
+  <data name="EraseReportSaved" xml:space="preserve"><value>Rapport d'effacement enregistré : {0}</value></data>
+  <data name="EraseReportNotSaved" xml:space="preserve"><value>Impossible d'enregistrer le rapport d'effacement : {0}</value></data>
 </root>

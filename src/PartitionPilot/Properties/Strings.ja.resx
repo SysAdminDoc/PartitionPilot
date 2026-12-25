@@ -1144,4 +1144,6 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="NewDiskIdFailed" xml:space="preserve"><value>ディスク ID を変更できませんでした:&#10;{0}</value></data>
   <data name="QueueDescClearActive" xml:space="preserve"><value>パーティション {0} のアクティブ設定を解除 (ディスク {1})</value></data>
   <data name="Mbr2GptClearActiveQueued" xml:space="preserve"><value>パーティション {0} のアクティブ設定の解除を[パーティション]タブのキューに追加しました。そこで「すべて適用」を実行してから、もう一度検証してください。</value></data>
+  <data name="EraseReportSaved" xml:space="preserve"><value>消去レポートを保存しました: {0}</value></data>
+  <data name="EraseReportNotSaved" xml:space="preserve"><value>消去レポートを保存できませんでした: {0}</value></data>
 </root>

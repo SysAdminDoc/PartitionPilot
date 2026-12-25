@@ -6,6 +6,9 @@ public class DiskInfo
 {
     public int Number { get; set; }
     public string FriendlyName { get; set; } = "";
+    /// <summary>MSFT_Disk.Manufacturer; many NVMe and USB drives leave it blank and put the maker in <see cref="Model"/>.</summary>
+    public string Manufacturer { get; set; } = "";
+    public string Model { get; set; } = "";
     public long Size { get; set; }
     public string PartitionStyle { get; set; } = ""; // "MBR", "GPT", "RAW"
     public string UniqueId { get; set; } = "";

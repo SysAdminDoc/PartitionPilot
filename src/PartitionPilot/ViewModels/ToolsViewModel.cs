@@ -1081,6 +1081,8 @@ public class ToolsViewModel : ViewModelBase
             return;
 
         var ct = BeginOperation(LocExtension.Format("StatusNvmeSanitize", method, SelectedWipeDrive.Number));
+        var sanitizeStarted = false;
+        var startedAt = DateTimeOffset.Now;
         try
         {
             int diskNum = SelectedWipeDrive.Number;
@@ -1091,9 +1093,12 @@ public class ToolsViewModel : ViewModelBase
 
             var progress = new Progress<double>(percent =>
                 SetProgressStatus(LocExtension.Format("StatusSanitizeProgress", Math.Floor(percent), diskNum), percent));
+            sanitizeStarted = true;
+            startedAt = DateTimeOffset.Now;
             var result = await SecureEraseService.SanitizeAsync(disk, method, _wmiService, _log, progress, ct);
 
-            var summary = result.Summary(diskNum);
+            var summary = result.Summary(diskNum) + SaveEraseReport(diskNum,
+                physical => EraseReport.FromSanitize(disk, physical, method, result, null, startedAt, DateTimeOffset.Now));
             _log.Log(summary);
             if (result.Completed)
                 _dialog.ShowInfo(summary, LocExtension.Get("SanitizeCompleteTitle"));
@@ -1114,13 +1119,37 @@ public class ToolsViewModel : ViewModelBase
         catch (Exception ex)
         {
             _log.Log($"NVMe sanitize failed: {ex.Message}");
+            var report = sanitizeStarted
+                ? SaveEraseReport(disk.Number,
+                    physical => EraseReport.FromSanitize(disk, physical, method, null, ex, startedAt, DateTimeOffset.Now))
+                : "";
             _dialog.ShowError(
-                LocExtension.Format("SanitizeFailed", ex.Message),
+                LocExtension.Format("SanitizeFailed", ex.Message) + report,
                 LocExtension.Get("SanitizeErrorTitle"));
         }
         finally
         {
             EndOperation();
+        }
+    }
+
+    /// <summary>
+    /// Saves the erase record (JSON plus a printable page) to Documents\PartitionPilot\Erase reports and
+    /// returns the line that tells the user where it is, or why it couldn't be saved.
+    /// </summary>
+    private string SaveEraseReport(int diskNumber, Func<PhysicalDiskInfo?, EraseReport> build)
+    {
+        var deviceId = diskNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        try
+        {
+            var (_, htmlPath) = EraseReportWriter.Save(build(_physicalDisks.FirstOrDefault(p => p.DeviceId == deviceId)));
+            _log.Log($"Erase report saved: {htmlPath}");
+            return "\n\n" + LocExtension.Format("EraseReportSaved", htmlPath);
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            _log.Log($"Erase report not saved: {ex.Message}");
+            return "\n\n" + LocExtension.Format("EraseReportNotSaved", ex.Message);
         }
     }
 
@@ -1177,6 +1206,9 @@ public class ToolsViewModel : ViewModelBase
 
         var ct = BeginOperation(LocExtension.Format("StatusWipingDisk", disk.Number));
         var started = false;
+        var startedAt = DateTimeOffset.Now;
+        string FailedReport(Exception error) => SaveEraseReport(disk.Number,
+            physical => EraseReport.FromWipe(disk, physical, passes, null, error, startedAt, DateTimeOffset.Now));
         try
         {
             int diskNum = disk.Number;
@@ -1188,10 +1220,12 @@ public class ToolsViewModel : ViewModelBase
 
             StatusText = LocExtension.Format("StatusClearingDisk", diskNum);
             started = true;
+            startedAt = DateTimeOffset.Now;
             var result = await DiskWipeService.WipeDiskAsync(
                 disk, passes, _wmiService, _processRunner, _log, WipeProgress(diskNum), ct);
 
-            var summary = result.Summary(diskNum);
+            var summary = result.Summary(diskNum) + SaveEraseReport(diskNum,
+                physical => EraseReport.FromWipe(disk, physical, passes, result, null, startedAt, DateTimeOffset.Now));
             if (result.Wiped)
             {
                 _log.Log($"Disk {diskNum} wipe complete and read back as zeros.");
@@ -1210,8 +1244,9 @@ public class ToolsViewModel : ViewModelBase
             _log.Log("Disk wipe cancelled.");
             if (started)
             {
+                var body = LocExtension.Format("WipeCancelledBody", disk.Number);
                 _dialog.ShowError(
-                    LocExtension.Format("WipeCancelledBody", disk.Number),
+                    body + FailedReport(new OperationCanceledException(body)),
                     LocExtension.Get("WipeNotConfirmedTitle"));
                 await RefreshDriveListsAsync();
             }
@@ -1220,7 +1255,7 @@ public class ToolsViewModel : ViewModelBase
         {
             _log.Log($"Wipe failed: {ex.Message}");
             _dialog.ShowError(
-                LocExtension.Format("WipeFailed", ex.Message),
+                LocExtension.Format("WipeFailed", ex.Message) + (started ? FailedReport(ex) : ""),
                 LocExtension.Get("WipeErrorTitle"));
         }
         finally

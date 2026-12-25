@@ -165,9 +165,12 @@ Destructive commands print a plan first. Add `--apply` only after review.
 ```powershell
 pp restore-snapshot --file .\snapshot.json --disk 2
 pp apply-layout --file .\layout.json --disk 2
+pp wipe --disk 2 --passes 1 --report .\reports\
 ```
 
-Both commands above are dry runs. Applying either plan requires `--apply`, then a typed confirmation.
+These are dry runs. Applying a plan requires `--apply`, then a typed confirmation.
+
+Every wipe and NVMe sanitize leaves an erase report: a JSON file and a printable HTML page with the fields NIST SP 800-88r2 asks a sanitization certificate to record (make, model, serial, media type, method, technique, tool version, how it was checked and the result), plus blank lines for whoever performed and validated it. The page carries the SHA-256 of the JSON, so anyone can check that the two still match. The app saves them in `Documents\PartitionPilot\Erase reports`, and `pp wipe` writes them where `--report` points. The method (Clear or Purge) is only filled in when the read-back or the drive's own status confirmed the erase.
 
 ### Exit codes
 
