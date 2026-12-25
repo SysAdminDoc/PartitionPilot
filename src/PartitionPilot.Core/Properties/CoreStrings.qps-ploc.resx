@@ -227,4 +227,11 @@
   <data name="SanitizeResultInProgress" xml:space="preserve"><value>[The drive is still sanitizing Disk {0} ({1}% done). It carries on by itself, so leave the PC on and check the disk again later.!!!!!!!]</value></data>
   <data name="SanitizeResultFailed" xml:space="preserve"><value>[The drive reports that the sanitize of Disk {0} failed. Don't treat the disk as erased.!!!!!]</value></data>
   <data name="SanitizeResultNotConfirmed" xml:space="preserve"><value>[The drive's status log doesn't show a completed sanitize for Disk {0}. Don't treat the disk as erased.!!!!!!]</value></data>
+  <data name="RawVolumeCannotOpen" xml:space="preserve"><value>[Couldn't open volume {0} (Windows error {1}).!!!]</value></data>
+  <data name="RawVolumeNoLength" xml:space="preserve"><value>[Couldn't read the size of volume {0} (Windows error {1}).!!!]</value></data>
+  <data name="SurfaceScanClean" xml:space="preserve"><value>[{0}: read all {1} in {2} with no unreadable sectors and no block slower than {3} ms.!!!!!]</value></data>
+  <data name="SurfaceScanFound" xml:space="preserve"><value>[{0}: {1} unreadable range(s) totaling {2}, and {3} block(s) slower than {4} ms. Read {5} in {6}.!!!!!]</value></data>
+  <data name="SurfaceScanStopped" xml:space="preserve"><value>[Stopped early after {0} of {1}.!!]</value></data>
+  <data name="SurfaceScanUnreadableLine" xml:space="preserve"><value>[Unreadable: offset {0}, {1} bytes!!]</value></data>
+  <data name="SurfaceScanSlowLine" xml:space="preserve"><value>[Slow: offset {0}, {1} ms!!]</value></data>
 </root>

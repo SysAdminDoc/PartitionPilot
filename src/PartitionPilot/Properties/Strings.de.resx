@@ -259,7 +259,6 @@
   <data name="SurfaceTestRunning" xml:space="preserve"><value>Oberflächentest wird ausgeführt (dies kann eine Weile dauern)...</value></data>
   <data name="SurfaceTestCompleteBody" xml:space="preserve"><value>Oberflächentest auf {0}: abgeschlossen.&#10;&#10;{1}</value></data>
   <data name="SurfaceTestCompleteTitle" xml:space="preserve"><value>Oberflächentest abgeschlossen</value></data>
-  <data name="SurfaceTestCancelled" xml:space="preserve"><value>Oberflächentest abgebrochen.</value></data>
   <data name="SurfaceTestFailed" xml:space="preserve"><value>Oberflächentest fehlgeschlagen:&#10;{0}</value></data>
   <data name="SurfaceTestErrorTitle" xml:space="preserve"><value>Fehler beim Oberflächentest</value></data>
   <data name="StatusBenchmarking" xml:space="preserve"><value>{0}: wird gemessen...</value></data>
@@ -868,7 +867,6 @@
   <data name="Xaml_RunSMARTShortSelfTest" xml:space="preserve"><value>Kurzen SMART-Selbsttest ausführen</value></data>
   <data name="Xaml_RunSurfaceTest" xml:space="preserve"><value>Oberflächentest ausführen</value></data>
   <data name="Xaml_Safety" xml:space="preserve"><value>Sicherheit</value></data>
-  <data name="Xaml_ScanAVolumeForBadSectorsUsingRepairVolumeOfflineScanAndFix_b4beca22" xml:space="preserve"><value>Ein Volume mit Repair-Volume OfflineScanAndFix auf fehlerhafte Sektoren scannen. Kann mehrere Minuten dauern.</value></data>
   <data name="Xaml_ScanAVolumeToSeeWhichFoldersConsumeTheMostSpace" xml:space="preserve"><value>Ein Volume scannen, um zu sehen, welche Ordner den meisten Speicherplatz belegen.</value></data>
   <data name="Xaml_ScanDiskUsage" xml:space="preserve"><value>Speichernutzung scannen</value></data>
   <data name="Xaml_ScanForFileSystemErrorsOrRunARepairModeOnTheSelectedVolume" xml:space="preserve"><value>Das ausgewählte Volume auf Dateisystemfehler scannen oder einen Reparaturmodus ausführen.</value></data>
@@ -990,4 +988,7 @@
   <data name="SanitizeFailed" xml:space="preserve"><value>NVMe-Sanitize fehlgeschlagen:&#10;{0}</value></data>
   <data name="StatusSanitizeProgress" xml:space="preserve"><value>Datenträger {1} wird bereinigt: {0} % erledigt, laut Laufwerk...</value></data>
   <data name="SanitizeNotConfirmedTitle" xml:space="preserve"><value>Sanitize nicht bestätigt</value></data>
+  <data name="Xaml_SurfaceScanCaption" xml:space="preserve"><value>Liest jeden Block des Volumes und listet die unlesbaren Sektoren und die langsam gelesenen Blöcke auf. Es wird nichts geschrieben, und das Volume bleibt eingebunden.</value></data>
+  <data name="StatusSurfaceScanProgress" xml:space="preserve"><value>Oberflächentest von {0}: {1} % gelesen...</value></data>
+  <data name="SurfaceTestReportSaved" xml:space="preserve"><value>Bericht gespeichert unter {0}</value></data>
 </root>

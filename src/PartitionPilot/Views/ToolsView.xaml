@@ -261,7 +261,7 @@
 
                     <GroupBox Header="{local:Loc SurfaceTest}" Style="{StaticResource ToolGroup}">
                         <StackPanel>
-                            <TextBlock Text="{local:Loc Xaml_ScanAVolumeForBadSectorsUsingRepairVolumeOfflineScanAndFix_b4beca22}"
+                            <TextBlock Text="{local:Loc Xaml_SurfaceScanCaption}"
                                        Style="{StaticResource CaptionText}"
                                        Margin="0,0,0,10"/>
                             <TextBlock Text="{local:Loc Xaml_Volume}" Style="{StaticResource FieldLabelText}" Margin="0,0,0,4"/>

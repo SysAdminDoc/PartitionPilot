@@ -227,4 +227,11 @@
   <data name="SanitizeResultInProgress" xml:space="preserve"><value>Le lecteur applique toujours le sanitize au disque {0} ({1} % effectué). Il continue seul. Laissez le PC allumé et vérifiez le disque plus tard.</value></data>
   <data name="SanitizeResultFailed" xml:space="preserve"><value>Le lecteur indique que le sanitize du disque {0} a échoué. Ne considérez pas le disque comme effacé.</value></data>
   <data name="SanitizeResultNotConfirmed" xml:space="preserve"><value>Le journal d'état du lecteur n'indique aucun sanitize terminé pour le disque {0}. Ne considérez pas le disque comme effacé.</value></data>
+  <data name="RawVolumeCannotOpen" xml:space="preserve"><value>Impossible d'ouvrir le volume {0} (erreur Windows {1}).</value></data>
+  <data name="RawVolumeNoLength" xml:space="preserve"><value>Impossible de lire la taille du volume {0} (erreur Windows {1}).</value></data>
+  <data name="SurfaceScanClean" xml:space="preserve"><value>{0} : les {1} ont été lus en {2}, sans secteur illisible ni bloc plus lent que {3} ms.</value></data>
+  <data name="SurfaceScanFound" xml:space="preserve"><value>{0} : {1} plage(s) illisible(s) pour un total de {2}, et {3} bloc(s) plus lent(s) que {4} ms. {5} lus en {6}.</value></data>
+  <data name="SurfaceScanStopped" xml:space="preserve"><value>Arrêté avant la fin, après {0} sur {1}.</value></data>
+  <data name="SurfaceScanUnreadableLine" xml:space="preserve"><value>Illisible : décalage {0}, {1} octets</value></data>
+  <data name="SurfaceScanSlowLine" xml:space="preserve"><value>Lent : décalage {0}, {1} ms</value></data>
 </root>

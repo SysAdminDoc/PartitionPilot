@@ -51,8 +51,12 @@ internal sealed class MemoryDisk : IRawDisk
             Data[stuck] = 0xAB;
     }
 
+    /// <summary>Called with the offset of every read before it happens, so a test can make one slow.</summary>
+    public Action<long>? BeforeRead { get; set; }
+
     public void ReadAt(long offset, Span<byte> buffer)
     {
+        BeforeRead?.Invoke(offset);
         var end = offset + buffer.Length;
         if (_unreadable.Any(range => range.Offset < end && range.Offset + range.Length > offset))
             throw new IOException("Data error (cyclic redundancy check).");

@@ -227,4 +227,11 @@
   <data name="SanitizeResultInProgress" xml:space="preserve"><value>Das Laufwerk bereinigt Datenträger {0} noch ({1} % erledigt). Es arbeitet selbstständig weiter. Lassen Sie den PC eingeschaltet und prüfen Sie den Datenträger später erneut.</value></data>
   <data name="SanitizeResultFailed" xml:space="preserve"><value>Das Laufwerk meldet, dass das Sanitize von Datenträger {0} fehlgeschlagen ist. Betrachten Sie den Datenträger nicht als gelöscht.</value></data>
   <data name="SanitizeResultNotConfirmed" xml:space="preserve"><value>Das Statusprotokoll des Laufwerks zeigt kein abgeschlossenes Sanitize für Datenträger {0}. Betrachten Sie den Datenträger nicht als gelöscht.</value></data>
+  <data name="RawVolumeCannotOpen" xml:space="preserve"><value>Volume {0} konnte nicht geöffnet werden (Windows-Fehler {1}).</value></data>
+  <data name="RawVolumeNoLength" xml:space="preserve"><value>Die Größe von Volume {0} konnte nicht gelesen werden (Windows-Fehler {1}).</value></data>
+  <data name="SurfaceScanClean" xml:space="preserve"><value>{0}: alle {1} in {2} gelesen, ohne unlesbare Sektoren und ohne Block langsamer als {3} ms.</value></data>
+  <data name="SurfaceScanFound" xml:space="preserve"><value>{0}: {1} unlesbare(r) Bereich(e) mit insgesamt {2} und {3} Block/Blöcke langsamer als {4} ms. {5} in {6} gelesen.</value></data>
+  <data name="SurfaceScanStopped" xml:space="preserve"><value>Vorzeitig beendet nach {0} von {1}.</value></data>
+  <data name="SurfaceScanUnreadableLine" xml:space="preserve"><value>Unlesbar: Offset {0}, {1} Bytes</value></data>
+  <data name="SurfaceScanSlowLine" xml:space="preserve"><value>Langsam: Offset {0}, {1} ms</value></data>
 </root>

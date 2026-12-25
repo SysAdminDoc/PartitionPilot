@@ -227,4 +227,11 @@
   <data name="SanitizeResultInProgress" xml:space="preserve"><value>ドライブはディスク {0} のサニタイズを続けています ({1}% 完了)。処理は自動的に続きます。PC の電源を入れたままにし、後でもう一度ディスクを確認してください。</value></data>
   <data name="SanitizeResultFailed" xml:space="preserve"><value>ドライブはディスク {0} のサニタイズが失敗したと報告しています。ディスクが消去済みとは見なさないでください。</value></data>
   <data name="SanitizeResultNotConfirmed" xml:space="preserve"><value>ドライブの状態ログには、ディスク {0} のサニタイズ完了が記録されていません。ディスクが消去済みとは見なさないでください。</value></data>
+  <data name="RawVolumeCannotOpen" xml:space="preserve"><value>ボリューム {0} を開けませんでした (Windows エラー {1})。</value></data>
+  <data name="RawVolumeNoLength" xml:space="preserve"><value>ボリューム {0} のサイズを読み取れませんでした (Windows エラー {1})。</value></data>
+  <data name="SurfaceScanClean" xml:space="preserve"><value>{0}: {1} をすべて {2} で読み取りました。読み取れないセクターはなく、{3} ms より遅いブロックもありません。</value></data>
+  <data name="SurfaceScanFound" xml:space="preserve"><value>{0}: 読み取れない範囲が {1} か所 (合計 {2})、{4} ms より遅いブロックが {3} 個あります。{6} で {5} を読み取りました。</value></data>
+  <data name="SurfaceScanStopped" xml:space="preserve"><value>{1} のうち {0} を読み取ったところで途中停止しました。</value></data>
+  <data name="SurfaceScanUnreadableLine" xml:space="preserve"><value>読み取り不可: オフセット {0}、{1} バイト</value></data>
+  <data name="SurfaceScanSlowLine" xml:space="preserve"><value>低速: オフセット {0}、{1} ms</value></data>
 </root>

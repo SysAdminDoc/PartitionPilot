@@ -22,6 +22,40 @@ public interface IRawDisk : IDisposable
     void ReadAt(long offset, Span<byte> buffer);
 }
 
+public static class RawDiskReads
+{
+    /// <summary>
+    /// Fills <paramref name="block"/> one sector at a time after a whole-block read failed. Sectors that
+    /// still can't be read are zeroed in the block and recorded, next to each other as one range.
+    /// <paramref name="onNewRange"/> hears about the first sector of each new range.
+    /// </summary>
+    public static void ReadSectorsSkippingErrors(this IRawDisk source, Span<byte> block, long blockOffset,
+        List<SkippedRange> skipped, Action<long, Exception>? onNewRange = null)
+    {
+        var sectorSize = source.SectorSize;
+        for (var at = 0; at < block.Length; at += sectorSize)
+        {
+            var sector = block.Slice(at, Math.Min(sectorSize, block.Length - at));
+            var sectorOffset = blockOffset + at;
+            try
+            {
+                source.ReadAt(sectorOffset, sector);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                sector.Clear();
+                if (skipped.Count > 0 && skipped[^1].End == sectorOffset)
+                    skipped[^1] = skipped[^1] with { Length = skipped[^1].Length + sector.Length };
+                else
+                {
+                    skipped.Add(new SkippedRange(sectorOffset, sector.Length));
+                    onNewRange?.Invoke(sectorOffset, ex);
+                }
+            }
+        }
+    }
+}
+
 /// <summary>
 /// A pinned block whose address is a multiple of 4096. Unbuffered disk I/O wants the buffer aligned
 /// to the sector size, and an ordinary array promises no such thing.
@@ -115,19 +149,34 @@ public sealed class PhysicalDisk : IRawDisk
     /// Opens the disk. Without <paramref name="writable"/> the handle has read access only, so nothing
     /// done through it can change the disk.
     /// </summary>
-    public static PhysicalDisk Open(int diskNumber, bool writable)
+    public static PhysicalDisk Open(int diskNumber, bool writable) =>
+        OpenPath($@"\\.\PhysicalDrive{diskNumber}", writable, "RawDiskCannotOpen", "RawDiskNoLength", diskNumber);
+
+    /// <summary>
+    /// Opens the volume behind <paramref name="driveLetter"/> as a run of sectors. Reading needs no lock,
+    /// so the volume stays mounted; writing would need it locked or dismounted first.
+    /// </summary>
+    public static PhysicalDisk OpenVolume(char driveLetter, bool writable)
+    {
+        var letter = char.ToUpperInvariant(driveLetter);
+        if (letter is < 'A' or > 'Z')
+            throw new ArgumentOutOfRangeException(nameof(driveLetter));
+
+        return OpenPath($@"\\.\{letter}:", writable, "RawVolumeCannotOpen", "RawVolumeNoLength", $"{letter}:");
+    }
+
+    private static PhysicalDisk OpenPath(string path, bool writable, string cannotOpenKey, string noLengthKey, object name)
     {
         SimulationGuard.ThrowIfActive();
 
         var access = writable ? GENERIC_READ | GENERIC_WRITE : GENERIC_READ;
         var flags = writable ? FILE_FLAG_NO_BUFFERING | FILE_FLAG_WRITE_THROUGH : FILE_FLAG_NO_BUFFERING;
-        var handle = CreateFileW($@"\\.\PhysicalDrive{diskNumber}", access, FILE_SHARE_READ | FILE_SHARE_WRITE,
-            0, OPEN_EXISTING, flags, 0);
+        var handle = CreateFileW(path, access, FILE_SHARE_READ | FILE_SHARE_WRITE, 0, OPEN_EXISTING, flags, 0);
         if (handle.IsInvalid)
         {
             var error = Marshal.GetLastWin32Error();
             handle.Dispose();
-            throw new Win32Exception(error, CoreStrings.Format("RawDiskCannotOpen", diskNumber, error));
+            throw new Win32Exception(error, CoreStrings.Format(cannotOpenKey, name, error));
         }
 
         if (!DeviceIoControl(handle, IOCTL_DISK_GET_LENGTH_INFO, 0, 0, out long length, sizeof(long), out _, 0)
@@ -135,7 +184,7 @@ public sealed class PhysicalDisk : IRawDisk
         {
             var error = Marshal.GetLastWin32Error();
             handle.Dispose();
-            throw new Win32Exception(error, CoreStrings.Format("RawDiskNoLength", diskNumber, error));
+            throw new Win32Exception(error, CoreStrings.Format(noLengthKey, name, error));
         }
 
         // DISK_GEOMETRY: Cylinders (8 bytes), MediaType, TracksPerCylinder, SectorsPerTrack, BytesPerSector.

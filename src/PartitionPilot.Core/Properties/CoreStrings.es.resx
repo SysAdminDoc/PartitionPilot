@@ -227,4 +227,11 @@
   <data name="SanitizeResultInProgress" xml:space="preserve"><value>La unidad sigue aplicando el sanitize al disco {0} ({1} % completado). Continúa por sí sola. Deje el equipo encendido y vuelva a comprobar el disco más tarde.</value></data>
   <data name="SanitizeResultFailed" xml:space="preserve"><value>La unidad informa que el sanitize del disco {0} falló. No considere el disco borrado.</value></data>
   <data name="SanitizeResultNotConfirmed" xml:space="preserve"><value>El registro de estado de la unidad no muestra un sanitize completado para el disco {0}. No considere el disco borrado.</value></data>
+  <data name="RawVolumeCannotOpen" xml:space="preserve"><value>No se pudo abrir el volumen {0} (error de Windows {1}).</value></data>
+  <data name="RawVolumeNoLength" xml:space="preserve"><value>No se pudo leer el tamaño del volumen {0} (error de Windows {1}).</value></data>
+  <data name="SurfaceScanClean" xml:space="preserve"><value>{0}: se leyeron los {1} en {2} sin sectores ilegibles y sin bloques más lentos de {3} ms.</value></data>
+  <data name="SurfaceScanFound" xml:space="preserve"><value>{0}: {1} rango(s) ilegible(s) que suman {2} y {3} bloque(s) más lento(s) de {4} ms. Se leyeron {5} en {6}.</value></data>
+  <data name="SurfaceScanStopped" xml:space="preserve"><value>Se detuvo antes de terminar, tras {0} de {1}.</value></data>
+  <data name="SurfaceScanUnreadableLine" xml:space="preserve"><value>Ilegible: desplazamiento {0}, {1} bytes</value></data>
+  <data name="SurfaceScanSlowLine" xml:space="preserve"><value>Lento: desplazamiento {0}, {1} ms</value></data>
 </root>

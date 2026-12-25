@@ -52,6 +52,7 @@ try
         "shrink-blockers" => await ShrinkBlockersAsync(),
         "clone" => await CloneAsync(),
         "wipe" => await WipeAsync(),
+        "surface-scan" => await SurfaceScanAsync(),
         "release-manifest" => await ReleaseManifestAsync(),
         "rescue-profile" => await RescueProfileAsync(),
         "version" => ShowVersion(),
@@ -100,6 +101,8 @@ int PrintUsage()
     Console.WriteLine("                            Read a disk and count the bytes that aren't zero (read-only)");
     Console.WriteLine("  wipe --disk N --sanitize block|crypto");
     Console.WriteLine("                            Have an NVMe drive erase itself and report its status (add --apply)");
+    Console.WriteLine("  surface-scan --disk N | --volume X [--slow-ms 500]");
+    Console.WriteLine("                            Read every block and list unreadable sectors and slow reads (read-only)");
     Console.WriteLine("  release-manifest --artifacts DIR [--cert-thumbprint THUMB]");
     Console.WriteLine("                            Create SHA256SUMS and signing status manifest");
     Console.WriteLine("  rescue-profile --output DIR [--source DIR]");
@@ -1465,6 +1468,76 @@ async Task<int> SanitizeDiskAsync(
     {
         return CliError.Failed(json, $"Sanitize failed: {ex.Message}");
     }
+}
+
+async Task<int> SurfaceScanAsync()
+{
+    var diskNum = ParseDiskArg();
+    var volumeText = ParseStringArg("--volume")?.TrimEnd(':');
+    var slowText = ParseStringArg("--slow-ms");
+
+    if (diskNum.HasValue == (volumeText is not null))
+        return CliError.Usage(json, "Give either --disk N or --volume X.");
+    if (volumeText is not null && (volumeText.Length != 1 || !char.IsAsciiLetter(volumeText[0])))
+        return CliError.Usage(json, "--volume must be a single drive letter.");
+
+    var slowMs = (int)SurfaceScanService.DefaultSlowLimit.TotalMilliseconds;
+    if (slowText is not null && (!int.TryParse(slowText, out slowMs) || slowMs < 1))
+        return CliError.Usage(json, "--slow-ms must be a whole number of milliseconds, 1 or more.");
+
+    using var cts = new CancellationTokenSource();
+    ConsoleCancelEventHandler cancelHandler = (_, e) =>
+    {
+        e.Cancel = true;
+        cts.Cancel();
+    };
+    var progress = json
+        ? null
+        : new Progress<SurfaceScanProgress>(p => Console.Error.Write(
+            $"\rRead {SizeUtil.Format(p.BytesDone)} of {SizeUtil.Format(p.TotalBytes)} ({p.PercentComplete:F1}%)   "));
+
+    Console.CancelKeyPress += cancelHandler;
+    SurfaceScanReport report;
+    try
+    {
+        var slowLimit = TimeSpan.FromMilliseconds(slowMs);
+        report = diskNum.HasValue
+            ? await SurfaceScanService.ScanDiskAsync(diskNum.Value, log, progress, cts.Token, slowLimit)
+            : await SurfaceScanService.ScanVolumeAsync(volumeText![0], log, progress, cts.Token, slowLimit);
+    }
+    catch (Exception ex)
+    {
+        return CliError.Failed(json, $"Surface scan failed: {ex.Message}");
+    }
+    finally
+    {
+        Console.CancelKeyPress -= cancelHandler;
+    }
+
+    if (!json) Console.Error.WriteLine();
+    var reportPath = SurfaceScanService.SaveReport(report);
+    if (json)
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            report.Target,
+            report.TotalBytes,
+            report.BytesScanned,
+            report.Stopped,
+            SlowLimitMs = slowMs,
+            ElapsedSeconds = Math.Round(report.Elapsed.TotalSeconds, 1),
+            Unreadable = report.Unreadable.Select(r => new { r.Offset, r.Length }),
+            SlowReads = report.SlowReads.Select(s => new { s.Offset, s.Length, Milliseconds = (long)s.Duration.TotalMilliseconds }),
+            report.Clean,
+            ReportPath = reportPath
+        }, new JsonSerializerOptions { WriteIndented = true }));
+    else
+    {
+        Console.WriteLine(report.FormatReport());
+        Console.WriteLine($"Report saved to {reportPath}");
+    }
+
+    if (report.Stopped) return 130;
+    return report.Clean ? CliExit.Success : CliExit.CompletedWithWarnings;
 }
 
 static IProgress<DiskWipeProgress> CliWipeProgress() =>

@@ -259,7 +259,6 @@
   <data name="SurfaceTestRunning" xml:space="preserve"><value>Running surface test (this may take a while)...</value></data>
   <data name="SurfaceTestCompleteBody" xml:space="preserve"><value>Surface test on {0}: completed.&#10;&#10;{1}</value></data>
   <data name="SurfaceTestCompleteTitle" xml:space="preserve"><value>Surface Test Complete</value></data>
-  <data name="SurfaceTestCancelled" xml:space="preserve"><value>Surface test cancelled.</value></data>
   <data name="SurfaceTestFailed" xml:space="preserve"><value>Surface test failed:&#10;{0}</value></data>
   <data name="SurfaceTestErrorTitle" xml:space="preserve"><value>Surface Test Error</value></data>
   <data name="StatusBenchmarking" xml:space="preserve"><value>Benchmarking {0}:...</value></data>
@@ -868,7 +867,6 @@
   <data name="Xaml_RunSMARTShortSelfTest" xml:space="preserve"><value>Run SMART short self-test</value></data>
   <data name="Xaml_RunSurfaceTest" xml:space="preserve"><value>Run surface test</value></data>
   <data name="Xaml_Safety" xml:space="preserve"><value>Safety</value></data>
-  <data name="Xaml_ScanAVolumeForBadSectorsUsingRepairVolumeOfflineScanAndFix_b4beca22" xml:space="preserve"><value>Scan a volume for bad sectors using Repair-Volume OfflineScanAndFix. May take several minutes.</value></data>
   <data name="Xaml_ScanAVolumeToSeeWhichFoldersConsumeTheMostSpace" xml:space="preserve"><value>Scan a volume to see which folders consume the most space.</value></data>
   <data name="Xaml_ScanDiskUsage" xml:space="preserve"><value>Scan disk usage</value></data>
   <data name="Xaml_ScanForFileSystemErrorsOrRunARepairModeOnTheSelectedVolume" xml:space="preserve"><value>Scan for file-system errors or run a repair mode on the selected volume.</value></data>
@@ -990,4 +988,7 @@
   <data name="SanitizeFailed" xml:space="preserve"><value>NVMe sanitize failed:&#10;{0}</value></data>
   <data name="StatusSanitizeProgress" xml:space="preserve"><value>Sanitizing Disk {1}: {0}% done, as reported by the drive...</value></data>
   <data name="SanitizeNotConfirmedTitle" xml:space="preserve"><value>Sanitize Not Confirmed</value></data>
+  <data name="Xaml_SurfaceScanCaption" xml:space="preserve"><value>Reads every block of the volume and lists the sectors that can't be read and the blocks that read slowly. Nothing is written, and the volume stays mounted.</value></data>
+  <data name="StatusSurfaceScanProgress" xml:space="preserve"><value>Surface test of {0}: {1}% read...</value></data>
+  <data name="SurfaceTestReportSaved" xml:space="preserve"><value>Report saved to {0}</value></data>
 </root>

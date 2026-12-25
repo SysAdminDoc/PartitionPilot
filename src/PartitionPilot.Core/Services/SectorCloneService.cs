@@ -298,7 +298,8 @@ public static class SectorCloneService
                     throw new IOException(CoreStrings.Format("CloneReadFailed", offset), ex);
 
                 log.Log($"Read failed at offset {offset} ({ex.Message}). Re-reading that block one sector at a time.");
-                RescueBlock(source, block, offset, skipped, log);
+                source.ReadSectorsSkippingErrors(block, offset, skipped, (at, error) =>
+                    log.Log($"Unreadable sector at offset {at}: {error.Message}. Writing zeros there."));
             }
 
             try
@@ -325,36 +326,6 @@ public static class SectorCloneService
         });
 
         return (offset, sw.Elapsed, skipped);
-    }
-
-    /// <summary>
-    /// Fills <paramref name="block"/> one sector at a time after a whole-block read failed. Sectors that
-    /// still can't be read are zeroed in the block and recorded, next to each other as one range.
-    /// </summary>
-    private static void RescueBlock(IRawDisk source, Span<byte> block, long blockOffset,
-        List<SkippedRange> skipped, IActivityLog log)
-    {
-        var sectorSize = source.SectorSize;
-        for (var at = 0; at < block.Length; at += sectorSize)
-        {
-            var sector = block.Slice(at, Math.Min(sectorSize, block.Length - at));
-            var sectorOffset = blockOffset + at;
-            try
-            {
-                source.ReadAt(sectorOffset, sector);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                sector.Clear();
-                if (skipped.Count > 0 && skipped[^1].End == sectorOffset)
-                    skipped[^1] = skipped[^1] with { Length = skipped[^1].Length + sector.Length };
-                else
-                {
-                    skipped.Add(new SkippedRange(sectorOffset, sector.Length));
-                    log.Log($"Unreadable sector at offset {sectorOffset}: {ex.Message}. Writing zeros there.");
-                }
-            }
-        }
     }
 
     private static VerifyResult VerifyLoop(IRawDisk source, IRawDisk destination, long totalBytes,

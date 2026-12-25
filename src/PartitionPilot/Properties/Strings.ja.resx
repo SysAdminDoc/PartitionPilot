@@ -278,7 +278,6 @@
 
 {1}</value></data>
   <data name="SurfaceTestCompleteTitle" xml:space="preserve"><value>表面テスト完了</value></data>
-  <data name="SurfaceTestCancelled" xml:space="preserve"><value>表面テストをキャンセルしました。</value></data>
   <data name="SurfaceTestFailed" xml:space="preserve"><value>表面テストに失敗しました:
 {0}</value></data>
   <data name="SurfaceTestErrorTitle" xml:space="preserve"><value>表面テスト エラー</value></data>
@@ -1006,7 +1005,6 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="Xaml_RunSMARTShortSelfTest" xml:space="preserve"><value>SMARTショートセルフテストを実行</value></data>
   <data name="Xaml_RunSurfaceTest" xml:space="preserve"><value>表面テストを実行</value></data>
   <data name="Xaml_Safety" xml:space="preserve"><value>安全性</value></data>
-  <data name="Xaml_ScanAVolumeForBadSectorsUsingRepairVolumeOfflineScanAndFix_b4beca22" xml:space="preserve"><value>Repair-Volume OfflineScanAndFix を使用して、ボリュームの不良セクターをスキャンします。数分かかる場合があります。</value></data>
   <data name="Xaml_ScanAVolumeToSeeWhichFoldersConsumeTheMostSpace" xml:space="preserve"><value>ボリュームをスキャンして、どのフォルダーが最もスペースを消費するかを確認します。</value></data>
   <data name="Xaml_ScanDiskUsage" xml:space="preserve"><value>ディスク使用量をスキャン</value></data>
   <data name="Xaml_ScanForFileSystemErrorsOrRunARepairModeOnTheSelectedVolume" xml:space="preserve"><value>ファイルシステムエラーをスキャンするか、選択したボリュームで修復モードを実行します。</value></data>
@@ -1128,4 +1126,7 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="SanitizeFailed" xml:space="preserve"><value>NVMe サニタイズに失敗しました:&#10;{0}</value></data>
   <data name="StatusSanitizeProgress" xml:space="preserve"><value>ディスク {1} をサニタイズ中: ドライブの報告で {0}% 完了...</value></data>
   <data name="SanitizeNotConfirmedTitle" xml:space="preserve"><value>サニタイズは確認されていません</value></data>
+  <data name="Xaml_SurfaceScanCaption" xml:space="preserve"><value>ボリュームのすべてのブロックを読み取り、読み取れないセクターと読み取りが遅いブロックを一覧表示します。何も書き込まず、ボリュームはマウントされたままです。</value></data>
+  <data name="StatusSurfaceScanProgress" xml:space="preserve"><value>{0} の表面テスト: {1}% 読み取り済み...</value></data>
+  <data name="SurfaceTestReportSaved" xml:space="preserve"><value>レポートの保存先: {0}</value></data>
 </root>

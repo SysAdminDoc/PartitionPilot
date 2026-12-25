@@ -1368,29 +1368,23 @@ public class ToolsViewModel : ViewModelBase
     {
         if (SelectedSurfaceTestVolume == default) return;
 
-        if (!GuardFilesystemCapability(
-                FilesystemOperation.Check,
-                GetVolumeFileSystemType(SelectedSurfaceTestVolume),
-                $"Surface test {SelectedSurfaceTestVolume}:"))
-            return;
-
-        var ct = BeginOperation(LocExtension.Format("StatusSurfaceTest", SelectedSurfaceTestVolume));
+        // The scan reads raw sectors, so it works the same on any file system, or none.
+        var letter = SelectedSurfaceTestVolume;
+        var ct = BeginOperation(LocExtension.Format("StatusSurfaceTest", letter));
         SurfaceTestResults = LocExtension.Get("SurfaceTestRunning");
         try
         {
-            _log.Log($"Starting surface test (chkdsk /R) on {SelectedSurfaceTestVolume}:...");
-            var cmd = $"Repair-Volume -DriveLetter '{SelectedSurfaceTestVolume}' -OfflineScanAndFix";
-            var result = await _processRunner.RunPowerShellAsync(cmd, _log, ct);
-            SurfaceTestResults = result.Trim();
-            _log.Log($"Surface test complete: {result.Trim()}");
-            _dialog.ShowInfo(
-                LocExtension.Format("SurfaceTestCompleteBody", SelectedSurfaceTestVolume, result.Trim()),
-                LocExtension.Get("SurfaceTestCompleteTitle"));
-        }
-        catch (OperationCanceledException)
-        {
-            _log.Log("Surface test cancelled.");
-            SurfaceTestResults = LocExtension.Get("SurfaceTestCancelled");
+            var progress = new Progress<SurfaceScanProgress>(p =>
+                StatusText = LocExtension.Format("StatusSurfaceScanProgress", letter, Math.Floor(p.PercentComplete)));
+            var report = await SurfaceScanService.ScanVolumeAsync(letter, _log, progress, ct);
+
+            var saved = LocExtension.Format("SurfaceTestReportSaved", SurfaceScanService.SaveReport(report));
+            SurfaceTestResults = report.FormatReport() + "\n\n" + saved;
+            var body = LocExtension.Format("SurfaceTestCompleteBody", letter, report.Summary() + "\n\n" + saved);
+            if (report.Clean)
+                _dialog.ShowInfo(body, LocExtension.Get("SurfaceTestCompleteTitle"));
+            else
+                _dialog.ShowWarning(body, LocExtension.Get("SurfaceTestCompleteTitle"));
         }
         catch (Exception ex)
         {
