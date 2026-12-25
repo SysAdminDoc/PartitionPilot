@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -21,6 +22,8 @@ internal static class Program
     private const uint CreateUnicodeEnvironment = 0x00000400;
     private const uint WaitTimeout = 0x00000102;
     private const int UoiName = 2;
+
+    private static int s_windowWidth = 1454;
 
     private static readonly (int Tab, string FileName)[] Views =
     [
@@ -57,6 +60,19 @@ internal static class Program
             return 3;
         }
 
+        // Window width for layout checks; the marketing captures keep the default.
+        var widthOption = GetOption(args, "--width");
+        if (widthOption is not null)
+        {
+            if (!int.TryParse(widthOption, NumberStyles.None, CultureInfo.InvariantCulture, out var width) ||
+                width is < 1000 or > 3840)
+            {
+                Console.Error.WriteLine($"Unknown width '{widthOption}'. Use a number of pixels from 1000 to 3840.");
+                return 3;
+            }
+            s_windowWidth = width;
+        }
+
         return args.Contains("--worker", StringComparer.OrdinalIgnoreCase)
             ? RunWorker(output, language, review, theme)
             : RunOnPrivateDesktop(output, language, review, theme);
@@ -86,6 +102,7 @@ internal static class Program
             if (review)
                 commandLine.Append(" --review");
             commandLine.Append($" --theme {theme}");
+            commandLine.Append(CultureInfo.InvariantCulture, $" --width {s_windowWidth}");
             var startup = new StartupInfo
             {
                 Size = Marshal.SizeOf<StartupInfo>(),
@@ -186,7 +203,7 @@ internal static class Program
         var exitCode = 0;
         var window = new MainWindow
         {
-            Width = 1454,
+            Width = s_windowWidth,
             Height = 900,
             Left = 0,
             Top = 0,

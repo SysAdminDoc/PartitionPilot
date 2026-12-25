@@ -249,7 +249,7 @@ The capture tool starts the production interface on a private Windows desktop, e
 dotnet run --project .\tools\PartitionPilot.MarketingCapture\PartitionPilot.MarketingCapture.csproj -c Release -- --output .\assets\screenshots
 ```
 
-Add `--theme light` for the light theme, or `--theme contrast` to see the contrast theme's layout drawn in your PC's current system colors.
+Add `--theme light` for the light theme, or `--theme contrast` to see the contrast theme's layout drawn in your PC's current system colors. `--width 1280` (any width from 1000 to 3840 pixels) checks the layout at another window size.
 
 ## Languages
 

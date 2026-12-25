@@ -105,6 +105,7 @@
                                   BorderThickness="0"
                                   Background="Transparent"
                                   FontSize="13"
+                                  local:GridViewFill.LastColumnMinWidth="160"
                                   AutomationProperties.Name="{local:Loc Xaml_PartitionTable}">
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
@@ -150,7 +151,27 @@
                                     <GridViewColumn Header="{local:Loc Xaml_FileSystem}" Width="112" DisplayMemberBinding="{Binding FileSystemDisplay}"/>
                                     <GridViewColumn Header="{local:Loc Capacity}" Width="108" DisplayMemberBinding="{Binding SizeText}"/>
                                     <GridViewColumn Header="{local:Loc Xaml_Free}" Width="108" DisplayMemberBinding="{Binding FreeText}"/>
-                                    <GridViewColumn Header="{local:Loc Xaml_Status}" Width="260" DisplayMemberBinding="{Binding Details}"/>
+                                    <GridViewColumn Header="{local:Loc Xaml_Status}" Width="260">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Details}" TextTrimming="CharacterEllipsis">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                                            <Setter Property="ToolTip" Value="{Binding Details}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Details}" Value="">
+                                                                    <Setter Property="ToolTip" Value="{x:Null}"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Details}" Value="{x:Null}">
+                                                                    <Setter Property="ToolTip" Value="{x:Null}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
                                 </GridView>
                             </ListView.View>
                         </ListView>
