@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New `pp rescue-media` builds a bootable WinPE ISO that starts into pp, for the jobs that can't run on the disk Windows is running from. It adds the WMI, storage, PowerShell, DISM and BitLocker parts of WinPE that pp needs, carries wimlib along, and boots with files signed by the Windows UEFI CA 2023 (`--signing-2011` for PCs without that certificate). It needs the Windows ADK and its Windows PE add-on.
 - New `pp image create` and `pp image restore` commands capture a volume to a WIM or VHDX image and write one back onto a disk, encrypted images included. A restore from the command line gets the same disk identity check and partition table snapshot as one from the Disk Cloning tab.
 - Creating a VHDX image works now. The new virtual disk was attached blank, with no partition table, volume or drive letter, so every capture stopped at "Could not resolve a drive letter for the mounted VHDX target".
 - Restoring an image onto a disk that has no partition table yet doesn't stop at the clear step anymore, and the restore refuses the disk Windows is running from before it changes anything.

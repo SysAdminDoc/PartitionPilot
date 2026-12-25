@@ -478,4 +478,9 @@
   <data name="CloneSmallerFileCopyFailed" xml:space="preserve"><value>No se pudieron copiar los archivos de {0}: {1}</value></data>
   <data name="WimlibMissing" xml:space="preserve"><value>Falta {0}. PartitionPilot lo necesita para copiar un volumen en otro más pequeño. Reinstala PartitionPilot para recuperarlo.</value></data>
   <data name="WimlibChanged" xml:space="preserve"><value>{0} no es la copia que viene con PartitionPilot, así que no se iniciará. Reinstala PartitionPilot para restaurarla.</value></data>
+  <data name="RescueMediaNoCli" xml:space="preserve"><value>No hay ningún pp.exe en {0}. Indique con --source la carpeta de un PartitionPilot instalado o de una publicación de pp.</value></data>
+  <data name="RescueMediaNotSelfContained" xml:space="preserve"><value>El pp.exe de {0} necesita .NET instalado, y WinPE no lo tiene. Use un PartitionPilot instalado o una publicación autónoma de pp.</value></data>
+  <data name="RescueMediaIsoPath" xml:space="preserve"><value>El medio de rescate se escribe como archivo ISO, así que --output tiene que terminar en .iso.</value></data>
+  <data name="RescueMediaMissingComponent" xml:space="preserve"><value>Los archivos de {0} del Windows ADK no están en {1}. Vuelva a instalar el complemento Windows PE del ADK.</value></data>
+  <data name="RescueMediaNoAdk" xml:space="preserve"><value>Para crear el medio de rescate hacen falta las herramientas de implementación del Windows ADK y su complemento Windows PE. Instale los dos (winget install Microsoft.WindowsADK y Microsoft.WindowsADK.WinPEAddon) y vuelva a ejecutar esto.</value></data>
 </root>

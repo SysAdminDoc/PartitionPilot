@@ -478,4 +478,9 @@
   <data name="CloneSmallerFileCopyFailed" xml:space="preserve"><value>La copie des fichiers de {0} a échoué : {1}</value></data>
   <data name="WimlibMissing" xml:space="preserve"><value>{0} est introuvable. PartitionPilot en a besoin pour copier un volume vers un volume plus petit. Réinstallez PartitionPilot pour le récupérer.</value></data>
   <data name="WimlibChanged" xml:space="preserve"><value>{0} n'est pas la copie fournie avec PartitionPilot, il ne sera donc pas lancé. Réinstallez PartitionPilot pour le restaurer.</value></data>
+  <data name="RescueMediaNoCli" xml:space="preserve"><value>Il n'y a pas de pp.exe dans {0}. Indiquez avec --source le dossier d'un PartitionPilot installé ou d'une publication de pp.</value></data>
+  <data name="RescueMediaNotSelfContained" xml:space="preserve"><value>Le pp.exe de {0} a besoin de .NET installé, et WinPE ne l'a pas. Utilisez un PartitionPilot installé ou une publication autonome de pp.</value></data>
+  <data name="RescueMediaIsoPath" xml:space="preserve"><value>Le support de secours est écrit sous forme de fichier ISO, donc --output doit se terminer par .iso.</value></data>
+  <data name="RescueMediaMissingComponent" xml:space="preserve"><value>Les fichiers {0} du Windows ADK ne sont pas dans {1}. Réinstallez le module complémentaire Windows PE de l'ADK.</value></data>
+  <data name="RescueMediaNoAdk" xml:space="preserve"><value>La création du support de secours demande les outils de déploiement du Windows ADK et son module complémentaire Windows PE. Installez les deux (winget install Microsoft.WindowsADK et Microsoft.WindowsADK.WinPEAddon), puis relancez la commande.</value></data>
 </root>

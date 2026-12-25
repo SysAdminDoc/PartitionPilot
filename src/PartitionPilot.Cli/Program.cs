@@ -60,6 +60,7 @@ try
         "image" => await ImageAsync(),
         "release-manifest" => await ReleaseManifestAsync(),
         "rescue-profile" => await RescueProfileAsync(),
+        "rescue-media" => await RescueMediaAsync(),
         "export-strings" => ExportStrings(),
         "version" => ShowVersion(),
         "help" or "--help" or "-h" => PrintUsage(),
@@ -130,6 +131,8 @@ int PrintUsage()
     Console.WriteLine("                            Create SHA256SUMS and signing status manifest");
     Console.WriteLine("  rescue-profile --output DIR [--source DIR]");
     Console.WriteLine("                            Create a portable WinPE rescue folder");
+    Console.WriteLine("  rescue-media --output FILE.iso [--source DIR] [--signing-2011]");
+    Console.WriteLine("                            Build a bootable WinPE ISO that starts into pp (needs the Windows ADK)");
     Console.WriteLine("  export-strings [--output FILE]");
     Console.WriteLine("                            Write every English text as JSON, to start a file in the Languages folder");
     Console.WriteLine("  version                   Show version");
@@ -946,6 +949,76 @@ async Task<int> RescueProfileAsync()
     {
         Console.Error.WriteLine($"Rescue profile failed: {ex.Message}");
         return 1;
+    }
+}
+
+async Task<int> RescueMediaAsync()
+{
+    var output = ParseStringArg("--output") ?? ParseStringArg("--out");
+    var sourceDir = Path.GetFullPath(ParseStringArg("--source") ?? AppContext.BaseDirectory);
+    var signing2011 = args.Contains("--signing-2011", StringComparer.OrdinalIgnoreCase);
+    if (string.IsNullOrWhiteSpace(output) || !output.EndsWith(".iso", StringComparison.OrdinalIgnoreCase))
+        return CliError.Usage(json, CoreStrings.Get("RescueMediaIsoPath"));
+
+    var adk = RescueMediaService.FindAdk();
+    if (adk is null)
+        return CliError.Precondition(json, CoreStrings.Get("RescueMediaNoAdk"));
+    try
+    {
+        RescueMediaService.SelectFiles(sourceDir);
+    }
+    catch (InvalidOperationException ex)
+    {
+        return CliError.Precondition(json, ex.Message);
+    }
+
+    using var cts = new CancellationTokenSource();
+    ConsoleCancelEventHandler cancelHandler = (_, e) =>
+    {
+        e.Cancel = true;
+        cts.Cancel();
+        Console.Error.WriteLine("\nStopping...");
+    };
+    Console.CancelKeyPress += cancelHandler;
+    try
+    {
+        var result = await RescueMediaService.CreateIsoAsync(
+            new RescueMediaRequest(sourceDir, output, UpdateService.GetCurrentVersion(), signing2011),
+            adk, runner, log,
+            text => { if (!json) Console.Error.WriteLine(text); },
+            ct: cts.Token);
+
+        if (json)
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                result.IsoPath,
+                result.IsoBytes,
+                BootSigning = signing2011 ? "Microsoft Windows Production PCA 2011" : "Windows UEFI CA 2023",
+                result.AddedComponents,
+                result.CopiedFiles
+            }, new JsonSerializerOptions { WriteIndented = true }));
+        else
+        {
+            Console.WriteLine($"Rescue medium written: {result.IsoPath} ({SizeUtil.Format(result.IsoBytes)})");
+            Console.WriteLine(signing2011
+                ? "Boot files signed with the 2011 certificate, for PCs that never received the 2023 one."
+                : "Boot files signed with the Windows UEFI CA 2023. A PC that refuses it needs --signing-2011.");
+            Console.WriteLine("It starts into a command prompt that runs pp diagnostics --rescue. Burn it, or write it to a USB stick with Rufus or Ventoy.");
+        }
+        return CliExit.Success;
+    }
+    catch (OperationCanceledException)
+    {
+        Console.Error.WriteLine("Stopped. No ISO was written.");
+        return 130;
+    }
+    catch (Exception ex)
+    {
+        return CliError.Failed(json, $"Rescue medium failed: {ex.Message}");
+    }
+    finally
+    {
+        Console.CancelKeyPress -= cancelHandler;
     }
 }
 

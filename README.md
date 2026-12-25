@@ -189,6 +189,8 @@ A rescue clone with `--map` (or a map file picked on the Disk Cloning tab) keeps
 
 Every wipe and NVMe sanitize leaves an erase report: a JSON file and a printable HTML page with the fields NIST SP 800-88r2 asks a sanitization certificate to record (make, model, serial, media type, method, technique, tool version, how it was checked and the result), plus blank lines for whoever performed and validated it. The page carries the SHA-256 of the JSON, so anyone can check that the two still match. The app saves them in `Documents\PartitionPilot\Erase reports`, and `pp wipe` writes them where `--report` points. The method (Clear or Purge) is only filled in when the read-back or the drive's own status confirmed the erase.
 
+Some jobs can't run on the disk Windows is running from: wiping or sanitizing it, restoring an image onto it. `pp rescue-media --output D:\pp-rescue.iso` builds a bootable WinPE ISO with pp on it that starts into a command prompt and runs `pp diagnostics --rescue`. It needs the Windows ADK's Deployment Tools and its Windows PE add-on (`winget install Microsoft.WindowsADK` and `winget install Microsoft.WindowsADK.WinPEAddon`) and an elevated prompt, and it takes a few minutes. Burn the ISO or write it to a USB stick with Rufus or Ventoy. Its boot files are signed with the Windows UEFI CA 2023. A PC that's never had that certificate added needs `--signing-2011`.
+
 ### Exit codes
 
 | Code | Meaning |
