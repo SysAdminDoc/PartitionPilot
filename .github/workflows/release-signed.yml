@@ -48,7 +48,9 @@ jobs:
       # System.* pins and the ILLink pin in Directory.Build.targets name, and move all three together.
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 10.0.404
+          # A self-contained publish bundles the runtime that ships with the SDK: 10.0.405 carries
+          # runtime 10.0.16, the version the notices and the ILLink pin in Directory.Build.targets name.
+          dotnet-version: 10.0.405
 
       - name: Install vpk 1.2.0
         shell: pwsh
