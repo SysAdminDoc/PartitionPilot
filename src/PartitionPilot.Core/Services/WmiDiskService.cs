@@ -207,16 +207,9 @@ public class WmiDiskService : IWmiDiskService
                     var rawLetter = Convert.ToChar(obj["DriveLetter"] ?? '\0');
                     char? letter = rawLetter == '\0' ? null : rawLetter;
 
-                    var fsTypeInt = Convert.ToUInt16(obj["FileSystemType"] ?? 0);
-                    var fsType = fsTypeInt switch
-                    {
-                        2 => "NTFS",
-                        3 => "FAT",
-                        4 => "FAT32",
-                        5 => "exFAT",
-                        6 => "ReFS",
-                        _ => "Unknown"
-                    };
+                    var fsType = obj["FileSystem"]?.ToString() is { Length: > 0 } named
+                        ? named
+                        : MapFileSystemType(Convert.ToUInt16(obj["FileSystemType"] ?? 0));
 
                     list.Add(new VolumeInfo
                     {
@@ -233,6 +226,17 @@ public class WmiDiskService : IWmiDiskService
         catch (Exception ex) { LogWmiFailure("List volumes", StorageScope, "MSFT_Volume", ex); }
         return list;
     });
+
+    /// <summary>MSFT_Volume.FileSystemType, for a volume whose FileSystem string is empty.</summary>
+    internal static string MapFileSystemType(int value) => value switch
+    {
+        4 => "FAT",
+        5 => "FAT16",
+        6 => "FAT32",
+        7 or 8 or 14 or 0x8000 => "NTFS",
+        15 or 0x8001 => "ReFS",
+        _ => "Unknown"
+    };
 
     // ──────────────── Enrich Partitions ──────────────────
 
@@ -629,7 +633,9 @@ public class WmiDiskService : IWmiDiskService
         {
             var scope = GetScope(BitLockerScope);
             using var searcher = new ManagementObjectSearcher(scope,
-                new ObjectQuery("SELECT DriveLetter, ProtectionStatus, LockStatus, ConversionStatus, EncryptionMethod FROM Win32_EncryptableVolume"));
+                // LockStatus isn't a property of this class (asking for it makes the whole query invalid);
+                // it comes from the GetLockStatus method, read below for encrypted volumes only.
+                new ObjectQuery("SELECT DriveLetter, ProtectionStatus, ConversionStatus, EncryptionMethod FROM Win32_EncryptableVolume"));
 
             foreach (ManagementObject obj in searcher.Get())
             {
@@ -642,9 +648,10 @@ public class WmiDiskService : IWmiDiskService
                     if (!char.IsLetter(letter)) continue;
 
                     var status = Convert.ToInt32(obj["ProtectionStatus"] ?? 0);
+                    var conversion = GetNullableInt(obj, "ConversionStatus");
                     var statusText = BitLockerPreflight.MapStatus(status,
-                        GetNullableInt(obj, "LockStatus"),
-                        GetNullableInt(obj, "ConversionStatus"),
+                        status != 0 || conversion is > 0 ? ReadLockStatus(obj) : null,
+                        conversion,
                         GetNullableInt(obj, "EncryptionMethod"));
 
                     if (!string.IsNullOrEmpty(statusText))
@@ -838,6 +845,22 @@ public class WmiDiskService : IWmiDiskService
         message = Regex.Replace(message, """\\\\\?\\[^\s'"]+""", "[path]");
         message = Regex.Replace(message, """[A-Za-z]:\\[^\s'"]+""", "[path]");
         return message;
+    }
+
+    /// <summary>Win32_EncryptableVolume.GetLockStatus: 0 unlocked, 1 locked, or null when the call fails.</summary>
+    private static int? ReadLockStatus(ManagementObject volume)
+    {
+        try
+        {
+            using var result = volume.InvokeMethod("GetLockStatus", null, null);
+            return result is not null && Convert.ToUInt32(result["ReturnValue"] ?? 1u) == 0 && result["LockStatus"] is { } value
+                ? Convert.ToInt32(value)
+                : null;
+        }
+        catch (ManagementException)
+        {
+            return null;
+        }
     }
 
     private static int? GetNullableInt(ManagementObject obj, string property)

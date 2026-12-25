@@ -34,4 +34,14 @@ public class WmiDiskServiceTests
     {
         Assert.Throws<ArgumentException>(() => WmiDiskService.ParseDeviceNumber(deviceId));
     }
+
+    [Theory]
+    [InlineData(14, "NTFS")]   // what MSFT_Volume reports for every NTFS volume on Windows 11
+    [InlineData(6, "FAT32")]
+    [InlineData(15, "ReFS")]
+    [InlineData(2, "Unknown")] // UFS, which an earlier table mistook for NTFS
+    public void MapFileSystemType_FollowsTheMsftVolumeEnumeration(int value, string expected)
+    {
+        Assert.Equal(expected, WmiDiskService.MapFileSystemType(value));
+    }
 }

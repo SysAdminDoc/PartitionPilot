@@ -210,12 +210,32 @@ async Task<int> ListPartitionsAsync()
     var disks = await wmi.GetDisksAsync();
     var targets = diskNum.HasValue ? disks.Where(d => d.Number == diskNum.Value).ToList() : disks;
 
+    // Partitions carry no label, file system, free space or BitLocker state of their own; the
+    // volumes and the BitLocker provider fill them in, as on the Partitions tab.
+    var volumes = await wmi.GetVolumesAsync();
+    var pageFileLetters = await wmi.GetPagefileLocationsAsync();
+    var bitLocker = await wmi.GetBitLockerStatusAsync();
+    async Task<List<PartitionInfo>> PartitionsOf(int diskNumber)
+    {
+        var list = await wmi.GetPartitionsAsync(diskNumber);
+        WmiDiskService.EnrichPartitionsWithVolumes(list, volumes);
+        foreach (var partition in list)
+        {
+            if (partition.DriveLetter is not { } letter)
+                continue;
+            partition.HasPagefile = pageFileLetters.Contains(letter);
+            if (bitLocker.TryGetValue(letter, out var status))
+                partition.EncryptionStatus = status;
+        }
+        return list;
+    }
+
     if (json)
     {
         var result = new List<object>();
         foreach (var disk in targets)
         {
-            var parts = await wmi.GetPartitionsAsync(disk.Number);
+            var parts = await PartitionsOf(disk.Number);
             result.Add(new { Disk = disk.Number, disk.FriendlyName, DiskIdentity = disk.ToIdentitySnapshot(), Partitions = parts.Select(p => new
             {
                 p.PartitionNumber, DriveLetter = p.DriveLetter?.ToString(), p.Label,
@@ -230,7 +250,7 @@ async Task<int> ListPartitionsAsync()
     {
         Console.WriteLine($"Disk {disk.Number}: {disk.FriendlyName} ({SizeUtil.Format(disk.Size)}, {disk.PartitionStyle})");
         Console.WriteLine($"  {disk.IdentitySummary}");
-        var parts = await wmi.GetPartitionsAsync(disk.Number);
+        var parts = await PartitionsOf(disk.Number);
         if (parts.Count == 0)
         {
             Console.WriteLine("  (no partitions)");
