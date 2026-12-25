@@ -14,7 +14,7 @@ public sealed class BootRepairServiceTests
 
         BootRepairResult result;
         await using (var cleanup = new OperationCleanupScope(log))
-            result = await BootRepairService.RunAsync(runner, 'd', cleanup, log, TestContext.Current.CancellationToken);
+            result = await BootRepairService.RunAsync(runner, 'd', "BitLocker: Off", cleanup, log, TestContext.Current.CancellationToken);
 
         Assert.Equal(@"D:\Windows /s S: /f UEFI", result.BcdbootArguments);
         Assert.Equal(("bcdboot", @"D:\Windows /s S: /f UEFI"), Assert.Single(runner.Started));
@@ -33,11 +33,28 @@ public sealed class BootRepairServiceTests
 
         await using var cleanup = new OperationCleanupScope(log);
         var error = await Assert.ThrowsAsync<InvalidOperationException>(
-            () => BootRepairService.RunAsync(runner, 'D', cleanup, log, TestContext.Current.CancellationToken));
+            () => BootRepairService.RunAsync(runner, 'D', null, cleanup, log, TestContext.Current.CancellationToken));
 
         Assert.Equal(CoreStrings.Format("BootRepairNoEsp", 1, 'D'), error.Message);
         Assert.Empty(runner.Started);
         Assert.DoesNotContain(runner.Scripts, script => script.Contains("Add-PartitionAccessPath"));
+    }
+
+    [Fact]
+    public async Task BitLockerProtectionOn_RefusesByVolumeNameBeforeRunningAnything()
+    {
+        var runner = new TwoDiskRunner(espOnDisk1: true);
+        var log = new Lines();
+
+        await using var cleanup = new OperationCleanupScope(log);
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => BootRepairService.RunAsync(
+                runner, 'D', "BitLocker: On (XTS-AES-128, Unlocked)", cleanup, log, TestContext.Current.CancellationToken));
+
+        Assert.Contains("D: BitLocker: On (XTS-AES-128, Unlocked)", error.Message);
+        Assert.Contains(CoreStrings.Format("OpBootRepair", 'D'), error.Message);
+        Assert.Empty(runner.Scripts);
+        Assert.Empty(runner.Started);
     }
 
     /// <summary>

@@ -13,11 +13,35 @@ public static class BootRepairService
 {
     public const string EfiSystemPartitionGptType = "{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}";
 
+    /// <summary>
+    /// The refusal text when BitLocker protection is on (or can't be read) for the Windows volume, or null
+    /// when boot repair may go ahead. New boot files change what BitLocker measures at startup, so with
+    /// protection on the next restart would stop at the recovery key prompt.
+    /// </summary>
+    public static string? GetBitLockerBlock(char windowsDrive, string? encryptionStatus)
+    {
+        if (!BitLockerPreflight.RequiresSuspensionForMutation(encryptionStatus))
+            return null;
+
+        windowsDrive = ProcessRunner.ValidateDriveLetter(windowsDrive);
+        return BitLockerPreflight.BuildBootChangeBlockedMessage(
+            CoreStrings.Format("OpBootRepair", windowsDrive),
+            new[] { $"{windowsDrive}: {BitLockerPreflight.Describe(encryptionStatus)}" });
+    }
+
+    /// <param name="encryptionStatus">The BitLocker state of <paramref name="windowsDrive"/> as
+    /// <see cref="IWmiDiskService.GetBitLockerStatusAsync"/> reports it, or null when it reports none.</param>
     public static async Task<BootRepairResult> RunAsync(
-        IProcessRunner runner, char windowsDrive, OperationCleanupScope cleanup,
+        IProcessRunner runner, char windowsDrive, string? encryptionStatus, OperationCleanupScope cleanup,
         IActivityLog? log = null, CancellationToken ct = default)
     {
         windowsDrive = ProcessRunner.ValidateDriveLetter(windowsDrive);
+        if (GetBitLockerBlock(windowsDrive, encryptionStatus) is { } block)
+        {
+            log?.Log($"Boot repair for {windowsDrive}: blocked by BitLocker state: {BitLockerPreflight.Describe(encryptionStatus)}");
+            throw new InvalidOperationException(block);
+        }
+
         log?.Log($"Running boot repair for {windowsDrive}:...");
 
         var firmware = (await runner.RunPowerShellAsync("$env:firmware_type", log, ct)).Trim();

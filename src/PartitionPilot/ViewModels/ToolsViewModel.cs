@@ -448,6 +448,7 @@ public class ToolsViewModel : ViewModelBase
 
     public ICommand ValidateMbrToGptCommand { get; }
     public ICommand ConvertMbrToGptCommand { get; }
+    public ICommand RenewBitLockerProtectorCommand { get; }
     public ICommand ConvertFat32Command { get; }
     public ICommand RunFsCheckCommand { get; }
     public ICommand RunOptimizeCommand { get; }
@@ -470,6 +471,7 @@ public class ToolsViewModel : ViewModelBase
 
         ValidateMbrToGptCommand = new AsyncRelayCommand(_ => ValidateMbrToGptAsync(), _ => SelectedMbrDisk is not null);
         ConvertMbrToGptCommand = new AsyncRelayCommand(_ => ConvertMbrToGptAsync(), _ => SelectedMbrDisk is not null);
+        RenewBitLockerProtectorCommand = new AsyncRelayCommand(_ => RenewBitLockerProtectorAsync());
         ConvertFat32Command = new AsyncRelayCommand(_ => ConvertFat32Async(), _ => SelectedFat32Volume != default);
         RunFsCheckCommand = new AsyncRelayCommand(_ => RunFsCheckAsync(), _ => SelectedCheckVolume != default);
         RunOptimizeCommand = new AsyncRelayCommand(_ => RunOptimizeAsync(), _ => SelectedOptVolume != default);
@@ -669,11 +671,10 @@ public class ToolsViewModel : ViewModelBase
         IsBusy = true;
         try
         {
-            _log.Log($"Validating MBR to GPT conversion for Disk {SelectedMbrDisk.Number}...");
-            var result = await _processRunner.RunExeAsync("mbr2gpt", $"/validate /disk:{SelectedMbrDisk.Number} /allowFullOS", _log);
-            _log.Log($"Validation result:\n{result.Trim()}");
+            var result = await Mbr2GptService.ValidateAsync(_processRunner, SelectedMbrDisk.Number, _log);
+            _log.Log($"Validation result:\n{result}");
 
-            _dialog.ShowInfo(result.Trim(), LocExtension.Get("Mbr2GptValidationTitle"));
+            _dialog.ShowInfo(result, LocExtension.Get("Mbr2GptValidationTitle"));
         }
         catch (Exception ex)
         {
@@ -692,20 +693,43 @@ public class ToolsViewModel : ViewModelBase
     {
         if (SelectedMbrDisk is null) return;
 
+        var diskNumber = SelectedMbrDisk.Number;
+        var protectedTargets = await GetBitLockerProtectedTargetsAsync(diskNumber);
+        if (Mbr2GptService.GetBitLockerBlock(diskNumber, protectedTargets) is { } block)
+        {
+            _log.Log($"MBR to GPT conversion of Disk {diskNumber} blocked by BitLocker state: {string.Join("; ", protectedTargets)}");
+            _dialog.ShowError(block, LocExtension.Get("BitLockerActiveTitle"));
+            return;
+        }
+
         if (!_dialog.ConfirmWarning(
-            LocExtension.Format("Mbr2GptConfirmBody", SelectedMbrDisk.Number, SelectedMbrDisk.FriendlyName),
+            LocExtension.Format("Mbr2GptConfirmBody", diskNumber, SelectedMbrDisk.FriendlyName),
             LocExtension.Get("Mbr2GptConfirmTitle"))) return;
 
         IsBusy = true;
         try
         {
-            _log.Log($"Converting Disk {SelectedMbrDisk.Number} from MBR to GPT...");
-            var result = await _processRunner.RunExeAsync("mbr2gpt", $"/convert /disk:{SelectedMbrDisk.Number} /allowFullOS", _log);
-            _log.Log($"Conversion result:\n{result.Trim()}");
+            var result = await Mbr2GptService.ConvertAsync(_processRunner, diskNumber, protectedTargets, _log);
+            _log.Log($"Conversion result:\n{result.Output}");
 
-            _dialog.ShowInfo(
-                LocExtension.Get("Mbr2GptCompleteBody"),
-                LocExtension.Get("ConversionCompleteTitle"));
+            var body = LocExtension.Get("Mbr2GptCompleteBody") + "\n\n" + LocExtension.Get("Mbr2GptFirmwareStep");
+            if (result.SuspendedBitLockerVolumes.Count > 0)
+            {
+                body += "\n\n" + LocExtension.Format(
+                    "Mbr2GptBitLockerNextStep",
+                    string.Join(", ", result.SuspendedBitLockerVolumes.Select(letter => $"{letter}:")));
+            }
+
+            if (result.BootEntriesNotRestored)
+            {
+                _dialog.ShowWarning(
+                    body + "\n\n" + LocExtension.Get("Mbr2GptBootEntriesNotRestored"),
+                    LocExtension.Get("ConversionCompleteTitle"));
+            }
+            else
+            {
+                _dialog.ShowInfo(body, LocExtension.Get("ConversionCompleteTitle"));
+            }
 
             await RefreshDriveListsAsync();
         }
@@ -715,6 +739,33 @@ public class ToolsViewModel : ViewModelBase
             _dialog.ShowError(
                 LocExtension.Format("Mbr2GptConversionFailed", ex.Message),
                 LocExtension.Get("Mbr2GptErrorTitle"));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    /// <summary>
+    /// The second half of a BitLocker-suspended MBR to GPT conversion, run after the firmware switch:
+    /// re-creates the TPM protector on the volume Windows runs from and turns protection back on.
+    /// </summary>
+    private async Task RenewBitLockerProtectorAsync()
+    {
+        var systemRoot = Path.GetPathRoot(Environment.SystemDirectory);
+        if (string.IsNullOrEmpty(systemRoot)) return;
+
+        IsBusy = true;
+        try
+        {
+            var result = await BitLockerProtectorService.RenewTpmProtectorAsync(_processRunner, systemRoot[0], _log);
+            _log.Log($"BitLocker protector renewal: {result.Outcome}");
+            _dialog.ShowInfo(result.Message, LocExtension.Get("BitLockerRenewTitle"));
+        }
+        catch (Exception ex)
+        {
+            _log.Log($"BitLocker protector renewal failed: {ex.Message}");
+            _dialog.ShowError(ex.Message, LocExtension.Get("BitLockerRenewTitle"));
         }
         finally
         {
@@ -1209,11 +1260,20 @@ public class ToolsViewModel : ViewModelBase
     {
         if (SelectedBootDrive == default) return;
 
+        var bitLockerStatus = await _wmiService.GetBitLockerStatusAsync();
+        var encryptionStatus = bitLockerStatus.GetValueOrDefault(char.ToUpperInvariant(SelectedBootDrive));
+        if (BootRepairService.GetBitLockerBlock(SelectedBootDrive, encryptionStatus) is { } block)
+        {
+            _log.Log($"Boot repair for {SelectedBootDrive}: blocked by BitLocker state: {BitLockerPreflight.Describe(encryptionStatus)}");
+            _dialog.ShowError(block, LocExtension.Get("BitLockerActiveTitle"));
+            return;
+        }
+
         IsBusy = true;
         try
         {
             await using var cleanup = new OperationCleanupScope(_log);
-            var result = await BootRepairService.RunAsync(_processRunner, SelectedBootDrive, cleanup, _log);
+            var result = await BootRepairService.RunAsync(_processRunner, SelectedBootDrive, encryptionStatus, cleanup, _log);
 
             _dialog.ShowInfo(
                 LocExtension.Format("BootRepairCompleteBody", result.Output),

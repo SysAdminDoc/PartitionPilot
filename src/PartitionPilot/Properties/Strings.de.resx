@@ -984,4 +984,10 @@
   <data name="HexCannotOpenDisk" xml:space="preserve"><value>Datenträger {0} kann nicht geöffnet werden</value></data>
   <data name="HexSeekFailed" xml:space="preserve"><value>Dieser Sektor konnte nicht angesteuert werden</value></data>
   <data name="HexNoData" xml:space="preserve"><value>Der Datenträger hat keine Daten geliefert</value></data>
+  <data name="Xaml_RenewBitLockerProtector" xml:space="preserve"><value>BitLocker-Schutzvorrichtung erneuern</value></data>
+  <data name="Xaml_RenewBitLockerProtectorTip" xml:space="preserve"><value>Nach einer Konvertierung und dem Wechsel zu UEFI die TPM-Schutzvorrichtung auf dem Windows-Volume neu erstellen und den BitLocker-Schutz wieder einschalten.</value></data>
+  <data name="BitLockerRenewTitle" xml:space="preserve"><value>BitLocker-Schutzvorrichtung</value></data>
+  <data name="Mbr2GptFirmwareStep" xml:space="preserve"><value>Stellen Sie die Firmware vor dem nächsten Start auf den UEFI-Modus um. Im Legacy-BIOS-Modus kann Windows von diesem Datenträger nicht mehr starten.</value></data>
+  <data name="Mbr2GptBitLockerNextStep" xml:space="preserve"><value>BitLocker bleibt auf {0} angehalten. Sobald Windows im UEFI-Modus läuft, wählen Sie auf der Registerkarte „Werkzeuge“ „BitLocker-Schutzvorrichtung erneuern“, um die TPM-Schutzvorrichtung neu zu erstellen und den Schutz wieder einzuschalten.</value></data>
+  <data name="Mbr2GptBootEntriesNotRestored" xml:space="preserve"><value>MBR2GPT konnte nicht jeden Starteintrag wiederherstellen (Rückgabecode 100). Der Datenträger ist jetzt GPT. Wenn nach dem Wechsel ein Eintrag im Startmenü fehlt, führen Sie auf der Registerkarte „Werkzeuge“ die Startreparatur aus.</value></data>
 </root>

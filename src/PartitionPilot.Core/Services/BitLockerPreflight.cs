@@ -101,6 +101,19 @@ public static class BitLockerPreflight
             operation, target, Describe(encryptionStatus));
     }
 
+    /// <summary>
+    /// The refusal for an action that changes what BitLocker measures at startup (the boot files or the
+    /// partition table) while protection is on. Each target reads like "C: BitLocker: On (Unlocked)".
+    /// </summary>
+    public static string BuildBootChangeBlockedMessage(string operation, IEnumerable<string> protectedTargets)
+    {
+        var targets = string.Join("\n", protectedTargets
+            .Where(t => !string.IsNullOrWhiteSpace(t))
+            .Select(t => CoreStrings.Format("BitLockerTargetLine", t)));
+
+        return CoreStrings.Format("BitLockerBootChangeBlockedBody", operation, targets);
+    }
+
     public static string BuildUnlockRequiredMessage(string operation, string target, string? encryptionStatus)
     {
         return CoreStrings.Format("BitLockerUnlockRequiredBody",

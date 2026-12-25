@@ -1126,4 +1126,10 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="HexCannotOpenDisk" xml:space="preserve"><value>ディスク {0} を開けません</value></data>
   <data name="HexSeekFailed" xml:space="preserve"><value>そのセクターに移動できませんでした</value></data>
   <data name="HexNoData" xml:space="preserve"><value>ディスクからデータが返されませんでした</value></data>
+  <data name="Xaml_RenewBitLockerProtector" xml:space="preserve"><value>BitLocker 保護機能を更新</value></data>
+  <data name="Xaml_RenewBitLockerProtectorTip" xml:space="preserve"><value>変換と UEFI への切り替えの後に、Windows ボリュームの TPM 保護機能を作り直し、BitLocker 保護を再開します。</value></data>
+  <data name="BitLockerRenewTitle" xml:space="preserve"><value>BitLocker 保護機能</value></data>
+  <data name="Mbr2GptFirmwareStep" xml:space="preserve"><value>次回の起動前に、ファームウェアを UEFI モードに切り替えてください。レガシ BIOS モードでは、このディスクから Windows を起動できなくなりました。</value></data>
+  <data name="Mbr2GptBitLockerNextStep" xml:space="preserve"><value>{0} の BitLocker は中断されたままです。Windows が UEFI モードで動作したら、[ツール] タブの [BitLocker 保護機能を更新] を選択して TPM 保護機能を作り直し、保護を再開してください。</value></data>
+  <data name="Mbr2GptBootEntriesNotRestored" xml:space="preserve"><value>MBR2GPT はすべてのブート エントリを復元できませんでした (リターン コード 100)。ディスクは GPT になっています。切り替え後にブート メニューの項目が足りない場合は、[ツール] タブでブート修復を実行してください。</value></data>
 </root>

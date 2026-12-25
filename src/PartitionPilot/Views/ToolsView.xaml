@@ -52,6 +52,12 @@
                                         Margin="0,0,6,6"
                                         Command="{Binding ConvertMbrToGptCommand}"
                                         AutomationProperties.Name="{local:Loc Xaml_ConvertMBRToGPT}"/>
+                                <Button Content="{local:Loc Xaml_RenewBitLockerProtector}"
+                                        Style="{StaticResource ToolbarButton}"
+                                        Command="{Binding RenewBitLockerProtectorCommand}"
+                                        ToolTip="{local:Loc Xaml_RenewBitLockerProtectorTip}"
+                                        AutomationProperties.Name="{local:Loc Xaml_RenewBitLockerProtector}"
+                                        AutomationProperties.HelpText="{local:Loc Xaml_RenewBitLockerProtectorTip}"/>
                             </WrapPanel>
                         </StackPanel>
                     </GroupBox>

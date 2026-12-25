@@ -984,4 +984,10 @@
   <data name="HexCannotOpenDisk" xml:space="preserve"><value>Impossible d'ouvrir le disque {0}</value></data>
   <data name="HexSeekFailed" xml:space="preserve"><value>Impossible d'atteindre ce secteur</value></data>
   <data name="HexNoData" xml:space="preserve"><value>Le disque n'a renvoyé aucune donnée</value></data>
+  <data name="Xaml_RenewBitLockerProtector" xml:space="preserve"><value>Renouveler le protecteur BitLocker</value></data>
+  <data name="Xaml_RenewBitLockerProtectorTip" xml:space="preserve"><value>Après une conversion et le passage à l'UEFI, recrée le protecteur TPM sur le volume Windows et réactive la protection BitLocker.</value></data>
+  <data name="BitLockerRenewTitle" xml:space="preserve"><value>Protecteur BitLocker</value></data>
+  <data name="Mbr2GptFirmwareStep" xml:space="preserve"><value>Passez le microprogramme en mode UEFI avant le prochain démarrage. Windows ne peut plus démarrer depuis ce disque en mode BIOS hérité.</value></data>
+  <data name="Mbr2GptBitLockerNextStep" xml:space="preserve"><value>BitLocker reste suspendu sur {0}. Quand Windows fonctionne en mode UEFI, choisissez « Renouveler le protecteur BitLocker » dans l'onglet Outils pour recréer le protecteur TPM et réactiver la protection.</value></data>
+  <data name="Mbr2GptBootEntriesNotRestored" xml:space="preserve"><value>MBR2GPT n'a pas pu restaurer toutes les entrées de démarrage (code de retour 100). Le disque est maintenant en GPT. S'il manque une entrée du menu de démarrage après le passage, lancez la réparation du démarrage dans l'onglet Outils.</value></data>
 </root>

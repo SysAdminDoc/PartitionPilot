@@ -185,4 +185,18 @@
   <data name="SmartctlOutsideProgramFiles" xml:space="preserve"><value>PartitionPilot は smartctl を管理者権限で実行するため、Program Files にあるものだけを起動します。smartmontools を Program Files の既定のフォルダーにインストールするか、管理者に SmartctlPath ポリシーを設定してもらってください。</value></data>
   <data name="CloneSourceRunsWindows" xml:space="preserve"><value>ディスク {0} には現在実行中の Windows があるため、セクタークローンではファイルが変化している最中にコピーすることになります。代わりにスナップショット (VSS) から読み取る [イメージを作成] を使うか、この PC をレスキュー メディアから起動してディスクをクローンしてください。</value></data>
   <data name="CloneSourceHasPageFile" xml:space="preserve"><value>ディスク {0} には Windows のページ ファイル ({1}:) があります。Windows が常に書き込んでいるため、セクタークローンでは変化し続ける内容をコピーすることになります。代わりにスナップショット (VSS) から読み取る [イメージを作成] を使うか、ページ ファイルを別のディスクに移すか、この PC をレスキュー メディアから起動してディスクをクローンしてください。</value></data>
+  <data name="OpBootRepair" xml:space="preserve"><value>{0}: のブート修復</value></data>
+  <data name="OpMbr2Gpt" xml:space="preserve"><value>ディスク {0} の MBR から GPT への変換</value></data>
+  <data name="BitLockerBootChangeBlockedBody" xml:space="preserve"><value>次のボリュームで BitLocker 保護が有効、または状態を読み取れないため、{0} はブロックされました:&#10;{1}&#10;&#10;この操作は BitLocker が起動時に確認する内容を変えるため、次回の再起動で Windows が回復キーを求めます。&#10;&#10;BitLocker 保護を中断し、PartitionPilot を更新してから再試行してください。</value></data>
+  <data name="BitLockerConversionSuspendHint" xml:space="preserve"><value>変換の場合は、自動再開なしで中断してください。UEFI への切り替えには複数回の再起動が必要になることがあります。管理者として開いた PowerShell で、一覧の各ボリュームに対して実行します:&#10;Suspend-BitLocker -MountPoint "C:" -RebootCount 0&#10;&#10;Windows が UEFI モードで動作したら、[ツール] タブの [BitLocker 保護機能を更新] で TPM 保護機能を作り直し、保護を再開できます。</value></data>
+  <data name="Mbr2GptEncryptedVolume" xml:space="preserve"><value>ディスク {0} に BitLocker で暗号化され、保護が有効なボリュームがあるため、MBR2GPT は停止しました (リターン コード 6)。ディスク上のすべてのボリュームで BitLocker 保護を中断し、PartitionPilot を更新してから再試行してください。</value></data>
+  <data name="BitLockerRenewNotEncrypted" xml:space="preserve"><value>{0}: は BitLocker で暗号化されていないため、更新する保護機能はありません。</value></data>
+  <data name="BitLockerRenewNeedsUefi" xml:space="preserve"><value>Windows はまだレガシ BIOS モードで動作しています。いま {0}: に TPM 保護機能を作成すると BIOS の起動時チェックに結び付けられ、UEFI への切り替え後に Windows が回復キーを求めます。何も変更していません。&#10;&#10;ファームウェアを UEFI に切り替えて Windows を起動してから、もう一度実行してください。</value></data>
+  <data name="BitLockerRenewNeedsPin" xml:space="preserve"><value>{0}: は PIN またはスタートアップ キー付きの TPM 保護機能 ({1}) を使用しています。作り直すには PIN またはキーが必要なため、何も変更していません。コントロール パネルの [BitLocker の管理] で作り直してください。</value></data>
+  <data name="BitLockerRenewNeedsRecoveryPassword" xml:space="preserve"><value>{0}: には回復パスワードがないため、何も変更していません。先に回復パスワードを追加し、安全な場所に保管してください。新しい TPM 保護機能でドライブのロックを解除できない場合の手段になります:&#10;manage-bde -protectors -add {0}: -recoverypassword</value></data>
+  <data name="BitLockerRenewAddFailed" xml:space="preserve"><value>{0}: の古い TPM 保護機能は削除されましたが、新しい保護機能を追加できませんでした:&#10;{1}&#10;&#10;{0}: の保護は中断されたままです。Windows は起動しますが、ドライブは保護されていません。ファームウェアで TPM が有効になっていることを確認してからもう一度実行するか、[BitLocker の管理] で保護機能を追加してください。</value></data>
+  <data name="BitLockerRenewNotOn" xml:space="preserve"><value>{0}: の BitLocker 保護が再開されませんでした。コントロール パネルの [BitLocker の管理] でドライブを確認してください。</value></data>
+  <data name="BitLockerRenewNothingToRecreate" xml:space="preserve"><value>{0}: はパスワードまたはスタートアップ キーで起動し、TPM 保護機能がないため、作り直すものはありませんでした。BitLocker 保護は有効です。</value></data>
+  <data name="BitLockerRenewDone" xml:space="preserve"><value>{0}: の TPM 保護機能を作り直し、BitLocker 保護を再開しました。</value></data>
+  <data name="BitLockerRenewStateUnknown" xml:space="preserve"><value>PartitionPilot は {0}: の BitLocker の状態を読み取れませんでした。何も変更していません。</value></data>
 </root>

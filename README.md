@@ -190,6 +190,7 @@ PartitionPilot handles operations that can erase data. It treats that as the pro
 - A sector clone locks the source disk's volumes for the whole copy, and it won't clone the disk Windows is running from or one that holds a page file. Use Create Image for those.
 - Disk identity is checked again immediately before execution.
 - BitLocker and Storage Spaces preflights can stop an unsafe plan.
+- Boot repair and MBR to GPT won't run while BitLocker protection is on, since the next restart would stop at the recovery key prompt. After a conversion and the switch to UEFI, Renew BitLocker Protector re-creates the TPM protector and turns protection back on.
 - Unsupported file-system operations are rejected before DiskPart or PowerShell starts.
 - Long-running work can be cancelled and writes structured audit records.
 

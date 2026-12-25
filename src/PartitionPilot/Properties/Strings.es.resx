@@ -984,4 +984,10 @@
   <data name="HexCannotOpenDisk" xml:space="preserve"><value>No se puede abrir el disco {0}</value></data>
   <data name="HexSeekFailed" xml:space="preserve"><value>No se pudo ir a ese sector</value></data>
   <data name="HexNoData" xml:space="preserve"><value>El disco no devolvió datos</value></data>
+  <data name="Xaml_RenewBitLockerProtector" xml:space="preserve"><value>Renovar protector de BitLocker</value></data>
+  <data name="Xaml_RenewBitLockerProtectorTip" xml:space="preserve"><value>Después de una conversión y del cambio a UEFI, vuelve a crear el protector de TPM en el volumen de Windows y reactiva la protección de BitLocker.</value></data>
+  <data name="BitLockerRenewTitle" xml:space="preserve"><value>Protector de BitLocker</value></data>
+  <data name="Mbr2GptFirmwareStep" xml:space="preserve"><value>Cambie el firmware al modo UEFI antes del próximo arranque. Windows ya no puede arrancar desde este disco en modo BIOS heredado.</value></data>
+  <data name="Mbr2GptBitLockerNextStep" xml:space="preserve"><value>BitLocker sigue suspendido en {0}. Cuando Windows funcione en modo UEFI, elija «Renovar protector de BitLocker» en la pestaña Herramientas para volver a crear el protector de TPM y reactivar la protección.</value></data>
+  <data name="Mbr2GptBootEntriesNotRestored" xml:space="preserve"><value>MBR2GPT no pudo restaurar todas las entradas de arranque (código de retorno 100). El disco ya es GPT. Si falta una entrada del menú de arranque después del cambio, ejecute la reparación de arranque en la pestaña Herramientas.</value></data>
 </root>

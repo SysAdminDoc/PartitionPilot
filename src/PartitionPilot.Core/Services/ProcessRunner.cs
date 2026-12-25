@@ -26,6 +26,7 @@ public class ProcessRunner : IProcessRunner
         ["diskpart"] = "diskpart.exe",
         ["dism"] = "dism.exe",
         ["fsutil"] = "fsutil.exe",
+        ["manage-bde"] = "manage-bde.exe",
         ["mbr2gpt"] = "mbr2gpt.exe",
         ["powershell"] = @"WindowsPowerShell\v1.0\powershell.exe",
         ["reagentc"] = "reagentc.exe",
@@ -215,8 +216,7 @@ public class ProcessRunner : IProcessRunner
         {
             var detail = !string.IsNullOrWhiteSpace(stderr) ? stderr.Trim() : stdout.Trim();
             log?.Log($"ERROR ({process.ExitCode}): {detail}");
-            throw new InvalidOperationException(
-                $"{fileName} exited with code {process.ExitCode}: {detail}");
+            throw new ProcessExitException(fileName, process.ExitCode, detail);
         }
 
         if (!ignoreStderrOnSuccess && !string.IsNullOrWhiteSpace(stderr))

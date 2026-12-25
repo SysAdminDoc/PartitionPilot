@@ -984,4 +984,10 @@
   <data name="HexCannotOpenDisk" xml:space="preserve"><value>[Cannot open disk {0}!!]</value></data>
   <data name="HexSeekFailed" xml:space="preserve"><value>[Couldn't move to that sector!!]</value></data>
   <data name="HexNoData" xml:space="preserve"><value>[The disk returned no data!!]</value></data>
+  <data name="Xaml_RenewBitLockerProtector" xml:space="preserve"><value>[Renew BitLocker Protector!!]</value></data>
+  <data name="Xaml_RenewBitLockerProtectorTip" xml:space="preserve"><value>[After a conversion and the switch to UEFI, re-create the TPM protector on the Windows volume and turn BitLocker protection back on.!!!!!!!]</value></data>
+  <data name="BitLockerRenewTitle" xml:space="preserve"><value>[BitLocker Protector!!]</value></data>
+  <data name="Mbr2GptFirmwareStep" xml:space="preserve"><value>[Switch the firmware to UEFI mode before the next start. Windows can't start from this disk in legacy BIOS mode any more.!!!!!!]</value></data>
+  <data name="Mbr2GptBitLockerNextStep" xml:space="preserve"><value>[BitLocker stays suspended on {0}. Once Windows is running in UEFI mode, choose Renew BitLocker Protector on the Tools tab to re-create the TPM protector and turn protection back on.!!!!!!!!!!]</value></data>
+  <data name="Mbr2GptBootEntriesNotRestored" xml:space="preserve"><value>[MBR2GPT couldn't restore every boot entry (return code 100). The disk is GPT now. If a boot menu entry is missing after the switch, run Boot Repair on the Tools tab.!!!!!!!!!]</value></data>
 </root>
