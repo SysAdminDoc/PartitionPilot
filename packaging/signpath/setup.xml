@@ -3,9 +3,10 @@
   SignPath artifact configuration for the second signing request in .github/workflows/release-signed.yml.
   This copy is the source of truth: paste it into the SignPath project (slug in the
   SIGNPATH_SETUP_CONFIGURATION_SLUG repository variable) whenever it changes.
-  The artifact holds the Setup program vpk builds around the already signed app. vpk embeds the update
-  package in Setup and records its checksum in releases.win.json, so only Setup itself is signed here;
-  signing anything inside the package would break that checksum.
+  The artifact holds the per-user Setup program and the per-machine MSI that vpk builds around the already
+  signed app. vpk embeds the update package in both and records its checksum in releases.win.json, so only
+  the two installers themselves are signed here; signing anything inside the package would break that
+  checksum.
   Build-CiRelease.ps1 prints the product name and version vpk gave Setup in the Pack step; SignPath
   refuses the request unless they are PartitionPilot and the release number.
 -->
@@ -17,5 +18,8 @@
     <pe-file product-name="PartitionPilot" product-version="${version}" path="PartitionPilot-${version}-Setup.exe">
       <authenticode-sign />
     </pe-file>
+    <msi-file path="PartitionPilot-${version}-AllUsers.msi">
+      <authenticode-sign />
+    </msi-file>
   </zip-file>
 </artifact-configuration>

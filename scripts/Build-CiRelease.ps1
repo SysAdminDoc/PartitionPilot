@@ -2,7 +2,8 @@
 # Runner half of a signed release, called by .github/workflows/release-signed.yml in three stages.
 #   App      publishes the GUI and pp.exe and stages the two exes SignPath signs first.
 #   Pack     puts the (signed) exes into the GUI publish folder and runs vpk, so the update packages
-#            and releases.win.json are built from signed files. Stages Setup for the second request.
+#            and releases.win.json are built from signed files. Stages Setup and the per-machine MSI
+#            for the second request.
 #   Collect  gathers the release files under the names the Release Procedure publishes and, when the
 #            run signed, checks every signature.
 # The same commands as a local release build (publish, notices, vpk download, vpk pack).
@@ -140,9 +141,12 @@ switch ($Stage) {
             Copy-Item -Path (Join-Path $feedDir '*') -Destination $packDir -Recurse -Force
         }
         # packId and channel are load-bearing: installed copies look for PartitionPilot on the win channel.
+        # --msi also builds a per-machine installer: Setup installs per user under %LocalAppData%, which the
+        # unelevated user can write, while the MSI installs under Program Files. Both update the same way.
         Invoke-Checked $vpk @('pack', '-u', $productName, '-v', $version, '-p', $guiPublish, '-e', 'PartitionPilot.exe',
             '--packTitle', $productName, '--packAuthors', 'SysAdminDoc',
-            '--icon', (Join-Path $repoRoot 'src\PartitionPilot\Assets\AppIcon.ico'), '-o', $packDir)
+            '--icon', (Join-Path $repoRoot 'src\PartitionPilot\Assets\AppIcon.ico'), '-o', $packDir,
+            '--msi', '--instLocation', 'PerMachine')
 
         $setupOut = Join-Path $work 'sign-setup'
         New-Item -ItemType Directory -Path $setupOut -Force | Out-Null
@@ -150,6 +154,7 @@ switch ($Stage) {
         Copy-Item -LiteralPath (Join-Path $packDir "$productName-win-Setup.exe") -Destination $setup
         $info = (Get-Item -LiteralPath $setup).VersionInfo
         Write-Host "Setup product '$($info.ProductName)' $($info.ProductVersion), file '$($info.FileDescription)'"
+        Copy-Item -LiteralPath (Find-One $packDir '*.msi') -Destination (Join-Path $setupOut "$productName-$version-AllUsers.msi")
 
         Set-StepOutput 'setup-dir' $setupOut
     }
@@ -161,6 +166,8 @@ switch ($Stage) {
 
         $setup = Find-One $SetupDir "$productName-$version-Setup.exe"
         Copy-Item -LiteralPath $setup -Destination $releaseOut
+        $msi = Find-One $SetupDir "$productName-$version-AllUsers.msi"
+        Copy-Item -LiteralPath $msi -Destination $releaseOut
         Copy-Item -LiteralPath (Join-Path $packDir "$productName-win-Portable.zip") `
             -Destination (Join-Path $releaseOut "$productName-$version-Portable.zip")
         # Exact vpk names: releases.win.json points at the packages by file name.
@@ -173,7 +180,8 @@ switch ($Stage) {
 
         if ($RequireSignature) {
             Assert-Signed @((Join-Path $guiPublish 'PartitionPilot.exe'), (Join-Path $guiPublish 'pp.exe'),
-                (Join-Path $releaseOut "$productName-$version-Setup.exe"))
+                (Join-Path $releaseOut "$productName-$version-Setup.exe"),
+                (Join-Path $releaseOut "$productName-$version-AllUsers.msi"))
         }
 
         Get-ChildItem -LiteralPath $releaseOut -File | ForEach-Object {

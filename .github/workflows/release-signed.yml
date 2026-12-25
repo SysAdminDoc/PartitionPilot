@@ -5,7 +5,7 @@ name: Signed release build
 # from here; releases are still published by hand afterwards.
 # Two signing requests, because Velopack packs the app before Setup exists:
 #   1. PartitionPilot.exe and pp.exe, straight from dotnet publish (packaging/signpath/app.xml).
-#   2. The Setup program vpk builds around the signed app (packaging/signpath/setup.xml).
+#   2. The Setup program and the per-machine MSI vpk builds around the signed app (packaging/signpath/setup.xml).
 # The update packages and releases.win.json are made from the signed app and never change after vpk
 # writes their checksums, so nothing inside them is re-signed.
 # Signing waits until the SIGNPATH_* repository variables and the SIGNPATH_API_TOKEN secret exist;

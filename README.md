@@ -113,7 +113,12 @@ These screens come from the production WPF interface running against PartitionPi
 PartitionPilot supports 64-bit Windows 11 (24H2 or later, or 23H2 in the Enterprise and Education editions) and the Windows 10 editions .NET 10 supports: Enterprise LTSC 2021 and IoT Enterprise LTSC 2021. Enterprise LTSC 2019 and LTSB 2016 are on .NET's list too, but some features need Windows 10 version 2004 or later. Windows 10 22H2 Home and Pro still run the app, though they sit outside .NET's support and their security updates (through Extended Security Updates) end on October 12, 2027. Run `pp diag` to see which of these your PC is.
 
 1. Open the [latest release](https://github.com/SysAdminDoc/PartitionPilot/releases/latest).
-2. Choose `PartitionPilot-0.9.28-Setup.exe` for normal installation, or download the portable ZIP.
+2. Pick one way to install:
+   - `PartitionPilot-0.9.28-Setup.exe` installs for your Windows account only, under `%LocalAppData%\PartitionPilot`, and doesn't ask for admin rights. It's the usual choice on a PC you use by yourself.
+   - The `-AllUsers.msi` file installs once for everyone on the PC, under `C:\Program Files\PartitionPilot`, and needs admin rights to install. Pick it on shared or managed PCs and wherever Administrator Protection is on. The app runs elevated for disk work, and only administrators can change files under Program Files, while any program you run can change files in your own profile. It deploys through Group Policy or Intune like any other MSI.
+   - The portable ZIP runs from any folder without installing.
+
+   Install with Setup or the MSI, not both. Either one updates itself the same way.
 3. Start in the standard read-only session for inspection. Use **Run as admin** only when a write operation needs elevation.
 
 The current release is not Authenticode-signed yet (see the [code signing policy](#code-signing-policy)). Windows may show SmartScreen the first time it runs. Each release publishes GitHub's server-side digest, and the project also produces SHA-256 manifests during local packaging.
