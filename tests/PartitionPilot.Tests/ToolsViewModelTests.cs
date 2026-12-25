@@ -83,6 +83,17 @@ public class ToolsViewModelTests
     }
 
     [Fact]
+    public void PickDiskSelection_DropsADifferentDiskThatTookTheSameNumber()
+    {
+        var chosen = new DiskInfo { Number = 3, SerialNumber = "STICK-A", Size = 32_000_000_000 };
+        var sameDisk = new DiskInfo { Number = 3, SerialNumber = "STICK-A", Size = 32_000_000_000 };
+        var otherDisk = new DiskInfo { Number = 3, SerialNumber = "STICK-B", Size = 32_000_000_000 };
+
+        Assert.Same(sameDisk, ToolsViewModel.PickDiskSelection([sameDisk], chosen, autoSelect: false));
+        Assert.Null(ToolsViewModel.PickDiskSelection([otherDisk], chosen, autoSelect: false));
+    }
+
+    [Fact]
     public void PickDiskSelection_ClearsMissingDiskWhenAutoSelectIsDisabled()
     {
         var selected = ToolsViewModel.PickDiskSelection(

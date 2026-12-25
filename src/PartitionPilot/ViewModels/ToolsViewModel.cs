@@ -757,12 +757,18 @@ public class ToolsViewModel : ViewModelBase
         return autoSelect ? letters.FirstOrDefault() : default;
     }
 
+    /// <summary>
+    /// The refreshed entry for the chosen disk. It's kept only while its number still holds the same physical
+    /// disk (size, unique ID, serial and path), so a disk swapped in under the same number after a re-plug
+    /// can't step into a picker that a wipe, clone or restore reads.
+    /// </summary>
     public static DiskInfo? PickDiskSelection(IEnumerable<DiskInfo> disks, DiskInfo? current, bool autoSelect)
     {
         var list = disks.OrderBy(d => d.Number).ToList();
         if (current is not null)
         {
-            var match = list.FirstOrDefault(d => d.Number == current.Number);
+            var identity = current.ToIdentitySnapshot();
+            var match = list.FirstOrDefault(d => d.Number == current.Number && identity.Matches(d, out _));
             if (match is not null)
                 return match;
         }

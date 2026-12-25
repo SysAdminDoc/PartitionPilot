@@ -97,6 +97,9 @@ public class DiskUsageViewModel : ViewModelBase
 
             if (!letters.Contains(SelectedDrive))
                 SelectedDrive = letters.FirstOrDefault();
+            // Clearing the list pushed a null the char can't take, which blanked the box; an unchanged
+            // letter raises nothing, so it's announced again.
+            OnPropertyChanged(nameof(SelectedDrive));
         });
     }
 

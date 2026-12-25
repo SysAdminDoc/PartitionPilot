@@ -251,6 +251,14 @@ public class DiskCloningViewModel : ViewModelBase
 
         Application.Current.Dispatcher.Invoke(() =>
         {
+            // Clearing a list makes its ComboBox push null into the bound selection, so the choices are read
+            // first and picked again from the new lists. Before, a refresh with this tab open dropped the
+            // restore target and both clone disks.
+            var sourceDrive = SelectedSourceDrive;
+            var targetDisk = SelectedTargetDisk;
+            var cloneSource = CloneSourceDisk;
+            var cloneDest = CloneDestDisk;
+
             AllDisks.Clear();
             foreach (var d in disks) AllDisks.Add(d);
 
@@ -268,6 +276,13 @@ public class DiskCloningViewModel : ViewModelBase
 
             DriveLetters.Clear();
             foreach (var l in letters) DriveLetters.Add(l);
+
+            SelectedTargetDisk = ToolsViewModel.PickDiskSelection(AllDisks, targetDisk, autoSelect: false);
+            CloneSourceDisk = ToolsViewModel.PickDiskSelection(AllDisks, cloneSource, autoSelect: false);
+            CloneDestDisk = ToolsViewModel.PickDiskSelection(AllDisks, cloneDest, autoSelect: false);
+            SelectedSourceDrive = ToolsViewModel.PickDriveSelection(DriveLetters, sourceDrive, autoSelect: false);
+            // The null couldn't become a char, so an unchanged letter raises nothing while its box went blank.
+            OnPropertyChanged(nameof(SelectedSourceDrive));
             UpdateImagePreflightSummary();
         });
     }
