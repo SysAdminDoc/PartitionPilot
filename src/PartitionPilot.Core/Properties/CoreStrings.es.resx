@@ -255,4 +255,8 @@
   <data name="WinReMoved" xml:space="preserve"><value>{0}: creció {1}. La partición de recuperación ({2}) está ahora al final del disco y Windows RE está en ella.</value></data>
   <data name="WinReLandedOnWindows" xml:space="preserve"><value>Las particiones se cambiaron, pero Windows RE quedó en {0}: en lugar de en una partición de recuperación. Ejecute reagentc /info para comprobarlo.</value></data>
   <data name="WinReOffAfter" xml:space="preserve"><value>Las particiones se cambiaron, pero Windows RE está desactivado. Ejecute reagentc /enable en un símbolo del sistema con privilegios de administrador para volver a activarlo.</value></data>
+  <data name="CloneSharedDiskId" xml:space="preserve"><value>ID de disco: ahora ambos discos tienen {0}. Mientras los dos estén conectados, Windows mantiene uno sin conexión, y al ponerlo en línea recibe un ID nuevo que rompe sus entradas de arranque. Antes del próximo inicio, desconecte uno de los discos o asigne un ID nuevo a la copia y repare sus archivos de arranque (pestaña Particiones, Dar un ID nuevo a este disco).</value></data>
+  <data name="NewDiskIdNeedsGptOrMbr" xml:space="preserve"><value>Solo un disco GPT o MBR tiene un ID que se pueda cambiar. Inicialice primero este disco.</value></data>
+  <data name="NewDiskIdRunningWindows" xml:space="preserve"><value>El disco {0} contiene el Windows que se está ejecutando. Sus entradas de arranque y el sistema en ejecución usan su ID actual, así que asigne el ID nuevo al otro disco.</value></data>
+  <data name="NewDiskIdPooled" xml:space="preserve"><value>El disco {0} pertenece al grupo de almacenamiento {1}. Espacios de almacenamiento gestiona sus discos miembro por su cuenta, así que PartitionPilot no cambia sus ID.</value></data>
 </root>

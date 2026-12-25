@@ -255,4 +255,8 @@
   <data name="WinReMoved" xml:space="preserve"><value>{0}: が {1} 大きくなりました。回復パーティション ({2}) はディスクの末尾に移り、Windows RE はそこにあります。</value></data>
   <data name="WinReLandedOnWindows" xml:space="preserve"><value>パーティションは変更されましたが、Windows RE は回復パーティションではなく {0}: に配置されました。reagentc /info で確認してください。</value></data>
   <data name="WinReOffAfter" xml:space="preserve"><value>パーティションは変更されましたが、Windows RE が無効になっています。管理者として実行したコマンド プロンプトで reagentc /enable を実行し、有効に戻してください。</value></data>
+  <data name="CloneSharedDiskId" xml:space="preserve"><value>ディスク ID: 両方のディスクが {0} を持っています。両方が接続されている間、Windows は片方をオフラインにします。それをオンラインにすると新しい ID が付き、そのブート エントリが壊れます。次回の起動前に、どちらかのディスクを取り外すか、コピーに新しい ID を付けてブート ファイルを修復してください (パーティションタブの [このディスクに新しい ID を付ける])。</value></data>
+  <data name="NewDiskIdNeedsGptOrMbr" xml:space="preserve"><value>変更できる ID があるのは GPT または MBR のディスクだけです。先にこのディスクを初期化してください。</value></data>
+  <data name="NewDiskIdRunningWindows" xml:space="preserve"><value>ディスク {0} には現在実行中の Windows があります。そのブート エントリと実行中のシステムはどちらも現在の ID を使っているため、新しい ID はもう一方のディスクに付けてください。</value></data>
+  <data name="NewDiskIdPooled" xml:space="preserve"><value>ディスク {0} は記憶域プール {1} に属しています。記憶域スペースはメンバー ディスクを自分で管理するため、PartitionPilot はその ID を変更しません。</value></data>
 </root>

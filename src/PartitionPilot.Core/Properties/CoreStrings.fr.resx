@@ -255,4 +255,8 @@
   <data name="WinReMoved" xml:space="preserve"><value>{0}: a gagné {1}. La partition de récupération ({2}) est maintenant à la fin du disque, et Windows RE s'y trouve.</value></data>
   <data name="WinReLandedOnWindows" xml:space="preserve"><value>Les partitions ont été modifiées, mais Windows RE s'est retrouvé sur {0}: au lieu d'une partition de récupération. Vérifiez avec reagentc /info.</value></data>
   <data name="WinReOffAfter" xml:space="preserve"><value>Les partitions ont été modifiées, mais Windows RE est désactivé. Exécutez reagentc /enable dans une invite de commandes administrateur pour le réactiver.</value></data>
+  <data name="CloneSharedDiskId" xml:space="preserve"><value>ID de disque : les deux disques portent maintenant {0}. Tant que les deux sont branchés, Windows garde l'un d'eux hors ligne, et le remettre en ligne lui donne un nouvel ID qui casse ses entrées de démarrage. Avant le prochain démarrage, débranchez l'un des disques, ou donnez un nouvel ID à la copie et réparez ses fichiers de démarrage (onglet Partitions, Donner un nouvel ID à ce disque).</value></data>
+  <data name="NewDiskIdNeedsGptOrMbr" xml:space="preserve"><value>Seul un disque GPT ou MBR a un ID à changer. Initialisez d'abord ce disque.</value></data>
+  <data name="NewDiskIdRunningWindows" xml:space="preserve"><value>Le disque {0} contient le Windows en cours d'exécution. Ses entrées de démarrage et le système en cours utilisent son ID actuel, donnez plutôt le nouvel ID à l'autre disque.</value></data>
+  <data name="NewDiskIdPooled" xml:space="preserve"><value>Le disque {0} appartient au pool de stockage {1}. Espaces de stockage gère lui-même ses disques membres, PartitionPilot ne touche donc pas à leurs ID.</value></data>
 </root>

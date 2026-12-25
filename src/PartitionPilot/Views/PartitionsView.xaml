@@ -244,6 +244,11 @@
                                 Command="{Binding SetActiveCommand}"
                                 ToolTip="{local:Loc Xaml_MarkTheSelectedPartitionAsActive}"
                                 AutomationProperties.Name="{local:Loc Xaml_SetPartitionActive}"/>
+                        <Button Content="{local:Loc Xaml_NewDiskId}"
+                                Style="{StaticResource ActionRailButton}"
+                                Command="{Binding NewDiskIdCommand}"
+                                ToolTip="{local:Loc Xaml_NewDiskIdTip}"
+                                AutomationProperties.Name="{local:Loc Xaml_NewDiskId}"/>
                         <Button Content="{local:Loc Delete}"
                                 Style="{StaticResource ActionRailDangerButton}"
                                 Command="{Binding DeleteCommand}"

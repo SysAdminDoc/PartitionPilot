@@ -255,4 +255,8 @@
   <data name="WinReMoved" xml:space="preserve"><value>[{0}: grew by {1}. The Recovery partition ({2}) is at the end of the disk now, and Windows RE is on it.!!!!!!]</value></data>
   <data name="WinReLandedOnWindows" xml:space="preserve"><value>[The partitions were changed, but Windows RE ended up on {0}: instead of a Recovery partition. Run reagentc /info to check it.!!!!!!!]</value></data>
   <data name="WinReOffAfter" xml:space="preserve"><value>[The partitions were changed, but Windows RE is off. Run reagentc /enable from an elevated prompt to turn it back on.!!!!!!]</value></data>
+  <data name="CloneSharedDiskId" xml:space="preserve"><value>[Disk ID: both disks now carry {0}. While both are connected, Windows keeps one of them offline, and bringing that one online gives it a new ID that breaks its boot entries. Before the next start, disconnect one of the disks, or give the copy a new ID and repair its boot files (Partitions tab, Give this disk a new ID).!!!!!!!!!!!!!!!!]</value></data>
+  <data name="NewDiskIdNeedsGptOrMbr" xml:space="preserve"><value>[Only a GPT or MBR disk has an ID to change. Initialize this disk first.!!!!]</value></data>
+  <data name="NewDiskIdRunningWindows" xml:space="preserve"><value>[Disk {0} holds the Windows that's running now. Its boot entries and the running system both use its current ID, so give the other disk the new ID instead.!!!!!!!!]</value></data>
+  <data name="NewDiskIdPooled" xml:space="preserve"><value>[Disk {0} belongs to the storage pool {1}. Storage Spaces tracks its member disks itself, so PartitionPilot leaves their IDs alone.!!!!!!!]</value></data>
 </root>

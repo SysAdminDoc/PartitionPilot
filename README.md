@@ -97,6 +97,7 @@ These screens come from the production WPF interface running against PartitionPi
 - Encrypt image containers with AES-256-GCM.
 - Validate sidecar manifests and image hashes before a target is cleared.
 - Audit Windows bootability after restore or clone work.
+- Give a cloned disk its own disk ID and rebuild its boot files, so it no longer collides with the original.
 
 ### Diagnose and maintain Windows storage
 

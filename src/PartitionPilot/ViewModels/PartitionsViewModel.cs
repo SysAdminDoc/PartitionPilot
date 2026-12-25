@@ -140,6 +140,7 @@ public class PartitionsViewModel : ViewModelBase
     public ICommand SetActiveCommand { get; }
     public ICommand HideCommand { get; }
     public ICommand InitializeDiskCommand { get; }
+    public ICommand NewDiskIdCommand { get; }
     public ICommand ApplyQueueCommand { get; }
     public ICommand ClearQueueCommand { get; }
     public ICommand RemoveQueuedOperationCommand { get; }
@@ -181,6 +182,7 @@ public class PartitionsViewModel : ViewModelBase
         SetActiveCommand =new AsyncRelayCommand(_ => ExecuteSetActiveAsync(), _ => SelectedPartition is not null);
         HideCommand = new AsyncRelayCommand(_ => ExecuteHideToggleAsync(), _ => SelectedPartition is not null);
         InitializeDiskCommand = new AsyncRelayCommand(_ => ExecuteInitializeDiskAsync(), _ => SelectedDisk?.IsRaw == true);
+        NewDiskIdCommand = new AsyncRelayCommand(_ => ExecuteNewDiskIdAsync(), _ => SelectedDisk is { IsRaw: false });
         ApplyQueueCommand = new AsyncRelayCommand(_ => ApplyQueueAsync(), _ => Queue.HasPending);
         ClearQueueCommand = new WpfRelayCommand(_ => ClearQueue(), _ => Queue.HasPending);
         RemoveQueuedOperationCommand = new WpfRelayCommand(
@@ -949,6 +951,70 @@ public class PartitionsViewModel : ViewModelBase
             _dialog.ShowError(
                 LocExtension.Format("InitializeDiskFailed", ex.Message),
                 LocExtension.Get("InitializeErrorTitle"));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    /// <summary>
+    /// Gives the selected disk a new disk ID, for a clone that still shares its ID with the source, then
+    /// rebuilds the boot files of the Windows on it so its boot entries name the new ID.
+    /// </summary>
+    private async Task ExecuteNewDiskIdAsync()
+    {
+        if (SelectedDisk is not { } disk) return;
+
+        var title = LocExtension.Get("NewDiskIdTitle");
+        if (DiskIdService.CheckNewId(disk, Partitions.ToList()) is { } refusal)
+        {
+            _log.Log($"New disk ID refused on Disk {disk.Number}: {refusal}");
+            _dialog.ShowError(refusal, title);
+            return;
+        }
+
+        var identity = disk.ToIdentitySnapshot();
+        if (!_dialog.Confirm(LocExtension.Format("NewDiskIdPrompt", disk.Number, identity.ConfirmationSummary), title))
+            return;
+
+        IsBusy = true;
+        try
+        {
+            await identity.VerifyCurrentAsync(_wmiService);
+            await _backup.SaveSnapshotAsync(disk.Number);
+            var newId = await DiskIdService.AssignNewIdAsync(disk, _processRunner, _log);
+            await LoadDisksAsync();
+
+            var partitions = await _wmiService.GetPartitionsAsync(disk.Number);
+            if (DiskIdService.FindWindowsDrive(partitions, System.IO.File.Exists) is not { } windows)
+            {
+                _log.Log($"No Windows with a drive letter on Disk {disk.Number}; boot files left as they are.");
+                _dialog.ShowInfo(LocExtension.Format("NewDiskIdNoWindowsBody", disk.Number, newId.Value), title);
+                return;
+            }
+
+            try
+            {
+                var bitLocker = await _wmiService.GetBitLockerStatusAsync();
+                await using var cleanup = new OperationCleanupScope(_log);
+                var repair = await BootRepairService.RunAsync(
+                    _processRunner, windows, bitLocker.GetValueOrDefault(windows), cleanup, _log);
+                _dialog.ShowInfo(
+                    LocExtension.Format("NewDiskIdRepairedBody", disk.Number, newId.Value, windows, repair.Output), title);
+            }
+            catch (Exception ex)
+            {
+                _log.Log($"Boot repair after the new disk ID failed for {windows}: {ex.Message}");
+                _dialog.ShowWarning(
+                    LocExtension.Format("NewDiskIdRepairFailed", disk.Number, newId.Value, windows, ex.Message), title);
+            }
+        }
+        catch (Exception ex)
+        {
+            _log.Log($"New disk ID failed on Disk {disk.Number}: {ex.Message}");
+            _dialog.ShowError(LocExtension.Format("NewDiskIdFailed", ex.Message), title);
+            await LoadDisksAsync();
         }
         finally
         {

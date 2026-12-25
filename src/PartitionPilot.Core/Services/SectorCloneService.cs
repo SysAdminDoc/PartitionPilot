@@ -30,6 +30,8 @@ public class SectorCloneResult
     public int VerificationMismatches { get; set; }
     public TimeSpan VerifyDuration { get; set; }
     public GptRepairResult? GptRepair { get; set; }
+    /// <summary>The disk ID the copy shares with the source, or null when they differ.</summary>
+    public DiskId? SharedDiskId { get; set; }
 
     public bool HasBadSectors => SkippedRanges.Count > 0;
 
@@ -61,6 +63,9 @@ public class SectorCloneResult
 
         if (GptRepair is not null)
             lines.Add($"GPT: {GptRepair.Detail}");
+
+        if (SharedDiskId is not null)
+            lines.Add(CoreStrings.Format("CloneSharedDiskId", SharedDiskId.Value));
 
         return string.Join("\n", lines);
     }
@@ -149,6 +154,7 @@ public static class SectorCloneService
         result.VerificationPassed = copied.VerificationPassed;
         result.VerificationMismatches = copied.VerificationMismatches;
         result.VerifyDuration = copied.VerifyDuration;
+        result.SharedDiskId = copied.SharedDiskId;
 
         // After verification, never before: the repair rewrites LBA 1, which a byte-for-byte
         // comparison against the smaller source would then report as a mismatch.
@@ -255,6 +261,10 @@ public static class SectorCloneService
                 ? $"Verification passed: {SizeUtil.Format(totalBytes)} verified in {verified.Duration:hh\\:mm\\:ss}"
                 : $"Verification FAILED: {verified.Mismatches} mismatched block(s) detected");
         }
+
+        result.SharedDiskId = DiskIdService.FindShared(source, destination, log);
+        if (result.SharedDiskId is { } shared)
+            log.Log($"Both disks now carry the disk ID {shared.Value}.");
 
         return result;
     }

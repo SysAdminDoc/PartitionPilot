@@ -16,6 +16,8 @@ public class DiskInfo
     public int LogicalSectorSize { get; set; } = DiskGeometry.DefaultLogicalSectorSize;
     public long LargestFreeExtent { get; set; }
     public int NumberOfPartitions { get; set; }
+    /// <summary>Windows has the disk offline, for example after a disk ID collision with another disk.</summary>
+    public bool IsOffline { get; set; }
     public string StoragePoolName { get; set; } = "";
     public string StoragePoolHealth { get; set; } = "";
     public string StoragePoolStatus { get; set; } = "";

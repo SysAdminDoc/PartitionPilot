@@ -1134,4 +1134,12 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="WinReMovePrompt" xml:space="preserve"><value>ディスク {2} の回復パーティション {1} を削除し、後ろの空き領域を {0}: に追加して、回復パーティションをディスクの末尾に作り直しますか?&#10;&#10;実行中は Windows RE が無効になり、最後に再び有効になります。先にパーティション テーブルのスナップショットを保存します。</value></data>
   <data name="WinReFailed" xml:space="preserve"><value>回復パーティションを作り直せませんでした。&#10;{0}&#10;&#10;Windows RE は再び有効にしました。reagentc /info で場所を確認し、各手順はアクティビティ ログで確認してください。</value></data>
   <data name="ExtendBlockedByRecovery" xml:space="preserve"><value>直後に回復パーティションがあるため、{0} を拡張できません。回復パーティションを右クリックして「回復パーティションをディスクの末尾に移動」を選ぶと、後ろの空き領域を {0} に追加できます。</value></data>
+  <data name="Xaml_NewDiskId" xml:space="preserve"><value>このディスクに新しい ID を付ける</value></data>
+  <data name="Xaml_NewDiskIdTip" xml:space="preserve"><value>ソースとディスク ID が同じクローン用: 新しい ID を設定し、クローンのブート ファイルを修復します</value></data>
+  <data name="NewDiskIdTitle" xml:space="preserve"><value>新しいディスク ID</value></data>
+  <data name="NewDiskIdPrompt" xml:space="preserve"><value>ディスク {0} に新しいディスク ID を付けますか?&#10;&#10;{1}&#10;&#10;PartitionPilot は新しいランダムな ID を設定し、Windows がディスクをオフラインにしている場合はオンラインにします。その後、ディスク上で見つかった Windows のブート ファイルを作り直し、新しい ID を指すようにします。ディスク上のデータは変更されません。</value></data>
+  <data name="NewDiskIdRepairedBody" xml:space="preserve"><value>ディスク {0} の ID は {1} になり、{2}: の Windows のブート ファイルを作り直しました。&#10;&#10;{3}</value></data>
+  <data name="NewDiskIdRepairFailed" xml:space="preserve"><value>ディスク {0} の ID は {1} になりましたが、{2}: の Windows のブート ファイルを作り直せませんでした:&#10;&#10;{3}&#10;&#10;このディスクから起動する前に、[ツール]タブで {2}: の [ブートローダーを修復する] を実行してください。</value></data>
+  <data name="NewDiskIdNoWindowsBody" xml:space="preserve"><value>ディスク {0} の ID は {1} になりました。ドライブ文字のある Windows が見つからなかったため、ブート ファイルは作り直していません。ディスクに Windows がある場合は、その Windows パーティションに文字を割り当て、[ツール]タブで [ブートローダーを修復する] を実行してください。</value></data>
+  <data name="NewDiskIdFailed" xml:space="preserve"><value>ディスク ID を変更できませんでした:&#10;{0}</value></data>
 </root>

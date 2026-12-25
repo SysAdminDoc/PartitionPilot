@@ -1000,4 +1000,12 @@
   <data name="WinReMovePrompt" xml:space="preserve"><value>Delete Recovery partition {1} on disk {2}, give {0}: the free space behind it, and rebuild the Recovery partition at the end of the disk?&#10;&#10;Windows RE is off while this runs and comes back on at the end. A snapshot of the partition table is saved first.</value></data>
   <data name="WinReFailed" xml:space="preserve"><value>The Recovery partition couldn't be rebuilt.&#10;{0}&#10;&#10;Windows RE was turned back on. Run reagentc /info to see where it is, and check the activity log for each step.</value></data>
   <data name="ExtendBlockedByRecovery" xml:space="preserve"><value>{0} can't grow because the Recovery partition sits right behind it. Right-click the Recovery partition and choose "Move Recovery to the end of the disk" to give {0} the free space after it.</value></data>
+  <data name="Xaml_NewDiskId" xml:space="preserve"><value>Give this disk a new ID</value></data>
+  <data name="Xaml_NewDiskIdTip" xml:space="preserve"><value>For a clone that shares its disk ID with the source: sets a new ID and repairs the clone's boot files</value></data>
+  <data name="NewDiskIdTitle" xml:space="preserve"><value>New disk ID</value></data>
+  <data name="NewDiskIdPrompt" xml:space="preserve"><value>Give Disk {0} a new disk ID?&#10;&#10;{1}&#10;&#10;PartitionPilot sets a new random ID and brings the disk online if Windows has it offline. Then it rebuilds the boot files of any Windows it finds on the disk, so they point at the new ID. The data on the disk isn't touched.</value></data>
+  <data name="NewDiskIdRepairedBody" xml:space="preserve"><value>Disk {0} now has the ID {1}, and the boot files of the Windows on {2}: were rebuilt.&#10;&#10;{3}</value></data>
+  <data name="NewDiskIdRepairFailed" xml:space="preserve"><value>Disk {0} now has the ID {1}, but rebuilding the boot files of the Windows on {2}: failed:&#10;&#10;{3}&#10;&#10;Run Repair bootloader for {2}: on the Tools tab before starting from this disk.</value></data>
+  <data name="NewDiskIdNoWindowsBody" xml:space="preserve"><value>Disk {0} now has the ID {1}. No Windows with a drive letter was found on it, so no boot files were rebuilt. If the disk holds Windows, give its Windows partition a letter and run Repair bootloader on the Tools tab.</value></data>
+  <data name="NewDiskIdFailed" xml:space="preserve"><value>The disk ID couldn't be changed:&#10;{0}</value></data>
 </root>
