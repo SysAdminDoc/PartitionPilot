@@ -141,6 +141,7 @@ You can turn the update check off with the **Check for updates** switch in the a
 - `PartitionPilot.exe`, the desktop app.
 - `pp.exe`, the scriptable CLI.
 - A self-contained .NET 10 runtime.
+- WPF's native drawing libraries, next to the app instead of inside it, so nothing gets unpacked to your temp folder when it starts.
 - The Velopack update channel used by installed copies.
 
 ## Command line
