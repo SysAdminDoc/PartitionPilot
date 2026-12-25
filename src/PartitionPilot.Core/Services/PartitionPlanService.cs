@@ -10,7 +10,8 @@ public sealed record PartitionPlanRequest(
     string? Label,
     string? Letter,
     string? Size,
-    bool Apply);
+    bool Apply,
+    string? BusType = null);
 
 public sealed record PartitionPlanResult(
     string Operation,
@@ -82,7 +83,7 @@ public static class PartitionPlanService
     {
         RequireDiskAndPartition(request, "format");
         var fs = ProcessRunner.ValidateFileSystem(request.FileSystem ?? "NTFS");
-        var formatCapability = FilesystemCapabilityService.Evaluate(fs, FilesystemOperation.Format);
+        var formatCapability = FilesystemCapabilityService.Evaluate(fs, FilesystemOperation.Format, request.BusType);
         if (!formatCapability.IsAllowed)
             throw new ArgumentException(formatCapability.Reason);
         var label = ProcessRunner.SanitizeLabel(request.Label ?? "");
@@ -117,7 +118,7 @@ public static class PartitionPlanService
             ? ""
             : $" size={ParseSizeMB(sizeText)}";
         var fs = ProcessRunner.ValidateFileSystem(request.FileSystem ?? "NTFS");
-        var createCapability = FilesystemCapabilityService.Evaluate(fs, FilesystemOperation.Create);
+        var createCapability = FilesystemCapabilityService.Evaluate(fs, FilesystemOperation.Create, request.BusType);
         if (!createCapability.IsAllowed)
             throw new ArgumentException(createCapability.Reason);
         var label = ProcessRunner.SanitizeLabel(request.Label ?? "");

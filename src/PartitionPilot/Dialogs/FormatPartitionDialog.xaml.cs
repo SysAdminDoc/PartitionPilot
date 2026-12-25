@@ -10,9 +10,11 @@ public partial class FormatPartitionDialog : Window
     public bool QuickFormat { get; private set; } = true;
     public string? AllocationUnitSize { get; private set; }
 
-    public FormatPartitionDialog(char driveLetter, string currentFs, long sizeBytes)
+    /// <param name="refsBlockReason">Why ReFS isn't offered on the volume's disk, or null when it is.</param>
+    public FormatPartitionDialog(char driveLetter, string currentFs, long sizeBytes, string? refsBlockReason = null)
     {
         InitializeComponent();
+        RefsOption.Apply(itemReFS, txtRefsNote, refsBlockReason);
         txtInfo.Text = $"{driveLetter}: — {currentFs}, {SizeUtil.Format(sizeBytes)}";
     }
 

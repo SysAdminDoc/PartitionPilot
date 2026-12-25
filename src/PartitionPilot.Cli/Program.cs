@@ -448,6 +448,11 @@ async Task<int> PlanOperationAsync()
     var partNum = ParseIntArg("--partition");
     var apply = args.Contains("--apply", StringComparer.OrdinalIgnoreCase);
 
+    // The bus type decides whether ReFS may be created or formatted on the disk.
+    string? busType = null;
+    if (diskNum.HasValue && op is "create" or "format")
+        busType = (await wmi.GetDisksAsync()).FirstOrDefault(d => d.Number == diskNum.Value)?.BusType;
+
     PartitionPlanResult planResult;
     try
     {
@@ -459,7 +464,8 @@ async Task<int> PlanOperationAsync()
             ParseStringArg("--label"),
             ParseStringArg("--letter"),
             ParseStringArg("--size"),
-            apply));
+            apply,
+            busType));
     }
     catch (Exception ex) when (ex is ArgumentException or FormatException or OverflowException)
     {

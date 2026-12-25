@@ -199,4 +199,7 @@
   <data name="BitLockerRenewNothingToRecreate" xml:space="preserve"><value>{0}: はパスワードまたはスタートアップ キーで起動し、TPM 保護機能がないため、作り直すものはありませんでした。BitLocker 保護は有効です。</value></data>
   <data name="BitLockerRenewDone" xml:space="preserve"><value>{0}: の TPM 保護機能を作り直し、BitLocker 保護を再開しました。</value></data>
   <data name="BitLockerRenewStateUnknown" xml:space="preserve"><value>PartitionPilot は {0}: の BitLocker の状態を読み取れませんでした。何も変更していません。</value></data>
+  <data name="RefsRemovableBlocked" xml:space="preserve"><value>この {0} ディスクでは ReFS を選択できません。2027 年 1 月のセキュリティ更新プログラム以降、Windows はリムーバブル ディスク上の ReFS ボリュームをブロックするため、ボリュームをマウントできなくなります。</value></data>
+  <data name="RefsRemovableExistingWarning" xml:space="preserve"><value>この ReFS ボリュームはリムーバブル ディスク上にあります。2027 年 1 月のセキュリティ更新プログラム以降、Windows はそこでの ReFS をブロックし、ボリュームをマウントできなくなります。それまでにデータを NTFS または exFAT ボリュームにコピーしてください。</value></data>
+  <data name="PartitionDetailRefsRemovable" xml:space="preserve"><value>リムーバブル ディスク上の ReFS</value></data>
 </root>

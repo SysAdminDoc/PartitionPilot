@@ -199,4 +199,7 @@
   <data name="BitLockerRenewNothingToRecreate" xml:space="preserve"><value>{0}: arranca con una contraseña o una clave de inicio y no tiene protector de TPM, así que no había nada que volver a crear. La protección de BitLocker está activa.</value></data>
   <data name="BitLockerRenewDone" xml:space="preserve"><value>El protector de TPM de {0}: se volvió a crear y la protección de BitLocker está activa de nuevo.</value></data>
   <data name="BitLockerRenewStateUnknown" xml:space="preserve"><value>PartitionPilot no pudo leer el estado de BitLocker de {0}:. No se cambió nada.</value></data>
+  <data name="RefsRemovableBlocked" xml:space="preserve"><value>ReFS no se ofrece en este disco {0}. A partir de la actualización de seguridad de enero de 2027, Windows bloquea los volúmenes ReFS en discos extraíbles, así que el volumen dejaría de montarse.</value></data>
+  <data name="RefsRemovableExistingWarning" xml:space="preserve"><value>Este volumen ReFS está en un disco extraíble. A partir de la actualización de seguridad de enero de 2027, Windows bloquea ReFS en esos discos y el volumen deja de montarse. Copie antes sus datos a un volumen NTFS o exFAT.</value></data>
+  <data name="PartitionDetailRefsRemovable" xml:space="preserve"><value>ReFS en disco extraíble</value></data>
 </root>

@@ -36,6 +36,19 @@ public static class LayoutDiffService
         var diff = new List<LayoutDiffEntry>();
 
         var hasPartitions = currentPartitions.Count > 0;
+        var createStartIndex = hasPartitions && !allowDestructiveReplace
+            ? currentPartitions.Count
+            : 0;
+
+        // Checked before any step is planned, so a refused file system never follows a "clean".
+        if (normalized.Partitions.Skip(createStartIndex).Any(part =>
+                FilesystemCapabilityService.IsRefsOnRemovableBus(part.FileSystem, disk.BusType)))
+        {
+            diff.Add(Describe(new LayoutDiffEntry { Action = "Blocked", RiskLevel = "Blocked" },
+                "RefsRemovableBlocked", disk.BusType.Trim()));
+            return diff;
+        }
+
         var styleMatches = disk.PartitionStyle.Equals(normalized.Style, StringComparison.OrdinalIgnoreCase);
         var needsInitialize = normalized.Partitions.Count > 0 &&
             (disk.PartitionStyle.Equals("RAW", StringComparison.OrdinalIgnoreCase) || (!styleMatches && !hasPartitions));
@@ -81,10 +94,6 @@ public static class LayoutDiffService
                 DiskpartScript = $"select disk {disk.Number}\nconvert {normalized.Style.ToLowerInvariant()}"
             }, "PlanInitializeRawDisk", disk.Number, normalized.Style));
         }
-
-        var createStartIndex = hasPartitions && !allowDestructiveReplace
-            ? currentPartitions.Count
-            : 0;
 
         for (int i = createStartIndex; i < normalized.Partitions.Count; i++)
         {

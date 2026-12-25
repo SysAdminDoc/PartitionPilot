@@ -36,7 +36,7 @@ public partial class PartitionsView : UserControl
         var available = await vm.GetAvailableLettersAsync();
         var freeGB = Math.Round(vm.SelectedDisk.LargestFreeExtent / (double)(1L << 30), 2);
         if (freeGB < 0.01) { _dialog.ShowWarning("No unallocated space is available on the selected disk.", "Create Partition"); return; }
-        var dlg = new CreatePartitionDialog(freeGB, available) { Owner = Window.GetWindow(this) };
+        var dlg = new CreatePartitionDialog(freeGB, available, vm.RefsBlockReason) { Owner = Window.GetWindow(this) };
         if (dlg.ShowDialog() == true)
             await vm.ExecuteCreateAsync(dlg.SizeGB, dlg.SelectedLetter, dlg.FileSystem, dlg.VolumeLabel, dlg.QuickFormat);
     }
@@ -54,7 +54,7 @@ public partial class PartitionsView : UserControl
                 "Format Critical Partition");
             if (!warn) return;
         }
-        var dlg = new FormatPartitionDialog(part.DriveLetter.Value, part.FileSystem, part.Size) { Owner = Window.GetWindow(this) };
+        var dlg = new FormatPartitionDialog(part.DriveLetter.Value, part.FileSystem, part.Size, vm.RefsBlockReason) { Owner = Window.GetWindow(this) };
         if (dlg.ShowDialog() != true) return;
         var encryptionLine = string.IsNullOrWhiteSpace(part.EncryptionStatus)
             ? ""
@@ -89,7 +89,7 @@ public partial class PartitionsView : UserControl
         var available = await vm.GetAvailableLettersAsync();
         var maxNewGB = Math.Floor((part.Size - min) / (double)(1L << 30));
         if (maxNewGB < 1) { _dialog.ShowWarning("Not enough free space remains after the minimum supported size to create a new partition.", "Split Partition"); return; }
-        var dlg = new SplitPartitionDialog(part.DriveLetter.Value, part.Size, min, maxNewGB, available) { Owner = Window.GetWindow(this) };
+        var dlg = new SplitPartitionDialog(part.DriveLetter.Value, part.Size, min, maxNewGB, available, vm.RefsBlockReason) { Owner = Window.GetWindow(this) };
         if (dlg.ShowDialog() == true)
             await vm.ExecuteSplitAsync(part.DriveLetter.Value, dlg.NewPartSizeGB, dlg.NewLetter, dlg.FileSystem, dlg.VolumeLabel);
     }

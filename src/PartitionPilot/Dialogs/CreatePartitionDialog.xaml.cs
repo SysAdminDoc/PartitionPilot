@@ -13,12 +13,14 @@ public partial class CreatePartitionDialog : Window
     public string VolumeLabel { get; private set; } = "";
     public bool QuickFormat { get; private set; } = true;
 
-    public CreatePartitionDialog(double availableGB, IEnumerable<char> availableLetters)
-        : this(availableGB, availableLetters, new MessageBoxDialogService())
+    /// <param name="refsBlockReason">Why ReFS isn't offered on the target disk, or null when it is.</param>
+    public CreatePartitionDialog(double availableGB, IEnumerable<char> availableLetters, string? refsBlockReason = null)
+        : this(availableGB, availableLetters, new MessageBoxDialogService(), refsBlockReason)
     {
     }
 
-    internal CreatePartitionDialog(double availableGB, IEnumerable<char> availableLetters, IDialogService dialog)
+    internal CreatePartitionDialog(double availableGB, IEnumerable<char> availableLetters, IDialogService dialog,
+        string? refsBlockReason = null)
     {
         _dialog = dialog;
         _availableGB = availableGB;
@@ -27,6 +29,7 @@ public partial class CreatePartitionDialog : Window
         txtSize.Text = availableGB.ToString("F2");
         foreach (var l in availableLetters) cmbLetter.Items.Add(l);
         if (cmbLetter.Items.Count > 0) cmbLetter.SelectedIndex = 0;
+        RefsOption.Apply(itemReFS, txtRefsNote, refsBlockReason);
     }
 
     private void OnOk(object sender, RoutedEventArgs e)

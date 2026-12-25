@@ -24,8 +24,10 @@
                 <ComboBoxItem Content="{local:Loc Xaml_NTFS}" Tag="NTFS" IsSelected="True"/>
                 <ComboBoxItem Content="{local:Loc Xaml_FAT32}" Tag="FAT32"/>
                 <ComboBoxItem Content="{local:Loc Xaml_ExFAT}" Tag="exFAT"/>
-                <ComboBoxItem Content="{local:Loc Xaml_ReFS}" Tag="ReFS"/>
+                <ComboBoxItem x:Name="itemReFS" Content="{local:Loc Xaml_ReFS}" Tag="ReFS"/>
             </ComboBox>
+            <TextBlock x:Name="txtRefsNote" Style="{StaticResource CaptionText}" Visibility="Collapsed"
+                       Margin="0,-4,0,10"/>
 
             <TextBlock Text="{local:Loc Xaml_VolumeLabel}" Style="{StaticResource FieldLabelText}" Margin="0,0,0,4"/>
             <TextBox x:Name="txtLabel" Height="34" FontSize="13" Margin="0,0,0,16"

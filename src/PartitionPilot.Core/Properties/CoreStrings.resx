@@ -199,4 +199,7 @@
   <data name="BitLockerRenewNothingToRecreate" xml:space="preserve"><value>{0}: starts with a password or startup key and has no TPM protector, so there was nothing to re-create. BitLocker protection is on.</value></data>
   <data name="BitLockerRenewDone" xml:space="preserve"><value>The TPM protector on {0}: was re-created and BitLocker protection is back on.</value></data>
   <data name="BitLockerRenewStateUnknown" xml:space="preserve"><value>PartitionPilot couldn't read the BitLocker state of {0}:. Nothing was changed.</value></data>
+  <data name="RefsRemovableBlocked" xml:space="preserve"><value>ReFS isn't offered on this {0} disk. From the January 2027 security update, Windows blocks ReFS volumes on removable disks, so the volume would stop mounting.</value></data>
+  <data name="RefsRemovableExistingWarning" xml:space="preserve"><value>This ReFS volume is on a removable disk. From the January 2027 security update, Windows blocks ReFS there and the volume stops mounting. Copy its data to an NTFS or exFAT volume before then.</value></data>
+  <data name="PartitionDetailRefsRemovable" xml:space="preserve"><value>ReFS on a removable disk</value></data>
 </root>

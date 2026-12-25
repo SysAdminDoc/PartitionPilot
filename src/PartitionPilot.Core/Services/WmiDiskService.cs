@@ -280,14 +280,31 @@ public class WmiDiskService : IWmiDiskService
         return list;
     });
 
-    private static string MapBusType(int busType) => busType switch
+    /// <summary>
+    /// The name for a BusType number from MSFT_Disk or MSFT_PhysicalDisk. The numbers are the ones
+    /// Windows' own Get-Disk uses: 7 is USB, 10 is SAS, 11 is SATA, 12 and 13 are SD and MMC cards.
+    /// </summary>
+    internal static string MapBusType(int busType) => busType switch
     {
         1 => "SCSI",
+        2 => "ATAPI",
         3 => "ATA",
-        5 => "USB",
-        6 => "SAS",
-        7 or 11 => "SATA",
+        4 => "IEEE 1394",
+        5 => "SSA",
+        6 => "Fibre Channel",
+        7 => "USB",
+        8 => "RAID",
+        9 => "iSCSI",
+        10 => "SAS",
+        11 => "SATA",
+        12 => "SD",
+        13 => "MMC",
+        14 => "Virtual",
+        15 => "File Backed Virtual",
+        16 => "Storage Spaces",
         17 => "NVMe",
+        18 => "SCM",
+        19 => "UFS",
         _ => busType.ToString()
     };
 

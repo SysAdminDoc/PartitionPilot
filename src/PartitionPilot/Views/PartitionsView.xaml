@@ -109,6 +109,7 @@
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
                                     <EventSetter Event="PreviewMouseRightButtonDown" Handler="OnPartitionRowRightClick"/>
+                                    <Setter Property="ToolTip" Value="{Binding WarningText}"/>
                                 </Style>
                             </ListView.ItemContainerStyle>
                             <ListView.ContextMenu>

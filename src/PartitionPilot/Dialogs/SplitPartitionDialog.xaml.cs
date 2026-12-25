@@ -12,12 +12,15 @@ public partial class SplitPartitionDialog : Window
     public string FileSystem { get; private set; } = "NTFS";
     public string VolumeLabel { get; private set; } = "";
 
-    public SplitPartitionDialog(char driveLetter, long currentBytes, long minKeepBytes, double maxNewGB, IEnumerable<char> availableLetters)
-        : this(driveLetter, currentBytes, minKeepBytes, maxNewGB, availableLetters, new MessageBoxDialogService())
+    /// <param name="refsBlockReason">Why ReFS isn't offered on the volume's disk, or null when it is.</param>
+    public SplitPartitionDialog(char driveLetter, long currentBytes, long minKeepBytes, double maxNewGB, IEnumerable<char> availableLetters,
+        string? refsBlockReason = null)
+        : this(driveLetter, currentBytes, minKeepBytes, maxNewGB, availableLetters, new MessageBoxDialogService(), refsBlockReason)
     {
     }
 
-    internal SplitPartitionDialog(char driveLetter, long currentBytes, long minKeepBytes, double maxNewGB, IEnumerable<char> availableLetters, IDialogService dialog)
+    internal SplitPartitionDialog(char driveLetter, long currentBytes, long minKeepBytes, double maxNewGB, IEnumerable<char> availableLetters, IDialogService dialog,
+        string? refsBlockReason = null)
     {
         _dialog = dialog;
         _maxNewGB = maxNewGB;
@@ -28,6 +31,7 @@ public partial class SplitPartitionDialog : Window
         txtNewSize.Text = Math.Floor(maxNewGB / 2).ToString("F0");
         foreach (var l in availableLetters) cmbLetter.Items.Add(l);
         if (cmbLetter.Items.Count > 0) cmbLetter.SelectedIndex = 0;
+        RefsOption.Apply(itemReFS, txtRefsNote, refsBlockReason);
     }
 
     private void OnOk(object sender, RoutedEventArgs e)

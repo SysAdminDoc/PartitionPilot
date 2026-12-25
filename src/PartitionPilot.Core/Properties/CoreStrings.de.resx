@@ -199,4 +199,7 @@
   <data name="BitLockerRenewNothingToRecreate" xml:space="preserve"><value>{0}: startet mit einem Kennwort oder Systemstartschlüssel und hat keine TPM-Schutzvorrichtung. Es gab also nichts neu zu erstellen. Der BitLocker-Schutz ist aktiv.</value></data>
   <data name="BitLockerRenewDone" xml:space="preserve"><value>Die TPM-Schutzvorrichtung auf {0}: wurde neu erstellt und der BitLocker-Schutz ist wieder aktiv.</value></data>
   <data name="BitLockerRenewStateUnknown" xml:space="preserve"><value>PartitionPilot konnte den BitLocker-Status von {0}: nicht lesen. Es wurde nichts geändert.</value></data>
+  <data name="RefsRemovableBlocked" xml:space="preserve"><value>ReFS wird auf diesem {0}-Datenträger nicht angeboten. Ab dem Sicherheitsupdate vom Januar 2027 blockiert Windows ReFS-Volumes auf Wechseldatenträgern, das Volume ließe sich dann nicht mehr einbinden.</value></data>
+  <data name="RefsRemovableExistingWarning" xml:space="preserve"><value>Dieses ReFS-Volume liegt auf einem Wechseldatenträger. Ab dem Sicherheitsupdate vom Januar 2027 blockiert Windows ReFS dort, und das Volume lässt sich nicht mehr einbinden. Kopieren Sie die Daten vorher auf ein NTFS- oder exFAT-Volume.</value></data>
+  <data name="PartitionDetailRefsRemovable" xml:space="preserve"><value>ReFS auf Wechseldatenträger</value></data>
 </root>

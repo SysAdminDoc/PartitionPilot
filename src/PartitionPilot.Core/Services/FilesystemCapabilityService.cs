@@ -90,6 +90,42 @@ public static class FilesystemCapabilityService
                 : $"{operation} is not supported for {capability.FileSystem}. {capability.Notes}");
     }
 
+    private static readonly HashSet<string> RemovableBuses = new(StringComparer.OrdinalIgnoreCase) { "USB", "SD", "MMC" };
+
+    /// <summary>USB disks and SD or MMC cards: the disks Windows treats as removable or externally attached.</summary>
+    public static bool IsRemovableBus(string? busType) =>
+        !string.IsNullOrWhiteSpace(busType) && RemovableBuses.Contains(busType.Trim());
+
+    /// <summary>
+    /// The one-line reason ReFS isn't offered on a disk of this bus type, or null when it is. Windows
+    /// blocks ReFS volumes on removable disks by default from the January 2027 security update
+    /// (KB5130741), so a volume formatted there now would stop mounting.
+    /// </summary>
+    public static string? GetRefsRemovableBlock(string? busType) =>
+        IsRemovableBus(busType) ? CoreStrings.Format("RefsRemovableBlocked", busType!.Trim()) : null;
+
+    /// <summary>True for a ReFS volume that already sits on a removable disk.</summary>
+    public static bool IsRefsOnRemovableBus(string? fileSystem, string? busType) =>
+        IsRemovableBus(busType) && Normalize(fileSystem).Equals("ReFS", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// <see cref="Evaluate(string?, FilesystemOperation)"/> for a disk of a known bus type. Creating or
+    /// formatting ReFS is refused on a removable disk. Work on a ReFS volume that is already there
+    /// (check, label, extend) stays allowed.
+    /// </summary>
+    public static FilesystemCapabilityResult Evaluate(string? fileSystem, FilesystemOperation operation, string? busType)
+    {
+        var result = Evaluate(fileSystem, operation);
+        if (result.IsAllowed &&
+            operation is FilesystemOperation.Create or FilesystemOperation.Format &&
+            IsRefsOnRemovableBus(fileSystem, busType))
+        {
+            return result with { IsAllowed = false, Reason = GetRefsRemovableBlock(busType)! };
+        }
+
+        return result;
+    }
+
     public static FilesystemCapability GetCapability(string? fileSystem)
     {
         var normalized = Normalize(fileSystem);

@@ -59,7 +59,19 @@ public class PartitionInfo
             if (IsHidden) parts.Add("Hidden");
             if (HasPagefile) parts.Add("Pagefile");
             if (!string.IsNullOrEmpty(EncryptionStatus)) parts.Add(EncryptionStatus);
+            if (RefsOnRemovableDisk) parts.Insert(0, CoreStrings.Get("PartitionDetailRefsRemovable"));
             return parts.Count > 0 ? string.Join(", ", parts) : Type;
         }
     }
+
+    /// <summary>
+    /// A ReFS volume on a USB disk or memory card. Windows stops mounting these from the January 2027
+    /// security update. The Partitions view sets it from the disk's bus type.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool RefsOnRemovableDisk { get; set; }
+
+    /// <summary>The full warning for the row's tooltip, or null when the partition has none.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? WarningText => RefsOnRemovableDisk ? CoreStrings.Get("RefsRemovableExistingWarning") : null;
 }

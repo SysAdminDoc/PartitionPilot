@@ -325,6 +325,10 @@ public class PartitionsViewModel : ViewModelBase
                     if (bitlockerStatus.TryGetValue(p.DriveLetter.Value, out var blStatus))
                         p.EncryptionStatus = blStatus;
                 }
+
+                p.RefsOnRemovableDisk = FilesystemCapabilityService.IsRefsOnRemovableBus(p.FileSystem, disk.BusType);
+                if (p.RefsOnRemovableDisk)
+                    _log.Log($"Warning for {p.PartitionDisplay} on Disk {disk.Number}: {CoreStrings.English("RefsRemovableExistingWarning")}");
             }
 
             ct.ThrowIfCancellationRequested();
@@ -1184,9 +1188,12 @@ public class PartitionsViewModel : ViewModelBase
             LocExtension.Get("StoragePoolGuardTitle"));
     }
 
+    /// <summary>Why ReFS isn't offered on the selected disk (a USB disk or memory card), or null when it is.</summary>
+    public string? RefsBlockReason => FilesystemCapabilityService.GetRefsRemovableBlock(SelectedDisk?.BusType);
+
     private bool GuardFilesystemCapability(FilesystemOperation operation, string? fileSystem, string target)
     {
-        var result = FilesystemCapabilityService.Evaluate(fileSystem, operation);
+        var result = FilesystemCapabilityService.Evaluate(fileSystem, operation, SelectedDisk?.BusType);
         if (result.IsAllowed)
             return true;
 

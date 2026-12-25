@@ -340,6 +340,16 @@ public class ToolsViewModel : ViewModelBase
             return;
         }
 
+        // A Dev Drive is a ReFS volume, and Windows stops mounting ReFS on USB disks and memory cards.
+        var refsBlock = FilesystemCapabilityService.GetRefsRemovableBlock(
+            await GetBusTypeOfVolumeAsync(SelectedDevDriveLetter));
+        if (refsBlock is not null)
+        {
+            _log.Log($"Dev Drive on {SelectedDevDriveLetter}: blocked by filesystem policy: {refsBlock}");
+            _dialog.ShowError(refsBlock, LocExtension.Get("FilesystemUnsupportedTitle"));
+            return;
+        }
+
         if (!_dialog.ConfirmWarning(
             LocExtension.Format("DevDriveConfirmBody", SelectedDevDriveLetter),
             LocExtension.Get("DevDriveConfirmTitle"))) return;
@@ -1253,6 +1263,20 @@ public class ToolsViewModel : ViewModelBase
 
     private Task<List<string>> GetBitLockerProtectedTargetsAsync(int diskNumber) =>
         _wmiService.GetBitLockerProtectedTargetsAsync(diskNumber);
+
+    /// <summary>The bus type of the disk that holds a lettered volume, or null when no disk lists it.</summary>
+    private async Task<string?> GetBusTypeOfVolumeAsync(char letter)
+    {
+        letter = char.ToUpperInvariant(letter);
+        foreach (var disk in await _wmiService.GetDisksAsync())
+        {
+            var partitions = await _wmiService.GetPartitionsAsync(disk.Number);
+            if (partitions.Any(p => p.DriveLetter.HasValue && char.ToUpperInvariant(p.DriveLetter.Value) == letter))
+                return disk.BusType;
+        }
+
+        return null;
+    }
 
     // ──────────────────────── Boot Repair ────────────────────────
 
