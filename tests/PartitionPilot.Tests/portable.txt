@@ -1,0 +1,1 @@
+The test host runs in portable mode, so journals, backups, SMART history, logs and settings written during a test run land in the test output folder instead of C:\ProgramData\PartitionPilot on the machine running the tests.

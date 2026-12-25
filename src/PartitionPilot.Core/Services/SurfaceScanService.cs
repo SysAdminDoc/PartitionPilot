@@ -183,18 +183,5 @@ public static class SurfaceScanService
         return path;
     }
 
-    private static string DefaultReportDirectory()
-    {
-        var directory = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "PartitionPilot", "reports");
-        try
-        {
-            Directory.CreateDirectory(directory);
-            return directory;
-        }
-        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
-        {
-            return Path.Combine(Path.GetTempPath(), "PartitionPilot", "reports");
-        }
-    }
+    internal static string DefaultReportDirectory(string? exeDirectory = null) => AppDataPaths.Folder("reports", exeDirectory);
 }

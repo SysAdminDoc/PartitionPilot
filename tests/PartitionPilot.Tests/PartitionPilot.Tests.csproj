@@ -19,6 +19,9 @@
     <!-- Runs the suite in en-US whatever the machine's language. Tests that compare English text
          would otherwise fail on a translated Windows; the localization tests set their own cultures. -->
     <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Portable mode for the test host: data the code under test writes stays in the output folder
+         instead of the real machine's C:\ProgramData\PartitionPilot. -->
+    <None Update="portable.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\PartitionPilot\PartitionPilot.csproj" />

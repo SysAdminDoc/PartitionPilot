@@ -19,27 +19,7 @@ public class PartitionTableBackup
 
     public static string BackupDirectory => BackupDir;
 
-    private static string ResolveBackupDir()
-    {
-        var exeDir = AppContext.BaseDirectory;
-        var portableMarker = Path.Combine(exeDir, "portable.txt");
-        if (File.Exists(portableMarker))
-            return Path.Combine(exeDir, "backups");
-        var programData = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-            "PartitionPilot", "backups");
-        if (Directory.Exists(programData))
-            return programData;
-        try
-        {
-            Directory.CreateDirectory(programData);
-            return programData;
-        }
-        catch
-        {
-            return Path.Combine(Path.GetTempPath(), "PartitionPilot", "backups");
-        }
-    }
+    internal static string ResolveBackupDir(string? exeDirectory = null) => AppDataPaths.Folder("backups", exeDirectory);
 
     public PartitionTableBackup(IWmiDiskService wmiService, IActivityLog log, string? backupDirectory = null)
     {

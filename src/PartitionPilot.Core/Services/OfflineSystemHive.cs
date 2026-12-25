@@ -187,10 +187,10 @@ public sealed class OfflineSystemHiveReader : IOfflineSystemHiveReader
         }
     }
 
+    // ProgramData even in portable mode: the folder needs NTFS permissions, which a portable copy on a FAT32
+    // or exFAT stick can't set.
     private static string CreateAdminOnlyFolder() =>
-        AdminOnlyDirectory.Ensure(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "PartitionPilot",
-            "hive-" + Guid.NewGuid().ToString("N")));
+        AdminOnlyDirectory.Ensure(Path.Combine(AppDataPaths.MachineRoot, "hive-" + Guid.NewGuid().ToString("N")));
 }
 
 /// <summary>Reads and describes MountedDevices values for the two partition styles Windows writes them for.</summary>

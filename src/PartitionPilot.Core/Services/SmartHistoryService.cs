@@ -22,24 +22,7 @@ public class SmartHistoryService
     };
     private const int MaxReadingsPerDevice = 365;
 
-    private static string ResolveHistoryDir()
-    {
-        var exeDir = AppContext.BaseDirectory;
-        if (File.Exists(Path.Combine(exeDir, "portable.txt")))
-            return Path.Combine(exeDir, "smart_history");
-        var programData = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-            "PartitionPilot", "smart_history");
-        try
-        {
-            Directory.CreateDirectory(programData);
-            return programData;
-        }
-        catch
-        {
-            return Path.Combine(Path.GetTempPath(), "PartitionPilot", "smart_history");
-        }
-    }
+    internal static string ResolveHistoryDir(string? exeDirectory = null) => AppDataPaths.Folder("smart_history", exeDirectory);
 
     private const int CurrentSchemaVersion = 1;
 

@@ -14,9 +14,10 @@ public static class DiskSpdService
     private const string DiskSpdZipSha256 = "496DF11E6375C1D564AF3F8F2990734D9AFC2B558469FD57B1BFFA9313A5A6CE";
     private const string DiskSpdExeSha256 = "8F3B2F0909549C54253EDEE26C9A8D239B8B6C817B076BCD7EFB1BDA6571AEE9";
 
-    private static string DiskSpdDir => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-        "PartitionPilot", "tools");
+    private static string DiskSpdDir => CacheDirectory();
+
+    /// <summary>Where the downloaded DiskSpd is kept. Diagnostics reads the same folder.</summary>
+    internal static string CacheDirectory(string? exeDirectory = null) => AppDataPaths.PathFor("tools", exeDirectory);
 
     private static string DiskSpdExe => Path.Combine(DiskSpdDir, "diskspd.exe");
 

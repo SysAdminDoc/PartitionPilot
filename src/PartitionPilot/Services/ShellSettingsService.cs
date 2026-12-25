@@ -104,16 +104,6 @@ public static class ShellSettingsService
         return true;
     }
 
-    private static string ResolveDirectory()
-    {
-        if (DirectoryOverride is { } overridden)
-            return overridden;
-
-        var exeDir = AppContext.BaseDirectory;
-        if (File.Exists(Path.Combine(exeDir, "portable.txt")))
-            return exeDir;
-
-        return Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "PartitionPilot");
-    }
+    internal static string ResolveDirectory(string? exeDirectory = null) =>
+        DirectoryOverride ?? AppDataPaths.Root(exeDirectory);
 }

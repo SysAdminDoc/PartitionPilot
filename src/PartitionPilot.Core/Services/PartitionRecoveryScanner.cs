@@ -151,24 +151,8 @@ public static class PartitionRecoveryScanner
         return result;
     }
 
-    public static string GetDefaultResumeStatePath(int diskNumber)
-    {
-        var baseDir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-            "PartitionPilot", "recovery");
-
-        try
-        {
-            Directory.CreateDirectory(baseDir);
-        }
-        catch
-        {
-            baseDir = Path.Combine(Path.GetTempPath(), "PartitionPilot", "recovery");
-            Directory.CreateDirectory(baseDir);
-        }
-
-        return Path.Combine(baseDir, $"recovery-scan-disk{diskNumber}.json");
-    }
+    public static string GetDefaultResumeStatePath(int diskNumber, string? exeDirectory = null) =>
+        Path.Combine(AppDataPaths.Folder("recovery", exeDirectory), $"recovery-scan-disk{diskNumber}.json");
 
     public static IReadOnlyList<long> BuildFastProbeOffsets(long diskSize)
     {

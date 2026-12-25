@@ -275,20 +275,18 @@ public class DiskHealthViewModel : ViewModelBase, IDisposable
             return;
         }
 
-        var dir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-            "PartitionPilot", "settings");
-        Directory.CreateDirectory(dir);
-        File.WriteAllText(GetRatedTbwPath(SelectedDisk.DeviceId), _ratedTbwTB.ToString("F0"));
+        var path = GetRatedTbwPath(SelectedDisk.DeviceId);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, _ratedTbwTB.ToString("F0"));
     }
 
-    internal static string GetRatedTbwPath(string deviceId)
+    internal static string GetRatedTbwPath(string deviceId, string? exeDirectory = null)
     {
         var safeId = string.Concat(deviceId.Where(char.IsLetterOrDigit));
-        return Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-            "PartitionPilot", "settings", $"tbw_disk{safeId}.txt");
+        return Path.Combine(AppDataPaths.PathFor("settings", exeDirectory), $"tbw_disk{safeId}.txt");
     }
+
+    internal static string ReportDirectory(string? exeDirectory = null) => AppDataPaths.Folder("reports", exeDirectory);
 
     public bool HasExtendedSmartData => Smart?.AllAttributes.Count > 0;
 
@@ -514,11 +512,7 @@ public class DiskHealthViewModel : ViewModelBase, IDisposable
 
         var html = SmartHistoryService.FormatHtmlReport(SelectedDisk, Smart, readings, trends, alignments);
 
-        var dir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-            "PartitionPilot", "reports");
-        Directory.CreateDirectory(dir);
-        var path = Path.Combine(dir, $"smart_report_disk{deviceId}_{DateTimeOffset.Now:yyyyMMdd_HHmmss}.html");
+        var path = Path.Combine(ReportDirectory(), $"smart_report_disk{deviceId}_{DateTimeOffset.Now:yyyyMMdd_HHmmss}.html");
         await File.WriteAllTextAsync(path, html);
 
         _log.Log($"SMART report exported to: {path}");

@@ -217,25 +217,25 @@ public static class ThemeService
         }
         catch { }
 
+        // The shared copy lets the elevated session start in the same theme. A portable copy keeps its one
+        // settings file next to the exe, which SettingsFile already is.
+        if (AppDataPaths.IsPortable())
+            return;
         try
         {
-            var sharedDir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "PartitionPilot");
+            var sharedDir = AppDataPaths.MachineRoot;
             Directory.CreateDirectory(sharedDir);
             File.WriteAllText(Path.Combine(sharedDir, "settings.txt"), value);
         }
         catch { }
     }
 
-    private static string ResolveSettingsDir()
+    internal static string ResolveSettingsDir(string? exeDirectory = null)
     {
-        var exeDir = AppContext.BaseDirectory;
-        if (File.Exists(Path.Combine(exeDir, "portable.txt")))
-            return exeDir;
-        var programData = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "PartitionPilot");
-        if (File.Exists(Path.Combine(programData, "settings.txt")))
-            return programData;
+        if (AppDataPaths.IsPortable(exeDirectory))
+            return AppDataPaths.Root(exeDirectory);
+        if (File.Exists(Path.Combine(AppDataPaths.MachineRoot, "settings.txt")))
+            return AppDataPaths.MachineRoot;
         return Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PartitionPilot");
     }

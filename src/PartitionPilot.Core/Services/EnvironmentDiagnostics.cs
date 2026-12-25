@@ -483,9 +483,7 @@ public static class EnvironmentDiagnostics
 
     private static DiagnosticCheck CheckDiskSpdCache()
     {
-        var cacheDir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-            "PartitionPilot", "tools");
+        var cacheDir = DiskSpdService.CacheDirectory();
         var diskSpdPath = Path.Combine(cacheDir, "diskspd.exe");
 
         if (File.Exists(diskSpdPath))
@@ -504,19 +502,18 @@ public static class EnvironmentDiagnostics
             Category = "Tools Cache",
             Name = "DiskSpd",
             Status = "Info",
-            Detail = "Not cached — will download from GitHub on first benchmark",
-            Remediation = "Run a benchmark to trigger DiskSpd download, or pre-place diskspd.exe in ProgramData/PartitionPilot/tools"
+            Detail = "Not cached yet. The first benchmark downloads it from GitHub.",
+            Remediation = $"Run a benchmark to download DiskSpd, or put diskspd.exe in {cacheDir} yourself."
         };
     }
 
     private static DiagnosticCheck CheckDataDirectory()
     {
-        var programData = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "PartitionPilot");
+        var dataRoot = AppDataPaths.Root();
         try
         {
-            Directory.CreateDirectory(programData);
-            var testFile = Path.Combine(programData, ".diag_test");
+            Directory.CreateDirectory(dataRoot);
+            var testFile = Path.Combine(dataRoot, ".diag_test");
             File.WriteAllText(testFile, "test");
             File.Delete(testFile);
             return new DiagnosticCheck
@@ -524,7 +521,7 @@ public static class EnvironmentDiagnostics
                 Category = "Storage",
                 Name = "Data Directory",
                 Status = "OK",
-                Detail = $"{programData} — writable"
+                Detail = $"{dataRoot} is writable{(AppDataPaths.IsPortable() ? " (portable mode)" : "")}"
             };
         }
         catch (Exception ex)
@@ -534,8 +531,10 @@ public static class EnvironmentDiagnostics
                 Category = "Storage",
                 Name = "Data Directory",
                 Status = "Error",
-                Detail = $"{programData} — {ex.Message}",
-                Remediation = "Ensure the application has write access to the ProgramData directory"
+                Detail = $"{dataRoot}: {ex.Message}",
+                Remediation = AppDataPaths.IsPortable()
+                    ? "Portable mode keeps its files next to the exe, so run it from a folder you can write to."
+                    : "Make sure PartitionPilot can write to its ProgramData folder."
             };
         }
     }

@@ -160,9 +160,9 @@ public static class CapacityCheckService
     /// </summary>
     public static string GetRecoveryPath(DiskInfo disk)
     {
-        var folder = AdminOnlyDirectory.Ensure(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-            "PartitionPilot", "capacity-check"));
+        // ProgramData even in portable mode: the folder needs NTFS permissions, which a portable copy on a
+        // FAT32 or exFAT stick can't set.
+        var folder = AdminOnlyDirectory.Ensure(Path.Combine(AppDataPaths.MachineRoot, "capacity-check"));
         return Path.Combine(folder, $"disk{disk.Number}-{DateTime.Now:yyyyMMdd-HHmmss}.bin");
     }
 

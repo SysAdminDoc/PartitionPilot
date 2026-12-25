@@ -42,7 +42,7 @@ public class OperationJournal
 public static class OperationJournalService
 {
     // Resolved on first use, because resolving creates the folder and a simulated session never gets that far.
-    private static readonly Lazy<string> JournalDirPath = new(ResolveJournalDir);
+    private static readonly Lazy<string> JournalDirPath = new(() => ResolveJournalDir());
     private static string JournalDir => JournalDirPath.Value;
     private static readonly JsonSerializerOptions JsonOpts = new()
     {
@@ -52,24 +52,7 @@ public static class OperationJournalService
 
     public static string JournalDirectory => JournalDir;
 
-    private static string ResolveJournalDir()
-    {
-        var exeDir = AppContext.BaseDirectory;
-        if (File.Exists(Path.Combine(exeDir, "portable.txt")))
-            return Path.Combine(exeDir, "journals");
-        var programData = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-            "PartitionPilot", "journals");
-        try
-        {
-            Directory.CreateDirectory(programData);
-            return programData;
-        }
-        catch
-        {
-            return Path.Combine(Path.GetTempPath(), "PartitionPilot", "journals");
-        }
-    }
+    internal static string ResolveJournalDir(string? exeDirectory = null) => AppDataPaths.Folder("journals", exeDirectory);
 
     public static OperationJournal CreateJournal(IReadOnlyList<PendingOperation> operations)
     {

@@ -15,25 +15,7 @@ public class ActivityLog : INotifyPropertyChanged, IActivityLog
 
     private static readonly string LogDir = ResolveLogDir();
 
-    private static string ResolveLogDir()
-    {
-        var exeDir = AppContext.BaseDirectory;
-        var portableMarker = Path.Combine(exeDir, "portable.txt");
-        if (File.Exists(portableMarker))
-            return Path.Combine(exeDir, "logs");
-        var programData = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
-            "PartitionPilot", "logs");
-        try
-        {
-            Directory.CreateDirectory(programData);
-            return programData;
-        }
-        catch
-        {
-            return Path.Combine(Path.GetTempPath(), "PartitionPilot");
-        }
-    }
+    internal static string ResolveLogDir(string? exeDirectory = null) => AppDataPaths.Folder("logs", exeDirectory);
 
     public ObservableCollection<LogEntry> Entries { get; } = new();
     public ICollectionView FilteredEntries { get; }
