@@ -766,38 +766,29 @@ public static class PartitionRecoveryScanner
             };
         }
 
-        if (buffer.Length >= 1082 && MatchesAt(buffer, 1024 + 56, Ext2Magic))
+        if (ParseExtSuperblock(buffer) is { } ext)
         {
-            int logBlockSize = BitConverter.ToInt32(buffer, 1024 + 24);
-            uint totalBlocks = BitConverter.ToUInt32(buffer, 1024 + 4);
-            long blockSize = 1024L << logBlockSize;
-            long estimatedSize = totalBlocks > 0 && blockSize > 0 ? totalBlocks * blockSize : 0;
-
-            bool hasJournal = (BitConverter.ToUInt32(buffer, 1024 + 96) & 0x04) != 0;
-            bool hasExtents = (BitConverter.ToUInt32(buffer, 1024 + 96) & 0x40) != 0;
-            string fsType = hasExtents ? "ext4" : hasJournal ? "ext3" : "ext2";
-
             return new CandidatePartition
             {
                 Offset = offset,
-                FileSystem = fsType,
+                FileSystem = ext.FileSystem,
                 SignatureType = "Superblock",
-                EstimatedSize = estimatedSize,
+                EstimatedSize = ext.Size,
                 Confidence = 90,
-                Details = $"{fsType} superblock at offset {offset + 1024}"
+                Details = $"{ext.FileSystem} superblock at offset {offset + 1024}"
             };
         }
 
-        if (buffer.Length >= 1026 && (MatchesAt(buffer, 1024, HfsPlusMagic) || MatchesAt(buffer, 1024, HfsxMagic)))
+        if (ParseHfsPlusHeader(buffer) is { } hfs)
         {
-            var fsType = MatchesAt(buffer, 1024, HfsxMagic) ? "HFSX" : "HFS+";
             return new CandidatePartition
             {
                 Offset = offset,
-                FileSystem = fsType,
+                FileSystem = hfs.FileSystem,
                 SignatureType = "Volume Header",
+                EstimatedSize = hfs.Size,
                 Confidence = 80,
-                Details = $"{fsType} volume header at offset {offset + 1024}"
+                Details = $"{hfs.FileSystem} volume header at offset {offset + 1024}"
             };
         }
 
@@ -826,6 +817,64 @@ public static class PartitionRecoveryScanner
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// An ext2/3/4 superblock at 1024 whose geometry adds up. The two-byte magic alone matches random data about
+    /// once in 65,536 sectors, so a quick scan of a used disk turned up dozens of "ext" volumes with sizes in the
+    /// petabytes; a real superblock also has a block size of 1 to 64 KB, the first data block that size implies,
+    /// groups no bigger than one bitmap block can map, and a valid state, error policy and revision.
+    /// </summary>
+    private static (string FileSystem, long Size)? ParseExtSuperblock(byte[] buffer)
+    {
+        const int sb = 1024;
+        if (buffer.Length < sb + 0x154 || !MatchesAt(buffer, sb + 56, Ext2Magic))
+            return null;
+        var inodes = BitConverter.ToUInt32(buffer, sb);
+        long blocks = BitConverter.ToUInt32(buffer, sb + 4);
+        var firstDataBlock = BitConverter.ToUInt32(buffer, sb + 20);
+        var logBlockSize = BitConverter.ToUInt32(buffer, sb + 24);
+        var blocksPerGroup = BitConverter.ToUInt32(buffer, sb + 32);
+        var inodesPerGroup = BitConverter.ToUInt32(buffer, sb + 40);
+        var state = BitConverter.ToUInt16(buffer, sb + 58);
+        var errors = BitConverter.ToUInt16(buffer, sb + 60);
+        var revision = BitConverter.ToUInt32(buffer, sb + 76);
+        var compat = BitConverter.ToUInt32(buffer, sb + 92);
+        var incompat = BitConverter.ToUInt32(buffer, sb + 96);
+        if (logBlockSize > 6)
+            return null;
+        var blockSize = 1024L << (int)logBlockSize;
+        if (inodes == 0 || blocks == 0 || firstDataBlock != (blockSize == 1024 ? 1u : 0u) ||
+            blocksPerGroup == 0 || blocksPerGroup % 8 != 0 || inodesPerGroup == 0 || inodesPerGroup > 8 * blockSize ||
+            state is 0 or > 7 || errors is 0 or > 3 || revision > 1)
+            return null;
+        if ((incompat & 0x80) != 0)                               // 64bit: the high half of the block count
+            blocks |= (long)BitConverter.ToUInt32(buffer, sb + 0x150) << 32;
+        var fileSystem = (incompat & 0x40) != 0 ? "ext4"          // extents
+            : (compat & 0x04) != 0 ? "ext3"                       // has_journal
+            : "ext2";
+        return (fileSystem, blocks <= long.MaxValue / blockSize ? blocks * blockSize : 0);
+    }
+
+    /// <summary>
+    /// An HFS+ or HFSX volume header at 1024: the signature with its matching version (4 or 5), a power-of-two
+    /// block size, and a free count no bigger than the total. The size is block size times total blocks.
+    /// </summary>
+    private static (string FileSystem, long Size)? ParseHfsPlusHeader(byte[] buffer)
+    {
+        if (buffer.Length < 1024 + 52)
+            return null;
+        var isHfsx = MatchesAt(buffer, 1024, HfsxMagic);
+        if (!isHfsx && !MatchesAt(buffer, 1024, HfsPlusMagic))
+            return null;
+        var version = System.Buffers.Binary.BinaryPrimitives.ReadUInt16BigEndian(buffer.AsSpan(1026));
+        var blockSize = System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(buffer.AsSpan(1024 + 40));
+        var totalBlocks = System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(buffer.AsSpan(1024 + 44));
+        var freeBlocks = System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(buffer.AsSpan(1024 + 48));
+        if (version != (isHfsx ? 5 : 4) || blockSize < 512 || blockSize > (1u << 28) || (blockSize & (blockSize - 1)) != 0 ||
+            totalBlocks == 0 || freeBlocks > totalBlocks)
+            return null;
+        return (isHfsx ? "HFSX" : "HFS+", (long)blockSize * totalBlocks);
     }
 
     private static long EstimateExfatSize(ulong volumeLength, int bytesPerSectorShift)

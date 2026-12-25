@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Text.Json;
 
 namespace PartitionPilot.Tests;
@@ -144,6 +145,57 @@ public class PartitionRecoveryScannerTests
 
         Assert.NotNull(candidate);
         Assert.Equal(0, candidate.EstimatedSize);
+    }
+
+    [Theory]
+    [InlineData(0x04u, 0x00u, "ext3")]
+    [InlineData(0x04u, 0x40u, "ext4")]
+    [InlineData(0x00u, 0x00u, "ext2")]
+    public void DetectCandidate_NeedsAWholeExtSuperblockAndReadsItsSize(uint compat, uint incompat, string expected)
+    {
+        var buffer = new byte[4096];
+        var sb = buffer.AsSpan(1024);
+        BinaryPrimitives.WriteUInt32LittleEndian(sb, 65536);           // inodes
+        BinaryPrimitives.WriteUInt32LittleEndian(sb[4..], 262144);     // blocks
+        BinaryPrimitives.WriteUInt32LittleEndian(sb[24..], 2);         // 4 KB blocks
+        BinaryPrimitives.WriteUInt32LittleEndian(sb[32..], 32768);     // blocks per group
+        BinaryPrimitives.WriteUInt32LittleEndian(sb[40..], 8192);      // inodes per group
+        sb[56] = 0x53;
+        sb[57] = 0xEF;
+        // The magic alone is what random data matches; it isn't a superblock.
+        Assert.Null(PartitionRecoveryScanner.DetectCandidate(buffer, 0));
+
+        BinaryPrimitives.WriteUInt16LittleEndian(sb[58..], 1);         // clean
+        BinaryPrimitives.WriteUInt16LittleEndian(sb[60..], 1);         // continue on errors
+        BinaryPrimitives.WriteUInt32LittleEndian(sb[76..], 1);         // dynamic revision
+        BinaryPrimitives.WriteUInt32LittleEndian(sb[92..], compat);
+        BinaryPrimitives.WriteUInt32LittleEndian(sb[96..], incompat);
+
+        var candidate = PartitionRecoveryScanner.DetectCandidate(buffer, 0);
+
+        Assert.NotNull(candidate);
+        Assert.Equal(expected, candidate.FileSystem);
+        Assert.Equal(262144L * 4096, candidate.EstimatedSize);
+    }
+
+    [Fact]
+    public void DetectCandidate_NeedsAWholeHfsPlusHeaderAndReadsItsSize()
+    {
+        var buffer = new byte[4096];
+        var header = buffer.AsSpan(1024);
+        "H+"u8.CopyTo(header);
+        Assert.Null(PartitionRecoveryScanner.DetectCandidate(buffer, 0));
+
+        BinaryPrimitives.WriteUInt16BigEndian(header[2..], 4);
+        BinaryPrimitives.WriteUInt32BigEndian(header[40..], 4096);
+        BinaryPrimitives.WriteUInt32BigEndian(header[44..], 1_000_000);
+        BinaryPrimitives.WriteUInt32BigEndian(header[48..], 250_000);
+
+        var candidate = PartitionRecoveryScanner.DetectCandidate(buffer, 0);
+
+        Assert.NotNull(candidate);
+        Assert.Equal("HFS+", candidate.FileSystem);
+        Assert.Equal(4096L * 1_000_000, candidate.EstimatedSize);
     }
 
     [Fact]
