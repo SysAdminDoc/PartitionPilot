@@ -74,7 +74,7 @@ public static class ThemeService
 
     /// <summary>
     /// The application's own theme dictionary is swapped and nothing else. This used to replace whatever
-    /// sat first in the merged list, which after the app set <see cref="Application.ThemeMode"/> was WPF's
+    /// sat first in the merged list, which after the app set <c>Application.ThemeMode</c> was WPF's
     /// Fluent dictionary: the app's dark colours stayed behind it and won every lookup, so Light never
     /// showed, and each switch left one more dictionary behind. The app's look comes from AppStyles.xaml
     /// on WPF's classic control styles, so Fluent isn't turned on either.
