@@ -32,7 +32,89 @@ public class PartitionRecoveryScannerTests
         Assert.NotNull(candidate);
         Assert.Equal("NTFS", candidate.FileSystem);
         Assert.Equal(1024L * 1024, candidate.Offset);
-        Assert.Equal(2048L * 512, candidate.EstimatedSize);
+        // The boot sector's count leaves out the last sector, where NTFS keeps the backup boot sector.
+        Assert.Equal((2048L + 1) * 512, candidate.EstimatedSize);
+    }
+
+    [Fact]
+    public void BitLockerHeader_IsFoundAsBitLocker_NotFat32_WithItsSizeFromTheMetadata()
+    {
+        const long mib = 1024L * 1024;
+        var image = new byte[8 * mib];
+        var volume = 2 * mib;
+        // Windows 7 and later header: jump EB 58 90, "-FVE-FS-", and "FAT32   " at 82 like the real one.
+        var header = image.AsSpan((int)volume, 512);
+        header[0] = 0xEB; header[1] = 0x58; header[2] = 0x90;
+        "-FVE-FS-"u8.CopyTo(header[3..]);
+        BitConverter.GetBytes((short)512).CopyTo(header[0x0B..]);
+        "FAT32   "u8.CopyTo(header[82..]);
+        BitConverter.GetBytes(mib).CopyTo(header[176..]);
+        header[510] = 0x55; header[511] = 0xAA;
+        // Metadata block 1, 1 MiB into the volume: signature, version 2, volume size 3 MiB.
+        var metadata = image.AsSpan((int)(volume + mib), 64);
+        "-FVE-FS-"u8.CopyTo(metadata);
+        BitConverter.GetBytes((ushort)2).CopyTo(metadata[10..]);
+        BitConverter.GetBytes(3 * mib).CopyTo(metadata[16..]);
+
+        var single = PartitionRecoveryScanner.DetectCandidate(image.AsSpan((int)volume, 4096).ToArray(), volume);
+        Assert.NotNull(single);
+        Assert.Equal("BitLocker", single.FileSystem);
+        Assert.Contains("BitLocker volume (locked)", single.Details);
+
+        foreach (var mode in new[] { RecoveryScanMode.Fast, RecoveryScanMode.Deep })
+        {
+            var found = Assert.Single(PartitionRecoveryScanner.ScanImage(image, mode, new NullLog()));
+            Assert.Equal("BitLocker", found.FileSystem);
+            Assert.Equal(volume, found.Offset);
+            Assert.Equal(3 * mib, found.EstimatedSize);
+        }
+    }
+
+    [Fact]
+    public void NtfsVolumeWithItsFirstSectorZeroed_IsFoundFromTheBackupBootSector()
+    {
+        const long mib = 1024L * 1024;
+        var image = new byte[8 * mib];
+        var volume = 1 * mib;
+        // A 4 MiB partition formatted the way Windows does it: the count is the length less one sector, rounded
+        // down to whole 4 KB clusters (8184 of 8192 sectors), and the backup sits in the partition's last sector.
+        const long partitionSectors = 4 * mib / 512;
+        const long totalSectors = (partitionSectors - 1) / 8 * 8;
+        var vbr = new byte[512];
+        vbr[0] = 0xEB; vbr[1] = 0x52; vbr[2] = 0x90;
+        "NTFS    "u8.CopyTo(vbr.AsSpan(3));
+        BitConverter.GetBytes((short)512).CopyTo(vbr, 0x0B);
+        vbr[0x0D] = 8;                                   // 4 KB clusters
+        BitConverter.GetBytes(totalSectors).CopyTo(vbr, 0x28);
+        BitConverter.GetBytes(16L).CopyTo(vbr, 0x30);    // $MFT at cluster 16
+        vbr[510] = 0x55; vbr[511] = 0xAA;
+
+        // The backup in the volume's last sector, an MFT record where cluster 16 is, and the first sector left zeroed.
+        vbr.CopyTo(image, volume + (partitionSectors - 1) * 512);
+        "FILE0"u8.CopyTo(image.AsSpan((int)(volume + 16 * 8 * 512)));
+
+        foreach (var mode in new[] { RecoveryScanMode.Fast, RecoveryScanMode.Deep })
+        {
+            var found = Assert.Single(PartitionRecoveryScanner.ScanImage(image, mode, new NullLog()));
+            Assert.Equal("NTFS", found.FileSystem);
+            Assert.Equal(volume, found.Offset);
+            Assert.Equal(4 * mib, found.EstimatedSize);
+            Assert.Contains("backup boot sector", found.Details);
+        }
+
+        // With the first sector intact, the backup is recognized as a copy and only the volume is listed, now with
+        // its exact length rather than the boot sector's rounded count.
+        vbr.CopyTo(image, volume);
+        var intact = Assert.Single(PartitionRecoveryScanner.ScanImage(image, RecoveryScanMode.Deep, new NullLog()));
+        Assert.Equal(volume, intact.Offset);
+        Assert.Equal("VBR (Volume Boot Record)", intact.SignatureType);
+        Assert.Equal(4 * mib, intact.EstimatedSize);
+        Assert.Equal(95, intact.Confidence);
+    }
+
+    private sealed class NullLog : IActivityLog
+    {
+        public void Log(string message) { }
     }
 
     [Fact]

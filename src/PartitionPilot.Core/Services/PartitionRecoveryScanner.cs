@@ -96,6 +96,13 @@ public static class PartitionRecoveryScanner
     private static readonly byte[] HfsxMagic = [0x48, 0x58];
     private static readonly byte[] ApfsNxMagic = "NXSB"u8.ToArray();
     private static readonly byte[] SwapMagic = "SWAPSPACE2"u8.ToArray();
+    private static readonly byte[] BitLockerSignature = "-FVE-FS-"u8.ToArray();
+    private static readonly byte[] BitLockerToGoSignature = "MSWIN4.1"u8.ToArray();
+    private static readonly byte[] BitLockerGuid = new Guid("4967d63b-2e29-4ad8-8399-f6a339e3d001").ToByteArray();
+    private static readonly byte[] MftRecordMagic = "FILE"u8.ToArray();
+
+    /// <summary>Reads up to <paramref name="length"/> bytes at a sector-aligned offset into the start of <paramref name="buffer"/>.</summary>
+    internal delegate bool SectorReader(long offset, byte[] buffer, int length, out int bytesRead);
 
     public static Task<RecoveryScanResult> ScanAsync(int diskNumber, long diskSize,
         IActivityLog log, IProgress<double>? progress = null, CancellationToken ct = default) =>
@@ -220,17 +227,40 @@ public static class PartitionRecoveryScanner
         if (handle.IsInvalid)
             throw new Win32Exception(Marshal.GetLastWin32Error(), CoreStrings.Format("RecoveryCannotOpenDisk", diskNumber));
 
-        return options.Mode == RecoveryScanMode.Deep
-            ? ScanDeep(handle, diskNumber, diskSize, log, options, statePath, progress, ct)
-            : ScanFast(handle, diskSize, log, progress, ct);
+        bool Read(long offset, byte[] buffer, int length, out int bytesRead) => TryReadAt(handle, offset, buffer, length, out bytesRead);
+        return Scan(Read, diskNumber, diskSize, log, options, statePath, progress, ct);
     }
 
-    private static ScanWorkResult ScanFast(SafeFileHandle handle, long diskSize,
+    private static ScanWorkResult Scan(SectorReader read, int diskNumber, long diskSize, IActivityLog log,
+        RecoveryScanOptions options, string? statePath, IProgress<double>? progress, CancellationToken ct) =>
+        options.Mode == RecoveryScanMode.Deep
+            ? ScanDeep(read, diskNumber, diskSize, log, options, statePath, progress, ct)
+            : ScanFast(read, diskSize, log, progress, ct);
+
+    /// <summary>Scans a disk image held in memory, the same way a disk is scanned. No resume state is kept.</summary>
+    internal static List<CandidatePartition> ScanImage(byte[] image, RecoveryScanMode mode, IActivityLog log)
+    {
+        bool Read(long offset, byte[] buffer, int length, out int bytesRead)
+        {
+            Array.Clear(buffer);
+            bytesRead = (int)Math.Clamp(image.LongLength - offset, 0, length);
+            Array.Copy(image, offset, buffer, 0, bytesRead);
+            return bytesRead > 0;
+        }
+
+        return Scan(Read, 0, image.LongLength, log, new RecoveryScanOptions { Mode = mode }, null, null, CancellationToken.None)
+            .Candidates;
+    }
+
+    private static ScanWorkResult ScanFast(SectorReader read, long diskSize,
         IActivityLog log, IProgress<double>? progress, CancellationToken ct)
     {
         var offsets = BuildFastProbeOffsets(diskSize);
         var candidates = new List<CandidatePartition>();
         var buffer = new byte[BUFFER_SIZE];
+        // Volumes usually end on a 1 MiB boundary, and NTFS keeps a copy of its boot sector in the last sector.
+        // Reading from 4 KB before each probe sees that sector in the same read.
+        var wide = new byte[2 * BUFFER_SIZE];
         long checkedOffsets = 0;
         long lastScannedOffset = 0;
 
@@ -240,7 +270,18 @@ public static class PartitionRecoveryScanner
             var offset = offsets[i];
             lastScannedOffset = offset;
 
-            if (TryReadAt(handle, offset, buffer, out var bytesRead) && bytesRead >= SECTOR_SIZE)
+            if (offset >= BUFFER_SIZE && offset % MiB == 0)
+            {
+                if (read(offset - BUFFER_SIZE, wide, wide.Length, out var wideRead) && wideRead >= BUFFER_SIZE + SECTOR_SIZE)
+                {
+                    checkedOffsets++;
+                    if (DetectNtfsBackup(wide.AsSpan(BUFFER_SIZE - SECTOR_SIZE, SECTOR_SIZE), offset - SECTOR_SIZE) is { } backup)
+                        AddCandidate(candidates, backup, log);
+                    Array.Copy(wide, BUFFER_SIZE, buffer, 0, BUFFER_SIZE);
+                    AddCandidateIfFound(candidates, buffer, offset, log);
+                }
+            }
+            else if (read(offset, buffer, BUFFER_SIZE, out var bytesRead) && bytesRead >= SECTOR_SIZE)
             {
                 checkedOffsets++;
                 AddCandidateIfFound(candidates, buffer, offset, log);
@@ -253,7 +294,7 @@ public static class PartitionRecoveryScanner
         progress?.Report(100);
         return new ScanWorkResult
         {
-            Candidates = CoalesceCandidates(candidates),
+            Candidates = ResolveCandidates(candidates, read, diskSize, log),
             CheckedOffsetCount = checkedOffsets,
             CoverageBytes = Math.Min(diskSize, checkedOffsets * SECTOR_SIZE),
             LastScannedOffset = lastScannedOffset,
@@ -261,7 +302,7 @@ public static class PartitionRecoveryScanner
         };
     }
 
-    private static ScanWorkResult ScanDeep(SafeFileHandle handle, int diskNumber, long diskSize,
+    private static ScanWorkResult ScanDeep(SectorReader read, int diskNumber, long diskSize,
         IActivityLog log, RecoveryScanOptions options, string? statePath, IProgress<double>? progress, CancellationToken ct)
     {
         var state = LoadResumeState(statePath, diskNumber, diskSize, log);
@@ -283,13 +324,13 @@ public static class PartitionRecoveryScanner
                 ct.ThrowIfCancellationRequested();
                 lastScannedOffset = offset;
 
-                if (!TryReadAt(handle, offset, buffer, out var bytesRead) || bytesRead < SECTOR_SIZE)
+                if (!read(offset, buffer, BUFFER_SIZE, out var bytesRead) || bytesRead < SECTOR_SIZE)
                 {
                     log.Log($"Read stopped at {SizeUtil.Format(offset)}; resume state saved for follow-up.");
                     SaveResumeState(statePath, diskNumber, diskSize, offset, checkedOffsets, candidates);
                     return new ScanWorkResult
                     {
-                        Candidates = CoalesceCandidates(candidates),
+                        Candidates = ResolveCandidates(candidates, read, diskSize, log),
                         CheckedOffsetCount = checkedOffsets,
                         CoverageBytes = Math.Min(diskSize, offset),
                         LastScannedOffset = lastScannedOffset,
@@ -319,7 +360,7 @@ public static class PartitionRecoveryScanner
         progress?.Report(100);
         return new ScanWorkResult
         {
-            Candidates = CoalesceCandidates(candidates),
+            Candidates = ResolveCandidates(candidates, read, diskSize, log),
             CheckedOffsetCount = checkedOffsets,
             CoverageBytes = diskSize,
             LastScannedOffset = Math.Max(0, diskSize - SECTOR_SIZE),
@@ -327,23 +368,186 @@ public static class PartitionRecoveryScanner
         };
     }
 
-    private static bool TryReadAt(SafeFileHandle handle, long offset, byte[] buffer, out int bytesRead)
+    private static bool TryReadAt(SafeFileHandle handle, long offset, byte[] buffer, int length, out int bytesRead)
     {
         Array.Clear(buffer);
         bytesRead = 0;
 
         return SetFilePointerEx(handle, offset, out _, 0) &&
-               ReadFile(handle, buffer, BUFFER_SIZE, out bytesRead, IntPtr.Zero);
+               ReadFile(handle, buffer, length, out bytesRead, IntPtr.Zero);
     }
 
     private static void AddCandidateIfFound(List<CandidatePartition> candidates, byte[] buffer, long offset, IActivityLog log)
     {
-        var candidate = CheckSignatures(buffer, offset);
-        if (candidate is null)
-            return;
+        if (CheckSignatures(buffer, offset) is { } candidate)
+            AddCandidate(candidates, candidate, log);
+    }
 
+    private static void AddCandidate(List<CandidatePartition> candidates, CandidatePartition candidate, IActivityLog log)
+    {
         candidates.Add(candidate);
-        log.Log($"  Found {candidate.FileSystem} signature at offset {SizeUtil.Format(offset)} ({candidate.Confidence:F0}% confidence)");
+        log.Log($"  Found {candidate.FileSystem} signature at offset {SizeUtil.Format(candidate.Offset)} ({candidate.Confidence:F0}% confidence)");
+    }
+
+    /// <summary>An NTFS boot sector in a sector checked only as a possible backup copy; other file systems are ignored there.</summary>
+    private static CandidatePartition? DetectNtfsBackup(ReadOnlySpan<byte> sector, long offset)
+    {
+        var buffer = new byte[BUFFER_SIZE];
+        sector.CopyTo(buffer);
+        return CheckSignatures(buffer, offset) is { FileSystem: "NTFS" } candidate ? candidate : null;
+    }
+
+    /// <summary>
+    /// The finishing pass over what the scan found, with reads it couldn't do while matching single sectors:
+    /// a BitLocker volume's size from its metadata block, and NTFS boot sectors sorted into volumes and the
+    /// backup copies NTFS keeps in each volume's last sector.
+    /// </summary>
+    internal static List<CandidatePartition> ResolveCandidates(List<CandidatePartition> candidates, SectorReader read,
+        long diskSize, IActivityLog log)
+    {
+        var buffer = new byte[BUFFER_SIZE];
+
+        byte[]? ReadSector(long offset)
+        {
+            if (offset < 0 || offset >= diskSize)
+                return null;
+            var aligned = AlignDownToSector(offset);
+            if (!read(aligned, buffer, BUFFER_SIZE, out var bytesRead) || bytesRead < SECTOR_SIZE)
+                return null;
+            var start = (int)(offset - aligned);
+            return buffer.AsSpan(start, Math.Min(SECTOR_SIZE, bytesRead - start)).ToArray();
+        }
+
+        var list = CoalesceCandidates(candidates);
+
+        foreach (var candidate in list.Where(c => c.FileSystem.StartsWith("BitLocker", StringComparison.Ordinal) && c.EstimatedSize == 0))
+        {
+            if (ReadSector(candidate.Offset) is not { } header)
+                continue;
+            var metadataField = candidate.FileSystem == "BitLocker To Go" ? 440 : 176;
+            var metadataOffset = BitConverter.ToInt64(header, metadataField);
+            if (metadataOffset <= 0 || ReadSector(candidate.Offset + metadataOffset) is not { } metadata)
+                continue;
+            if (MatchesAt(metadata, 0, BitLockerSignature) && BitConverter.ToUInt16(metadata, 10) == 2)
+            {
+                var size = BitConverter.ToInt64(metadata, 16);
+                if (size > 0 && size <= diskSize - candidate.Offset)
+                {
+                    candidate.EstimatedSize = size;
+                    candidate.Details += $", {SizeUtil.Format(size)} from its BitLocker metadata";
+                }
+            }
+        }
+
+        var resolved = new List<CandidatePartition>();
+        var vbrs = new Dictionary<CandidatePartition, NtfsBootSector>();
+        foreach (var candidate in list)
+        {
+            if (candidate.FileSystem != "NTFS" || ReadSector(candidate.Offset) is not { } sector ||
+                NtfsBootSector.Parse(sector) is not { } vbr)
+            {
+                resolved.Add(candidate);
+                continue;
+            }
+            vbrs[candidate] = vbr;
+
+            // NTFS keeps a copy of the boot sector in the partition's last sector. The boot sector's count is
+            // the partition's length less one sector (mkntfs), or that rounded down to whole clusters (Windows),
+            // so a copy found here belongs to a volume that started up to one cluster before "here - count".
+            var bytes = vbr.BytesPerSector;
+            var latestStart = candidate.Offset - vbr.TotalSectors * bytes;
+            var earliestStart = Math.Max(0, latestStart - (vbr.SectorsPerCluster - 1) * bytes);
+
+            var primary = latestStart < 0 ? null : resolved.FirstOrDefault(other =>
+                other.Offset >= earliestStart && other.Offset <= latestStart &&
+                vbrs.TryGetValue(other, out var otherVbr) && otherVbr.TotalSectors == vbr.TotalSectors && otherVbr.MftCluster == vbr.MftCluster);
+            if (primary is not null)
+            {
+                // Both copies, at the start and in the last sector, give the partition's exact length.
+                var mftMissing = primary.Confidence < 85;
+                primary.EstimatedSize = candidate.Offset + bytes - primary.Offset;
+                primary.Confidence = Math.Max(primary.Confidence, 85);
+                primary.Details = $"NTFS VBR at sector {primary.Offset / SECTOR_SIZE}, {SizeUtil.Format(primary.EstimatedSize)}, backup boot sector at sector {candidate.Offset / SECTOR_SIZE}" +
+                    (mftMissing ? "; no $MFT where it points" : "");
+                log.Log($"  NTFS boot sector at offset {SizeUtil.Format(candidate.Offset)} is the backup copy of the volume at {SizeUtil.Format(primary.Offset)}");
+                continue;
+            }
+
+            if (IsMftRecordZero(ReadSector(candidate.Offset + vbr.MftOffset)))
+            {
+                resolved.Add(candidate);
+                continue;
+            }
+
+            if (latestStart >= 0 && vbr.SectorsPerCluster <= 256 &&
+                FindMftRecordZero(read, earliestStart + vbr.MftOffset, latestStart + vbr.MftOffset, bytes, diskSize) is { } mftAt)
+            {
+                var start = mftAt - vbr.MftOffset;
+                var size = candidate.Offset + bytes - start;
+                log.Log($"  NTFS volume at offset {SizeUtil.Format(start)} found from its backup boot sector at {SizeUtil.Format(candidate.Offset)}");
+                resolved.Add(new CandidatePartition
+                {
+                    Offset = start,
+                    EstimatedSize = size,
+                    FileSystem = "NTFS",
+                    SignatureType = "Backup VBR (last sector of the volume)",
+                    Confidence = 85,
+                    Details = $"NTFS volume at sector {start / SECTOR_SIZE}, {SizeUtil.Format(size)}, from backup boot sector at sector {candidate.Offset / SECTOR_SIZE} (its first sector is damaged or overwritten)"
+                });
+                continue;
+            }
+
+            // Neither a volume start (no $MFT where it points) nor a copy whose volume could be placed.
+            candidate.Confidence = 50;
+            candidate.Details = $"NTFS boot sector at sector {candidate.Offset / SECTOR_SIZE} with no $MFT where it points: a stale or backup copy, or a volume whose $MFT is damaged";
+            resolved.Add(candidate);
+        }
+
+        return CoalesceCandidates(resolved);
+    }
+
+    /// <summary>The NTFS boot sector fields the backup search needs.</summary>
+    private sealed record NtfsBootSector(int BytesPerSector, long SectorsPerCluster, long TotalSectors, long MftCluster)
+    {
+        public long MftOffset => MftCluster * SectorsPerCluster * BytesPerSector;
+
+        public static NtfsBootSector? Parse(byte[] sector)
+        {
+            if (sector.Length < SECTOR_SIZE || !MatchesAt(sector, 3, NtfsSignature))
+                return null;
+            int bytesPerSector = BitConverter.ToUInt16(sector, 0x0B);
+            // Clusters of 128 KB and up store the sectors per cluster as a negative power of two.
+            long sectorsPerCluster = sector[0x0D] <= 0x80 ? sector[0x0D] : 1L << (256 - sector[0x0D]);
+            var totalSectors = BitConverter.ToInt64(sector, 0x28);
+            var mftCluster = BitConverter.ToInt64(sector, 0x30);
+            if (bytesPerSector is not (512 or 1024 or 2048 or 4096) || sectorsPerCluster <= 0 || totalSectors <= 0 ||
+                mftCluster < 0 || mftCluster > totalSectors)
+                return null;
+            return new NtfsBootSector(bytesPerSector, sectorsPerCluster, totalSectors, mftCluster);
+        }
+    }
+
+    /// <summary>The first record of $MFT: a FILE record whose own record number (offset 0x2C) is 0.</summary>
+    private static bool IsMftRecordZero(byte[]? sector) =>
+        sector is { Length: >= 0x30 } && MatchesAt(sector, 0, MftRecordMagic) && BitConverter.ToUInt32(sector, 0x2C) == 0;
+
+    /// <summary>The offset of the sector between <paramref name="from"/> and <paramref name="to"/> that holds $MFT record 0, if one does.</summary>
+    private static long? FindMftRecordZero(SectorReader read, long from, long to, int bytesPerSector, long diskSize)
+    {
+        if (from < 0 || to + bytesPerSector > diskSize)
+            return null;
+        var buffer = new byte[BUFFER_SIZE];
+        var sector = new byte[bytesPerSector];
+        for (var at = from; at <= to; at += bytesPerSector)
+        {
+            var aligned = AlignDownToSector(at);
+            if (!read(aligned, buffer, BUFFER_SIZE, out var bytesRead) || bytesRead < at - aligned + bytesPerSector)
+                continue;
+            Array.Copy(buffer, at - aligned, sector, 0, bytesPerSector);
+            if (IsMftRecordZero(sector))
+                return at;
+        }
+        return null;
     }
 
     private static RecoveryScanResumeState? LoadResumeState(string? path, int diskNumber, long diskSize, IActivityLog log)
@@ -407,9 +611,11 @@ public static class PartitionRecoveryScanner
         {
             if (MatchesAt(buffer, 3, NtfsSignature))
             {
+                // The sector count leaves out the volume's last sector, which holds the backup boot sector, so
+                // the partition is one sector longer than the count says.
                 long totalSectors = BitConverter.ToInt64(buffer, 0x28);
                 long bytesPerSector = BitConverter.ToInt16(buffer, 0x0B);
-                long estimatedSize = totalSectors > 0 && bytesPerSector > 0 ? totalSectors * bytesPerSector : 0;
+                long estimatedSize = totalSectors > 0 && bytesPerSector > 0 ? (totalSectors + 1) * bytesPerSector : 0;
 
                 return new CandidatePartition
                 {
@@ -419,6 +625,42 @@ public static class PartitionRecoveryScanner
                     EstimatedSize = estimatedSize,
                     Confidence = 95,
                     Details = $"NTFS VBR at sector {offset / SECTOR_SIZE}, {(estimatedSize > 0 ? SizeUtil.Format(estimatedSize) : "size unknown")}"
+                };
+            }
+
+            // Checked before FAT32: the Windows 7 and later BitLocker header carries "FAT32   " at offset 82 too.
+            if (MatchesAt(buffer, 3, BitLockerSignature))
+            {
+                // Vista's header keeps the NTFS sector count (jump EB 52 90); later ones leave the size to the
+                // metadata block, read after the scan.
+                long estimatedSize = 0;
+                if (buffer[0] == 0xEB && buffer[1] == 0x52)
+                {
+                    long totalSectors = BitConverter.ToInt64(buffer, 0x28);
+                    long bytesPerSector = BitConverter.ToInt16(buffer, 0x0B);
+                    estimatedSize = totalSectors > 0 && bytesPerSector > 0 ? (totalSectors + 1) * bytesPerSector : 0;
+                }
+
+                return new CandidatePartition
+                {
+                    Offset = offset,
+                    FileSystem = "BitLocker",
+                    SignatureType = "VBR (BitLocker)",
+                    EstimatedSize = estimatedSize,
+                    Confidence = 90,
+                    Details = $"BitLocker volume (locked) at sector {offset / SECTOR_SIZE}"
+                };
+            }
+
+            if (MatchesAt(buffer, 3, BitLockerToGoSignature) && MatchesAt(buffer, 424, BitLockerGuid))
+            {
+                return new CandidatePartition
+                {
+                    Offset = offset,
+                    FileSystem = "BitLocker To Go",
+                    SignatureType = "VBR (BitLocker To Go)",
+                    Confidence = 85,
+                    Details = $"BitLocker To Go volume (locked) at sector {offset / SECTOR_SIZE}"
                 };
             }
 
