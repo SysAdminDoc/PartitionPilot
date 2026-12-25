@@ -202,4 +202,10 @@
   <data name="RefsRemovableBlocked" xml:space="preserve"><value>[ReFS isn't offered on this {0} disk. From the January 2027 security update, Windows blocks ReFS volumes on removable disks, so the volume would stop mounting.!!!!!!!!]</value></data>
   <data name="RefsRemovableExistingWarning" xml:space="preserve"><value>[This ReFS volume is on a removable disk. From the January 2027 security update, Windows blocks ReFS there and the volume stops mounting. Copy its data to an NTFS or exFAT volume before then.!!!!!!!!!!]</value></data>
   <data name="PartitionDetailRefsRemovable" xml:space="preserve"><value>[ReFS on a removable disk!!]</value></data>
+  <data name="ValueYes" xml:space="preserve"><value>[yes!!]</value></data>
+  <data name="ValueNo" xml:space="preserve"><value>[no!!]</value></data>
+  <data name="ValueUnknown" xml:space="preserve"><value>[unknown!!]</value></data>
+  <data name="BootAuditSecureBootLine" xml:space="preserve"><value>[This PC's firmware: Secure Boot on: {0}; Windows UEFI CA 2023 in DB: {1}; PCA 2011 revoked in DBX: {2}; UEFICA2023Status: {3}.!!!!!!!]</value></data>
+  <data name="BootAuditPca2011Revoked" xml:space="preserve"><value>[This PC's firmware has revoked Microsoft Windows Production PCA 2011, and Secure Boot is on. Older install or rescue media and boot files signed with the 2011 certificate won't start here, and formatting a disk doesn't undo the revocation.!!!!!!!!!!!!]</value></data>
+  <data name="BootAuditPca2011RevokedFix" xml:space="preserve"><value>[Run Boot Repair for this Windows volume so it gets boot files signed with Windows UEFI CA 2023, and recreate older boot media from a current Windows image.!!!!!!!!]</value></data>
 </root>

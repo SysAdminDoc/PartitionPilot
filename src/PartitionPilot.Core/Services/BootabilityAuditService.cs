@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace PartitionPilot;
 
@@ -24,6 +25,24 @@ public sealed class BootabilityAuditIssue
     public string Code { get; set; } = "";
     public string Message { get; set; } = "";
     public string Remediation { get; set; } = "";
+
+    private string? _messageDisplay;
+    private string? _remediationDisplay;
+
+    /// <summary>The message in the interface language. Issues that have no translation yet show the English text.</summary>
+    [JsonIgnore]
+    public string MessageDisplay
+    {
+        get => _messageDisplay ?? Message;
+        set => _messageDisplay = value;
+    }
+
+    [JsonIgnore]
+    public string RemediationDisplay
+    {
+        get => _remediationDisplay ?? Remediation;
+        set => _remediationDisplay = value;
+    }
 }
 
 public sealed class BootabilityAuditReport
@@ -38,6 +57,12 @@ public sealed class BootabilityAuditReport
     public bool BcdStoreFound { get; set; }
     public string WinReStatus { get; set; } = "Not checked";
     public string SuggestedBootRepairPlan { get; set; } = "";
+
+    /// <summary>
+    /// This PC's Secure Boot state, read for a GPT disk with Windows on it. It describes the firmware
+    /// the audit ran on, which is where the disk will start unless it moves to another PC.
+    /// </summary>
+    public SecureBootState? SecureBoot { get; set; }
     public List<BootabilityAuditIssue> Issues { get; set; } = new();
 
     public string Summary =>
@@ -50,8 +75,10 @@ public sealed class BootabilityAuditReport
     {
         var sb = new StringBuilder();
         sb.AppendLine(Summary);
+        if (SecureBoot is not null)
+            sb.AppendLine(SecureBootService.FormatLine(SecureBoot, localized: true));
         foreach (var issue in Issues)
-            sb.AppendLine($"- {issue.Severity}: {issue.Message}{(string.IsNullOrWhiteSpace(issue.Remediation) ? "" : $" Fix: {issue.Remediation}")}");
+            sb.AppendLine($"- {issue.Severity}: {issue.MessageDisplay}{(string.IsNullOrWhiteSpace(issue.RemediationDisplay) ? "" : $" Fix: {issue.RemediationDisplay}")}");
         if (!string.IsNullOrWhiteSpace(SuggestedBootRepairPlan))
         {
             sb.AppendLine("Suggested non-destructive boot repair plan:");
@@ -191,6 +218,8 @@ public static class BootabilityAuditService
         }
 
         await CheckWinReAsync(report, detectedWindowsDrive, runner, log, ct);
+        if (isGpt)
+            await CheckSecureBootAsync(report, runner, log, ct);
         report.SuggestedBootRepairPlan = BuildBootRepairPlan(report, isGpt, isMbr);
         FinalizeReport(report);
         return report;
@@ -313,6 +342,31 @@ public static class BootabilityAuditService
         }
     }
 
+    /// <summary>
+    /// Records the Secure Boot values, and warns once the firmware refuses boot files signed with the
+    /// 2011 certificate. Nothing here changes the firmware or the disk.
+    /// </summary>
+    private static async Task CheckSecureBootAsync(
+        BootabilityAuditReport report, IProcessRunner runner, IActivityLog log, CancellationToken ct)
+    {
+        var state = await SecureBootService.ReadAsync(runner, log, ct);
+        report.SecureBoot = state;
+        log.Log(SecureBootService.FormatLine(state, localized: false));
+
+        if (!state.BlocksPca2011BootFiles)
+            return;
+
+        report.Issues.Add(new BootabilityAuditIssue
+        {
+            Severity = BootabilityAuditStatus.Warning,
+            Code = "Pca2011Revoked",
+            Message = CoreStrings.English("BootAuditPca2011Revoked"),
+            MessageDisplay = CoreStrings.Get("BootAuditPca2011Revoked"),
+            Remediation = CoreStrings.English("BootAuditPca2011RevokedFix"),
+            RemediationDisplay = CoreStrings.Get("BootAuditPca2011RevokedFix")
+        });
+    }
+
     private static async Task<bool> TestPathAsync(string path, IProcessRunner runner, IActivityLog log, CancellationToken ct)
     {
         var escaped = ProcessRunner.EscapePowerShellString(path);
@@ -333,8 +387,10 @@ public static class BootabilityAuditService
             var systemTarget = report.SystemPartitionDriveLetter.HasValue
                 ? $"{char.ToUpperInvariant(report.SystemPartitionDriveLetter.Value)}:"
                 : "<temporary EFI letter>:";
+            // The 2023-signed boot files, when this PC's firmware trusts them. Boot repair makes the same choice.
+            var bootEx = report.SecureBoot?.WindowsUefiCa2023InDb == true ? " /bootex" : "";
             return $@"1. Assign a temporary drive letter to the EFI System Partition if it does not already have one.
-2. Run: bcdboot {windowsDrive}:\Windows /s {systemTarget} /f UEFI
+2. Run: bcdboot {windowsDrive}:\Windows /s {systemTarget} /f UEFI{bootEx}
 3. Run: reagentc /info /target {windowsDrive}:\Windows and repair or enable WinRE if needed.
 4. Remove any temporary EFI drive letter after verification.";
         }

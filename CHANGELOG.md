@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The bootability check after a clone or restore, and `pp boot-audit`, now report this PC's Secure Boot state. You see whether Secure Boot is on, whether the firmware trusts Windows UEFI CA 2023, whether it has revoked the 2011 certificate, and how far Windows' own certificate update has got. Once the 2011 certificate is revoked, the check warns that older boot media and boot files signed with it won't start on this PC.
+- Boot repair installs the boot files signed with the 2023 certificate (`bcdboot /bootex`) when the firmware trusts that certificate and this Windows' bcdboot knows the switch. The log says which set it picked and why.
 - ReFS is no longer offered on USB disks and memory cards. From the January 2027 security update, Windows blocks ReFS volumes on removable disks, so one you formatted today would stop mounting next month. Create, Format and Split grey the option out and say why, and the Dev Drive tool, `pp plan` and layout files refuse it too. A ReFS volume that's already on such a disk is flagged in the partition list, so you can move the data off in time.
 - USB disks are labeled USB now. The bus type table was off by a few rows, so a USB disk showed up as SATA and a SAS disk as a bare number. SMART self-tests on USB disks use the USB bridge mode as a result.
 - Boot repair and Convert MBR to GPT now stop when BitLocker protection is on for the Windows drive you picked, or for any volume on the disk. Both change what BitLocker checks at startup, so with protection on the next restart would have stopped at the recovery key prompt. The message names the volumes and tells you how to suspend protection first.

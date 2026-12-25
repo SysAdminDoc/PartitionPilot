@@ -57,6 +57,35 @@ public sealed class BootRepairServiceTests
         Assert.Empty(runner.Started);
     }
 
+    [Fact]
+    public async Task Uefi_WithThe2023CertificateInDb_InstallsTheBootExFiles_AndLogsTheChoice()
+    {
+        var runner = new TwoDiskRunner(espOnDisk1: true) { SecureBootAnswer = "True|True|False|Updated\r\n" };
+        var log = new Lines();
+
+        BootRepairResult result;
+        await using (var cleanup = new OperationCleanupScope(log))
+            result = await BootRepairService.RunAsync(runner, 'D', null, cleanup, log, TestContext.Current.CancellationToken);
+
+        Assert.Equal(@"D:\Windows /s S: /f UEFI /bootex", result.BcdbootArguments);
+        Assert.Equal(("bcdboot", @"D:\Windows /s S: /f UEFI /bootex"), Assert.Single(runner.Started));
+        Assert.Contains(log.Messages, line => line.StartsWith("Using the bootex boot files", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Uefi_WithoutThe2023CertificateInDb_KeepsTheStandardFiles()
+    {
+        var runner = new TwoDiskRunner(espOnDisk1: true) { SecureBootAnswer = "True|False|False|NotStarted\r\n" };
+        var log = new Lines();
+
+        BootRepairResult result;
+        await using (var cleanup = new OperationCleanupScope(log))
+            result = await BootRepairService.RunAsync(runner, 'D', null, cleanup, log, TestContext.Current.CancellationToken);
+
+        Assert.Equal(@"D:\Windows /s S: /f UEFI", result.BcdbootArguments);
+        Assert.Contains(log.Messages, line => line.StartsWith("Using the standard boot files", StringComparison.Ordinal));
+    }
+
     /// <summary>
     /// Disk 0 has an ESP mounted at Z: (partition 1). Disk 1 holds D: and, when asked for, an ESP with no
     /// letter as partition 2. A query that isn't limited to one disk sees disk 0's ESP first.
@@ -66,9 +95,14 @@ public sealed class BootRepairServiceTests
         public List<string> Scripts { get; } = new();
         public List<(string File, string Arguments)> Started { get; } = new();
 
+        /// <summary>The answer to the Secure Boot query. Left null, the query fails as it does on a BIOS PC.</summary>
+        public string? SecureBootAnswer { get; init; }
+
         public Task<string> RunPowerShellAsync(string command, IActivityLog? log = null, CancellationToken ct = default)
         {
             Scripts.Add(command);
+            if (command == SecureBootService.Query && SecureBootAnswer is not null)
+                return Task.FromResult(SecureBootAnswer);
             if (command == "$env:firmware_type")
                 return Task.FromResult("UEFI\r\n");
             if (command == "(Get-Partition -DriveLetter 'D').DiskNumber")
@@ -90,6 +124,10 @@ public sealed class BootRepairServiceTests
         public Task<string> RunExeAsync(string fileName, string arguments, IActivityLog? log = null,
             bool ignoreStderrOnSuccess = false, CancellationToken ct = default)
         {
+            // The real bcdboot prints its help and exits with code 87.
+            if (arguments == "/?")
+                throw new ProcessExitException(fileName, 87, "  /bootex    Use the bootex binaries for servicing if necessary conditions are met.");
+
             Started.Add((fileName, arguments));
             return Task.FromResult("Boot files successfully created.\r\n");
         }
@@ -100,6 +138,7 @@ public sealed class BootRepairServiceTests
 
     private sealed class Lines : IActivityLog
     {
-        public void Log(string message) { }
+        public List<string> Messages { get; } = new();
+        public void Log(string message) => Messages.Add(message);
     }
 }

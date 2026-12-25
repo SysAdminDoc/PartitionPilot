@@ -202,4 +202,10 @@
   <data name="RefsRemovableBlocked" xml:space="preserve"><value>ReFS wird auf diesem {0}-Datenträger nicht angeboten. Ab dem Sicherheitsupdate vom Januar 2027 blockiert Windows ReFS-Volumes auf Wechseldatenträgern, das Volume ließe sich dann nicht mehr einbinden.</value></data>
   <data name="RefsRemovableExistingWarning" xml:space="preserve"><value>Dieses ReFS-Volume liegt auf einem Wechseldatenträger. Ab dem Sicherheitsupdate vom Januar 2027 blockiert Windows ReFS dort, und das Volume lässt sich nicht mehr einbinden. Kopieren Sie die Daten vorher auf ein NTFS- oder exFAT-Volume.</value></data>
   <data name="PartitionDetailRefsRemovable" xml:space="preserve"><value>ReFS auf Wechseldatenträger</value></data>
+  <data name="ValueYes" xml:space="preserve"><value>ja</value></data>
+  <data name="ValueNo" xml:space="preserve"><value>nein</value></data>
+  <data name="ValueUnknown" xml:space="preserve"><value>unbekannt</value></data>
+  <data name="BootAuditSecureBootLine" xml:space="preserve"><value>Firmware dieses PCs: Secure Boot aktiv: {0}; Windows UEFI CA 2023 in der DB: {1}; PCA 2011 in der DBX gesperrt: {2}; UEFICA2023Status: {3}.</value></data>
+  <data name="BootAuditPca2011Revoked" xml:space="preserve"><value>Die Firmware dieses PCs hat Microsoft Windows Production PCA 2011 gesperrt, und Secure Boot ist aktiv. Ältere Installations- oder Rettungsmedien und mit dem Zertifikat von 2011 signierte Startdateien starten hier nicht mehr. Das Formatieren eines Datenträgers hebt die Sperrung nicht auf.</value></data>
+  <data name="BootAuditPca2011RevokedFix" xml:space="preserve"><value>Führen Sie die Startreparatur für dieses Windows-Volume aus, damit es mit Windows UEFI CA 2023 signierte Startdateien erhält, und erstellen Sie ältere Startmedien aus einem aktuellen Windows-Abbild neu.</value></data>
 </root>

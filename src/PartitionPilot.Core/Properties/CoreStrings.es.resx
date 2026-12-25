@@ -202,4 +202,10 @@
   <data name="RefsRemovableBlocked" xml:space="preserve"><value>ReFS no se ofrece en este disco {0}. A partir de la actualización de seguridad de enero de 2027, Windows bloquea los volúmenes ReFS en discos extraíbles, así que el volumen dejaría de montarse.</value></data>
   <data name="RefsRemovableExistingWarning" xml:space="preserve"><value>Este volumen ReFS está en un disco extraíble. A partir de la actualización de seguridad de enero de 2027, Windows bloquea ReFS en esos discos y el volumen deja de montarse. Copie antes sus datos a un volumen NTFS o exFAT.</value></data>
   <data name="PartitionDetailRefsRemovable" xml:space="preserve"><value>ReFS en disco extraíble</value></data>
+  <data name="ValueYes" xml:space="preserve"><value>sí</value></data>
+  <data name="ValueNo" xml:space="preserve"><value>no</value></data>
+  <data name="ValueUnknown" xml:space="preserve"><value>desconocido</value></data>
+  <data name="BootAuditSecureBootLine" xml:space="preserve"><value>Firmware de este PC: Arranque seguro activado: {0}; Windows UEFI CA 2023 en la DB: {1}; PCA 2011 revocado en la DBX: {2}; UEFICA2023Status: {3}.</value></data>
+  <data name="BootAuditPca2011Revoked" xml:space="preserve"><value>El firmware de este PC ha revocado Microsoft Windows Production PCA 2011 y el Arranque seguro está activado. Los medios de instalación o de rescate antiguos y los archivos de arranque firmados con el certificado de 2011 no arrancan aquí, y formatear un disco no deshace la revocación.</value></data>
+  <data name="BootAuditPca2011RevokedFix" xml:space="preserve"><value>Ejecute la reparación de arranque para este volumen de Windows, de modo que reciba archivos de arranque firmados con Windows UEFI CA 2023, y vuelva a crear los medios de arranque antiguos a partir de una imagen de Windows actual.</value></data>
 </root>

@@ -202,4 +202,10 @@
   <data name="RefsRemovableBlocked" xml:space="preserve"><value>この {0} ディスクでは ReFS を選択できません。2027 年 1 月のセキュリティ更新プログラム以降、Windows はリムーバブル ディスク上の ReFS ボリュームをブロックするため、ボリュームをマウントできなくなります。</value></data>
   <data name="RefsRemovableExistingWarning" xml:space="preserve"><value>この ReFS ボリュームはリムーバブル ディスク上にあります。2027 年 1 月のセキュリティ更新プログラム以降、Windows はそこでの ReFS をブロックし、ボリュームをマウントできなくなります。それまでにデータを NTFS または exFAT ボリュームにコピーしてください。</value></data>
   <data name="PartitionDetailRefsRemovable" xml:space="preserve"><value>リムーバブル ディスク上の ReFS</value></data>
+  <data name="ValueYes" xml:space="preserve"><value>はい</value></data>
+  <data name="ValueNo" xml:space="preserve"><value>いいえ</value></data>
+  <data name="ValueUnknown" xml:space="preserve"><value>不明</value></data>
+  <data name="BootAuditSecureBootLine" xml:space="preserve"><value>この PC のファームウェア: セキュア ブート有効: {0}、DB に Windows UEFI CA 2023: {1}、DBX で PCA 2011 を失効: {2}、UEFICA2023Status: {3}。</value></data>
+  <data name="BootAuditPca2011Revoked" xml:space="preserve"><value>この PC のファームウェアは Microsoft Windows Production PCA 2011 を失効させており、セキュア ブートが有効です。古いインストール メディアやレスキュー メディア、2011 年の証明書で署名されたブート ファイルはこの PC では起動しません。ディスクをフォーマットしても失効は元に戻りません。</value></data>
+  <data name="BootAuditPca2011RevokedFix" xml:space="preserve"><value>この Windows ボリュームでブート修復を実行して Windows UEFI CA 2023 で署名されたブート ファイルを入れ、古いブート メディアは最新の Windows イメージから作り直してください。</value></data>
 </root>

@@ -202,4 +202,10 @@
   <data name="RefsRemovableBlocked" xml:space="preserve"><value>ReFS n'est pas proposé sur ce disque {0}. À partir de la mise à jour de sécurité de janvier 2027, Windows bloque les volumes ReFS sur les disques amovibles. Le volume ne pourrait donc plus être monté.</value></data>
   <data name="RefsRemovableExistingWarning" xml:space="preserve"><value>Ce volume ReFS se trouve sur un disque amovible. À partir de la mise à jour de sécurité de janvier 2027, Windows y bloque ReFS et le volume ne se monte plus. Copiez ses données sur un volume NTFS ou exFAT avant cette date.</value></data>
   <data name="PartitionDetailRefsRemovable" xml:space="preserve"><value>ReFS sur disque amovible</value></data>
+  <data name="ValueYes" xml:space="preserve"><value>oui</value></data>
+  <data name="ValueNo" xml:space="preserve"><value>non</value></data>
+  <data name="ValueUnknown" xml:space="preserve"><value>inconnu</value></data>
+  <data name="BootAuditSecureBootLine" xml:space="preserve"><value>Microprogramme de ce PC : démarrage sécurisé activé : {0} ; Windows UEFI CA 2023 dans la DB : {1} ; PCA 2011 révoqué dans la DBX : {2} ; UEFICA2023Status : {3}.</value></data>
+  <data name="BootAuditPca2011Revoked" xml:space="preserve"><value>Le microprogramme de ce PC a révoqué Microsoft Windows Production PCA 2011, et le démarrage sécurisé est activé. Les anciens supports d'installation ou de secours et les fichiers de démarrage signés avec le certificat de 2011 ne démarrent plus ici. Formater un disque n'annule pas la révocation.</value></data>
+  <data name="BootAuditPca2011RevokedFix" xml:space="preserve"><value>Lancez la réparation du démarrage pour ce volume Windows afin qu'il reçoive des fichiers de démarrage signés avec Windows UEFI CA 2023, et recréez les anciens supports de démarrage à partir d'une image Windows récente.</value></data>
 </root>

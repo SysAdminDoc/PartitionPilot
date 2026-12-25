@@ -52,7 +52,8 @@ public static class BootRepairService
         {
             var efiLetter = await MountEfiSystemPartitionAsync(runner, windowsDrive, cleanup, log, ct);
             log?.Log($"EFI System Partition at {efiLetter}:");
-            arguments = $"{windowsDrive}:\\Windows /s {efiLetter}: /f UEFI";
+            var bootEx = await ShouldUseBootExAsync(runner, log, ct);
+            arguments = $"{windowsDrive}:\\Windows /s {efiLetter}: /f UEFI{(bootEx ? " /bootex" : "")}";
         }
         else
         {
@@ -63,6 +64,43 @@ public static class BootRepairService
         var output = (await runner.RunExeAsync("bcdboot", arguments, log, ct: ct)).Trim();
         log?.Log($"Boot repair result: {output}");
         return new BootRepairResult(arguments, output);
+    }
+
+    /// <summary>
+    /// Whether bcdboot gets /bootex, which installs the boot files signed with Windows UEFI CA 2023
+    /// instead of the 2011-signed ones. That needs the certificate in this PC's Secure Boot DB, or the
+    /// firmware would refuse the new boot manager, and a bcdboot new enough to know the switch.
+    /// </summary>
+    private static async Task<bool> ShouldUseBootExAsync(IProcessRunner runner, IActivityLog? log, CancellationToken ct)
+    {
+        var secureBoot = await SecureBootService.ReadAsync(runner, log, ct);
+        if (secureBoot.WindowsUefiCa2023InDb != true)
+        {
+            log?.Log(secureBoot.WindowsUefiCa2023InDb == false
+                ? "Using the standard boot files: the firmware's Secure Boot DB doesn't list Windows UEFI CA 2023."
+                : "Using the standard boot files: the firmware's Secure Boot DB couldn't be read.");
+            return false;
+        }
+
+        // bcdboot prints its help and exits with a non-zero code, so the text may arrive either way.
+        string help;
+        try
+        {
+            help = await runner.RunExeAsync("bcdboot", "/?", ct: ct);
+        }
+        catch (ProcessExitException ex)
+        {
+            help = ex.Detail;
+        }
+
+        if (!help.Contains("/bootex", StringComparison.OrdinalIgnoreCase))
+        {
+            log?.Log("Using the standard boot files: this Windows' bcdboot has no /bootex switch.");
+            return false;
+        }
+
+        log?.Log("Using the bootex boot files, signed with Windows UEFI CA 2023: the firmware's Secure Boot DB lists that certificate.");
+        return true;
     }
 
     /// <summary>

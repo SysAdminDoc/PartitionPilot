@@ -97,12 +97,60 @@ public class BootabilityAuditServiceTests
         Assert.Contains(@"bcdboot C:\Windows", report.SuggestedBootRepairPlan);
     }
 
+    [Fact]
+    public async Task AuditAsync_ShowsTheSecureBootValues_AndWarnsOnceThe2011CertificateIsRevoked()
+    {
+        var disk = new DiskInfo { Number = 2, PartitionStyle = "GPT" };
+        var partitions = new List<PartitionInfo>
+        {
+            new() { DiskNumber = 2, PartitionNumber = 1, DriveLetter = 'S', Type = "System", FileSystem = "FAT32", Label = "EFI", IsSystem = true, Size = 260L * 1024 * 1024 },
+            new() { DiskNumber = 2, PartitionNumber = 2, DriveLetter = 'W', Type = "Basic", FileSystem = "NTFS", Label = "Windows" }
+        };
+        var runner = new FakeRunner(
+            existingPaths: [@"W:\Windows\System32\Config\SYSTEM", @"S:\EFI\Microsoft\Boot\BCD"],
+            reagentcOutput: "Windows RE status: Enabled",
+            secureBoot: "True|True|True|Updated\r\n");
+
+        var report = await BootabilityAuditService.AuditAsync(
+            disk, partitions, runner, new TestLog(), knownWindowsDrive: 'W');
+
+        Assert.Equal(new SecureBootState(true, true, true, "Updated"), report.SecureBoot);
+        Assert.Equal(BootabilityAuditStatus.Warning, report.Status);
+        var issue = Assert.Single(report.Issues);
+        Assert.Equal("Pca2011Revoked", issue.Code);
+        Assert.Equal(CoreStrings.English("BootAuditPca2011Revoked"), issue.Message);
+        Assert.Contains(SecureBootService.FormatLine(report.SecureBoot!, localized: true), report.FormatReport());
+        Assert.Contains(@"bcdboot W:\Windows /s S: /f UEFI /bootex", report.SuggestedBootRepairPlan);
+    }
+
+    [Fact]
+    public async Task AuditAsync_BeforeTheRevocation_ShowsTheValuesWithoutAWarning()
+    {
+        var disk = new DiskInfo { Number = 2, PartitionStyle = "GPT" };
+        var partitions = new List<PartitionInfo>
+        {
+            new() { DiskNumber = 2, PartitionNumber = 1, DriveLetter = 'S', Type = "System", FileSystem = "FAT32", Label = "EFI", IsSystem = true, Size = 260L * 1024 * 1024 },
+            new() { DiskNumber = 2, PartitionNumber = 2, DriveLetter = 'W', Type = "Basic", FileSystem = "NTFS", Label = "Windows" }
+        };
+        var runner = new FakeRunner(
+            existingPaths: [@"W:\Windows\System32\Config\SYSTEM", @"S:\EFI\Microsoft\Boot\BCD"],
+            reagentcOutput: "Windows RE status: Enabled",
+            secureBoot: "True|False|False|NotStarted\r\n");
+
+        var report = await BootabilityAuditService.AuditAsync(
+            disk, partitions, runner, new TestLog(), knownWindowsDrive: 'W');
+
+        Assert.Equal(BootabilityAuditStatus.Pass, report.Status);
+        Assert.Equal(new SecureBootState(true, false, false, "NotStarted"), report.SecureBoot);
+        Assert.DoesNotContain("/bootex", report.SuggestedBootRepairPlan);
+    }
+
     private sealed class TestLog : IActivityLog
     {
         public void Log(string message) { }
     }
 
-    private sealed class FakeRunner(IEnumerable<string> existingPaths, string reagentcOutput) : IProcessRunner
+    private sealed class FakeRunner(IEnumerable<string> existingPaths, string reagentcOutput, string? secureBoot = null) : IProcessRunner
     {
         private readonly HashSet<string> _existingPaths = new(existingPaths, StringComparer.OrdinalIgnoreCase);
 
@@ -111,6 +159,10 @@ public class BootabilityAuditServiceTests
 
         public Task<string> RunPowerShellAsync(string command, IActivityLog? log = null, CancellationToken ct = default)
         {
+            // Without an answer the Secure Boot query reads as "couldn't be read", as on a BIOS PC.
+            if (command == SecureBootService.Query)
+                return Task.FromResult(secureBoot ?? "|||");
+
             var literal = ExtractSingleQuotedLiteral(command);
             return Task.FromResult(_existingPaths.Contains(literal) ? "true" : "false");
         }
