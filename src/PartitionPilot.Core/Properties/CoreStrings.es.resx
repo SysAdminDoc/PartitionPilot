@@ -234,4 +234,9 @@
   <data name="SurfaceScanStopped" xml:space="preserve"><value>Se detuvo antes de terminar, tras {0} de {1}.</value></data>
   <data name="SurfaceScanUnreadableLine" xml:space="preserve"><value>Ilegible: desplazamiento {0}, {1} bytes</value></data>
   <data name="SurfaceScanSlowLine" xml:space="preserve"><value>Lento: desplazamiento {0}, {1} ms</value></data>
+  <data name="BootAuditEspLine" xml:space="preserve"><value>Partición del sistema EFI: {0}, {1} libres</value></data>
+  <data name="BootAuditEspLowFree" xml:space="preserve"><value>La partición del sistema EFI solo tiene {0} libres. Se sabe que las actualizaciones de Windows fallan cuando quedan 10 MB o menos.</value></data>
+  <data name="BootAuditEspLowFreeFix" xml:space="preserve"><value>Revise las carpetas de \EFI indicadas arriba. Los archivos de arranque de otros sistemas o herramientas de firmware suelen poder borrarse, pero la carpeta Microsoft debe quedarse.</value></data>
+  <data name="BootAuditEspSmall" xml:space="preserve"><value>La partición del sistema EFI mide {0}. El mínimo de Microsoft es 200 MB, y una pequeña se llena a medida que crecen los archivos de arranque.</value></data>
+  <data name="BootAuditEspSmallFix" xml:space="preserve"><value>Mientras tenga espacio, no hay nada que hacer. Si se llena, amplíela con espacio de la partición siguiente o vuelva a crearla con 260 MB o más.</value></data>
 </root>

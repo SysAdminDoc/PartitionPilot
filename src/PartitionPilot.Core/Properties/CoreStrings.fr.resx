@@ -234,4 +234,9 @@
   <data name="SurfaceScanStopped" xml:space="preserve"><value>Arrêté avant la fin, après {0} sur {1}.</value></data>
   <data name="SurfaceScanUnreadableLine" xml:space="preserve"><value>Illisible : décalage {0}, {1} octets</value></data>
   <data name="SurfaceScanSlowLine" xml:space="preserve"><value>Lent : décalage {0}, {1} ms</value></data>
+  <data name="BootAuditEspLine" xml:space="preserve"><value>Partition système EFI : {0}, {1} libres</value></data>
+  <data name="BootAuditEspLowFree" xml:space="preserve"><value>La partition système EFI n'a que {0} de libre. Les mises à jour Windows échouent quand il reste 10 Mo ou moins.</value></data>
+  <data name="BootAuditEspLowFreeFix" xml:space="preserve"><value>Vérifiez les dossiers \EFI listés ci-dessus. Les fichiers de démarrage laissés par d'autres systèmes ou outils de firmware peuvent en général partir, mais le dossier Microsoft doit rester.</value></data>
+  <data name="BootAuditEspSmall" xml:space="preserve"><value>La partition système EFI fait {0}. Le minimum de Microsoft est de 200 Mo, et une petite partition se remplit à mesure que les fichiers de démarrage grossissent.</value></data>
+  <data name="BootAuditEspSmallFix" xml:space="preserve"><value>Rien à faire tant qu'il reste de la place. Si elle se remplit, agrandissez-la avec de l'espace pris sur la partition suivante, ou recréez-la à 260 Mo ou plus.</value></data>
 </root>

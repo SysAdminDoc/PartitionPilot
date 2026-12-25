@@ -5,6 +5,7 @@ public class BootabilityAuditServiceTests
     [Theory]
     [InlineData(BootabilityAuditStatus.Pass, 0)]
     [InlineData(BootabilityAuditStatus.Warning, 0)]
+    [InlineData(BootabilityAuditStatus.Note, 0)]
     [InlineData(BootabilityAuditStatus.Fail, 2)]
     public void ExitCode_OnlyFailsForFailedAudit(BootabilityAuditStatus status, int expected)
     {
@@ -150,18 +151,86 @@ public class BootabilityAuditServiceTests
         public void Log(string message) { }
     }
 
-    private sealed class FakeRunner(IEnumerable<string> existingPaths, string reagentcOutput, string? secureBoot = null) : IProcessRunner
+    [Theory]
+    [InlineData(100, 8, true, true)]
+    [InlineData(100, 60, false, true)]
+    [InlineData(260, 200, false, false)]
+    public async Task AuditAsync_ChecksTheEfiSystemPartitionsSizeAndFreeSpace(int sizeMb, int freeMb, bool lowFreeWarning, bool smallNote)
+    {
+        const long mb = 1024 * 1024;
+        var disk = new DiskInfo { Number = 2, PartitionStyle = "GPT" };
+        var partitions = new List<PartitionInfo>
+        {
+            new() { DiskNumber = 2, PartitionNumber = 1, DriveLetter = 'S', Type = "System", FileSystem = "FAT32", Label = "EFI", IsSystem = true, Size = sizeMb * mb },
+            new() { DiskNumber = 2, PartitionNumber = 2, DriveLetter = 'W', Type = "Basic", FileSystem = "NTFS", Label = "Windows" }
+        };
+        var runner = new FakeRunner(
+            existingPaths: [@"W:\Windows\System32\Config\SYSTEM", @"S:\EFI\Microsoft\Boot\BCD"],
+            reagentcOutput: "Windows RE status: Enabled",
+            espSpace: $$"""{"Size":{{sizeMb * mb}},"Free":{{freeMb * mb}},"Folders":[{"Name":"Microsoft","Bytes":{{30 * mb}}},{"Name":"ubuntu","Bytes":{{50 * mb}}}]}""");
+
+        var report = await BootabilityAuditService.AuditAsync(
+            disk, partitions, runner, new TestLog(), knownWindowsDrive: 'W');
+
+        Assert.Equal(sizeMb * mb, report.EspSizeBytes);
+        Assert.Equal(freeMb * mb, report.EspFreeBytes);
+        Assert.Equal(["ubuntu", "Microsoft"], report.EspFolders.Select(f => f.Name));
+        Assert.Equal(lowFreeWarning, report.Issues.Any(i => i.Code == "EspLowFreeSpace" && i.Severity == BootabilityAuditStatus.Warning));
+        Assert.Equal(smallNote, report.Issues.Any(i => i.Code == "EspBelowRecommendedSize" && i.Severity == BootabilityAuditStatus.Note));
+        Assert.Equal(lowFreeWarning ? BootabilityAuditStatus.Warning : BootabilityAuditStatus.Pass, report.Status);
+        Assert.Contains(@"\EFI\ubuntu: " + SizeUtil.Format(50 * mb), report.FormatReport());
+    }
+
+    [Theory]
+    [InlineData("true", BootabilityAuditStatus.Pass)]
+    [InlineData("false", BootabilityAuditStatus.Fail)]
+    [InlineData("unknown", BootabilityAuditStatus.Warning)]
+    public async Task AuditAsync_ChecksTheBcdOnAnEspWithoutADriveLetter(string volumeBcd, BootabilityAuditStatus expected)
+    {
+        var disk = new DiskInfo { Number = 2, PartitionStyle = "GPT" };
+        var partitions = new List<PartitionInfo>
+        {
+            new() { DiskNumber = 2, PartitionNumber = 1, Type = "System", FileSystem = "FAT32", Label = "EFI", IsSystem = true, Size = 260L * 1024 * 1024 },
+            new() { DiskNumber = 2, PartitionNumber = 2, DriveLetter = 'W', Type = "Basic", FileSystem = "NTFS", Label = "Windows" }
+        };
+        var runner = new FakeRunner(
+            existingPaths: [@"W:\Windows\System32\Config\SYSTEM"],
+            reagentcOutput: "Windows RE status: Enabled",
+            volumeBcd: volumeBcd);
+
+        var report = await BootabilityAuditService.AuditAsync(
+            disk, partitions, runner, new TestLog(), knownWindowsDrive: 'W');
+
+        Assert.Equal(expected, report.Status);
+        Assert.Equal(volumeBcd == "true", report.BcdStoreFound);
+        Assert.Contains(BootabilityAuditService.BuildUnletteredBcdQuery(2, 1, isGpt: true), runner.Commands);
+    }
+
+    private sealed class FakeRunner(
+        IEnumerable<string> existingPaths, string reagentcOutput, string? secureBoot = null, string? espSpace = null, string? volumeBcd = null) : IProcessRunner
     {
         private readonly HashSet<string> _existingPaths = new(existingPaths, StringComparer.OrdinalIgnoreCase);
 
         public Task<string> RunDiskpartAsync(string script, IActivityLog? log = null, CancellationToken ct = default) =>
             Task.FromResult("");
 
+        public List<string> Commands { get; } = [];
+
         public Task<string> RunPowerShellAsync(string command, IActivityLog? log = null, CancellationToken ct = default)
         {
+            Commands.Add(command);
+
+            // Without an answer the BCD on an ESP without a letter reads as "couldn't be checked".
+            if (command.Contains(@"Boot\BCD") && command.Contains("Get-Volume"))
+                return Task.FromResult(volumeBcd ?? "unknown");
+
             // Without an answer the Secure Boot query reads as "couldn't be read", as on a BIOS PC.
             if (command == SecureBootService.Query)
                 return Task.FromResult(secureBoot ?? "|||");
+
+            // Without an answer the ESP space reads as "couldn't be read" and adds nothing to the report.
+            if (command.Contains("SizeRemaining"))
+                return Task.FromResult(espSpace ?? "");
 
             var literal = ExtractSingleQuotedLiteral(command);
             return Task.FromResult(_existingPaths.Contains(literal) ? "true" : "false");

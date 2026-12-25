@@ -7,17 +7,23 @@ public enum BootabilityAuditStatus
 {
     Pass,
     Warning,
-    Fail
+    Fail,
+
+    /// <summary>Worth knowing, nothing wrong yet. A note never changes the report's status.</summary>
+    Note
 }
 
 public static class BootabilityAuditExitCode
 {
     public static int FromStatus(BootabilityAuditStatus status) => status switch
     {
-        BootabilityAuditStatus.Pass or BootabilityAuditStatus.Warning => 0,
+        BootabilityAuditStatus.Pass or BootabilityAuditStatus.Warning or BootabilityAuditStatus.Note => 0,
         _ => 2
     };
 }
+
+/// <summary>A top-level folder under the EFI System Partition's \EFI and the bytes its files take.</summary>
+public sealed record EspFolderUsage(string Name, long Bytes);
 
 public sealed class BootabilityAuditIssue
 {
@@ -63,6 +69,14 @@ public sealed class BootabilityAuditReport
     /// the audit ran on, which is where the disk will start unless it moves to another PC.
     /// </summary>
     public SecureBootState? SecureBoot { get; set; }
+
+    /// <summary>The EFI System Partition's size and free space, when Windows reported its volume.</summary>
+    public long? EspSizeBytes { get; set; }
+    public long? EspFreeBytes { get; set; }
+
+    /// <summary>What fills the EFI System Partition, largest first. Empty when \EFI couldn't be listed.</summary>
+    public List<EspFolderUsage> EspFolders { get; set; } = new();
+
     public List<BootabilityAuditIssue> Issues { get; set; } = new();
 
     public string Summary =>
@@ -77,6 +91,12 @@ public sealed class BootabilityAuditReport
         sb.AppendLine(Summary);
         if (SecureBoot is not null)
             sb.AppendLine(SecureBootService.FormatLine(SecureBoot, localized: true));
+        if (EspSizeBytes is { } espSize && EspFreeBytes is { } espFree)
+        {
+            sb.AppendLine(CoreStrings.Format("BootAuditEspLine", SizeUtil.Format(espSize), SizeUtil.Format(espFree)));
+            foreach (var folder in EspFolders)
+                sb.AppendLine($@"  \EFI\{folder.Name}: {SizeUtil.Format(folder.Bytes)}");
+        }
         foreach (var issue in Issues)
             sb.AppendLine($"- {issue.Severity}: {issue.MessageDisplay}{(string.IsNullOrWhiteSpace(issue.RemediationDisplay) ? "" : $" Fix: {issue.RemediationDisplay}")}");
         if (!string.IsNullOrWhiteSpace(SuggestedBootRepairPlan))
@@ -202,19 +222,23 @@ public static class BootabilityAuditService
         }
         else
         {
-            report.BcdStoreFound = await CheckBcdStoreAsync(systemPartition, detectedWindowsDrive, isGpt, runner, log, ct);
-            if (!report.BcdStoreFound)
+            var bcdFound = await CheckBcdStoreAsync(systemPartition, detectedWindowsDrive, isGpt, runner, log, ct);
+            report.BcdStoreFound = bcdFound == true;
+            if (bcdFound != true)
             {
                 report.Issues.Add(new BootabilityAuditIssue
                 {
-                    Severity = systemPartition.DriveLetter.HasValue ? BootabilityAuditStatus.Fail : BootabilityAuditStatus.Warning,
+                    Severity = bcdFound == false ? BootabilityAuditStatus.Fail : BootabilityAuditStatus.Warning,
                     Code = "BcdStoreMissing",
-                    Message = systemPartition.DriveLetter.HasValue
+                    Message = bcdFound == false
                         ? "Boot Configuration Data was not found on the detected system partition."
                         : "A system partition exists, but it has no drive letter so BCD files could not be inspected.",
                     Remediation = "Use boot repair to run bcdboot with the detected Windows volume and system partition."
                 });
             }
+
+            if (isGpt)
+                await CheckEspSpaceAsync(report, systemPartition, runner, log, ct);
         }
 
         await CheckWinReAsync(report, detectedWindowsDrive, runner, log, ct);
@@ -264,7 +288,17 @@ public static class BootabilityAuditService
     private static PartitionInfo? FindMbrSystemPartition(IReadOnlyList<PartitionInfo> partitions) =>
         partitions.FirstOrDefault(p => p.IsActive || p.IsSystem || p.IsBoot);
 
-    private static async Task<bool> CheckBcdStoreAsync(
+    /// <summary>
+    /// Checks for the BCD store on a system partition that has no drive letter, through its volume GUID path.
+    /// Prints "true" or "false", or "unknown" when the volume's root can't be opened (not elevated).
+    /// </summary>
+    public static string BuildUnletteredBcdQuery(int diskNumber, int partitionNumber, bool isGpt) =>
+        $"$v = Get-Partition -DiskNumber {diskNumber} -PartitionNumber {partitionNumber} -ErrorAction SilentlyContinue | Get-Volume -ErrorAction SilentlyContinue; " +
+        "if (-not $v -or -not $v.Path -or -not (Test-Path -LiteralPath $v.Path)) { 'unknown' } " +
+        $"elseif (Test-Path -LiteralPath ($v.Path + '{(isGpt ? @"EFI\Microsoft\Boot\BCD" : @"Boot\BCD")}')) {{ 'true' }} else {{ 'false' }}";
+
+    /// <returns>True when the BCD store is there, false when it's missing, null when it couldn't be checked.</returns>
+    private static async Task<bool?> CheckBcdStoreAsync(
         PartitionInfo systemPartition,
         char windowsDrive,
         bool isGpt,
@@ -273,7 +307,21 @@ public static class BootabilityAuditService
         CancellationToken ct)
     {
         if (systemPartition.DriveLetter is not { } systemLetter)
-            return false;
+        {
+            try
+            {
+                var answer = (await runner.RunPowerShellAsync(
+                    BuildUnletteredBcdQuery(systemPartition.DiskNumber, systemPartition.PartitionNumber, isGpt), log, ct)).Trim();
+                return answer.Equals("true", StringComparison.OrdinalIgnoreCase) ? true
+                    : answer.Equals("false", StringComparison.OrdinalIgnoreCase) ? false
+                    : null;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                log.Log($"The system partition's BCD store couldn't be checked without a drive letter: {ex.Message}");
+                return null;
+            }
+        }
 
         var path = isGpt
             ? $@"{char.ToUpperInvariant(systemLetter)}:\EFI\Microsoft\Boot\BCD"
@@ -365,6 +413,91 @@ public static class BootabilityAuditService
             Remediation = CoreStrings.English("BootAuditPca2011RevokedFix"),
             RemediationDisplay = CoreStrings.Get("BootAuditPca2011RevokedFix")
         });
+    }
+
+    /// <summary>Windows' known issue: updates fail on an EFI System Partition with 10 MB or less free.</summary>
+    internal const long EspLowFreeBytes = 10L * 1024 * 1024;
+
+    /// <summary>Microsoft's minimum size for the system partition.</summary>
+    internal const long EspRecommendedBytes = 200L * 1024 * 1024;
+
+    /// <summary>
+    /// Reads the size and free space of the partition's volume and the sizes of the top-level folders under
+    /// \EFI. The volume is reached through its GUID path, so an EFI partition without a letter works too.
+    /// Prints one line of JSON.
+    /// </summary>
+    public static string BuildEspSpaceQuery(int diskNumber, int partitionNumber) =>
+        $"$ErrorActionPreference = 'Stop'; " +
+        $"$v = Get-Partition -DiskNumber {diskNumber} -PartitionNumber {partitionNumber} | Get-Volume; " +
+        "$folders = @(); " +
+        "try { foreach ($d in Get-ChildItem -LiteralPath ($v.Path + 'EFI') -Directory -Force) { " +
+        "$sum = (Get-ChildItem -LiteralPath $d.FullName -Recurse -File -Force | Measure-Object -Property Length -Sum).Sum; " +
+        "$folders += @{ Name = $d.Name; Bytes = [long]$sum } } } catch { } " +
+        "ConvertTo-Json -InputObject @{ Size = [long]$v.Size; Free = [long]$v.SizeRemaining; Folders = $folders } -Depth 4 -Compress";
+
+    private static async Task CheckEspSpaceAsync(
+        BootabilityAuditReport report, PartitionInfo esp, IProcessRunner runner, IActivityLog log, CancellationToken ct)
+    {
+        long size, free;
+        var folders = new List<EspFolderUsage>();
+        try
+        {
+            var output = await runner.RunPowerShellAsync(BuildEspSpaceQuery(esp.DiskNumber, esp.PartitionNumber), log, ct);
+            using var doc = System.Text.Json.JsonDocument.Parse(output.Trim());
+            var root = doc.RootElement;
+            size = root.GetProperty("Size").GetInt64();
+            free = root.GetProperty("Free").GetInt64();
+            if (root.TryGetProperty("Folders", out var list))
+            {
+                var items = list.ValueKind == System.Text.Json.JsonValueKind.Array ? list.EnumerateArray().ToList() : [list];
+                folders.AddRange(items
+                    .Where(item => item.ValueKind == System.Text.Json.JsonValueKind.Object)
+                    .Select(item => new EspFolderUsage(item.GetProperty("Name").GetString() ?? "", item.GetProperty("Bytes").GetInt64())));
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.Log($"EFI System Partition space couldn't be read: {ex.Message}");
+            return;
+        }
+
+        if (size <= 0)
+            return;
+
+        // The partition's own size: that's what Microsoft's minimum is about, and it's a little more than
+        // the file system inside it reports.
+        var partitionSize = esp.Size > 0 ? esp.Size : size;
+        report.EspSizeBytes = partitionSize;
+        report.EspFreeBytes = free;
+        report.EspFolders = folders.OrderByDescending(folder => folder.Bytes).ToList();
+
+        var freeText = SizeUtil.Format(free);
+        if (free <= EspLowFreeBytes)
+        {
+            report.Issues.Add(new BootabilityAuditIssue
+            {
+                Severity = BootabilityAuditStatus.Warning,
+                Code = "EspLowFreeSpace",
+                Message = CoreStrings.English("BootAuditEspLowFree", freeText),
+                MessageDisplay = CoreStrings.Format("BootAuditEspLowFree", freeText),
+                Remediation = CoreStrings.English("BootAuditEspLowFreeFix"),
+                RemediationDisplay = CoreStrings.Get("BootAuditEspLowFreeFix")
+            });
+        }
+
+        if (partitionSize < EspRecommendedBytes)
+        {
+            var sizeText = SizeUtil.Format(partitionSize);
+            report.Issues.Add(new BootabilityAuditIssue
+            {
+                Severity = BootabilityAuditStatus.Note,
+                Code = "EspBelowRecommendedSize",
+                Message = CoreStrings.English("BootAuditEspSmall", sizeText),
+                MessageDisplay = CoreStrings.Format("BootAuditEspSmall", sizeText),
+                Remediation = CoreStrings.English("BootAuditEspSmallFix"),
+                RemediationDisplay = CoreStrings.Get("BootAuditEspSmallFix")
+            });
+        }
     }
 
     private static async Task<bool> TestPathAsync(string path, IProcessRunner runner, IActivityLog log, CancellationToken ct)

@@ -234,4 +234,9 @@
   <data name="SurfaceScanStopped" xml:space="preserve"><value>[Stopped early after {0} of {1}.!!]</value></data>
   <data name="SurfaceScanUnreadableLine" xml:space="preserve"><value>[Unreadable: offset {0}, {1} bytes!!]</value></data>
   <data name="SurfaceScanSlowLine" xml:space="preserve"><value>[Slow: offset {0}, {1} ms!!]</value></data>
+  <data name="BootAuditEspLine" xml:space="preserve"><value>[EFI System Partition: {0}, {1} free!!]</value></data>
+  <data name="BootAuditEspLowFree" xml:space="preserve"><value>[The EFI System Partition has only {0} free. Windows updates are known to fail when it's down to 10 MB or less.!!!!!!]</value></data>
+  <data name="BootAuditEspLowFreeFix" xml:space="preserve"><value>[Check the \EFI folders listed above. Boot files left by other systems or firmware tools can usually go, but the Microsoft folder has to stay.!!!!!!!!]</value></data>
+  <data name="BootAuditEspSmall" xml:space="preserve"><value>[The EFI System Partition is {0}. Microsoft's minimum is 200 MB, and a small one fills up as boot files grow.!!!!!!]</value></data>
+  <data name="BootAuditEspSmallFix" xml:space="preserve"><value>[Nothing to do while it has room. If it fills up, grow it into space taken from the next partition, or recreate it at 260 MB or more.!!!!!!!]</value></data>
 </root>
