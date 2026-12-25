@@ -147,16 +147,99 @@ public static class EnvironmentDiagnostics
         };
     }
 
-    private static DiagnosticCheck CheckWindowsVersion()
+    /// <summary>The Windows facts the version check needs, from the registry's CurrentVersion key.</summary>
+    public sealed record WindowsVersionInfo(int Build, int Revision, string EditionId, string ProductName, string DisplayVersion);
+
+    // .NET 10's supported OS list (dotnet/core release-notes/10.0/supported-os.md) names Windows 10 only as
+    // "10 21H2 (E), 10 21H2 (IoT), 10 1809 (E), 10 1607 (E)": the LTSC 2021, IoT LTSC 2021, LTSC 2019 and
+    // LTSB 2016 builds. Windows 11 is 24H2 and later, plus 23H2 in Enterprise, Education and IoT.
+    private static readonly int[] Windows10LtscBuilds = [19044, 17763, 14393];
+    private const int Windows11FirstBuild = 22000;
+    private const int Windows11_23H2Build = 22631;
+    private const int Windows11_24H2Build = 26100;
+    private const int Windows10_2004Build = 19041;
+    private const int Windows10_22H2Build = 19045;
+
+    public static WindowsVersionInfo ReadWindowsVersion()
     {
         var build = Environment.OSVersion.Version.Build;
+        int revision = 0;
+        string edition = "", product = "", display = "";
+        try
+        {
+            using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion");
+            if (key is not null)
+            {
+                if (int.TryParse(key.GetValue("CurrentBuildNumber") as string, out var registryBuild))
+                    build = registryBuild;
+                revision = key.GetValue("UBR") is int ubr ? ubr : 0;
+                edition = key.GetValue("EditionID") as string ?? "";
+                product = key.GetValue("ProductName") as string ?? "";
+                display = key.GetValue("DisplayVersion") as string ?? key.GetValue("ReleaseId") as string ?? "";
+            }
+        }
+        catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+        {
+            // The build from the OS version is still enough to tell Windows 10 from 11.
+        }
+        return new WindowsVersionInfo(build, revision, edition, product, display);
+    }
+
+    public static DiagnosticCheck CheckWindowsVersion(WindowsVersionInfo? os = null)
+    {
+        os ??= ReadWindowsVersion();
+        var isWindows11 = os.Build >= Windows11FirstBuild;
+
+        // ProductName still says "Windows 10" on Windows 11.
+        var product = string.IsNullOrWhiteSpace(os.ProductName) ? "Windows" : os.ProductName.Trim();
+        if (isWindows11)
+            product = product.Replace("Windows 10", "Windows 11", StringComparison.OrdinalIgnoreCase);
+        var version = string.IsNullOrWhiteSpace(os.DisplayVersion) ? "" : $" {os.DisplayVersion.Trim()}";
+        var edition = string.IsNullOrWhiteSpace(os.EditionId) ? "" : $", edition {os.EditionId}";
+        var detail = $"{product}{version} (build {os.Build}.{os.Revision}{edition})";
+
+        var isLtsc = os.EditionId.StartsWith("EnterpriseS", StringComparison.OrdinalIgnoreCase) ||
+                     os.EditionId.StartsWith("IoTEnterpriseS", StringComparison.OrdinalIgnoreCase);
+        var isBusinessEdition = os.EditionId.StartsWith("Enterprise", StringComparison.OrdinalIgnoreCase) ||
+                                os.EditionId.StartsWith("Education", StringComparison.OrdinalIgnoreCase) ||
+                                os.EditionId.StartsWith("IoTEnterprise", StringComparison.OrdinalIgnoreCase);
+
+        string note;
+        if (isWindows11)
+        {
+            note = os.Build >= Windows11_24H2Build || (os.Build >= Windows11_23H2Build && isBusinessEdition)
+                ? ""
+                : "This Windows 11 version is past its end of servicing and outside .NET 10's supported list. " +
+                  "Install the latest Windows 11 feature update.";
+        }
+        else if (isLtsc && Windows10LtscBuilds.Contains(os.Build))
+        {
+            note = "";
+            detail += " - an LTSC edition on .NET 10's supported list";
+        }
+        else if (os.Build == Windows10_22H2Build)
+        {
+            note = "PartitionPilot runs here, but .NET 10 supports Windows 10 only in its LTSC and IoT LTSC editions. " +
+                   "Windows 10 22H2 gets security updates through Extended Security Updates until October 12, 2027. " +
+                   "Plan a move to Windows 11 before then.";
+        }
+        else
+        {
+            note = "This Windows 10 version no longer gets security updates, and .NET 10 supports Windows 10 only in " +
+                   "its LTSC and IoT LTSC editions. Move to Windows 11, or to Windows 10 22H2 for Extended Security Updates.";
+        }
+
+        var oldBuild = os.Build < Windows10_2004Build;
+        if (oldBuild)
+            note = (note + " Some features need Windows 10 version 2004 or later.").Trim();
+
         return new DiagnosticCheck
         {
             Category = "System",
             Name = "Windows Build",
-            Status = build >= 19041 ? "OK" : "Warning",
-            Detail = $"Build {build}",
-            Remediation = build < 19041 ? "Some features require Windows 10 2004+ or Windows 11" : ""
+            Status = oldBuild ? "Warning" : note.Length == 0 ? "OK" : "Info",
+            Detail = detail,
+            Remediation = note
         };
     }
 

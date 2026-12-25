@@ -108,7 +108,7 @@ These screens come from the production WPF interface running against PartitionPi
 
 ## Install
 
-PartitionPilot supports 64-bit Windows 10 and Windows 11.
+PartitionPilot supports 64-bit Windows 11 (24H2 or later, or 23H2 in the Enterprise and Education editions) and the Windows 10 editions .NET 10 supports: Enterprise LTSC 2021 and IoT Enterprise LTSC 2021. Enterprise LTSC 2019 and LTSB 2016 are on .NET's list too, but some features need Windows 10 version 2004 or later. Windows 10 22H2 Home and Pro still run the app, though they sit outside .NET's support and their security updates (through Extended Security Updates) end on October 12, 2027. Run `pp diag` to see which of these your PC is.
 
 1. Open the [latest release](https://github.com/SysAdminDoc/PartitionPilot/releases/latest).
 2. Choose `PartitionPilot-0.9.28-Setup.exe` for normal installation, or download the portable ZIP.
@@ -221,7 +221,7 @@ Support bundles are created locally. Before export they redact user paths and de
 
 Requirements:
 
-- Windows 10 or Windows 11.
+- Windows 11, or one of the Windows 10 editions listed under [Install](#install).
 - .NET 10 SDK.
 - Administrator access only for tests that exercise real storage writes.
 
