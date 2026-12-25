@@ -1008,4 +1008,6 @@
   <data name="NewDiskIdRepairFailed" xml:space="preserve"><value>Disk {0} now has the ID {1}, but rebuilding the boot files of the Windows on {2}: failed:&#10;&#10;{3}&#10;&#10;Run Repair bootloader for {2}: on the Tools tab before starting from this disk.</value></data>
   <data name="NewDiskIdNoWindowsBody" xml:space="preserve"><value>Disk {0} now has the ID {1}. No Windows with a drive letter was found on it, so no boot files were rebuilt. If the disk holds Windows, give its Windows partition a letter and run Repair bootloader on the Tools tab.</value></data>
   <data name="NewDiskIdFailed" xml:space="preserve"><value>The disk ID couldn't be changed:&#10;{0}</value></data>
+  <data name="QueueDescClearActive" xml:space="preserve"><value>Clear Active on partition {0} (Disk {1})</value></data>
+  <data name="Mbr2GptClearActiveQueued" xml:space="preserve"><value>Clearing Active on partition {0} is queued on the Partitions tab. Apply it there with Apply All, then validate again.</value></data>
 </root>

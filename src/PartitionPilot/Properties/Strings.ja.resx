@@ -1142,4 +1142,6 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="NewDiskIdRepairFailed" xml:space="preserve"><value>ディスク {0} の ID は {1} になりましたが、{2}: の Windows のブート ファイルを作り直せませんでした:&#10;&#10;{3}&#10;&#10;このディスクから起動する前に、[ツール]タブで {2}: の [ブートローダーを修復する] を実行してください。</value></data>
   <data name="NewDiskIdNoWindowsBody" xml:space="preserve"><value>ディスク {0} の ID は {1} になりました。ドライブ文字のある Windows が見つからなかったため、ブート ファイルは作り直していません。ディスクに Windows がある場合は、その Windows パーティションに文字を割り当て、[ツール]タブで [ブートローダーを修復する] を実行してください。</value></data>
   <data name="NewDiskIdFailed" xml:space="preserve"><value>ディスク ID を変更できませんでした:&#10;{0}</value></data>
+  <data name="QueueDescClearActive" xml:space="preserve"><value>パーティション {0} のアクティブ設定を解除 (ディスク {1})</value></data>
+  <data name="Mbr2GptClearActiveQueued" xml:space="preserve"><value>パーティション {0} のアクティブ設定の解除を[パーティション]タブのキューに追加しました。そこで「すべて適用」を実行してから、もう一度検証してください。</value></data>
 </root>

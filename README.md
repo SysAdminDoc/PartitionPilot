@@ -155,7 +155,10 @@ pp health --json
 pp shrink-blockers --drive C
 pp recovery-scan --disk 1 --mode fast
 pp diagnostics
+pp mbr2gpt --disk 0
 ```
+
+`pp mbr2gpt` runs MBR2GPT's own validation and, when it refuses the disk, says why in plain words: more than three primary partitions, two partitions marked Active, an extended partition, a partition type Windows doesn't know, or missing administrator rights. It changes nothing. The app's Convert MBR to GPT tool gives the same reasons, and when the cause is a second Active partition it queues clearing that flag on the Partitions tab for you to apply.
 
 Destructive commands print a plan first. Add `--apply` only after review.
 

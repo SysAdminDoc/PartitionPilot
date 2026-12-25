@@ -475,6 +475,12 @@ public class ToolsViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Queues "clear Active on partition N of disk D" on the Partitions tab, where the rest of the pending
+    /// operations wait for Apply All. Set by the main window; MBR2GPT validation uses it for its fix.
+    /// </summary>
+    public Action<int, int>? QueueClearActive { get; set; }
+
     private string _statusText = "";
     /// <summary>Busy-panel status. Setting it ends any progress reporting (<see cref="StatusPercent"/> goes back to NaN).</summary>
     public string StatusText
@@ -727,13 +733,29 @@ public class ToolsViewModel : ViewModelBase
     {
         if (SelectedMbrDisk is null) return;
 
+        var diskNumber = SelectedMbrDisk.Number;
         IsBusy = true;
         try
         {
-            var result = await Mbr2GptService.ValidateAsync(_processRunner, SelectedMbrDisk.Number, _log);
-            _log.Log($"Validation result:\n{result}");
+            var partitions = await _wmiService.GetPartitionsAsync(diskNumber);
+            var validation = await Mbr2GptService.ValidateAsync(_processRunner, diskNumber, partitions, _log);
+            if (validation.Passed)
+            {
+                _log.Log($"Validation result:\n{validation.Output}");
+                _dialog.ShowInfo(validation.Output, LocExtension.Get("Mbr2GptValidationTitle"));
+                return;
+            }
 
-            _dialog.ShowInfo(result, LocExtension.Get("Mbr2GptValidationTitle"));
+            var message = Mbr2GptPrecheck.Describe(diskNumber, validation);
+            var clearActive = validation.Findings.SelectMany(f => f.ClearActivePartitions).Distinct().ToList();
+            if (clearActive.Count > 0 && QueueClearActive is { } queue)
+            {
+                // Queuing changes nothing on the disk until Apply All, so it needs no question first.
+                foreach (var partition in clearActive)
+                    queue(diskNumber, partition);
+                message += "\n\n" + LocExtension.Format("Mbr2GptClearActiveQueued", string.Join(", ", clearActive));
+            }
+            _dialog.ShowWarning(message, LocExtension.Get("Mbr2GptValidationTitle"));
         }
         catch (Exception ex)
         {
@@ -768,7 +790,9 @@ public class ToolsViewModel : ViewModelBase
         IsBusy = true;
         try
         {
-            var result = await Mbr2GptService.ConvertAsync(_processRunner, diskNumber, protectedTargets, _log);
+            var partitions = await _wmiService.GetPartitionsAsync(diskNumber);
+            var result = await Mbr2GptService.ConvertAsync(
+                _processRunner, diskNumber, protectedTargets, _log, partitions: partitions);
             _log.Log($"Conversion result:\n{result.Output}");
 
             var body = LocExtension.Get("Mbr2GptCompleteBody") + "\n\n" + LocExtension.Get("Mbr2GptFirmwareStep");

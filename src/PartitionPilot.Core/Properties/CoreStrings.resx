@@ -259,4 +259,26 @@
   <data name="NewDiskIdNeedsGptOrMbr" xml:space="preserve"><value>Only a GPT or MBR disk has an ID to change. Initialize this disk first.</value></data>
   <data name="NewDiskIdRunningWindows" xml:space="preserve"><value>Disk {0} holds the Windows that's running now. Its boot entries and the running system both use its current ID, so give the other disk the new ID instead.</value></data>
   <data name="NewDiskIdPooled" xml:space="preserve"><value>Disk {0} belongs to the storage pool {1}. Storage Spaces tracks its member disks itself, so PartitionPilot leaves their IDs alone.</value></data>
+  <data name="Mbr2GptRefused" xml:space="preserve"><value>MBR2GPT says Disk {0} can't be converted yet.</value></data>
+  <data name="Mbr2GptNoKnownCause" xml:space="preserve"><value>PartitionPilot couldn't match MBR2GPT's message to a known cause.</value></data>
+  <data name="Mbr2GptOutputInLog" xml:space="preserve"><value>MBR2GPT's own output is in the log.</value></data>
+  <data name="Mbr2GptExtendedCause" xml:space="preserve"><value>Disk {0} has an extended partition with logical drives in it. MBR2GPT only converts disks whose partitions are all primary.</value></data>
+  <data name="Mbr2GptExtendedFix" xml:space="preserve"><value>Copy the data off the logical drives, delete them and the extended partition, then validate again.</value></data>
+  <data name="Mbr2GptTooManyCause" xml:space="preserve"><value>Disk {0} has {1} primary partitions. MBR2GPT needs a free slot in the partition table for the EFI System Partition it creates, so it allows three at most.</value></data>
+  <data name="Mbr2GptTooManyFix" xml:space="preserve"><value>Delete or merge one partition (an empty OEM or old recovery partition is the usual candidate), then validate again.</value></data>
+  <data name="Mbr2GptActiveCause" xml:space="preserve"><value>Disk {0} has {1} partitions marked Active ({2}). MBR2GPT expects exactly one and reports this as "Wrong boot partition count".</value></data>
+  <data name="Mbr2GptActiveFix" xml:space="preserve"><value>Partition {0} holds the boot files. Clear Active on partition {1}, then validate again.</value></data>
+  <data name="Mbr2GptActiveFixUnknown" xml:space="preserve"><value>Clear Active on every partition except the one that holds the boot files (bootmgr and the Boot folder), then validate again.</value></data>
+  <data name="Mbr2GptNoActiveCause" xml:space="preserve"><value>No partition on Disk {0} is marked Active. MBR2GPT only converts the disk Windows starts from, where the partition with the boot files is Active.</value></data>
+  <data name="Mbr2GptNoActiveFix" xml:space="preserve"><value>On a data disk, copy the data off and initialize the disk as GPT instead. On the disk Windows starts from, mark the partition with the boot files Active, then validate again.</value></data>
+  <data name="Mbr2GptUnknownTypeCause" xml:space="preserve"><value>Partition {0} has MBR type 0x{1}, which Windows doesn't recognize, so MBR2GPT won't convert it.</value></data>
+  <data name="Mbr2GptUnknownTypeFix" xml:space="preserve"><value>Copy its data off and delete it, then validate again.</value></data>
+  <data name="Mbr2GptOutputActiveCause" xml:space="preserve"><value>MBR2GPT expects exactly one partition marked Active on Disk {0} and found a different number ("Wrong boot partition count").</value></data>
+  <data name="Mbr2GptOutputNoRoomCause" xml:space="preserve"><value>MBR2GPT found no free slot in Disk {0}'s partition table for the EFI System Partition it creates. It allows three primary partitions at most.</value></data>
+  <data name="Mbr2GptNoWindowsCause" xml:space="preserve"><value>MBR2GPT couldn't find the Windows installation that the boot configuration on Disk {0} points to.</value></data>
+  <data name="Mbr2GptNoWindowsFix" xml:space="preserve"><value>Rebuild the boot files for the Windows on this disk with Repair bootloader on the Tools tab, then validate again.</value></data>
+  <data name="Mbr2GptCanConvert" xml:space="preserve"><value>Disk {0} can be converted. Run Convert MBR to GPT on the app's Tools tab.</value></data>
+  <data name="Mbr2GptNotElevatedCause" xml:space="preserve"><value>MBR2GPT needs administrator rights, even to validate.</value></data>
+  <data name="Mbr2GptNotElevatedFix" xml:space="preserve"><value>Use Run as admin in PartitionPilot, or run pp from an elevated terminal, then validate again.</value></data>
+  <data name="Mbr2GptAlreadyGpt" xml:space="preserve"><value>Disk {0} already uses GPT, so there's nothing to convert.</value></data>
 </root>

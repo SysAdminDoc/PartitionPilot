@@ -259,4 +259,26 @@
   <data name="NewDiskIdNeedsGptOrMbr" xml:space="preserve"><value>Seul un disque GPT ou MBR a un ID à changer. Initialisez d'abord ce disque.</value></data>
   <data name="NewDiskIdRunningWindows" xml:space="preserve"><value>Le disque {0} contient le Windows en cours d'exécution. Ses entrées de démarrage et le système en cours utilisent son ID actuel, donnez plutôt le nouvel ID à l'autre disque.</value></data>
   <data name="NewDiskIdPooled" xml:space="preserve"><value>Le disque {0} appartient au pool de stockage {1}. Espaces de stockage gère lui-même ses disques membres, PartitionPilot ne touche donc pas à leurs ID.</value></data>
+  <data name="Mbr2GptRefused" xml:space="preserve"><value>D'après MBR2GPT, le disque {0} ne peut pas encore être converti.</value></data>
+  <data name="Mbr2GptNoKnownCause" xml:space="preserve"><value>PartitionPilot n'a pas pu rattacher le message de MBR2GPT à une cause connue.</value></data>
+  <data name="Mbr2GptOutputInLog" xml:space="preserve"><value>La sortie complète de MBR2GPT figure dans le journal.</value></data>
+  <data name="Mbr2GptExtendedCause" xml:space="preserve"><value>Le disque {0} contient une partition étendue avec des lecteurs logiques. MBR2GPT ne convertit que les disques dont toutes les partitions sont principales.</value></data>
+  <data name="Mbr2GptExtendedFix" xml:space="preserve"><value>Copiez les données des lecteurs logiques, supprimez-les ainsi que la partition étendue, puis relancez la validation.</value></data>
+  <data name="Mbr2GptTooManyCause" xml:space="preserve"><value>Le disque {0} compte {1} partitions principales. MBR2GPT a besoin d'une entrée libre dans la table des partitions pour la partition système EFI qu'il crée, il en accepte donc trois au plus.</value></data>
+  <data name="Mbr2GptTooManyFix" xml:space="preserve"><value>Supprimez ou fusionnez une partition (en général une partition OEM vide ou une ancienne partition de récupération), puis relancez la validation.</value></data>
+  <data name="Mbr2GptActiveCause" xml:space="preserve"><value>Le disque {0} a {1} partitions marquées actives ({2}). MBR2GPT en attend exactement une et le signale par "Wrong boot partition count".</value></data>
+  <data name="Mbr2GptActiveFix" xml:space="preserve"><value>La partition {0} contient les fichiers de démarrage. Retirez l'indicateur actif de la partition {1}, puis relancez la validation.</value></data>
+  <data name="Mbr2GptActiveFixUnknown" xml:space="preserve"><value>Retirez l'indicateur actif de toutes les partitions sauf celle qui contient les fichiers de démarrage (bootmgr et le dossier Boot), puis relancez la validation.</value></data>
+  <data name="Mbr2GptNoActiveCause" xml:space="preserve"><value>Aucune partition du disque {0} n'est marquée active. MBR2GPT ne convertit que le disque à partir duquel Windows démarre, où la partition contenant les fichiers de démarrage est active.</value></data>
+  <data name="Mbr2GptNoActiveFix" xml:space="preserve"><value>Sur un disque de données, copiez les données ailleurs et initialisez plutôt le disque en GPT. Sur le disque à partir duquel Windows démarre, marquez active la partition contenant les fichiers de démarrage, puis relancez la validation.</value></data>
+  <data name="Mbr2GptUnknownTypeCause" xml:space="preserve"><value>La partition {0} est de type MBR 0x{1}, que Windows ne reconnaît pas, donc MBR2GPT ne la convertit pas.</value></data>
+  <data name="Mbr2GptUnknownTypeFix" xml:space="preserve"><value>Copiez ses données ailleurs, supprimez-la, puis relancez la validation.</value></data>
+  <data name="Mbr2GptOutputActiveCause" xml:space="preserve"><value>MBR2GPT attend exactement une partition marquée active sur le disque {0} et en a trouvé un autre nombre ("Wrong boot partition count").</value></data>
+  <data name="Mbr2GptOutputNoRoomCause" xml:space="preserve"><value>MBR2GPT n'a trouvé aucune entrée libre dans la table des partitions du disque {0} pour la partition système EFI qu'il crée. Il accepte trois partitions principales au plus.</value></data>
+  <data name="Mbr2GptNoWindowsCause" xml:space="preserve"><value>MBR2GPT n'a pas trouvé l'installation de Windows vers laquelle pointe la configuration de démarrage du disque {0}.</value></data>
+  <data name="Mbr2GptNoWindowsFix" xml:space="preserve"><value>Recréez les fichiers de démarrage du Windows de ce disque avec « Réparer le chargeur de démarrage » dans l'onglet Outils, puis relancez la validation.</value></data>
+  <data name="Mbr2GptCanConvert" xml:space="preserve"><value>Le disque {0} peut être converti. Lancez « Convertir MBR en GPT » dans l'onglet Outils de l'application.</value></data>
+  <data name="Mbr2GptNotElevatedCause" xml:space="preserve"><value>MBR2GPT a besoin des droits d'administrateur, même pour une validation.</value></data>
+  <data name="Mbr2GptNotElevatedFix" xml:space="preserve"><value>Utilisez « Exécuter en admin » dans PartitionPilot, ou lancez pp depuis un terminal élevé, puis relancez la validation.</value></data>
+  <data name="Mbr2GptAlreadyGpt" xml:space="preserve"><value>Le disque {0} utilise déjà GPT, il n'y a donc rien à convertir.</value></data>
 </root>

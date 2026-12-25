@@ -1376,6 +1376,34 @@ public class PartitionsViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Queues clearing the Active flag on one MBR partition. MBR2GPT refuses a disk with more than one Active
+    /// partition, and its validation names the one to clear. Queuing the same fix twice adds it once.
+    /// </summary>
+    public void QueueClearActive(int diskNum, int partNum)
+    {
+        var description = LocExtension.Format("QueueDescClearActive", partNum, diskNum);
+        if (Queue.Pending.Any(op => op.Description == description))
+            return;
+
+        var diskIdentity = Disks.FirstOrDefault(d => d.Number == diskNum)?.ToIdentitySnapshot();
+        Queue.Enqueue(new PendingOperation
+        {
+            Type = PendingOperationType.SetActive,
+            Description = description,
+            DiskTarget = DiskTargetText(diskIdentity, LocExtension.Format("DiskTargetFallback", diskNum)),
+            DiskIdentity = diskIdentity,
+            ValidateTarget = BuildTargetValidator(diskIdentity),
+            Execute = async () =>
+            {
+                await _backup.SaveSnapshotAsync(diskNum);
+                await _processRunner.RunPowerShellAsync(
+                    $"Set-Partition -DiskNumber {diskNum} -PartitionNumber {partNum} -IsActive $false", _log);
+            }
+        });
+        _log.Log($"Queued: clear Active on partition {partNum} of Disk {diskNum}.");
+    }
+
     private async Task ExecuteHideToggleAsync()
     {
         if (SelectedPartition is null || SelectedDisk is null) return;

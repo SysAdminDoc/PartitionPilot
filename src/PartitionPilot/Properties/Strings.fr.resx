@@ -1008,4 +1008,6 @@
   <data name="NewDiskIdRepairFailed" xml:space="preserve"><value>Le disque {0} a maintenant l'ID {1}, mais la reconstruction des fichiers de démarrage du Windows de {2}: a échoué :&#10;&#10;{3}&#10;&#10;Lancez Réparer le chargeur de démarrage pour {2}: dans l'onglet Outils avant de démarrer depuis ce disque.</value></data>
   <data name="NewDiskIdNoWindowsBody" xml:space="preserve"><value>Le disque {0} a maintenant l'ID {1}. Aucun Windows avec une lettre de lecteur n'y a été trouvé, aucun fichier de démarrage n'a donc été reconstruit. Si le disque contient Windows, donnez une lettre à sa partition Windows et lancez Réparer le chargeur de démarrage dans l'onglet Outils.</value></data>
   <data name="NewDiskIdFailed" xml:space="preserve"><value>L'ID du disque n'a pas pu être changé :&#10;{0}</value></data>
+  <data name="QueueDescClearActive" xml:space="preserve"><value>Retirer l'indicateur actif de la partition {0} (disque {1})</value></data>
+  <data name="Mbr2GptClearActiveQueued" xml:space="preserve"><value>Le retrait de l'indicateur actif de la partition {0} est en file d'attente dans l'onglet Partitions. Appliquez-le avec « Tout appliquer », puis relancez la validation.</value></data>
 </root>

@@ -18,6 +18,12 @@ public class PartitionInfo
     public int DiskNumber { get; set; }
     public string EncryptionStatus { get; set; } = "";
 
+    /// <summary>The MBR partition type byte (MSFT_Partition.MbrType), or null on a GPT disk.</summary>
+    public int? MbrType { get; set; }
+
+    /// <summary>A logical drive inside an MBR extended partition.</summary>
+    public bool IsLogical { get; set; }
+
     private static readonly HashSet<string> UnsupportedTypes = new(StringComparer.OrdinalIgnoreCase)
         { "Linux", "Linux Swap", "Linux Home", "Linux Root (x86-64)", "LUKS", "HFS+", "APFS", "LDM Metadata", "LDM Data" };
 

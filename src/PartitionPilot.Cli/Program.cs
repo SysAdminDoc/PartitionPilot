@@ -43,6 +43,7 @@ try
         "snapshot" => await CaptureSnapshotAsync(),
         "diagnostics" or "diag" => await RunDiagnosticsAsync(),
         "boot-audit" => await BootAuditAsync(),
+        "mbr2gpt" => await Mbr2GptValidateAsync(),
         "plan" => await PlanOperationAsync(),
         "recovery-scan" => await RecoveryScanAsync(),
         "benchmark" => await RunBenchmarkAsync(),
@@ -86,6 +87,7 @@ int PrintUsage()
     Console.WriteLine("  diagnostics [--rescue]    Check environment prerequisites");
     Console.WriteLine("  boot-audit --disk N [--windows C]");
     Console.WriteLine("                            Audit Windows bootability and print a repair plan");
+    Console.WriteLine("  mbr2gpt --disk N          Check whether MBR2GPT can convert a disk, and why not (read-only)");
     Console.WriteLine("  plan <op> [args]          Preview a partition operation (add --apply to execute)");
     Console.WriteLine("  recovery-scan --disk N [--mode fast|deep] [--state path]");
     Console.WriteLine("                            Scan for lost partition signatures (read-only)");
@@ -692,6 +694,58 @@ async Task<int> BootAuditAsync()
         Console.WriteLine(report.FormatReport());
 
     return BootabilityAuditExitCode.FromStatus(report.Status);
+}
+
+async Task<int> Mbr2GptValidateAsync()
+{
+    var diskNum = ParseDiskArg();
+    if (!diskNum.HasValue)
+    {
+        Console.Error.WriteLine("--disk N is required for mbr2gpt.");
+        return CliExit.UsageError;
+    }
+
+    var disk = (await wmi.GetDisksAsync()).FirstOrDefault(d => d.Number == diskNum.Value);
+    if (disk is not null && disk.PartitionStyle.Equals("GPT", StringComparison.OrdinalIgnoreCase))
+    {
+        var already = CoreStrings.Format("Mbr2GptAlreadyGpt", diskNum.Value);
+        Console.WriteLine(json
+            ? JsonSerializer.Serialize(new { disk = diskNum.Value, passed = false, alreadyGpt = true, message = already })
+            : already);
+        return CliExit.Success;
+    }
+
+    var partitions = await wmi.GetPartitionsAsync(diskNum.Value);
+    var validation = await Mbr2GptService.ValidateAsync(runner, diskNum.Value, partitions, log);
+
+    if (json)
+    {
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            disk = diskNum.Value,
+            passed = validation.Passed,
+            findings = validation.Findings.Select(f => new
+            {
+                code = f.Code,
+                cause = f.Cause,
+                nextStep = f.NextStep,
+                clearActivePartitions = f.ClearActivePartitions
+            }),
+            output = validation.Output
+        }, new JsonSerializerOptions { WriteIndented = true }));
+    }
+    else if (validation.Passed)
+    {
+        Console.WriteLine(validation.Output);
+        Console.WriteLine();
+        Console.WriteLine(CoreStrings.Format("Mbr2GptCanConvert", diskNum.Value));
+    }
+    else
+    {
+        Console.WriteLine(Mbr2GptPrecheck.Describe(diskNum.Value, validation));
+    }
+
+    return validation.Passed ? CliExit.Success : CliExit.PreconditionFailed;
 }
 
 async Task<int> ReleaseManifestAsync()

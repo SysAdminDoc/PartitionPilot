@@ -259,4 +259,26 @@
   <data name="NewDiskIdNeedsGptOrMbr" xml:space="preserve"><value>変更できる ID があるのは GPT または MBR のディスクだけです。先にこのディスクを初期化してください。</value></data>
   <data name="NewDiskIdRunningWindows" xml:space="preserve"><value>ディスク {0} には現在実行中の Windows があります。そのブート エントリと実行中のシステムはどちらも現在の ID を使っているため、新しい ID はもう一方のディスクに付けてください。</value></data>
   <data name="NewDiskIdPooled" xml:space="preserve"><value>ディスク {0} は記憶域プール {1} に属しています。記憶域スペースはメンバー ディスクを自分で管理するため、PartitionPilot はその ID を変更しません。</value></data>
+  <data name="Mbr2GptRefused" xml:space="preserve"><value>MBR2GPT によると、ディスク {0} はまだ変換できません。</value></data>
+  <data name="Mbr2GptNoKnownCause" xml:space="preserve"><value>PartitionPilot は MBR2GPT のメッセージを既知の原因に結び付けられませんでした。</value></data>
+  <data name="Mbr2GptOutputInLog" xml:space="preserve"><value>MBR2GPT 自身の出力はログにあります。</value></data>
+  <data name="Mbr2GptExtendedCause" xml:space="preserve"><value>ディスク {0} には論理ドライブを含む拡張パーティションがあります。MBR2GPT はすべてのパーティションがプライマリのディスクだけを変換します。</value></data>
+  <data name="Mbr2GptExtendedFix" xml:space="preserve"><value>論理ドライブのデータを別の場所にコピーし、論理ドライブと拡張パーティションを削除してから、もう一度検証してください。</value></data>
+  <data name="Mbr2GptTooManyCause" xml:space="preserve"><value>ディスク {0} にはプライマリパーティションが {1} 個あります。MBR2GPT は作成する EFI システムパーティション用にパーティションテーブルの空きが必要なため、最大 3 個までしか認めません。</value></data>
+  <data name="Mbr2GptTooManyFix" xml:space="preserve"><value>パーティションを 1 つ削除または結合してから (空の OEM パーティションや古い回復パーティションがよくある候補です)、もう一度検証してください。</value></data>
+  <data name="Mbr2GptActiveCause" xml:space="preserve"><value>ディスク {0} にはアクティブに設定されたパーティションが {1} 個あります ({2})。MBR2GPT はちょうど 1 個を想定しており、これを "Wrong boot partition count" と報告します。</value></data>
+  <data name="Mbr2GptActiveFix" xml:space="preserve"><value>パーティション {0} にブートファイルがあります。パーティション {1} のアクティブ設定を解除してから、もう一度検証してください。</value></data>
+  <data name="Mbr2GptActiveFixUnknown" xml:space="preserve"><value>ブートファイル (bootmgr と Boot フォルダー) があるパーティション以外のアクティブ設定をすべて解除してから、もう一度検証してください。</value></data>
+  <data name="Mbr2GptNoActiveCause" xml:space="preserve"><value>ディスク {0} にはアクティブに設定されたパーティションがありません。MBR2GPT が変換するのは Windows が起動するディスクだけで、そこではブートファイルのあるパーティションがアクティブになっています。</value></data>
+  <data name="Mbr2GptNoActiveFix" xml:space="preserve"><value>データ用ディスクの場合は、データを別の場所にコピーしてからディスクを GPT として初期化してください。Windows が起動するディスクの場合は、ブートファイルのあるパーティションをアクティブにしてから、もう一度検証してください。</value></data>
+  <data name="Mbr2GptUnknownTypeCause" xml:space="preserve"><value>パーティション {0} の MBR タイプは Windows が認識しない 0x{1} のため、MBR2GPT は変換しません。</value></data>
+  <data name="Mbr2GptUnknownTypeFix" xml:space="preserve"><value>データを別の場所にコピーしてパーティションを削除してから、もう一度検証してください。</value></data>
+  <data name="Mbr2GptOutputActiveCause" xml:space="preserve"><value>MBR2GPT はディスク {0} にアクティブなパーティションがちょうど 1 個あることを想定していますが、異なる数が見つかりました ("Wrong boot partition count")。</value></data>
+  <data name="Mbr2GptOutputNoRoomCause" xml:space="preserve"><value>MBR2GPT は、作成する EFI システムパーティション用の空きをディスク {0} のパーティションテーブルに見つけられませんでした。プライマリパーティションは最大 3 個までです。</value></data>
+  <data name="Mbr2GptNoWindowsCause" xml:space="preserve"><value>MBR2GPT は、ディスク {0} のブート構成が指している Windows のインストールを見つけられませんでした。</value></data>
+  <data name="Mbr2GptNoWindowsFix" xml:space="preserve"><value>[ツール]タブの「ブートローダーを修復する」で、このディスク上の Windows のブートファイルを作り直してから、もう一度検証してください。</value></data>
+  <data name="Mbr2GptCanConvert" xml:space="preserve"><value>ディスク {0} は変換できます。アプリの[ツール]タブで「MBRをGPTに変換」を実行してください。</value></data>
+  <data name="Mbr2GptNotElevatedCause" xml:space="preserve"><value>MBR2GPT は検証だけでも管理者権限が必要です。</value></data>
+  <data name="Mbr2GptNotElevatedFix" xml:space="preserve"><value>PartitionPilot の「管理者として実行」を使うか、管理者権限のターミナルから pp を実行してから、もう一度検証してください。</value></data>
+  <data name="Mbr2GptAlreadyGpt" xml:space="preserve"><value>ディスク {0} はすでに GPT を使っているため、変換するものはありません。</value></data>
 </root>

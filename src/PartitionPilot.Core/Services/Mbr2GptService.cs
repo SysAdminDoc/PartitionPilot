@@ -37,23 +37,52 @@ public static class Mbr2GptService
                + "\n\n" + CoreStrings.Get("BitLockerConversionSuspendHint");
     }
 
-    public static async Task<string> ValidateAsync(
-        IProcessRunner runner, int diskNumber, IActivityLog? log = null, CancellationToken ct = default)
+    /// <summary>MBR2GPT's return code for "the disk's geometry and layout don't meet the requirements".</summary>
+    public const int LayoutRefusedExitCode = 7;
+
+    /// <summary>
+    /// Runs <c>/validate</c>. A refusal comes back as a result, not an exception, with the reasons the
+    /// <paramref name="partitions"/> layout and MBR2GPT's own messages give; its raw output goes to the log.
+    /// </summary>
+    public static async Task<Mbr2GptValidation> ValidateAsync(
+        IProcessRunner runner, int diskNumber, IReadOnlyList<PartitionInfo> partitions,
+        IActivityLog? log = null, CancellationToken ct = default)
     {
         log?.Log($"Validating MBR to GPT conversion for Disk {diskNumber}...");
         try
         {
-            return (await runner.RunExeAsync("mbr2gpt", $"/validate /disk:{diskNumber} /allowFullOS", log, ct: ct)).Trim();
+            var output = (await runner.RunExeAsync("mbr2gpt", $"/validate /disk:{diskNumber} /allowFullOS", log, ct: ct)).Trim();
+            return new Mbr2GptValidation(Passed: true, output, []);
         }
         catch (ProcessExitException ex) when (ex.ExitCode == EncryptedVolumeExitCode)
         {
             throw new InvalidOperationException(CoreStrings.Format("Mbr2GptEncryptedVolume", diskNumber), ex);
         }
+        catch (ProcessExitException ex)
+        {
+            return Refused(diskNumber, partitions, ex, log);
+        }
     }
 
+    private static Mbr2GptValidation Refused(
+        int diskNumber, IReadOnlyList<PartitionInfo> partitions, ProcessExitException ex, IActivityLog? log)
+    {
+        // The layout rules explain only a layout refusal (7). Not being elevated (3) or a geometry read
+        // error (5) says nothing about the partitions.
+        var findings = Mbr2GptPrecheck.Merge(
+            ex.ExitCode == LayoutRefusedExitCode ? Mbr2GptPrecheck.Check(diskNumber, partitions) : [],
+            Mbr2GptPrecheck.FromOutput(diskNumber, ex.Detail));
+        log?.Log($"MBR2GPT refused Disk {diskNumber} (return code {ex.ExitCode}). Its output:\n{ex.Detail}");
+        log?.Log(findings.Count == 0
+            ? "No known cause matched MBR2GPT's output."
+            : $"Causes found: {string.Join(", ", findings.Select(f => f.Code))}");
+        return new Mbr2GptValidation(Passed: false, ex.Detail, findings);
+    }
+
+    /// <param name="partitions">The disk's partitions, used to explain a layout refusal (return code 7).</param>
     public static async Task<Mbr2GptResult> ConvertAsync(
         IProcessRunner runner, int diskNumber, IReadOnlyCollection<string> protectedTargets,
-        IActivityLog? log = null, CancellationToken ct = default)
+        IActivityLog? log = null, CancellationToken ct = default, IReadOnlyList<PartitionInfo>? partitions = null)
     {
         if (GetBitLockerBlock(diskNumber, protectedTargets) is { } block)
         {
@@ -83,6 +112,11 @@ public static class Mbr2GptService
         catch (ProcessExitException ex) when (ex.ExitCode == EncryptedVolumeExitCode)
         {
             throw new InvalidOperationException(CoreStrings.Format("Mbr2GptEncryptedVolume", diskNumber), ex);
+        }
+        catch (ProcessExitException ex) when (ex.ExitCode == LayoutRefusedExitCode)
+        {
+            var refused = Refused(diskNumber, partitions ?? [], ex, log);
+            throw new InvalidOperationException(Mbr2GptPrecheck.Describe(diskNumber, refused), ex);
         }
     }
 

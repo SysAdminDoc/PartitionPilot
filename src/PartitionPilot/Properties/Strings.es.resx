@@ -1008,4 +1008,6 @@
   <data name="NewDiskIdRepairFailed" xml:space="preserve"><value>El disco {0} tiene ahora el ID {1}, pero no se pudieron volver a crear los archivos de arranque del Windows de {2}::&#10;&#10;{3}&#10;&#10;Ejecute Reparar cargador de arranque para {2}: en la pestaña Herramientas antes de iniciar desde este disco.</value></data>
   <data name="NewDiskIdNoWindowsBody" xml:space="preserve"><value>El disco {0} tiene ahora el ID {1}. No se encontró en él ningún Windows con letra de unidad, así que no se volvieron a crear archivos de arranque. Si el disco contiene Windows, asigne una letra a su partición de Windows y ejecute Reparar cargador de arranque en la pestaña Herramientas.</value></data>
   <data name="NewDiskIdFailed" xml:space="preserve"><value>No se pudo cambiar el ID del disco:&#10;{0}</value></data>
+  <data name="QueueDescClearActive" xml:space="preserve"><value>Quitar la marca de activa de la partición {0} (disco {1})</value></data>
+  <data name="Mbr2GptClearActiveQueued" xml:space="preserve"><value>Quitar la marca de activa de la partición {0} está en cola en la pestaña Particiones. Aplíquelo allí con "Aplicar todo" y vuelva a validar.</value></data>
 </root>

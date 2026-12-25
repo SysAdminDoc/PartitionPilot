@@ -130,8 +130,14 @@ public class WmiDiskService : IWmiDiskService
                     var rawLetter = Convert.ToChar(obj["DriveLetter"] ?? '\0');
                     char? letter = rawLetter == '\0' ? null : rawLetter;
 
+                    // An MBR partition has no GptType; reading only GptType called every MBR partition
+                    // "Unknown" and sent unlettered ones (System Reserved, Windows RE) through the
+                    // unsupported-type warning.
                     var gptType = obj["GptType"]?.ToString() ?? "";
-                    var type = MapGptType(gptType);
+                    int? mbrType = gptType.Length == 0 && obj["MbrType"] is { } rawMbrType
+                        ? Convert.ToInt32(rawMbrType, System.Globalization.CultureInfo.InvariantCulture)
+                        : null;
+                    var type = gptType.Length > 0 ? MapGptType(gptType) : MbrPartitionTypes.Map(mbrType);
 
                     list.Add(new PartitionInfo
                     {
@@ -144,7 +150,8 @@ public class WmiDiskService : IWmiDiskService
                         IsActive = Convert.ToBoolean(obj["IsActive"] ?? false),
                         IsHidden = Convert.ToBoolean(obj["IsHidden"] ?? false),
                         DiskNumber = diskNumber,
-                        Type = type
+                        Type = type,
+                        MbrType = mbrType
                     });
                 }
             }
@@ -152,6 +159,7 @@ public class WmiDiskService : IWmiDiskService
         catch (Exception ex) { LogWmiFailure("List partitions", StorageScope, "MSFT_Partition", ex); }
 
         list.Sort((a, b) => a.Offset.CompareTo(b.Offset));
+        MbrPartitionTypes.MarkLogical(list);
         return list;
     });
 

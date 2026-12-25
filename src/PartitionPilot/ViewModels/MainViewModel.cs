@@ -121,7 +121,10 @@ public partial class MainViewModel : ViewModelBase
         Snapshots = new SnapshotBrowserViewModel(
             new PartitionTableBackup(_wmiService, Log), Log, _dialog, _wmiService, _processRunner);
         DiskHealth = new DiskHealthViewModel(_wmiService, _processRunner, Log, _dialog);
-        Tools = new ToolsViewModel(_wmiService, _processRunner, Log, _dialog);
+        Tools = new ToolsViewModel(_wmiService, _processRunner, Log, _dialog)
+        {
+            QueueClearActive = Partitions.QueueClearActive
+        };
         DiskImages = new DiskImagesViewModel(_processRunner, _wmiService, Log, _dialog);
         DiskUsage = new DiskUsageViewModel(_wmiService, Log);
         DiskCloning = new DiskCloningViewModel(_processRunner, _wmiService, Log, _dialog);

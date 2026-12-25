@@ -259,4 +259,26 @@
   <data name="NewDiskIdNeedsGptOrMbr" xml:space="preserve"><value>Nur ein GPT- oder MBR-Datenträger hat eine ID, die sich ändern lässt. Initialisieren Sie diesen Datenträger zuerst.</value></data>
   <data name="NewDiskIdRunningWindows" xml:space="preserve"><value>Datenträger {0} enthält das gerade laufende Windows. Seine Starteinträge und das laufende System verwenden beide seine aktuelle ID. Geben Sie stattdessen dem anderen Datenträger die neue ID.</value></data>
   <data name="NewDiskIdPooled" xml:space="preserve"><value>Datenträger {0} gehört zum Speicherpool {1}. Speicherplätze verwaltet seine Mitglieder selbst, daher lässt PartitionPilot deren IDs unverändert.</value></data>
+  <data name="Mbr2GptRefused" xml:space="preserve"><value>Laut MBR2GPT lässt sich Datenträger {0} noch nicht konvertieren.</value></data>
+  <data name="Mbr2GptNoKnownCause" xml:space="preserve"><value>PartitionPilot konnte die Meldung von MBR2GPT keiner bekannten Ursache zuordnen.</value></data>
+  <data name="Mbr2GptOutputInLog" xml:space="preserve"><value>Die Ausgabe von MBR2GPT selbst steht im Protokoll.</value></data>
+  <data name="Mbr2GptExtendedCause" xml:space="preserve"><value>Datenträger {0} hat eine erweiterte Partition mit logischen Laufwerken. MBR2GPT konvertiert nur Datenträger, deren Partitionen alle primär sind.</value></data>
+  <data name="Mbr2GptExtendedFix" xml:space="preserve"><value>Kopieren Sie die Daten von den logischen Laufwerken, löschen Sie diese und die erweiterte Partition und prüfen Sie dann erneut.</value></data>
+  <data name="Mbr2GptTooManyCause" xml:space="preserve"><value>Datenträger {0} hat {1} primäre Partitionen. MBR2GPT braucht in der Partitionstabelle einen freien Eintrag für die EFI-Systempartition, die es anlegt, und erlaubt deshalb höchstens drei.</value></data>
+  <data name="Mbr2GptTooManyFix" xml:space="preserve"><value>Löschen oder verbinden Sie eine Partition (meist eine leere OEM- oder alte Wiederherstellungspartition) und prüfen Sie dann erneut.</value></data>
+  <data name="Mbr2GptActiveCause" xml:space="preserve"><value>Auf Datenträger {0} sind {1} Partitionen als aktiv markiert ({2}). MBR2GPT erwartet genau eine und meldet das als "Wrong boot partition count".</value></data>
+  <data name="Mbr2GptActiveFix" xml:space="preserve"><value>Partition {0} enthält die Startdateien. Entfernen Sie die Markierung als aktiv bei Partition {1} und prüfen Sie dann erneut.</value></data>
+  <data name="Mbr2GptActiveFixUnknown" xml:space="preserve"><value>Entfernen Sie die Markierung als aktiv bei allen Partitionen außer der mit den Startdateien (bootmgr und der Ordner Boot) und prüfen Sie dann erneut.</value></data>
+  <data name="Mbr2GptNoActiveCause" xml:space="preserve"><value>Auf Datenträger {0} ist keine Partition als aktiv markiert. MBR2GPT konvertiert nur den Datenträger, von dem Windows startet und auf dem die Partition mit den Startdateien aktiv ist.</value></data>
+  <data name="Mbr2GptNoActiveFix" xml:space="preserve"><value>Bei einem Datenträger nur für Daten kopieren Sie die Daten weg und initialisieren ihn stattdessen als GPT. Auf dem Datenträger, von dem Windows startet, markieren Sie die Partition mit den Startdateien als aktiv und prüfen dann erneut.</value></data>
+  <data name="Mbr2GptUnknownTypeCause" xml:space="preserve"><value>Partition {0} hat den MBR-Typ 0x{1}, den Windows nicht kennt, deshalb konvertiert MBR2GPT sie nicht.</value></data>
+  <data name="Mbr2GptUnknownTypeFix" xml:space="preserve"><value>Kopieren Sie ihre Daten weg, löschen Sie sie und prüfen Sie dann erneut.</value></data>
+  <data name="Mbr2GptOutputActiveCause" xml:space="preserve"><value>MBR2GPT erwartet auf Datenträger {0} genau eine als aktiv markierte Partition und hat eine andere Anzahl gefunden ("Wrong boot partition count").</value></data>
+  <data name="Mbr2GptOutputNoRoomCause" xml:space="preserve"><value>MBR2GPT hat in der Partitionstabelle von Datenträger {0} keinen freien Eintrag für die EFI-Systempartition gefunden, die es anlegt. Es erlaubt höchstens drei primäre Partitionen.</value></data>
+  <data name="Mbr2GptNoWindowsCause" xml:space="preserve"><value>MBR2GPT hat die Windows-Installation nicht gefunden, auf die die Startkonfiguration auf Datenträger {0} verweist.</value></data>
+  <data name="Mbr2GptNoWindowsFix" xml:space="preserve"><value>Erstellen Sie die Startdateien für das Windows auf diesem Datenträger mit "Bootloader reparieren" auf der Registerkarte Werkzeuge neu und prüfen Sie dann erneut.</value></data>
+  <data name="Mbr2GptCanConvert" xml:space="preserve"><value>Datenträger {0} kann konvertiert werden. Starten Sie "MBR zu GPT konvertieren" auf der Registerkarte Werkzeuge der App.</value></data>
+  <data name="Mbr2GptNotElevatedCause" xml:space="preserve"><value>MBR2GPT braucht Administratorrechte, auch für die Prüfung.</value></data>
+  <data name="Mbr2GptNotElevatedFix" xml:space="preserve"><value>Verwenden Sie in PartitionPilot "Als Admin starten" oder starten Sie pp in einem Terminal mit Administratorrechten und prüfen Sie dann erneut.</value></data>
+  <data name="Mbr2GptAlreadyGpt" xml:space="preserve"><value>Datenträger {0} verwendet bereits GPT, es gibt also nichts zu konvertieren.</value></data>
 </root>
