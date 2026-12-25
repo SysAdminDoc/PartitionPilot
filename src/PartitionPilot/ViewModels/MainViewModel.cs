@@ -112,6 +112,7 @@ public partial class MainViewModel : ViewModelBase
     {
         _processRunner = new ProcessRunner();
         Log = new ActivityLog();
+        TranslationFiles.Log = Log.Log;
         _wmiService = App.IsSimulationMode
             ? new SimulatedDiskService()
             : new WmiDiskService(_processRunner, Log);

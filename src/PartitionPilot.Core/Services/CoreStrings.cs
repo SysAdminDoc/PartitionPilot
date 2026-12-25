@@ -25,11 +25,16 @@ public static class CoreStrings
         new("PartitionPilot.Properties.CoreStrings", typeof(CoreStrings).Assembly);
 
     /// <summary>
-    /// Resolves a key, falling back to English. A missing key returns the key in brackets rather than an
-    /// empty string, so a typo shows up as obviously wrong text instead of a blank confirmation.
+    /// Resolves a key: a language file next to the exe first (<see cref="TranslationFiles"/>), then the
+    /// compiled resources, then English. A missing key returns the key in brackets rather than an empty
+    /// string, so a typo shows up as obviously wrong text instead of a blank confirmation.
     /// </summary>
     public static string Get(string key) =>
-        string.IsNullOrEmpty(key) ? "" : Resources.GetString(key) ?? $"[{key}]";
+        string.IsNullOrEmpty(key)
+            ? ""
+            : TranslationFiles.Lookup(key, CultureInfo.CurrentUICulture,
+                  () => Resources.GetString(key, CultureInfo.InvariantCulture))
+              ?? Resources.GetString(key) ?? $"[{key}]";
 
     /// <summary>
     /// Resolves a key and substitutes runtime values. Falls back to the unformatted text when a translation's

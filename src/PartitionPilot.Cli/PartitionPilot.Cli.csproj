@@ -17,4 +17,11 @@
   <ItemGroup>
     <ProjectReference Include="..\PartitionPilot.Core\PartitionPilot.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The desktop app's English strings, so pp export-strings can write a complete starting file for a translation. -->
+    <EmbeddedResource Include="..\PartitionPilot\Properties\Strings.resx"
+                      Link="Properties\AppStrings.resx"
+                      LogicalName="PartitionPilot.Cli.AppStrings.resources"
+                      WithCulture="false" />
+  </ItemGroup>
 </Project>

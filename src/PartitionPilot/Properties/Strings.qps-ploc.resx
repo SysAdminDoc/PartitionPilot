@@ -983,7 +983,7 @@
   <data name="Xaml_OverwriteFlashNote" xml:space="preserve"><value>[One pass is enough for a hard disk. SSDs, USB sticks and memory cards keep old data in spare cells that an overwrite can't reach, so use NVMe firmware erase where the drive offers it.!!!!!!!!!!]</value></data>
   <data name="Xaml_MountWritable" xml:space="preserve"><value>[Mount writable!!]</value></data>
   <data name="Xaml_MountWritableTip" xml:space="preserve"><value>[Images mount read-only unless this is on, so Windows can't change a backup while you look through it.!!!!!!]</value></data>
-  <data name="SanitizeFailed" xml:space="preserve"><value>[NVMe sanitize failed:&#10;{0}!!]</value></data>
+  <data name="NvmeSanitizeFailedBody" xml:space="preserve"><value>[NVMe sanitize failed:&#10;{0}!!]</value></data>
   <data name="StatusSanitizeProgress" xml:space="preserve"><value>[Sanitizing Disk {1}: {0}% done, as reported by the drive...!!!]</value></data>
   <data name="SanitizeNotConfirmedTitle" xml:space="preserve"><value>[Sanitize Not Confirmed!!]</value></data>
   <data name="Xaml_SurfaceScanCaption" xml:space="preserve"><value>[Reads every block of the volume and lists the sectors that can't be read and the blocks that read slowly. Nothing is written, and the volume stays mounted.!!!!!!!!]</value></data>

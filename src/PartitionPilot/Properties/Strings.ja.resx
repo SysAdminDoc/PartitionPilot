@@ -1117,7 +1117,7 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="Xaml_OverwriteFlashNote" xml:space="preserve"><value>ハード ディスクなら 1 パスで十分です。SSD、USB メモリ、メモリ カードは上書きの届かない予備セルに古いデータを保持するため、ドライブが対応していれば NVMe ファームウェア消去を使ってください。</value></data>
   <data name="Xaml_MountWritable" xml:space="preserve"><value>書き込み可能でマウント</value></data>
   <data name="Xaml_MountWritableTip" xml:space="preserve"><value>これをオンにしない限りイメージは読み取り専用でマウントされるため、閲覧中のバックアップを Windows が変更することはありません。</value></data>
-  <data name="SanitizeFailed" xml:space="preserve"><value>NVMe サニタイズに失敗しました:&#10;{0}</value></data>
+  <data name="NvmeSanitizeFailedBody" xml:space="preserve"><value>NVMe サニタイズに失敗しました:&#10;{0}</value></data>
   <data name="StatusSanitizeProgress" xml:space="preserve"><value>ディスク {1} をサニタイズ中: ドライブの報告で {0}% 完了...</value></data>
   <data name="SanitizeNotConfirmedTitle" xml:space="preserve"><value>サニタイズは確認されていません</value></data>
   <data name="Xaml_SurfaceScanCaption" xml:space="preserve"><value>ボリュームのすべてのブロックを読み取り、読み取れないセクターと読み取りが遅いブロックを一覧表示します。何も書き込まず、ボリュームはマウントされたままです。</value></data>

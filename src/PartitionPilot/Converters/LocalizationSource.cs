@@ -35,8 +35,13 @@ public sealed class LocalizationSource : INotifyPropertyChanged
 
     public string this[string key] => Resolve(key);
 
+    /// <summary>A language file next to the exe first (<see cref="TranslationFiles"/>), then the compiled resources, then English.</summary>
     public static string Resolve(string key) =>
-        string.IsNullOrEmpty(key) ? "" : Resources.GetString(key, Instance.Culture) ?? $"[{key}]";
+        string.IsNullOrEmpty(key)
+            ? ""
+            : TranslationFiles.Lookup(key, Instance.Culture ?? CultureInfo.CurrentUICulture,
+                  () => Resources.GetString(key, CultureInfo.InvariantCulture))
+              ?? Resources.GetString(key, Instance.Culture) ?? $"[{key}]";
 
     /// <summary>Switches language and re-evaluates every live binding.</summary>
     public void SetCulture(CultureInfo? culture)

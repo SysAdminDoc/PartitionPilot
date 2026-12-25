@@ -58,6 +58,7 @@ try
         "capacity-check" => await CapacityCheckAsync(),
         "release-manifest" => await ReleaseManifestAsync(),
         "rescue-profile" => await RescueProfileAsync(),
+        "export-strings" => ExportStrings(),
         "version" => ShowVersion(),
         "help" or "--help" or "-h" => PrintUsage(),
         _ => PrintUnknown(command)
@@ -116,6 +117,8 @@ int PrintUsage()
     Console.WriteLine("                            Create SHA256SUMS and signing status manifest");
     Console.WriteLine("  rescue-profile --output DIR [--source DIR]");
     Console.WriteLine("                            Create a portable WinPE rescue folder");
+    Console.WriteLine("  export-strings [--output FILE]");
+    Console.WriteLine("                            Write every English text as JSON, to start a file in the Languages folder");
     Console.WriteLine("  version                   Show version");
     Console.WriteLine();
     Console.WriteLine("Plan operations:");
@@ -837,6 +840,27 @@ async Task<int> ReleaseManifestAsync()
         Console.Error.WriteLine($"Release manifest failed: {ex.Message}");
         return 1;
     }
+}
+
+int ExportStrings()
+{
+    var output = Path.GetFullPath(ParseStringArg("--output") ?? ParseStringArg("--out") ?? "en.json");
+    using var app = typeof(CliExit).Assembly.GetManifestResourceStream("PartitionPilot.Cli.AppStrings.resources")
+        ?? throw new InvalidOperationException("The app's English strings aren't embedded in this build of pp.exe.");
+    using var core = TranslationFiles.OpenCoreEnglish();
+    var count = TranslationFiles.WriteStarterFile(output, [app, core]);
+
+    if (json)
+    {
+        Console.WriteLine(JsonSerializer.Serialize(new { Path = output, Keys = count },
+            new JsonSerializerOptions { WriteIndented = true }));
+        return 0;
+    }
+
+    Console.WriteLine($"Wrote {count} English texts to {output}");
+    Console.WriteLine("Translate the values, keep each {0}-style placeholder, and save the file as <culture>.json");
+    Console.WriteLine("(for example pt-BR.json) in the Languages folder next to PartitionPilot.exe.");
+    return 0;
 }
 
 async Task<int> RescueProfileAsync()

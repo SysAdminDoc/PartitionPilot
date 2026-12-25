@@ -33,7 +33,7 @@ public static class LanguageService
     /// main assembly. Names are written in each language so the entry a user needs is legible to them
     /// even when the current language is one they cannot read.
     /// </summary>
-    public static IReadOnlyList<AppLanguage> Available { get; } =
+    private static readonly AppLanguage[] Shipped =
     [
         new("", "English"),
         new("de", "Deutsch"),
@@ -44,6 +44,27 @@ public static class LanguageService
         // translations and spotting unlocalized text is exactly what the selector is for.
         new("qps-ploc", "Pseudo (qps-ploc)")
     ];
+
+    /// <summary>The shipped languages, then any other language with a file in the Languages folder.</summary>
+    public static IReadOnlyList<AppLanguage> Available { get; } = WithLanguageFiles(TranslationFiles.FindCultures());
+
+    /// <summary>
+    /// Adds a selector entry for each culture that has a language file but no compiled resources, named in
+    /// the language itself the way the shipped entries are.
+    /// </summary>
+    internal static IReadOnlyList<AppLanguage> WithLanguageFiles(IEnumerable<CultureInfo> fileCultures)
+    {
+        var languages = new List<AppLanguage>(Shipped);
+        foreach (var culture in fileCultures)
+        {
+            if (languages.Any(l => string.Equals(l.Code, culture.Name, StringComparison.OrdinalIgnoreCase)))
+                continue;
+            var name = culture.NativeName;
+            languages.Add(new AppLanguage(culture.Name,
+                name.Length > 0 ? char.ToUpper(name[0], culture) + name[1..] : culture.Name));
+        }
+        return languages;
+    }
 
     public static AppLanguage Current { get; private set; } = Available[0];
 

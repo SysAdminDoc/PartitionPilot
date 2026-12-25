@@ -269,6 +269,8 @@ Add `--theme light` for the light theme, or `--theme contrast` to see the contra
 
 The interface includes English, German, Spanish, French, Japanese, and a pseudo-locale for translation review. Language changes apply immediately and are remembered between runs.
 
+You can add a language without building anything. Run `pp export-strings --output pt-BR.json` to get every English text as JSON, translate the values, and put the file in a `Languages` folder next to `PartitionPilot.exe` (and `pp.exe`). The file name is the culture name, so `pt-BR.json` for Brazilian Portuguese or `pt.json` for Portuguese in general. The language shows up in the selector the next time the app starts, and any key the file leaves out keeps its English text. Keep each `{0}`-style placeholder: a text whose placeholders don't match the English is skipped, and the activity log names it. A file named after a shipped language (`de.json`, say) overrides the built-in text for the keys it holds.
+
 ## Themes
 
 Dark, light, or whatever Windows uses, from the theme button in the header. With a Windows contrast theme on, the app switches to that theme's colors no matter which one you picked, and it follows you when you turn contrast on or off or pick a different contrast theme.

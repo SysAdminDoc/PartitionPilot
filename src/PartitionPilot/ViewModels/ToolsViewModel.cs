@@ -1191,7 +1191,7 @@ public class ToolsViewModel : ViewModelBase
                     physical => EraseReport.FromSanitize(disk, physical, method, null, ex, startedAt, DateTimeOffset.Now))
                 : "";
             _dialog.ShowError(
-                LocExtension.Format("SanitizeFailed", ex.Message) + report,
+                LocExtension.Format("NvmeSanitizeFailedBody", ex.Message) + report,
                 LocExtension.Get("SanitizeErrorTitle"));
         }
         finally

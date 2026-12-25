@@ -983,7 +983,7 @@
   <data name="Xaml_OverwriteFlashNote" xml:space="preserve"><value>Für eine Festplatte genügt ein Durchgang. SSDs, USB-Sticks und Speicherkarten behalten alte Daten in Reservezellen, die ein Überschreiben nicht erreicht. Verwenden Sie dort die NVMe-Firmware-Löschung, wenn das Laufwerk sie anbietet.</value></data>
   <data name="Xaml_MountWritable" xml:space="preserve"><value>Beschreibbar einbinden</value></data>
   <data name="Xaml_MountWritableTip" xml:space="preserve"><value>Abbilder werden schreibgeschützt eingebunden, solange diese Option aus ist. So kann Windows eine Sicherung nicht verändern, während Sie sie durchsehen.</value></data>
-  <data name="SanitizeFailed" xml:space="preserve"><value>NVMe-Sanitize fehlgeschlagen:&#10;{0}</value></data>
+  <data name="NvmeSanitizeFailedBody" xml:space="preserve"><value>NVMe-Sanitize fehlgeschlagen:&#10;{0}</value></data>
   <data name="StatusSanitizeProgress" xml:space="preserve"><value>Datenträger {1} wird bereinigt: {0} % erledigt, laut Laufwerk...</value></data>
   <data name="SanitizeNotConfirmedTitle" xml:space="preserve"><value>Sanitize nicht bestätigt</value></data>
   <data name="Xaml_SurfaceScanCaption" xml:space="preserve"><value>Liest jeden Block des Volumes und listet die unlesbaren Sektoren und die langsam gelesenen Blöcke auf. Es wird nichts geschrieben, und das Volume bleibt eingebunden.</value></data>

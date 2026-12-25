@@ -254,7 +254,7 @@ public class LocExtensionTests
 
         Assert.Equal(
             "NVMe sanitize failed:\nboom",
-            LocExtension.Format("SanitizeFailed", "boom"));
+            LocExtension.Format("NvmeSanitizeFailedBody", "boom"));
 
         Assert.Equal(
             "Format E: as a Dev Drive (ReFS)?\n\nALL DATA ON THIS VOLUME WILL BE ERASED.\n\n" +
