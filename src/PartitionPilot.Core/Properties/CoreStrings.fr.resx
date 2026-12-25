@@ -447,4 +447,16 @@
   <data name="SnapshotPartitionCountOne" xml:space="preserve"><value>1 partition</value></data>
   <data name="SnapshotPartitionCount" xml:space="preserve"><value>{0} partitions</value></data>
   <data name="SnapshotUnknownTime" xml:space="preserve"><value>Heure inconnue</value></data>
+  <data name="MoveRefusedNotFound" xml:space="preserve"><value>Aucune partition ne commence au secteur {0}, rien n'a donc été déplacé.</value></data>
+  <data name="MoveRefusedExtended" xml:space="preserve"><value>Une partition étendue et les lecteurs logiques qu'elle contient ne peuvent pas être déplacés, rien n'a donc été déplacé.</value></data>
+  <data name="MoveRefusedSameStart" xml:space="preserve"><value>La partition commence déjà à cet endroit, rien n'a donc été déplacé.</value></data>
+  <data name="MoveRefusedAlignment" xml:space="preserve"><value>Le nouveau début n'est pas sur une limite de 1 Mo, rien n'a donc été déplacé. Un début non aligné ralentit les SSD et les disques Advanced Format.</value></data>
+  <data name="MoveRefusedMbrLimit" xml:space="preserve"><value>Sur un disque MBR, une partition ne peut pas se terminer au-delà de 2 To, rien n'a donc été déplacé.</value></data>
+  <data name="MoveRefusedOutside" xml:space="preserve"><value>Le nouvel emplacement dépasse la partie utilisable du disque (secteurs {0} à {1}), rien n'a donc été déplacé.</value></data>
+  <data name="MoveRefusedOverlap" xml:space="preserve"><value>Le nouvel emplacement chevauche la partition {0}, rien n'a donc été déplacé.</value></data>
+  <data name="MoveRefusedFileSystem" xml:space="preserve"><value>Les volumes {0} ne peuvent pas encore être déplacés, car le système de fichiers enregistre sa propre position sur le disque. Rien n'a été déplacé.</value></data>
+  <data name="MoveRefusedBitLocker" xml:space="preserve"><value>Les volumes BitLocker ne peuvent pas être déplacés. Désactivez BitLocker sur ce volume (ce qui le déchiffre) et réessayez. Rien n'a été déplacé.</value></data>
+  <data name="MoveRefusedGptDamaged" xml:space="preserve"><value>La GPT de ce disque échoue à sa somme de contrôle, rien n'a donc été déplacé. Réparez d'abord la table de partitions.</value></data>
+  <data name="MoveRefusedNoTable" xml:space="preserve"><value>Ce disque n'a ni table de partitions GPT ni table MBR, rien n'a donc été déplacé.</value></data>
+  <data name="MoveJournalMismatch" xml:space="preserve"><value>Le déplacement enregistré ne correspond plus à la table de partitions de ce disque, rien n'a donc été modifié. Il attendait une partition de {1} secteurs commençant au secteur {0}.</value></data>
 </root>

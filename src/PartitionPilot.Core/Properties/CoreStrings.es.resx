@@ -447,4 +447,16 @@
   <data name="SnapshotPartitionCountOne" xml:space="preserve"><value>1 partición</value></data>
   <data name="SnapshotPartitionCount" xml:space="preserve"><value>{0} particiones</value></data>
   <data name="SnapshotUnknownTime" xml:space="preserve"><value>Hora desconocida</value></data>
+  <data name="MoveRefusedNotFound" xml:space="preserve"><value>Ninguna partición empieza en el sector {0}, así que no se movió nada.</value></data>
+  <data name="MoveRefusedExtended" xml:space="preserve"><value>Una partición extendida y las unidades lógicas que contiene no se pueden mover, así que no se movió nada.</value></data>
+  <data name="MoveRefusedSameStart" xml:space="preserve"><value>La partición ya empieza ahí, así que no se movió nada.</value></data>
+  <data name="MoveRefusedAlignment" xml:space="preserve"><value>El nuevo inicio no está en un límite de 1 MB, así que no se movió nada. Un inicio sin alinear ralentiza los SSD y las unidades Advanced Format.</value></data>
+  <data name="MoveRefusedMbrLimit" xml:space="preserve"><value>En un disco MBR una partición no puede terminar más allá de 2 TB, así que no se movió nada.</value></data>
+  <data name="MoveRefusedOutside" xml:space="preserve"><value>La nueva ubicación se sale de la parte utilizable del disco (sectores {0} a {1}), así que no se movió nada.</value></data>
+  <data name="MoveRefusedOverlap" xml:space="preserve"><value>La nueva ubicación se superpone con la partición {0}, así que no se movió nada.</value></data>
+  <data name="MoveRefusedFileSystem" xml:space="preserve"><value>Los volúmenes {0} aún no se pueden mover, porque el sistema de archivos guarda su propia posición en el disco. No se movió nada.</value></data>
+  <data name="MoveRefusedBitLocker" xml:space="preserve"><value>Los volúmenes con BitLocker no se pueden mover. Desactive BitLocker en este volumen (lo descifra) y vuelva a intentarlo. No se movió nada.</value></data>
+  <data name="MoveRefusedGptDamaged" xml:space="preserve"><value>La GPT de este disco no supera su suma de comprobación, así que no se movió nada. Repare primero la tabla de particiones.</value></data>
+  <data name="MoveRefusedNoTable" xml:space="preserve"><value>Este disco no tiene una tabla de particiones GPT ni MBR, así que no se movió nada.</value></data>
+  <data name="MoveJournalMismatch" xml:space="preserve"><value>El movimiento guardado ya no coincide con la tabla de particiones de este disco, así que no se cambió nada. Se esperaba una partición de {1} sectores que empezara en el sector {0}.</value></data>
 </root>

@@ -447,4 +447,16 @@
   <data name="SnapshotPartitionCountOne" xml:space="preserve"><value>1 Partition</value></data>
   <data name="SnapshotPartitionCount" xml:space="preserve"><value>{0} Partitionen</value></data>
   <data name="SnapshotUnknownTime" xml:space="preserve"><value>Unbekannte Zeit</value></data>
+  <data name="MoveRefusedNotFound" xml:space="preserve"><value>Bei Sektor {0} beginnt keine Partition, daher wurde nichts verschoben.</value></data>
+  <data name="MoveRefusedExtended" xml:space="preserve"><value>Eine erweiterte Partition und die logischen Laufwerke darin können nicht verschoben werden, daher wurde nichts verschoben.</value></data>
+  <data name="MoveRefusedSameStart" xml:space="preserve"><value>Die Partition beginnt bereits dort, daher wurde nichts verschoben.</value></data>
+  <data name="MoveRefusedAlignment" xml:space="preserve"><value>Der neue Anfang liegt nicht auf einer 1-MB-Grenze, daher wurde nichts verschoben. Ein nicht ausgerichteter Anfang bremst SSDs und Advanced-Format-Laufwerke.</value></data>
+  <data name="MoveRefusedMbrLimit" xml:space="preserve"><value>Auf einem MBR-Datenträger kann eine Partition nicht hinter 2 TB enden, daher wurde nichts verschoben.</value></data>
+  <data name="MoveRefusedOutside" xml:space="preserve"><value>Der neue Ort reicht über den nutzbaren Bereich des Datenträgers hinaus (Sektoren {0} bis {1}), daher wurde nichts verschoben.</value></data>
+  <data name="MoveRefusedOverlap" xml:space="preserve"><value>Der neue Ort überschneidet sich mit Partition {0}, daher wurde nichts verschoben.</value></data>
+  <data name="MoveRefusedFileSystem" xml:space="preserve"><value>{0}-Volumes können noch nicht verschoben werden, weil das Dateisystem seine eigene Position auf dem Datenträger speichert. Es wurde nichts verschoben.</value></data>
+  <data name="MoveRefusedBitLocker" xml:space="preserve"><value>BitLocker-Volumes können nicht verschoben werden. Schalten Sie BitLocker für dieses Volume aus (dadurch wird es entschlüsselt) und versuchen Sie es erneut. Es wurde nichts verschoben.</value></data>
+  <data name="MoveRefusedGptDamaged" xml:space="preserve"><value>Die GPT auf diesem Datenträger besteht ihre Prüfsumme nicht, daher wurde nichts verschoben. Reparieren Sie zuerst die Partitionstabelle.</value></data>
+  <data name="MoveRefusedNoTable" xml:space="preserve"><value>Dieser Datenträger hat weder eine GPT- noch eine MBR-Partitionstabelle, daher wurde nichts verschoben.</value></data>
+  <data name="MoveJournalMismatch" xml:space="preserve"><value>Der gespeicherte Verschiebevorgang passt nicht mehr zur Partitionstabelle dieses Datenträgers, daher wurde nichts geändert. Erwartet wurde eine Partition mit {1} Sektoren ab Sektor {0}.</value></data>
 </root>

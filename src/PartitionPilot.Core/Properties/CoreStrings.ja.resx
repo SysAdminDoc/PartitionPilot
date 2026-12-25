@@ -447,4 +447,16 @@
   <data name="SnapshotPartitionCountOne" xml:space="preserve"><value>1 個のパーティション</value></data>
   <data name="SnapshotPartitionCount" xml:space="preserve"><value>{0} 個のパーティション</value></data>
   <data name="SnapshotUnknownTime" xml:space="preserve"><value>不明な時刻</value></data>
+  <data name="MoveRefusedNotFound" xml:space="preserve"><value>セクター {0} から始まるパーティションがないため、何も移動していません。</value></data>
+  <data name="MoveRefusedExtended" xml:space="preserve"><value>拡張パーティションとその中の論理ドライブは移動できないため、何も移動していません。</value></data>
+  <data name="MoveRefusedSameStart" xml:space="preserve"><value>パーティションはすでにその位置から始まっているため、何も移動していません。</value></data>
+  <data name="MoveRefusedAlignment" xml:space="preserve"><value>新しい開始位置が 1 MB 境界にないため、何も移動していません。境界に揃っていない開始位置は SSD や Advanced Format ドライブを遅くします。</value></data>
+  <data name="MoveRefusedMbrLimit" xml:space="preserve"><value>MBR ディスクではパーティションを 2 TB より後ろで終わらせることができないため、何も移動していません。</value></data>
+  <data name="MoveRefusedOutside" xml:space="preserve"><value>新しい位置がディスクの使用可能な範囲 (セクター {0} から {1}) を超えるため、何も移動していません。</value></data>
+  <data name="MoveRefusedOverlap" xml:space="preserve"><value>新しい位置がパーティション {0} と重なるため、何も移動していません。</value></data>
+  <data name="MoveRefusedFileSystem" xml:space="preserve"><value>{0} ボリュームはファイル システムがディスク上の自身の位置を記録しているため、まだ移動できません。何も移動していません。</value></data>
+  <data name="MoveRefusedBitLocker" xml:space="preserve"><value>BitLocker ボリュームは移動できません。このボリュームの BitLocker をオフにして (暗号化が解除されます) もう一度お試しください。何も移動していません。</value></data>
+  <data name="MoveRefusedGptDamaged" xml:space="preserve"><value>このディスクの GPT がチェックサムの検証に失敗したため、何も移動していません。先にパーティション テーブルを修復してください。</value></data>
+  <data name="MoveRefusedNoTable" xml:space="preserve"><value>このディスクには GPT と MBR のどちらのパーティション テーブルもないため、何も移動していません。</value></data>
+  <data name="MoveJournalMismatch" xml:space="preserve"><value>保存された移動がこのディスクのパーティション テーブルと一致しなくなったため、何も変更していません。セクター {0} から始まる {1} セクターのパーティションが必要でした。</value></data>
 </root>
