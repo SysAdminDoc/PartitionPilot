@@ -3,7 +3,8 @@
     PublishSingleFile turns on the single-file analyzer, which makes the SDK add Microsoft.NET.ILLink.Tasks
     at the runtime version it bundles. The lock files would then change with every SDK patch, and a
     contributor on a different SDK hits NU1004 in locked mode. Pin the pack to the runtime band this repo
-    ships (the System.* pins in PartitionPilot.Core.csproj) and bump both together.
+    ships (the System.* pins in PartitionPilot.Core.csproj) and bump it together with them and with the
+    SDK in global.json, whose bundled runtime is the one a self-contained publish ships.
   -->
   <PropertyGroup>
     <PartitionPilotILLinkVersion>10.0.16</PartitionPilotILLinkVersion>
