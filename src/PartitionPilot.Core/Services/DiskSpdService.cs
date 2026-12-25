@@ -82,6 +82,7 @@ public static class DiskSpdService
         char driveLetter, IActivityLog log, IProgress<string> progress, CancellationToken ct)
     {
         SimulationGuard.ThrowIfActive();
+        using var awake = KeepAwakeScope.Begin($"benchmarking {driveLetter}:", log);
         var testFile = Path.Combine($"{driveLetter}:\\", $"pp_diskspd_{Guid.NewGuid():N}.dat");
         var result = new BenchmarkResult();
         var output = new StringBuilder();

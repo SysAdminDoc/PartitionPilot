@@ -97,6 +97,7 @@ public static class SurfaceScanService
         IRawDeviceOpener? opener = null) =>
         Task.Run(() =>
         {
+            using var awake = KeepAwakeScope.Begin($"surface-scanning Disk {diskNumber}", log);
             using var device = (opener ?? PhysicalDeviceOpener.Instance).OpenDisk(diskNumber, writable: false);
             return Scan(device, $"Disk {diskNumber}", slowLimit ?? DefaultSlowLimit, TimeProvider.System, log, progress, ct);
         }, CancellationToken.None);
@@ -111,6 +112,7 @@ public static class SurfaceScanService
         Task.Run(() =>
         {
             var letter = char.ToUpperInvariant(driveLetter);
+            using var awake = KeepAwakeScope.Begin($"surface-scanning {letter}:", log);
             using var device = (opener ?? PhysicalDeviceOpener.Instance).OpenVolume(letter, writable: false);
             return Scan(device, $"{letter}:", slowLimit ?? DefaultSlowLimit, TimeProvider.System, log, progress, ct);
         }, CancellationToken.None);

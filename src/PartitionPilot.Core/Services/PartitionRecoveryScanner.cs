@@ -105,6 +105,7 @@ public static class PartitionRecoveryScanner
         IActivityLog log, RecoveryScanOptions? options, IProgress<double>? progress = null, CancellationToken ct = default)
     {
         SimulationGuard.ThrowIfActive();
+        using var awake = KeepAwakeScope.Begin($"scanning Disk {diskNumber} for lost partitions", log);
         options ??= new RecoveryScanOptions();
         var statePath = options.Mode == RecoveryScanMode.Deep
             ? ResolveResumeStatePath(diskNumber, options.ResumeStatePath)

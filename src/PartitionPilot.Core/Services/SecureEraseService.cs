@@ -93,6 +93,7 @@ public static class SecureEraseService
     {
         SimulationGuard.ThrowIfActive();
         await ValidateTargetAsync(disk, wmiService, IsRunningInWinPE());
+        using var awake = KeepAwakeScope.Begin($"sanitizing Disk {disk.Number}", log);
 
         var letters = (await wmiService.GetPartitionsAsync(disk.Number))
             .Where(partition => partition.DriveLetter is not null)

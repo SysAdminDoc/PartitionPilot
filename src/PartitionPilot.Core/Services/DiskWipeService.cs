@@ -156,6 +156,7 @@ public static class DiskWipeService
         SimulationGuard.ThrowIfActive();
         ArgumentOutOfRangeException.ThrowIfLessThan(passes, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(passes, MaxPasses);
+        using var awake = KeepAwakeScope.Begin($"wiping Disk {disk.Number}", log);
         await ClearPartitionTableAsync(disk, wmiService, runner, log, ct);
 
         return await Task.Run(() =>

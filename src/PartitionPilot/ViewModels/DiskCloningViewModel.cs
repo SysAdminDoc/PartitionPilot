@@ -296,6 +296,7 @@ public class DiskCloningViewModel : ViewModelBase
         try
         {
             await using var cleanup = new OperationCleanupScope(_log);
+            using var awake = KeepAwakeScope.Begin($"capturing {SelectedSourceDrive}: to an image", _log);
             ImagePath = preflight.FullPath;
             _log.Log(
                 $"Image destination preflight passed: required {SizeUtil.Format(preflight.EstimatedRequiredBytes)}, destination free {SizeUtil.Format(preflight.DestinationFreeBytes)} on {preflight.DestinationRoot}.");
@@ -542,6 +543,7 @@ public class DiskCloningViewModel : ViewModelBase
         try
         {
             await using var cleanup = new OperationCleanupScope(_log);
+            using var awake = KeepAwakeScope.Begin($"restoring an image to Disk {SelectedTargetDisk.Number}", _log);
             await targetIdentity.VerifyCurrentAsync(_wmiService);
 
             var ext = Path.GetExtension(restorePath).ToLowerInvariant();

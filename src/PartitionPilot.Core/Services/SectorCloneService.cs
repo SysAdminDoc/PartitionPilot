@@ -137,6 +137,7 @@ public static class SectorCloneService
         bool rescue = false, bool verify = true)
     {
         SimulationGuard.ThrowIfActive();
+        using var awake = KeepAwakeScope.Begin($"cloning Disk {sourceDiskNumber} to Disk {destDiskNumber}", log);
         var result = new SectorCloneResult { TotalBytes = sourceSize };
 
         log.Log($"Starting sector clone: Disk {sourceDiskNumber} -> Disk {destDiskNumber} ({SizeUtil.Format(sourceSize)}){(rescue ? " [rescue mode]" : "")}");
