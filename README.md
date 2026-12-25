@@ -187,6 +187,7 @@ PartitionPilot handles operations that can erase data. It treats that as the pro
 - Write actions require elevation. Inspection works in a standard session.
 - Partition edits stay pending until you apply the queue.
 - Wipe, restore, and clone flows require a fresh pre-destruction snapshot.
+- A sector clone locks the source disk's volumes for the whole copy, and it won't clone the disk Windows is running from or one that holds a page file. Use Create Image for those.
 - Disk identity is checked again immediately before execution.
 - BitLocker and Storage Spaces preflights can stop an unsafe plan.
 - Unsupported file-system operations are rejected before DiskPart or PowerShell starts.

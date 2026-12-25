@@ -1177,7 +1177,7 @@ async Task<int> CloneAsync()
 
     try
     {
-        SectorCloneService.ValidateClone(sourceDisk, destDisk);
+        await SectorCloneService.ValidateCloneAsync(sourceDisk, destDisk, wmi);
     }
     catch (Exception ex)
     {
@@ -1220,7 +1220,9 @@ async Task<int> CloneAsync()
     {
         SectorCloneResult? result = null;
         await DestructiveOperationService.RunAsync(
-            new DestructiveOperationRequest(destDisk.Number, identity, $"sector clone from Disk {sourceDisk.Number}"),
+            new DestructiveOperationRequest(
+                destDisk.Number, identity, $"sector clone from Disk {sourceDisk.Number}",
+                SourceDiskNumber: sourceDisk.Number),
             wmi, backup, log,
             async token => result = await SectorCloneService.CloneAsync(
                 sourceDisk.Number, destDisk.Number, sourceDisk.Size,

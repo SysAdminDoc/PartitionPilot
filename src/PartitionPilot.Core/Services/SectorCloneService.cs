@@ -111,6 +111,28 @@ public static class SectorCloneService
             throw new InvalidOperationException(CoreStrings.Get("CloneToPooled"));
     }
 
+    /// <summary>
+    /// <see cref="ValidateClone"/>, plus the check that the source can be read at rest. A disk that holds
+    /// the running Windows or a page file can't be locked and keeps changing under the copy, so the clone
+    /// would be inconsistent and its verification pass would report mismatches.
+    /// </summary>
+    public static async Task ValidateCloneAsync(DiskInfo source, DiskInfo destination, IWmiDiskService wmiService)
+    {
+        ValidateClone(source, destination);
+
+        var partitions = await wmiService.GetPartitionsAsync(source.Number);
+        if (partitions.Any(partition => partition.IsBoot || partition.IsSystem))
+            throw new InvalidOperationException(CoreStrings.Format("CloneSourceRunsWindows", source.Number));
+
+        var pageFileLetters = await wmiService.GetPagefileLocationsAsync();
+        foreach (var partition in partitions)
+        {
+            if (partition.DriveLetter is { } letter && pageFileLetters.Contains(char.ToUpperInvariant(letter)))
+                throw new InvalidOperationException(
+                    CoreStrings.Format("CloneSourceHasPageFile", source.Number, char.ToUpperInvariant(letter)));
+        }
+    }
+
     public static async Task<SectorCloneResult> CloneAsync(int sourceDiskNumber, int destDiskNumber, long sourceSize,
         long destinationSize, int logicalSectorSize,
         IActivityLog log, IProgress<SectorCloneProgress>? progress = null, CancellationToken ct = default,

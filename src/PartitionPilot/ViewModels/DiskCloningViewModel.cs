@@ -652,7 +652,7 @@ public class DiskCloningViewModel : ViewModelBase
 
         try
         {
-            SectorCloneService.ValidateClone(CloneSourceDisk, CloneDestDisk);
+            await SectorCloneService.ValidateCloneAsync(CloneSourceDisk, CloneDestDisk, _wmiService);
         }
         catch (Exception ex)
         {
@@ -688,7 +688,7 @@ public class DiskCloningViewModel : ViewModelBase
         CloneProgressText = LocExtension.Get("CloneStarting");
         CloneProgressPercent = 0;
 
-        var targetLocks = new List<VolumeLock>();
+        var volumeLocks = new List<VolumeLock>();
         try
         {
             await sourceIdentity.VerifyCurrentAsync(_wmiService);
@@ -697,11 +697,16 @@ public class DiskCloningViewModel : ViewModelBase
             StatusText = LocExtension.Get("StatusSavingDestSnapshot");
             await _backup.SaveSnapshotForDestructiveOperationAsync(CloneDestDisk.Number, "sector clone", ct);
 
-            var targetPartitions = await _wmiService.GetPartitionsAsync(CloneDestDisk.Number);
-            targetLocks = targetPartitions
-                .Where(p => p.DriveLetter.HasValue)
-                .Select(p => VolumeLockService.RequireLock(p.DriveLetter!.Value, _log))
-                .ToList();
+            // The source is only read, but its volumes are locked as well so it holds still through the
+            // copy and the verification. Each lock goes into the list as it is taken, so one that fails
+            // doesn't leave the earlier ones behind.
+            var partitions = (await _wmiService.GetPartitionsAsync(CloneDestDisk.Number))
+                .Concat(await _wmiService.GetPartitionsAsync(CloneSourceDisk.Number));
+            foreach (var partition in partitions)
+            {
+                if (partition.DriveLetter is { } letter)
+                    volumeLocks.Add(VolumeLockService.RequireLock(letter, _log));
+            }
 
             var progress = new Progress<SectorCloneProgress>(p =>
             {
@@ -749,7 +754,7 @@ public class DiskCloningViewModel : ViewModelBase
         }
         finally
         {
-            foreach (var l in targetLocks) l?.Dispose();
+            foreach (var l in volumeLocks) l.Dispose();
             IsBusy = false;
             StatusText = "";
             _cts?.Dispose();

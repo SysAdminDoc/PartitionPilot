@@ -183,4 +183,6 @@
   <data name="BootRepairEspNotMounted" xml:space="preserve"><value>ディスク {0} の EFI システム パーティションに一時的なドライブ文字を割り当てられなかったため、ブート修復は何も変更していません。</value></data>
   <data name="SmartctlInstallRemediation" xml:space="preserve"><value>smartmontools を Program Files の下の既定のフォルダーにインストールしてから、ディスクの正常性を更新してください。</value></data>
   <data name="SmartctlOutsideProgramFiles" xml:space="preserve"><value>PartitionPilot は smartctl を管理者権限で実行するため、Program Files にあるものだけを起動します。smartmontools を Program Files の既定のフォルダーにインストールするか、管理者に SmartctlPath ポリシーを設定してもらってください。</value></data>
+  <data name="CloneSourceRunsWindows" xml:space="preserve"><value>ディスク {0} には現在実行中の Windows があるため、セクタークローンではファイルが変化している最中にコピーすることになります。代わりにスナップショット (VSS) から読み取る [イメージを作成] を使うか、この PC をレスキュー メディアから起動してディスクをクローンしてください。</value></data>
+  <data name="CloneSourceHasPageFile" xml:space="preserve"><value>ディスク {0} には Windows のページ ファイル ({1}:) があります。Windows が常に書き込んでいるため、セクタークローンでは変化し続ける内容をコピーすることになります。代わりにスナップショット (VSS) から読み取る [イメージを作成] を使うか、ページ ファイルを別のディスクに移すか、この PC をレスキュー メディアから起動してディスクをクローンしてください。</value></data>
 </root>

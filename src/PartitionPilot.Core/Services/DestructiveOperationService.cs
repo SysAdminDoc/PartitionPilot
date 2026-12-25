@@ -1,10 +1,15 @@
 namespace PartitionPilot;
 
+/// <param name="SourceDiskNumber">
+/// A disk the operation only reads, such as the source of a clone. Its lettered volumes are locked too,
+/// so the copy and its verification read a disk that holds still.
+/// </param>
 public sealed record DestructiveOperationRequest(
     int DiskNumber,
     DiskIdentitySnapshot Identity,
     string OperationName,
-    bool LockVolumes = true);
+    bool LockVolumes = true,
+    int? SourceDiskNumber = null);
 
 public sealed record DestructiveOperationOutcome(string SnapshotPath, IReadOnlyList<char> LockedVolumes);
 
@@ -51,13 +56,20 @@ public static class DestructiveOperationService
         {
             if (request.LockVolumes)
             {
-                foreach (var partition in await wmiService.GetPartitionsAsync(request.DiskNumber))
+                int?[] disks = [request.DiskNumber, request.SourceDiskNumber];
+                foreach (var disk in disks)
                 {
-                    if (partition.DriveLetter is not { } letter)
+                    if (disk is not { } diskNumber)
                         continue;
 
-                    locks.Add(VolumeLockService.RequireLock(letter, log));
-                    lockedLetters.Add(letter);
+                    foreach (var partition in await wmiService.GetPartitionsAsync(diskNumber))
+                    {
+                        if (partition.DriveLetter is not { } letter)
+                            continue;
+
+                        locks.Add(VolumeLockService.RequireLock(letter, log));
+                        lockedLetters.Add(letter);
+                    }
                 }
             }
 
