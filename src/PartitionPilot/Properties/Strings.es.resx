@@ -987,4 +987,6 @@
   <data name="Xaml_ThreePassesTip" xml:space="preserve"><value>Datos aleatorios dos veces, luego ceros y después una relectura del disco entero</value></data>
   <data name="Xaml_SevenPassesTip" xml:space="preserve"><value>Datos aleatorios seis veces, luego ceros y después una relectura del disco entero</value></data>
   <data name="Xaml_OverwriteFlashNote" xml:space="preserve"><value>Para un disco duro basta una pasada. Los SSD, las memorias USB y las tarjetas de memoria guardan datos antiguos en celdas de reserva que una sobrescritura no alcanza, así que use el borrado por firmware NVMe cuando la unidad lo ofrezca.</value></data>
+  <data name="Xaml_MountWritable" xml:space="preserve"><value>Montar con escritura</value></data>
+  <data name="Xaml_MountWritableTip" xml:space="preserve"><value>Las imágenes se montan de solo lectura salvo que active esto, así Windows no puede cambiar una copia de seguridad mientras la revisa.</value></data>
 </root>

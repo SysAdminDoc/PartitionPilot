@@ -25,6 +25,17 @@ public class DiskImagesViewModel : ViewModelBase
         }
     }
 
+    private bool _mountWritable;
+
+    /// <summary>
+    /// Off by default, so a backup or someone else's image is mounted read-only and Windows can't change it.
+    /// </summary>
+    public bool MountWritable
+    {
+        get => _mountWritable;
+        set => SetProperty(ref _mountWritable, value);
+    }
+
     public ObservableCollection<MountedImageInfo> MountedImages { get; } = new();
 
     private MountedImageInfo? _selectedMountedImage;
@@ -163,7 +174,7 @@ public class DiskImagesViewModel : ViewModelBase
         {
             _log.Log($"Mounting disk image: {MountPath}...");
 
-            var cmd = $"Mount-DiskImage -ImagePath {ProcessRunner.EscapePowerShellString(MountPath)} -PassThru | Get-Volume";
+            var cmd = $"{CloneWorkflowService.BuildMountImageCommand(MountPath, MountWritable)} -PassThru | Get-Volume";
             var result = await _processRunner.RunPowerShellAsync(cmd, _log);
             _log.Log($"Mount result: {result.Trim()}");
 

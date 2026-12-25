@@ -83,6 +83,23 @@ public class CloneWorkflowServiceTests
             "Quoting is unbalanced, so robocopy would absorb the following switches into a path argument.");
     }
 
+    [Fact]
+    public void Restore_MountsTheImageReadOnly_AndCopiesWithTheCaptureSwitches()
+    {
+        var mount = CloneWorkflowService.BuildMountImageCommand(@"D:\Backups\system.vhdx");
+        var args = CloneWorkflowService.BuildVhdxRestoreArguments('f', 'g');
+
+        Assert.EndsWith("-Access ReadOnly", mount, StringComparison.Ordinal);
+        Assert.StartsWith(@"""F:\\"" ""G:\\""", args, StringComparison.Ordinal);
+        Assert.False(HasUnbalancedQuotes(args));
+        var switches = args.Split(' ');
+        Assert.Contains("/COPYALL", switches);
+        Assert.Contains("/B", switches);
+        Assert.Contains("/DCOPY:DAT", switches);
+        Assert.Contains("/XJ", switches);
+        Assert.Contains("\"System Volume Information\"", args);
+    }
+
     /// <summary>
     /// Walks the argument string the way Windows parses one: a quote delimits an argument only when it
     /// is not preceded by an odd run of backslashes.

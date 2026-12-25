@@ -1128,4 +1128,6 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="Xaml_ThreePassesTip" xml:space="preserve"><value>ランダム データを 2 回、次にゼロ、最後にディスク全体を読み戻します</value></data>
   <data name="Xaml_SevenPassesTip" xml:space="preserve"><value>ランダム データを 6 回、次にゼロ、最後にディスク全体を読み戻します</value></data>
   <data name="Xaml_OverwriteFlashNote" xml:space="preserve"><value>ハード ディスクなら 1 パスで十分です。SSD、USB メモリ、メモリ カードは上書きの届かない予備セルに古いデータを保持するため、ドライブが対応していれば NVMe ファームウェア消去を使ってください。</value></data>
+  <data name="Xaml_MountWritable" xml:space="preserve"><value>書き込み可能でマウント</value></data>
+  <data name="Xaml_MountWritableTip" xml:space="preserve"><value>これをオンにしない限りイメージは読み取り専用でマウントされるため、閲覧中のバックアップを Windows が変更することはありません。</value></data>
 </root>

@@ -56,6 +56,35 @@ public static class CloneWorkflowService
     }
 
     /// <summary>
+    /// Robocopy arguments for restoring a mounted VHDX image onto a freshly formatted volume.
+    /// <para>
+    /// The same fidelity switches as <see cref="BuildVhdxCaptureArguments"/>, for the same reasons: a
+    /// restore without <c>/COPYALL</c> lands every file with the destination's inherited permissions and
+    /// loses owners and audit entries, and without <c>/XJ</c> robocopy follows the junctions a Windows
+    /// volume carries. The destination's own System Volume Information and recycle bin are excluded so
+    /// <c>/MIR</c> doesn't try to purge them.
+    /// </para>
+    /// </summary>
+    public static string BuildVhdxRestoreArguments(char sourceLetter, char destinationLetter, bool privileged = true)
+    {
+        var excludedDirectories = string.Join(" ", VhdxCaptureExcludedDirectories.Select(d => $"\"{d}\""));
+        var fidelity = privileged ? "/COPYALL /B" : "/COPY:DATSO";
+
+        // Both paths are drive roots, so both keep their separator and double it (see the capture builder).
+        return $"\"{char.ToUpperInvariant(sourceLetter)}:\\\\\" \"{char.ToUpperInvariant(destinationLetter)}:\\\\\" " +
+               $"/MIR {fidelity} /DCOPY:DAT /XJ /R:0 /W:0 /NP /NDL /NFL " +
+               $"/XD {excludedDirectories}";
+    }
+
+    /// <summary>
+    /// The PowerShell command that mounts a disk image. Read-only unless asked otherwise: Windows mounts a
+    /// VHD or VHDX read-write by default, which lets it write to the backup being read.
+    /// </summary>
+    public static string BuildMountImageCommand(string imagePath, bool writable = false) =>
+        $"Mount-DiskImage -ImagePath {ProcessRunner.EscapePowerShellString(imagePath)} " +
+        $"-Access {(writable ? "ReadWrite" : "ReadOnly")}";
+
+    /// <summary>
     /// True when a robocopy failure is the "you lack the privilege for these switches" refusal, which is
     /// worth retrying at reduced fidelity rather than surfacing as a failed capture.
     /// </summary>

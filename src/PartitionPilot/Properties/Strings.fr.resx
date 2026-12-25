@@ -987,4 +987,6 @@
   <data name="Xaml_ThreePassesTip" xml:space="preserve"><value>Deux fois des données aléatoires, puis des zéros, puis une relecture de tout le disque</value></data>
   <data name="Xaml_SevenPassesTip" xml:space="preserve"><value>Six fois des données aléatoires, puis des zéros, puis une relecture de tout le disque</value></data>
   <data name="Xaml_OverwriteFlashNote" xml:space="preserve"><value>Une passe suffit pour un disque dur. Les SSD, clés USB et cartes mémoire gardent d'anciennes données dans des cellules de réserve qu'un écrasement n'atteint pas : utilisez l'effacement par firmware NVMe quand le disque le propose.</value></data>
+  <data name="Xaml_MountWritable" xml:space="preserve"><value>Monter en écriture</value></data>
+  <data name="Xaml_MountWritableTip" xml:space="preserve"><value>Les images sont montées en lecture seule tant que cette option est désactivée, pour que Windows ne modifie pas une sauvegarde pendant que vous la parcourez.</value></data>
 </root>

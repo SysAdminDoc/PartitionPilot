@@ -51,6 +51,11 @@
                                         Margin="8,0,0,0"
                                         AutomationProperties.Name="{local:Loc Xaml_BrowseForImageToMount}"/>
                             </Grid>
+                            <CheckBox Content="{local:Loc Xaml_MountWritable}"
+                                      IsChecked="{Binding MountWritable}"
+                                      ToolTip="{local:Loc Xaml_MountWritableTip}"
+                                      Margin="0,0,0,10"
+                                      AutomationProperties.Name="{local:Loc Xaml_MountWritable}"/>
                             <Button Content="{local:Loc Xaml_MountImage}"
                                     Style="{StaticResource PrimaryButton}"
                                     Command="{Binding MountCommand}"

@@ -987,4 +987,6 @@
   <data name="Xaml_ThreePassesTip" xml:space="preserve"><value>Random data twice, then zeros, then a read-back of the whole disk</value></data>
   <data name="Xaml_SevenPassesTip" xml:space="preserve"><value>Random data six times, then zeros, then a read-back of the whole disk</value></data>
   <data name="Xaml_OverwriteFlashNote" xml:space="preserve"><value>One pass is enough for a hard disk. SSDs, USB sticks and memory cards keep old data in spare cells that an overwrite can't reach, so use NVMe firmware erase where the drive offers it.</value></data>
+  <data name="Xaml_MountWritable" xml:space="preserve"><value>Mount writable</value></data>
+  <data name="Xaml_MountWritableTip" xml:space="preserve"><value>Images mount read-only unless this is on, so Windows can't change a backup while you look through it.</value></data>
 </root>

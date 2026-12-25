@@ -583,8 +583,8 @@ public class DiskCloningViewModel : ViewModelBase
             else
             {
                 StatusText = LocExtension.Get("StatusMountingVhdx");
-                var mountCmd = $"Mount-DiskImage -ImagePath {ProcessRunner.EscapePowerShellString(restorePath)}";
-                await _processRunner.RunPowerShellAsync(mountCmd, _log, ct);
+                await _processRunner.RunPowerShellAsync(
+                    CloneWorkflowService.BuildMountImageCommand(restorePath), _log, ct);
 
                 var unmountCmd = $"Dismount-DiskImage -ImagePath {ProcessRunner.EscapePowerShellString(restorePath)}";
                 var mountCleanup = cleanup.Register(
@@ -603,8 +603,21 @@ public class DiskCloningViewModel : ViewModelBase
                 var destLetter = (await _processRunner.RunPowerShellAsync(destLetterCmd, _log, ct)).Trim();
                 var destinationLetter = RequireDriveLetter(destLetter, "restore destination partition");
 
-                await _processRunner.RunExeAsync("robocopy",
-                    $"{sourceLetter}:\\ {destinationLetter}:\\ /MIR /R:0 /W:0 /NP /NDL /NFL", _log, ignoreStderrOnSuccess: true, ct: ct);
+                try
+                {
+                    await _processRunner.RunExeAsync("robocopy",
+                        CloneWorkflowService.BuildVhdxRestoreArguments(sourceLetter, destinationLetter),
+                        _log, ignoreStderrOnSuccess: true, ct: ct);
+                }
+                catch (Exception ex) when (CloneWorkflowService.IsMissingPrivilegeFailure(ex.Message))
+                {
+                    _log.Log("Robocopy refused auditing or backup-mode copies because this session lacks the " +
+                             "required user rights. Retrying with ACLs and ownership only; audit entries will " +
+                             "not be restored.");
+                    await _processRunner.RunExeAsync("robocopy",
+                        CloneWorkflowService.BuildVhdxRestoreArguments(sourceLetter, destinationLetter, privileged: false),
+                        _log, ignoreStderrOnSuccess: true, ct: ct);
+                }
                 restoredWindowsDrive = destinationLetter;
 
                 await _processRunner.RunPowerShellAsync(unmountCmd, _log, ct);

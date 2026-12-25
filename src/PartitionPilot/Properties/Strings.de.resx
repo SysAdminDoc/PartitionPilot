@@ -987,4 +987,6 @@
   <data name="Xaml_ThreePassesTip" xml:space="preserve"><value>Zweimal Zufallsdaten, dann Nullen, dann ein Zurücklesen des gesamten Datenträgers</value></data>
   <data name="Xaml_SevenPassesTip" xml:space="preserve"><value>Sechsmal Zufallsdaten, dann Nullen, dann ein Zurücklesen des gesamten Datenträgers</value></data>
   <data name="Xaml_OverwriteFlashNote" xml:space="preserve"><value>Für eine Festplatte genügt ein Durchgang. SSDs, USB-Sticks und Speicherkarten behalten alte Daten in Reservezellen, die ein Überschreiben nicht erreicht. Verwenden Sie dort die NVMe-Firmware-Löschung, wenn das Laufwerk sie anbietet.</value></data>
+  <data name="Xaml_MountWritable" xml:space="preserve"><value>Beschreibbar einbinden</value></data>
+  <data name="Xaml_MountWritableTip" xml:space="preserve"><value>Abbilder werden schreibgeschützt eingebunden, solange diese Option aus ist. So kann Windows eine Sicherung nicht verändern, während Sie sie durchsehen.</value></data>
 </root>
