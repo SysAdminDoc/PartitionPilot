@@ -459,4 +459,11 @@
   <data name="MoveRefusedGptDamaged" xml:space="preserve"><value>La GPT de este disco no supera su suma de comprobación, así que no se movió nada. Repare primero la tabla de particiones.</value></data>
   <data name="MoveRefusedNoTable" xml:space="preserve"><value>Este disco no tiene una tabla de particiones GPT ni MBR, así que no se movió nada.</value></data>
   <data name="MoveJournalMismatch" xml:space="preserve"><value>El movimiento guardado ya no coincide con la tabla de particiones de este disco, así que no se cambió nada. Se esperaba una partición de {1} sectores que empezara en el sector {0}.</value></data>
+  <data name="MoveRefusedWindowsDisk" xml:space="preserve"><value>El disco {0} contiene el Windows en ejecución, así que sus particiones no se pueden mover mientras Windows se ejecuta desde él. No se movió nada.</value></data>
+  <data name="MoveRefusedPooled" xml:space="preserve"><value>El disco {0} pertenece a un grupo de almacenamiento, que administra su propia distribución. No se movió nada.</value></data>
+  <data name="MoveRefusedPagefile" xml:space="preserve"><value>{0}: contiene un archivo de paginación que Windows mantiene abierto, así que no se puede mover. Mueva primero el archivo de paginación a otra unidad. No se movió nada.</value></data>
+  <data name="MoveRefusedNoLetter" xml:space="preserve"><value>La partición {0} contiene un sistema de archivos pero no tiene letra de unidad, así que no se puede bloquear para moverla. Asígnele primero una letra. No se movió nada.</value></data>
+  <data name="MoveUnfinished" xml:space="preserve"><value>Un movimiento de partición en el disco {0} no terminó. Reanúdelo antes de empezar otro (pp move-partition --disk {0} --resume).</value></data>
+  <data name="MoveNothingToResume" xml:space="preserve"><value>No hay ningún movimiento de partición sin terminar en el disco {0}.</value></data>
+  <data name="MoveResumeWrongDisk" xml:space="preserve"><value>El movimiento de partición guardado pertenece a un disco distinto del disco {0} ({1}), así que no se cambió nada.</value></data>
 </root>

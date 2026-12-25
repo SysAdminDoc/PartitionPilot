@@ -21,17 +21,17 @@ public class PartitionMoveServiceTests
     public void Gpt_MovesTheDataBothWaysAndKeepsBothTablesValid()
     {
         var disk = GptDisk();
-        var original = disk.ToArray();
+        var original = (byte[])disk.Data.Clone();
 
         // Toward the end, overlapping its own old range: copied back to front in 1 MB chunks.
-        var right = PartitionMoveService.Plan(disk, SectorSize, GptDiskSectors, VolumeStart, 4096);
+        var right = PartitionMoveService.Plan(disk, VolumeStart, 4096);
         Assert.True(right.Overlaps);
         Assert.Equal("NTFS", right.FileSystem);
         Assert.Equal(2048, right.ChunkSectors);
         PartitionMoveService.Run(disk, right, _ => { });
 
         Assert.Equal(PartitionMovePhase.Done, right.Phase);
-        var moved = Slice(disk.ToArray(), 4096, VolumeSectors);
+        var moved = Slice(disk.Data, 4096, VolumeSectors);
         var expected = Slice(original, VolumeStart, VolumeSectors);
         // The boot sector and NTFS's backup copy at the volume's last sector now record the new start.
         BitConverter.TryWriteBytes(expected.AsSpan(0x1C), 4096u);
@@ -40,10 +40,10 @@ public class PartitionMoveServiceTests
         AssertGptDescribes(disk, 4096);
 
         // And back toward the start, copied front to back: the table and the volume match the original.
-        var left = PartitionMoveService.Plan(disk, SectorSize, GptDiskSectors, 4096, VolumeStart);
+        var left = PartitionMoveService.Plan(disk, 4096, VolumeStart);
         PartitionMoveService.Run(disk, left, _ => { });
 
-        var after = disk.ToArray();
+        var after = disk.Data;
         Assert.Equal(Slice(original, VolumeStart, VolumeSectors), Slice(after, VolumeStart, VolumeSectors));
         Assert.Equal(Slice(original, 0, 34), Slice(after, 0, 34));
         Assert.Equal(Slice(original, GptDiskSectors - 33, 33), Slice(after, GptDiskSectors - 33, 33));
@@ -56,16 +56,16 @@ public class PartitionMoveServiceTests
         const long start = 4096;
         const long count = 16384;
         var inner = MbrFat32Disk(diskSectors, start, count);
-        var original = inner.ToArray();
+        var original = (byte[])inner.Data.Clone();
 
-        var journal = PartitionMoveService.Plan(inner, SectorSize, diskSectors, start, 2048);
+        var journal = PartitionMoveService.Plan(inner, start, 2048);
         Assert.Equal("MBR", journal.Table);
         Assert.Equal("FAT32", journal.FileSystem);
         Assert.Equal(8, journal.ChunkCount);
 
         // The fourth chunk's write lands half way and the power goes. What survives is the last journal saved.
         string? saved = null;
-        var crashing = new CrashingStream(inner, crashOnWrite: 4);
+        var crashing = new CrashingDisk(inner, crashOnWrite: 4);
         Assert.Throws<IOException>(() =>
             PartitionMoveService.Run(crashing, journal, j => saved = JsonSerializer.Serialize(j)));
 
@@ -74,13 +74,42 @@ public class PartitionMoveServiceTests
         Assert.Equal(PartitionMovePhase.Copying, resumed.Phase);
         PartitionMoveService.Run(inner, resumed, _ => { });
 
-        var after = inner.ToArray();
+        var after = inner.Data;
         var expected = Slice(original, start, count);
         BitConverter.TryWriteBytes(expected.AsSpan(0x1C), 2048u);
         BitConverter.TryWriteBytes(expected.AsSpan(6 * SectorSize + 0x1C), 2048u);
         Assert.Equal(expected, Slice(after, 2048, count));
         Assert.Equal(2048u, BitConverter.ToUInt32(after, 0x1BE + 8));
         Assert.Equal((uint)count, BitConverter.ToUInt32(after, 0x1BE + 12));
+    }
+
+    [Fact]
+    public void JournalStore_KeepsTheCopyBeforeASaveThePowerCut()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "pp-move-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            var store = new PartitionMoveJournalStore(folder, 3);
+            var journal = new PartitionMoveJournal { OldStartLba = 2048, NewStartLba = 4096, SectorCount = 10, ChunkSectors = 2 };
+            for (var done = 0; done <= 2; done++)
+            {
+                journal.ChunksDone = done;
+                store.Save(journal);
+            }
+            Assert.Equal(2, store.Load()!.ChunksDone);
+
+            // The fourth save goes to the file holding the second, and the power goes half way through it.
+            File.WriteAllText(Path.Combine(folder, "disk3.a.json"), "{\"Version\":1,\"Table\":\"GP");
+            Assert.Equal(2, store.Load()!.ChunksDone);
+
+            store.Delete();
+            Assert.False(store.Exists);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 
     [Theory]
@@ -95,10 +124,9 @@ public class PartitionMoveServiceTests
         var disk = GptDisk();
         if (reason == "exFAT")
         {
-            disk.Position = VolumeStart * SectorSize + 3;
-            disk.Write("EXFAT   "u8);
+            "EXFAT   "u8.CopyTo(disk.Data.AsSpan((int)(VolumeStart * SectorSize) + 3));
         }
-        var before = disk.ToArray();
+        var before = (byte[])disk.Data.Clone();
 
         var (current, target) = reason switch
         {
@@ -111,13 +139,13 @@ public class PartitionMoveServiceTests
         };
 
         Assert.Throws<InvalidOperationException>(() =>
-            PartitionMoveService.Plan(disk, SectorSize, GptDiskSectors, current, target));
-        Assert.Equal(before, disk.ToArray());
+            PartitionMoveService.Plan(disk, current, target));
+        Assert.Equal(before, disk.Data);
     }
 
-    private static void AssertGptDescribes(MemoryStream disk, long start)
+    private static void AssertGptDescribes(MemoryDisk disk, long start)
     {
-        var image = disk.ToArray();
+        var image = disk.Data;
         foreach (var headerLba in new[] { 1L, GptDiskSectors - 1 })
         {
             var header = Slice(image, headerLba, 1);
@@ -133,7 +161,7 @@ public class PartitionMoveServiceTests
         }
     }
 
-    private static MemoryStream GptDisk()
+    private static MemoryDisk GptDisk()
     {
         var image = new byte[GptDiskSectors * SectorSize];
         new Random(7).NextBytes(image.AsSpan((int)(VolumeStart * SectorSize), (int)(VolumeSectors * SectorSize)));
@@ -163,10 +191,10 @@ public class PartitionMoveServiceTests
         BitConverter.TryWriteBytes(boot.AsSpan(0x28), VolumeSectors - 1);
         Put(image, VolumeStart, boot);
         Put(image, VolumeStart + VolumeSectors - 1, boot);
-        return new MemoryStream(image, writable: true);
+        return new MemoryDisk { Data = image };
     }
 
-    private static MemoryStream MbrFat32Disk(long diskSectors, long start, long count)
+    private static MemoryDisk MbrFat32Disk(long diskSectors, long start, long count)
     {
         var image = new byte[diskSectors * SectorSize];
         new Random(11).NextBytes(image.AsSpan((int)(start * SectorSize), (int)(count * SectorSize)));
@@ -180,7 +208,7 @@ public class PartitionMoveServiceTests
         BitConverter.TryWriteBytes(boot.AsSpan(0x32), (ushort)6);
         Put(image, start, boot);
         Put(image, start + 6, boot);
-        return new MemoryStream(image, writable: true);
+        return new MemoryDisk { Data = image };
     }
 
     private static byte[] BootSector(string fileSystem, long hiddenSectors)
@@ -233,29 +261,24 @@ public class PartitionMoveServiceTests
         image.AsSpan((int)(lba * SectorSize), (int)(sectors * SectorSize)).ToArray();
 
     /// <summary>A disk that loses power during one write: half of that write lands, then every call fails.</summary>
-    private sealed class CrashingStream(Stream inner, int crashOnWrite) : Stream
+    private sealed class CrashingDisk(MemoryDisk inner, int crashOnWrite) : IRawDisk
     {
         private int _writes;
 
-        public override bool CanRead => true;
-        public override bool CanSeek => true;
-        public override bool CanWrite => true;
-        public override long Length => inner.Length;
-        public override long Position { get => inner.Position; set => inner.Position = value; }
-        public override void Flush() => inner.Flush();
-        public override int Read(byte[] buffer, int offset, int count) => inner.Read(buffer, offset, count);
-        public override long Seek(long offset, SeekOrigin origin) => inner.Seek(offset, origin);
-        public override void SetLength(long value) => throw new NotSupportedException();
+        public long Length => inner.Length;
+        public int SectorSize => inner.SectorSize;
+        public void ReadAt(long offset, Span<byte> buffer) => inner.ReadAt(offset, buffer);
+        public void Dispose() { }
 
-        public override void Write(byte[] buffer, int offset, int count)
+        public void WriteAt(long offset, ReadOnlySpan<byte> data)
         {
             if (++_writes == crashOnWrite)
             {
-                inner.Write(buffer, offset, count / 2 / SectorSize * SectorSize);
+                inner.WriteAt(offset, data[..(data.Length / 2 / SectorSize * SectorSize)]);
                 throw new IOException("Simulated power loss.");
             }
 
-            inner.Write(buffer, offset, count);
+            inner.WriteAt(offset, data);
         }
     }
 }

@@ -1,4 +1,3 @@
-using System.IO;
 using System.Text;
 using System.Text.Json.Serialization;
 
@@ -45,8 +44,14 @@ public sealed class PartitionMoveJournal
     /// <summary>"NTFS", "FAT32", "FAT" or empty for data with no file system this recognizes.</summary>
     public string FileSystem { get; set; } = "";
 
-    /// <summary>The disk's stable identity, set and checked by the caller before a resume.</summary>
-    public string DiskIdentity { get; set; } = "";
+    /// <summary>The disk the move belongs to, set and checked by the caller before a resume.</summary>
+    public DiskIdentitySnapshot? Disk { get; set; }
+
+    /// <summary>The volume's drive letter before the move, so the caller can give it back afterwards.</summary>
+    public char? DriveLetter { get; set; }
+
+    /// <summary>Counts saves, so the newer of two saved copies wins.</summary>
+    public long Sequence { get; set; }
 
     [JsonIgnore]
     public long ChunkCount => ChunkSectors <= 0 ? 0 : (SectorCount + ChunkSectors - 1) / ChunkSectors;
@@ -61,7 +66,8 @@ public sealed class PartitionMoveJournal
 
 /// <summary>
 /// Moves a partition's data to a new start on the same disk and points its table entry there. Works on a
-/// stream over the whole disk, so it runs the same against a raw disk handle and a test image.
+/// whole disk through <see cref="IRawDisk"/>, so it runs the same against a write-through disk handle and
+/// a test image.
 /// <para>
 /// The copy runs in chunks no larger than the move distance, from the end that can't overwrite data still
 /// to be read (front first when moving toward the start of the disk, back first when moving toward the
@@ -116,10 +122,11 @@ public static class PartitionMoveService
     /// Reads only.
     /// </summary>
     public static PartitionMoveJournal Plan(
-        Stream disk, int sectorSize, long diskSectors, long currentStartLba, long newStartLba,
-        int maxChunkBytes = DefaultMaxChunkBytes)
+        IRawDisk disk, long currentStartLba, long newStartLba, int maxChunkBytes = DefaultMaxChunkBytes)
     {
         ArgumentNullException.ThrowIfNull(disk);
+        var sectorSize = disk.SectorSize;
+        var diskSectors = disk.Length / sectorSize;
         if (sectorSize < 512 || sectorSize % 512 != 0)
             throw new ArgumentOutOfRangeException(nameof(sectorSize), "Sector size must be a multiple of 512.");
         if (diskSectors < 64)
@@ -177,7 +184,7 @@ public static class PartitionMoveService
     /// honored between chunks; the saved journal then resumes the move.
     /// </summary>
     public static void Run(
-        Stream disk, PartitionMoveJournal journal, Action<PartitionMoveJournal> save,
+        IRawDisk disk, PartitionMoveJournal journal, Action<PartitionMoveJournal> save,
         Action<long, long>? progress = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(disk);
@@ -185,7 +192,8 @@ public static class PartitionMoveService
         ArgumentNullException.ThrowIfNull(save);
 
         var distance = Math.Abs(journal.NewStartLba - journal.OldStartLba);
-        if (journal.Version != 1 || journal.SectorSize < 512 || journal.SectorCount <= 0 ||
+        if (journal.Version != 1 || journal.SectorSize != disk.SectorSize ||
+            journal.DiskSectors != disk.Length / disk.SectorSize || journal.SectorCount <= 0 ||
             journal.ChunkSectors <= 0 || journal.ChunkSectors > distance || journal.ChunksDone < 0 ||
             journal.ChunksDone > journal.ChunkCount)
         {
@@ -218,21 +226,20 @@ public static class PartitionMoveService
                 WriteGpt(disk, journal);
             else
                 WriteMbr(disk, journal);
-            disk.Flush();
             journal.Phase = PartitionMovePhase.Done;
             save(journal);
         }
     }
 
     private static void CopyChunks(
-        Stream disk, PartitionMoveJournal journal, Action<PartitionMoveJournal> save,
+        IRawDisk disk, PartitionMoveJournal journal, Action<PartitionMoveJournal> save,
         Action<long, long>? progress, CancellationToken cancellationToken)
     {
         var size = journal.SectorSize;
         var chunk = journal.ChunkSectors;
         var total = journal.SectorCount;
         var towardEnd = journal.NewStartLba > journal.OldStartLba;
-        var buffer = new byte[checked((int)(chunk * size))];
+        var buffer = new AlignedBuffer(checked((int)(chunk * size)));
 
         for (var index = journal.ChunksDone; index < journal.ChunkCount; index++)
         {
@@ -252,12 +259,9 @@ public static class PartitionMoveService
                 length = Math.Min(chunk, total - first);
             }
 
-            var bytes = checked((int)(length * size));
-            disk.Seek((journal.OldStartLba + first) * size, SeekOrigin.Begin);
-            disk.ReadExactly(buffer, 0, bytes);
-            disk.Seek((journal.NewStartLba + first) * size, SeekOrigin.Begin);
-            disk.Write(buffer, 0, bytes);
-            disk.Flush();
+            var span = buffer.Span[..checked((int)(length * size))];
+            disk.ReadAt((journal.OldStartLba + first) * size, span);
+            disk.WriteAt((journal.NewStartLba + first) * size, span);
 
             journal.ChunksDone = index + 1;
             save(journal);
@@ -270,7 +274,7 @@ public static class PartitionMoveService
     /// a data volume without it, but chkdsk and boot code read it, so it follows the move. The field is left
     /// alone when it didn't hold the old start to begin with.
     /// </summary>
-    private static void PatchBootSectors(Stream disk, PartitionMoveJournal journal)
+    private static void PatchBootSectors(IRawDisk disk, PartitionMoveJournal journal)
     {
         var size = journal.SectorSize;
         var boot = ReadSectors(disk, size, journal.NewStartLba, 1);
@@ -306,7 +310,7 @@ public static class PartitionMoveService
     }
 
     private static void PatchHiddenSectors(
-        Stream disk, PartitionMoveJournal journal, long relativeSector, byte[] sector, int bytesPerSector)
+        IRawDisk disk, PartitionMoveJournal journal, long relativeSector, byte[] sector, int bytesPerSector)
     {
         var oldValue = journal.OldStartLba * journal.SectorSize / bytesPerSector;
         var newValue = journal.NewStartLba * journal.SectorSize / bytesPerSector;
@@ -321,7 +325,7 @@ public static class PartitionMoveService
         WriteSectors(disk, journal.SectorSize, journal.NewStartLba + relativeSector, sector);
     }
 
-    private static void WriteGpt(Stream disk, PartitionMoveJournal journal)
+    private static void WriteGpt(IRawDisk disk, PartitionMoveJournal journal)
     {
         var size = journal.SectorSize;
         var gpt = ReadGpt(disk, size, journal.DiskSectors)
@@ -348,12 +352,11 @@ public static class PartitionMoveService
 
         WriteSectors(disk, size, gpt.BackupEntryLba, entries);
         WriteSectors(disk, size, gpt.BackupHeaderLba, backup);
-        disk.Flush();
         WriteSectors(disk, size, gpt.PrimaryEntryLba, entries);
         WriteSectors(disk, size, 1, primary);
     }
 
-    private static void WriteMbr(Stream disk, PartitionMoveJournal journal)
+    private static void WriteMbr(IRawDisk disk, PartitionMoveJournal journal)
     {
         var mbr = ReadSectors(disk, journal.SectorSize, 0, 1);
         var offset = MbrEntriesOffset + journal.EntryIndex * MbrEntrySize;
@@ -368,7 +371,7 @@ public static class PartitionMoveService
         WriteSectors(disk, journal.SectorSize, 0, mbr);
     }
 
-    private static TableView ReadTable(Stream disk, int sectorSize, long diskSectors, bool requirePrimaryGpt)
+    private static TableView ReadTable(IRawDisk disk, int sectorSize, long diskSectors, bool requirePrimaryGpt)
     {
         var mbr = ReadSectors(disk, sectorSize, 0, 1);
         var hasSignature = mbr[510] == 0x55 && mbr[511] == 0xAA;
@@ -430,7 +433,7 @@ public static class PartitionMoveService
     /// The primary GPT when its header and entry array both pass their CRCs; otherwise the backup, unless
     /// <paramref name="requirePrimary"/>. Returns null when neither copy is whole.
     /// </summary>
-    private static GptCopy? ReadGpt(Stream disk, int sectorSize, long diskSectors, bool requirePrimary = false)
+    private static GptCopy? ReadGpt(IRawDisk disk, int sectorSize, long diskSectors, bool requirePrimary = false)
     {
         var primary = ReadSectors(disk, sectorSize, 1, 1);
         var primaryHeaderValid = HeaderIsValid(primary, sectorSize, out var primarySize);
@@ -466,7 +469,7 @@ public static class PartitionMoveService
         };
     }
 
-    private static GptCopy? ReadCopy(Stream disk, int sectorSize, long diskSectors, byte[] header, int headerSize)
+    private static GptCopy? ReadCopy(IRawDisk disk, int sectorSize, long diskSectors, byte[] header, int headerSize)
     {
         var entryCount = BitConverter.ToUInt32(header, GptEntryCountOffset);
         var entrySize = BitConverter.ToUInt32(header, GptEntrySizeOffset);
@@ -527,17 +530,19 @@ public static class PartitionMoveService
     private static InvalidOperationException Refuse(string key, params object?[] args) =>
         new(CoreStrings.Format(key, args));
 
-    private static byte[] ReadSectors(Stream disk, int sectorSize, long lba, long sectorCount)
+    // An unbuffered disk handle wants sector-aligned memory, so table and boot sector I/O goes through an
+    // aligned block and the parsing works on a plain copy.
+    private static byte[] ReadSectors(IRawDisk disk, int sectorSize, long lba, long sectorCount)
     {
-        var buffer = new byte[checked((int)(sectorCount * sectorSize))];
-        disk.Seek(lba * sectorSize, SeekOrigin.Begin);
-        disk.ReadExactly(buffer);
-        return buffer;
+        var buffer = new AlignedBuffer(checked((int)(sectorCount * sectorSize)));
+        disk.ReadAt(lba * sectorSize, buffer.Span);
+        return buffer.Span.ToArray();
     }
 
-    private static void WriteSectors(Stream disk, int sectorSize, long lba, byte[] data)
+    private static void WriteSectors(IRawDisk disk, int sectorSize, long lba, byte[] data)
     {
-        disk.Seek(lba * sectorSize, SeekOrigin.Begin);
-        disk.Write(data, 0, data.Length);
+        var buffer = new AlignedBuffer(data.Length);
+        data.CopyTo(buffer.Span);
+        disk.WriteAt(lba * sectorSize, buffer.Span);
     }
 }

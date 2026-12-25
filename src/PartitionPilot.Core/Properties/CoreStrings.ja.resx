@@ -459,4 +459,11 @@
   <data name="MoveRefusedGptDamaged" xml:space="preserve"><value>このディスクの GPT がチェックサムの検証に失敗したため、何も移動していません。先にパーティション テーブルを修復してください。</value></data>
   <data name="MoveRefusedNoTable" xml:space="preserve"><value>このディスクには GPT と MBR のどちらのパーティション テーブルもないため、何も移動していません。</value></data>
   <data name="MoveJournalMismatch" xml:space="preserve"><value>保存された移動がこのディスクのパーティション テーブルと一致しなくなったため、何も変更していません。セクター {0} から始まる {1} セクターのパーティションが必要でした。</value></data>
+  <data name="MoveRefusedWindowsDisk" xml:space="preserve"><value>ディスク {0} には実行中の Windows があるため、Windows がそこから起動している間はパーティションを移動できません。何も移動していません。</value></data>
+  <data name="MoveRefusedPooled" xml:space="preserve"><value>ディスク {0} は独自にレイアウトを管理する記憶域プールに属しています。何も移動していません。</value></data>
+  <data name="MoveRefusedPagefile" xml:space="preserve"><value>{0}: には Windows が開いたままにするページ ファイルがあるため、移動できません。先にページ ファイルを別のドライブに移してください。何も移動していません。</value></data>
+  <data name="MoveRefusedNoLetter" xml:space="preserve"><value>パーティション {0} にはファイル システムがありますがドライブ文字がないため、移動のためにロックできません。先にドライブ文字を割り当ててください。何も移動していません。</value></data>
+  <data name="MoveUnfinished" xml:space="preserve"><value>ディスク {0} のパーティション移動が完了していません。別の移動を始める前に再開してください (pp move-partition --disk {0} --resume)。</value></data>
+  <data name="MoveNothingToResume" xml:space="preserve"><value>ディスク {0} に未完了のパーティション移動はありません。</value></data>
+  <data name="MoveResumeWrongDisk" xml:space="preserve"><value>保存されたパーティション移動はディスク {0} とは別のディスクのものです ({1})。何も変更していません。</value></data>
 </root>

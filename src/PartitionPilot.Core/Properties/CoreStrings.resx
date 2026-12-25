@@ -459,4 +459,11 @@
   <data name="MoveRefusedGptDamaged" xml:space="preserve"><value>The GPT on this disk fails its checksum, so nothing was moved. Repair the partition table first.</value></data>
   <data name="MoveRefusedNoTable" xml:space="preserve"><value>This disk has neither a GPT nor an MBR partition table, so nothing was moved.</value></data>
   <data name="MoveJournalMismatch" xml:space="preserve"><value>The saved move doesn't match this disk's partition table any more, so nothing was changed. It expected a partition of {1} sectors starting at sector {0}.</value></data>
+  <data name="MoveRefusedWindowsDisk" xml:space="preserve"><value>Disk {0} holds the running Windows, so its partitions can't be moved while Windows runs from it. Nothing was moved.</value></data>
+  <data name="MoveRefusedPooled" xml:space="preserve"><value>Disk {0} belongs to a storage pool, which manages its own layout. Nothing was moved.</value></data>
+  <data name="MoveRefusedPagefile" xml:space="preserve"><value>{0}: holds a page file, which Windows keeps open, so it can't be moved. Move the page file to another drive first. Nothing was moved.</value></data>
+  <data name="MoveRefusedNoLetter" xml:space="preserve"><value>Partition {0} holds a file system but has no drive letter, so it can't be locked for the move. Give it a letter first. Nothing was moved.</value></data>
+  <data name="MoveUnfinished" xml:space="preserve"><value>A partition move on Disk {0} didn't finish. Resume it before starting another one (pp move-partition --disk {0} --resume).</value></data>
+  <data name="MoveNothingToResume" xml:space="preserve"><value>There's no unfinished partition move on Disk {0}.</value></data>
+  <data name="MoveResumeWrongDisk" xml:space="preserve"><value>The saved partition move belongs to a different disk than Disk {0} ({1}), so nothing was changed.</value></data>
 </root>

@@ -56,6 +56,7 @@ try
         "wipe" => await WipeAsync(),
         "surface-scan" => await SurfaceScanAsync(),
         "capacity-check" => await CapacityCheckAsync(),
+        "move-partition" => await MovePartitionAsync(),
         "release-manifest" => await ReleaseManifestAsync(),
         "rescue-profile" => await RescueProfileAsync(),
         "export-strings" => ExportStrings(),
@@ -113,6 +114,10 @@ int PrintUsage()
     Console.WriteLine("  capacity-check --disk N   Check whether a USB stick or memory card holds what it reports (add --apply)");
     Console.WriteLine("  capacity-check --disk N --restore FILE");
     Console.WriteLine("                            Put back the blocks an interrupted check saved (add --apply)");
+    Console.WriteLine("  move-partition --disk N --partition P --start-mb M");
+    Console.WriteLine("                            Move a partition to start M megabytes into the same disk (add --apply)");
+    Console.WriteLine("  move-partition --disk N --resume");
+    Console.WriteLine("                            Finish a move that a crash or Ctrl+C stopped (add --apply)");
     Console.WriteLine("  release-manifest --artifacts DIR [--cert-thumbprint THUMB]");
     Console.WriteLine("                            Create SHA256SUMS and signing status manifest");
     Console.WriteLine("  rescue-profile --output DIR [--source DIR]");
@@ -1787,6 +1792,130 @@ async Task<int> CapacityCheckAsync()
     catch (Exception ex)
     {
         return CliError.Failed(json, $"Capacity check failed: {ex.Message}");
+    }
+    finally
+    {
+        Console.CancelKeyPress -= cancelHandler;
+    }
+}
+
+async Task<int> MovePartitionAsync()
+{
+    var diskNum = ParseDiskArg();
+    var partNum = ParseIntArg("--partition");
+    var startMbText = ParseStringArg("--start-mb");
+    var resume = args.Contains("--resume", StringComparer.OrdinalIgnoreCase);
+    var apply = args.Contains("--apply", StringComparer.OrdinalIgnoreCase);
+    if (!diskNum.HasValue) return CliError.Usage(json, "--disk N required.");
+
+    long startMb = 0;
+    if (!resume)
+    {
+        if (!partNum.HasValue || startMbText is null)
+            return CliError.Usage(json, "--partition P and --start-mb M required, or --resume.");
+        if (!long.TryParse(startMbText, NumberStyles.None, CultureInfo.InvariantCulture, out startMb) || startMb < 1)
+            return CliError.Usage(json, "--start-mb must be a whole number of megabytes, 1 or more.");
+    }
+
+    var disk = (await wmi.GetDisksAsync()).FirstOrDefault(d => d.Number == diskNum.Value);
+    if (disk is null) return CliError.NotFound(json, $"Disk {diskNum.Value} not found.");
+
+    PartitionMoveJournal journal;
+    PartitionInfo? partition = null;
+    try
+    {
+        if (resume)
+        {
+            var saved = PartitionMoveRunner.JournalFor(disk.Number).Load();
+            if (saved is null)
+                return CliError.NotFound(json, CoreStrings.Format("MoveNothingToResume", disk.Number));
+            journal = saved;
+        }
+        else
+        {
+            partition = (await wmi.GetPartitionsAsync(disk.Number)).FirstOrDefault(p => p.PartitionNumber == partNum!.Value);
+            if (partition is null)
+                return CliError.NotFound(json, $"Partition {partNum} not found on Disk {disk.Number}.");
+            journal = await PartitionMoveRunner.PlanAsync(disk, partition, startMb * 1024 * 1024, wmi);
+        }
+    }
+    catch (InvalidOperationException ex)
+    {
+        return CliError.Blocked(json, ex.Message);
+    }
+
+    var sectorSize = journal.SectorSize;
+    string At(long lba) => SizeUtil.Format(lba * sectorSize);
+    var resumeHint = $"pp move-partition --disk {disk.Number} --resume --apply";
+    if (!json)
+    {
+        PrintTargetIdentity(disk);
+        Console.WriteLine(partition is null
+            ? $"Finishes moving a partition from {At(journal.OldStartLba)} to {At(journal.NewStartLba)} into the disk " +
+              $"({journal.ChunksDone} of {journal.ChunkCount} chunks already copied)."
+            : $"Moves partition {partition.PartitionNumber} ({partition.LetterDisplay}, {partition.FileSystemDisplay}, {partition.SizeText}) " +
+              $"from {At(journal.OldStartLba)} to {At(journal.NewStartLba)} into the disk.");
+        if (journal.Overlaps)
+            Console.WriteLine($"The new place overlaps the old one, so the volume can't be opened until the move finishes. If it stops, run {resumeHint}.");
+    }
+
+    if (!apply)
+    {
+        Console.Error.WriteLine("\nDry run. Add --apply to run it.");
+        return CliExit.Success;
+    }
+
+    Console.Error.Write($"\nKeep Disk {disk.Number} connected and the PC powered until this finishes. Type YES to confirm: ");
+    if (!string.Equals(Console.ReadLine()?.Trim(), "YES", StringComparison.Ordinal))
+        return CliError.Cancelled(json);
+
+    // Ctrl+C stops the copy between chunks; the journal then finishes it with --resume.
+    using var cts = new CancellationTokenSource();
+    ConsoleCancelEventHandler cancelHandler = (_, e) =>
+    {
+        e.Cancel = true;
+        cts.Cancel();
+    };
+    Action<long, long>? progress = json
+        ? null
+        : (done, total) => Console.Error.Write(
+            $"\rCopied {SizeUtil.Format(done * sectorSize)} of {SizeUtil.Format(total * sectorSize)} ({100.0 * done / total:F1}%)   ");
+
+    Console.CancelKeyPress += cancelHandler;
+    try
+    {
+        await PartitionMoveRunner.RunAsync(disk, journal, wmi, new PartitionTableBackup(wmi, log), runner, log, progress, cts.Token);
+        if (json)
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                Disk = disk.Number,
+                journal.Table,
+                OldOffset = journal.OldStartLba * sectorSize,
+                NewOffset = journal.NewStartLba * sectorSize,
+                Size = journal.SectorCount * sectorSize,
+                journal.FileSystem
+            }, new JsonSerializerOptions { WriteIndented = true }));
+        else
+        {
+            Console.Error.WriteLine();
+            Console.WriteLine($"Moved. The partition starts {At(journal.NewStartLba)} into Disk {disk.Number} now.");
+        }
+        return CliExit.Success;
+    }
+    catch (OperationCanceledException)
+    {
+        Console.Error.WriteLine(journal.Overlaps
+            ? $"\nStopped between chunks. The volume can't be opened until the move finishes: run {resumeHint}."
+            : $"\nStopped between chunks. The partition is still at its old place; run {resumeHint} to finish the move.");
+        return 130;
+    }
+    catch (InvalidOperationException ex)
+    {
+        return CliError.Blocked(json, ex.Message);
+    }
+    catch (Exception ex)
+    {
+        return CliError.Failed(json, $"Partition move failed: {ex.Message}. Once the disk is back, run {resumeHint} to finish it.");
     }
     finally
     {
