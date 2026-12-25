@@ -31,6 +31,20 @@ public class ToolsViewModel : ViewModelBase
         }
     }
 
+    private string _legacyBootReason = "";
+    /// <summary>Why this PC's system disk should be converted, when it starts Windows in legacy BIOS mode; empty otherwise.</summary>
+    public string LegacyBootReason
+    {
+        get => _legacyBootReason;
+        private set
+        {
+            if (SetProperty(ref _legacyBootReason, value))
+                OnPropertyChanged(nameof(HasLegacyBootReason));
+        }
+    }
+
+    public bool HasLegacyBootReason => LegacyBootReason.Length > 0;
+
     // ──────────────────────── FAT32 → NTFS ────────────────────────
 
     public ObservableCollection<char> Fat32Volumes { get; } = new();
@@ -565,6 +579,7 @@ public class ToolsViewModel : ViewModelBase
             var bitlockerStatus = await _wmiService.GetBitLockerStatusAsync();
 
             var mbrOnly = disks.Where(d => d.PartitionStyle.Equals("MBR", StringComparison.OrdinalIgnoreCase)).ToList();
+            var legacyBootDisk = await LegacyBiosBoot.FindDiskAsync(mbrOnly, _wmiService, _processRunner, _log);
             var letters = volumes
                 .Where(v => v.DriveLetter.HasValue)
                 .Select(v => v.DriveLetter!.Value)
@@ -590,6 +605,7 @@ public class ToolsViewModel : ViewModelBase
                 MbrDisks.Clear();
                 foreach (var d in mbrOnly)
                     MbrDisks.Add(d);
+                LegacyBootReason = legacyBootDisk is { } bootDisk ? LegacyBiosBoot.Reason(bootDisk) : "";
 
                 AllDisks.Clear();
                 foreach (var d in disks)

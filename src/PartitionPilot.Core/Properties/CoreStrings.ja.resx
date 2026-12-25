@@ -239,4 +239,6 @@
   <data name="BootAuditEspLowFreeFix" xml:space="preserve"><value>上に表示した \EFI のフォルダーを確認してください。ほかの OS やファームウェア ツールが残したブート ファイルは通常削除できますが、Microsoft フォルダーは残す必要があります。</value></data>
   <data name="BootAuditEspSmall" xml:space="preserve"><value>EFI システム パーティションのサイズは {0} です。Microsoft の最小サイズは 200 MB で、小さいとブート ファイルの増加に伴っていっぱいになります。</value></data>
   <data name="BootAuditEspSmallFix" xml:space="preserve"><value>空きがある間は何もする必要はありません。いっぱいになったら、次のパーティションから領域を取って拡張するか、260 MB 以上で作り直してください。</value></data>
+  <data name="LegacyBiosBootReason" xml:space="preserve"><value>この PC はディスク {0} から従来の BIOS モードで Windows を起動しています。Microsoft によると、この方法で起動する PC は次の Windows 機能更新プログラムをインストールできません。この更新には UEFI が必要です。</value></data>
+  <data name="LegacyBiosBootFix" xml:space="preserve"><value>[ツール] タブの「MBRをGPTに変換」で、先に「検証」を実行してからディスクを変換してください。BitLocker が有効な場合は、変換前に一時停止してください。変換後は PC のファームウェア設定を開き、ブート モードを Legacy または CSM から UEFI に切り替えてください。切り替えないと Windows が起動しません。</value></data>
 </root>

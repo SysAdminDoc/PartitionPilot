@@ -239,4 +239,6 @@
   <data name="BootAuditEspLowFreeFix" xml:space="preserve"><value>Check the \EFI folders listed above. Boot files left by other systems or firmware tools can usually go, but the Microsoft folder has to stay.</value></data>
   <data name="BootAuditEspSmall" xml:space="preserve"><value>The EFI System Partition is {0}. Microsoft's minimum is 200 MB, and a small one fills up as boot files grow.</value></data>
   <data name="BootAuditEspSmallFix" xml:space="preserve"><value>Nothing to do while it has room. If it fills up, grow it into space taken from the next partition, or recreate it at 260 MB or more.</value></data>
+  <data name="LegacyBiosBootReason" xml:space="preserve"><value>This PC starts Windows from disk {0} in legacy BIOS mode. Microsoft says PCs that start this way can't install the next Windows feature update, which needs UEFI.</value></data>
+  <data name="LegacyBiosBootFix" xml:space="preserve"><value>Convert the disk with Convert MBR to GPT on the Tools tab, running Validate first. If BitLocker is on, suspend it before converting. Afterwards, open the PC's firmware setup and switch the boot mode from Legacy or CSM to UEFI, or Windows won't start.</value></data>
 </root>

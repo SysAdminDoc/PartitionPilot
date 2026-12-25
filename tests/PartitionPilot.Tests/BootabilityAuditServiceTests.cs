@@ -206,8 +206,42 @@ public class BootabilityAuditServiceTests
         Assert.Contains(BootabilityAuditService.BuildUnletteredBcdQuery(2, 1, isGpt: true), runner.Commands);
     }
 
+    [Theory]
+    [InlineData("MBR", true, "Legacy|C:", true)]
+    [InlineData("MBR", true, "UEFI|C:", false)]
+    [InlineData("MBR", true, "Legacy|X:", false)]
+    [InlineData("GPT", true, "UEFI|C:", false)]
+    [InlineData("MBR", false, "Legacy|C:", false)]
+    public async Task AuditAsync_FlagsAnMbrDiskThisPcStartsWindowsFromInLegacyBiosMode(
+        string style, bool holdsWindows, string firmware, bool expected)
+    {
+        var disk = new DiskInfo { Number = 0, PartitionStyle = style };
+        var partitions = new List<PartitionInfo>
+        {
+            style == "GPT"
+                ? new() { DiskNumber = 0, PartitionNumber = 1, DriveLetter = 'S', Type = "System", FileSystem = "FAT32", Label = "EFI", IsSystem = true, Size = 260L * 1024 * 1024 }
+                : new() { DiskNumber = 0, PartitionNumber = 1, DriveLetter = 'S', Type = "IFS", FileSystem = "NTFS", Label = "System Reserved", IsActive = true, IsSystem = true },
+            new() { DiskNumber = 0, PartitionNumber = 2, DriveLetter = 'C', Type = "Basic", FileSystem = "NTFS", Label = "Windows" }
+        };
+        var runner = new FakeRunner(
+            existingPaths: holdsWindows ? [@"C:\Windows\System32\Config\SYSTEM", @"S:\EFI\Microsoft\Boot\BCD", @"S:\Boot\BCD"] : [],
+            reagentcOutput: "Windows RE status: Enabled",
+            firmware: firmware);
+
+        var report = await BootabilityAuditService.AuditAsync(disk, partitions, runner, new TestLog());
+
+        Assert.Equal(expected, report.Issues.Any(i => i.Code == "LegacyBiosBoot"));
+        Assert.Equal(expected, report.SuggestedBootRepairPlan.Contains("Convert MBR to GPT"));
+        if (expected)
+        {
+            Assert.Equal(BootabilityAuditStatus.Warning, report.Status);
+            Assert.Contains(LegacyBiosBoot.Reason(0), report.FormatReport());
+        }
+    }
+
     private sealed class FakeRunner(
-        IEnumerable<string> existingPaths, string reagentcOutput, string? secureBoot = null, string? espSpace = null, string? volumeBcd = null) : IProcessRunner
+        IEnumerable<string> existingPaths, string reagentcOutput, string? secureBoot = null, string? espSpace = null, string? volumeBcd = null,
+        string? firmware = null) : IProcessRunner
     {
         private readonly HashSet<string> _existingPaths = new(existingPaths, StringComparer.OrdinalIgnoreCase);
 
@@ -219,6 +253,10 @@ public class BootabilityAuditServiceTests
         public Task<string> RunPowerShellAsync(string command, IActivityLog? log = null, CancellationToken ct = default)
         {
             Commands.Add(command);
+
+            // Without an answer the PC started with UEFI, so no legacy BIOS finding.
+            if (command == LegacyBiosBoot.Query)
+                return Task.FromResult(firmware ?? "UEFI|C:");
 
             // Without an answer the BCD on an ESP without a letter reads as "couldn't be checked".
             if (command.Contains(@"Boot\BCD") && command.Contains("Get-Volume"))

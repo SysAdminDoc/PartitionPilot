@@ -33,6 +33,11 @@
                             <TextBlock Text="{local:Loc Xaml_ValidateFirstThenConvertACompatibleSystemDiskWithoutDeleti_3693ed34}"
                                        Style="{StaticResource CaptionText}"
                                        Margin="0,0,0,10"/>
+                            <Border Style="{StaticResource WarningNoticePanel}"
+                                    Margin="0,0,0,10"
+                                    Visibility="{Binding HasLegacyBootReason, Converter={StaticResource BoolVis}}">
+                                <TextBlock Text="{Binding LegacyBootReason}" Style="{StaticResource CaptionText}"/>
+                            </Border>
                             <TextBlock Text="{local:Loc Xaml_Disk}" Style="{StaticResource FieldLabelText}" Margin="0,0,0,4"/>
                             <ComboBox ItemsSource="{Binding MbrDisks}"
                                       SelectedItem="{Binding SelectedMbrDisk}"

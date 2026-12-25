@@ -239,4 +239,6 @@
   <data name="BootAuditEspLowFreeFix" xml:space="preserve"><value>Prüfen Sie die oben aufgeführten \EFI-Ordner. Bootdateien anderer Systeme oder Firmware-Tools können meist entfernt werden, der Ordner Microsoft muss bleiben.</value></data>
   <data name="BootAuditEspSmall" xml:space="preserve"><value>Die EFI-Systempartition ist {0} groß. Microsoft verlangt mindestens 200 MB, und eine kleine Partition läuft voll, wenn die Bootdateien wachsen.</value></data>
   <data name="BootAuditEspSmallFix" xml:space="preserve"><value>Solange Platz ist, ist nichts zu tun. Wenn sie voll wird, vergrößern Sie sie mit Platz von der nächsten Partition oder legen Sie sie mit 260 MB oder mehr neu an.</value></data>
+  <data name="LegacyBiosBootReason" xml:space="preserve"><value>Dieser PC startet Windows von Datenträger {0} im Legacy-BIOS-Modus. Laut Microsoft können so startende PCs das nächste Windows-Funktionsupdate nicht installieren, denn es setzt UEFI voraus.</value></data>
+  <data name="LegacyBiosBootFix" xml:space="preserve"><value>Konvertieren Sie den Datenträger mit „MBR zu GPT konvertieren“ auf der Registerkarte „Werkzeuge“ und führen Sie vorher „Überprüfen“ aus. Ist BitLocker aktiv, setzen Sie es vor dem Konvertieren aus. Stellen Sie danach im Firmware-Setup des PCs den Startmodus von Legacy bzw. CSM auf UEFI um, sonst startet Windows nicht.</value></data>
 </root>

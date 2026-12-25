@@ -241,6 +241,19 @@ public static class BootabilityAuditService
                 await CheckEspSpaceAsync(report, systemPartition, runner, log, ct);
         }
 
+        if (isMbr && LegacyBiosBoot.StartsWindowsFrom(await LegacyBiosBoot.ReadAsync(runner, log, ct), detectedWindowsDrive))
+        {
+            report.Issues.Add(new BootabilityAuditIssue
+            {
+                Severity = BootabilityAuditStatus.Warning,
+                Code = "LegacyBiosBoot",
+                Message = CoreStrings.English("LegacyBiosBootReason", disk.Number),
+                MessageDisplay = LegacyBiosBoot.Reason(disk.Number),
+                Remediation = CoreStrings.English("LegacyBiosBootFix"),
+                RemediationDisplay = CoreStrings.Get("LegacyBiosBootFix")
+            });
+        }
+
         await CheckWinReAsync(report, detectedWindowsDrive, runner, log, ct);
         if (isGpt)
             await CheckSecureBootAsync(report, runner, log, ct);
@@ -531,9 +544,12 @@ public static class BootabilityAuditService
         if (isMbr)
         {
             var systemTarget = report.SystemPartitionDriveLetter ?? windowsDrive;
-            return $@"1. Ensure partition {systemTarget}: is marked active if this disk boots in BIOS mode.
+            var plan = $@"1. Ensure partition {systemTarget}: is marked active if this disk boots in BIOS mode.
 2. Run: bcdboot {windowsDrive}:\Windows /s {systemTarget}: /f BIOS
 3. Run: reagentc /info /target {windowsDrive}:\Windows and repair or enable WinRE if needed.";
+            return report.Issues.Any(i => i.Code == "LegacyBiosBoot")
+                ? plan + Environment.NewLine + "4. Before the next Windows feature update: " + CoreStrings.English("LegacyBiosBootFix")
+                : plan;
         }
 
         return $@"Run bcdboot {windowsDrive}:\Windows only after converting the target disk to GPT or MBR and creating an appropriate system partition.";

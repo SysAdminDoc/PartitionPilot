@@ -239,4 +239,6 @@
   <data name="BootAuditEspLowFreeFix" xml:space="preserve"><value>Revise las carpetas de \EFI indicadas arriba. Los archivos de arranque de otros sistemas o herramientas de firmware suelen poder borrarse, pero la carpeta Microsoft debe quedarse.</value></data>
   <data name="BootAuditEspSmall" xml:space="preserve"><value>La partición del sistema EFI mide {0}. El mínimo de Microsoft es 200 MB, y una pequeña se llena a medida que crecen los archivos de arranque.</value></data>
   <data name="BootAuditEspSmallFix" xml:space="preserve"><value>Mientras tenga espacio, no hay nada que hacer. Si se llena, amplíela con espacio de la partición siguiente o vuelva a crearla con 260 MB o más.</value></data>
+  <data name="LegacyBiosBootReason" xml:space="preserve"><value>Este PC inicia Windows desde el disco {0} en modo BIOS heredado. Microsoft indica que los equipos que arrancan así no pueden instalar la próxima actualización de características de Windows, que requiere UEFI.</value></data>
+  <data name="LegacyBiosBootFix" xml:space="preserve"><value>Convierta el disco con Convertir MBR a GPT en la pestaña Herramientas, ejecutando antes Validar. Si BitLocker está activado, suspéndalo antes de convertir. Después, abra la configuración del firmware del PC y cambie el modo de arranque de Legacy o CSM a UEFI, o Windows no se iniciará.</value></data>
 </root>
