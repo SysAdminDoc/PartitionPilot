@@ -812,7 +812,9 @@ async Task<int> RescueProfileAsync()
 
 int ShowVersion()
 {
-    Console.WriteLine($"PartitionPilot CLI v{UpdateService.GetCurrentVersion()}");
+    // The app is self-contained, so the runtime it carries only changes with a new build. Showing it here
+    // lets anyone check which .NET security servicing their copy has.
+    Console.WriteLine($"PartitionPilot CLI v{UpdateService.GetCurrentVersion()} on .NET {Environment.Version}");
     return 0;
 }
 

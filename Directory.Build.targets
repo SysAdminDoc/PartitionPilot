@@ -6,7 +6,7 @@
     ships (the System.* pins in PartitionPilot.Core.csproj) and bump both together.
   -->
   <PropertyGroup>
-    <PartitionPilotILLinkVersion>10.0.15</PartitionPilotILLinkVersion>
+    <PartitionPilotILLinkVersion>10.0.16</PartitionPilotILLinkVersion>
   </PropertyGroup>
   <ItemGroup>
     <KnownILLinkPack Update="Microsoft.NET.ILLink.Tasks" ILLinkPackVersion="$(PartitionPilotILLinkVersion)" />
