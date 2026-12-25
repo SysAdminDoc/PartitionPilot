@@ -182,6 +182,41 @@ public class BootabilityAuditServiceTests
     }
 
     [Theory]
+    [InlineData("Enabled", 3, 120, true, true)]
+    [InlineData("Enabled", 3, 400, true, false)]
+    [InlineData("Enabled", 2, 120, false, false)]
+    [InlineData("Disabled", 3, 120, false, false)]
+    public async Task AuditAsync_ReportsTheRunningWindowsRecoveryPartitionsFreeSpace(
+        string status, int winRePartition, int freeMb, bool line, bool lowFreeWarning)
+    {
+        const long mb = 1024 * 1024;
+        // The tests run on Windows, so the system folder's letter is the running Windows.
+        var running = char.ToUpperInvariant(Environment.SystemDirectory[0]);
+        var disk = new DiskInfo { Number = 0, PartitionStyle = "GPT" };
+        var partitions = new List<PartitionInfo>
+        {
+            new() { DiskNumber = 0, PartitionNumber = 1, DriveLetter = 'S', Type = "System", FileSystem = "FAT32", IsSystem = true, Size = 260 * mb },
+            new() { DiskNumber = 0, PartitionNumber = 2, DriveLetter = running, Type = "Basic", FileSystem = "NTFS", Label = "Windows" },
+            new() { DiskNumber = 0, PartitionNumber = 3, Type = "Recovery", FileSystem = "NTFS", Size = 900 * mb }
+        };
+        var runner = new FakeRunner(
+            existingPaths: [$@"{running}:\Windows\System32\Config\SYSTEM", @"S:\EFI\Microsoft\Boot\BCD"],
+            reagentcOutput: $"""
+                Windows RE status:         {status}
+                Windows RE location:       {(status == "Enabled" ? $@"\\?\GLOBALROOT\device\harddisk0\partition{winRePartition}\Recovery\WindowsRE" : "")}
+                """,
+            winReSpace: $$"""{"Size":{{896 * mb}},"Free":{{freeMb * mb}}}""");
+
+        var report = await BootabilityAuditService.AuditAsync(disk, partitions, runner, new TestLog(), knownWindowsDrive: running);
+
+        Assert.Equal(line ? 900 * mb : (long?)null, report.WinReSizeBytes);
+        Assert.Equal(line ? freeMb * mb : (long?)null, report.WinReFreeBytes);
+        Assert.Equal(line, report.FormatReport().Contains(CoreStrings.Format("BootAuditWinReLine", 0, 3, SizeUtil.Format(900 * mb), SizeUtil.Format(freeMb * mb))));
+        Assert.Equal(lowFreeWarning, report.Issues.Any(i => i.Code == "WinReLowFreeSpace" && i.Severity == BootabilityAuditStatus.Warning));
+        Assert.Equal(line, runner.Commands.Contains(BootabilityAuditService.BuildRecoverySpaceQuery(0, 3)));
+    }
+
+    [Theory]
     [InlineData("true", BootabilityAuditStatus.Pass)]
     [InlineData("false", BootabilityAuditStatus.Fail)]
     [InlineData("unknown", BootabilityAuditStatus.Warning)]
@@ -324,7 +359,7 @@ public class BootabilityAuditServiceTests
 
     private sealed class FakeRunner(
         IEnumerable<string> existingPaths, string reagentcOutput, string? secureBoot = null, string? espSpace = null, string? volumeBcd = null,
-        string? firmware = null) : IProcessRunner
+        string? firmware = null, string? winReSpace = null) : IProcessRunner
     {
         private readonly HashSet<string> _existingPaths = new(existingPaths, StringComparer.OrdinalIgnoreCase);
 
@@ -348,6 +383,10 @@ public class BootabilityAuditServiceTests
             // Without an answer the Secure Boot query reads as "couldn't be read", as on a BIOS PC.
             if (command == SecureBootService.Query)
                 return Task.FromResult(secureBoot ?? "|||");
+
+            // Without an answer the Recovery partition's space reads as "couldn't be read", like the ESP's.
+            if (command.Contains("SizeRemaining") && !command.Contains("EFI"))
+                return Task.FromResult(winReSpace ?? "");
 
             // Without an answer the ESP space reads as "couldn't be read" and adds nothing to the report.
             if (command.Contains("SizeRemaining"))

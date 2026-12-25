@@ -78,6 +78,14 @@ public sealed class BootabilityAuditReport
     /// <summary>What fills the EFI System Partition, largest first. Empty when \EFI couldn't be listed.</summary>
     public List<EspFolderUsage> EspFolders { get; set; } = new();
 
+    /// <summary>
+    /// Where Windows RE lives and how full that partition is, read for the running Windows when Windows RE is on
+    /// a partition of its own.
+    /// </summary>
+    public WinReLocation? WinReLocation { get; set; }
+    public long? WinReSizeBytes { get; set; }
+    public long? WinReFreeBytes { get; set; }
+
     public List<BootabilityAuditIssue> Issues { get; set; } = new();
 
     public string Summary =>
@@ -98,6 +106,8 @@ public sealed class BootabilityAuditReport
             foreach (var folder in EspFolders)
                 sb.AppendLine($@"  \EFI\{folder.Name}: {SizeUtil.Format(folder.Bytes)}");
         }
+        if (WinReLocation is { } winRe && WinReSizeBytes is { } winReSize && WinReFreeBytes is { } winReFree)
+            sb.AppendLine(CoreStrings.Format("BootAuditWinReLine", winRe.Disk, winRe.Partition, SizeUtil.Format(winReSize), SizeUtil.Format(winReFree)));
         foreach (var issue in Issues)
             sb.AppendLine($"- {issue.Severity}: {issue.MessageDisplay}{(string.IsNullOrWhiteSpace(issue.RemediationDisplay) ? "" : $" Fix: {issue.RemediationDisplay}")}");
         if (!string.IsNullOrWhiteSpace(SuggestedBootRepairPlan))
@@ -261,7 +271,9 @@ public static class BootabilityAuditService
             });
         }
 
-        await CheckWinReAsync(report, detectedWindowsDrive, runner, log, ct);
+        var winReInfo = await CheckWinReAsync(report, detectedWindowsDrive, runner, log, ct);
+        if (winReInfo is not null && IsRunningWindows(detectedWindowsDrive))
+            await CheckWinReSpaceAsync(report, winReInfo, partitions, detectedWindowsDrive, runner, log, ct);
         if (isGpt)
             await CheckSecureBootAsync(report, runner, log, ct);
         if (hiveReader is not null)
@@ -291,8 +303,7 @@ public static class BootabilityAuditService
     {
         windowsDrive = char.ToUpperInvariant(windowsDrive);
         // The running Windows holds its hive open and is plainly starting from where it is.
-        if (Path.GetPathRoot(Environment.SystemDirectory) is { Length: > 0 } systemRoot &&
-            char.ToUpperInvariant(systemRoot[0]) == windowsDrive)
+        if (IsRunningWindows(windowsDrive))
             return;
 
         // In a USB enclosure the disk's final bus is unknown, so both are checked and reported as notes.
@@ -459,7 +470,8 @@ public static class BootabilityAuditService
                await TestPathAsync($@"{windowsDrive}:\Boot\BCD", runner, log, ct);
     }
 
-    private static async Task CheckWinReAsync(
+    /// <summary>Records Windows RE's status. Returns reagentc's output when Windows RE is enabled, else null.</summary>
+    private static async Task<string?> CheckWinReAsync(
         BootabilityAuditReport report,
         char windowsDrive,
         IProcessRunner runner,
@@ -477,7 +489,7 @@ public static class BootabilityAuditService
             if (output.Contains("Enabled", StringComparison.OrdinalIgnoreCase))
             {
                 report.WinReStatus = "Enabled";
-                return;
+                return output;
             }
 
             if (output.Contains("Disabled", StringComparison.OrdinalIgnoreCase))
@@ -490,7 +502,7 @@ public static class BootabilityAuditService
                     Message = "Windows Recovery Environment is disabled for the detected Windows installation.",
                     Remediation = $@"After confirming bootability, run reagentc /enable /osguid or repair WinRE for {windowsDrive}:\Windows."
                 });
-                return;
+                return null;
             }
 
             report.WinReStatus = "Unknown";
@@ -513,6 +525,72 @@ public static class BootabilityAuditService
                 Remediation = $@"Run reagentc /info /target {windowsDrive}:\Windows after the disk is online."
             });
         }
+        return null;
+    }
+
+    /// <summary>The Windows this process runs on, whose drive letter is the one in its system folder.</summary>
+    internal static bool IsRunningWindows(char drive) =>
+        Path.GetPathRoot(Environment.SystemDirectory) is { Length: > 0 } systemRoot &&
+        char.ToUpperInvariant(systemRoot[0]) == char.ToUpperInvariant(drive);
+
+    /// <summary>KB5028997: the Recovery partition needs 250 MB free for the update that services Windows RE.</summary>
+    internal const long WinReLowFreeBytes = WinReWorkflowService.MakeRoomBytes;
+
+    /// <summary>Size and free space of a partition's volume, reached without a drive letter. Prints one line of JSON.</summary>
+    public static string BuildRecoverySpaceQuery(int diskNumber, int partitionNumber) =>
+        $"$ErrorActionPreference = 'Stop'; " +
+        $"$v = Get-Partition -DiskNumber {diskNumber} -PartitionNumber {partitionNumber} | Get-Volume; " +
+        "ConvertTo-Json -InputObject @{ Size = [long]$v.Size; Free = [long]$v.SizeRemaining } -Compress";
+
+    /// <summary>
+    /// Windows rebuilds Windows RE from the serviced system files on updates, so the space it needs can grow
+    /// after the partition was made big enough. Reads how full the Recovery partition is and warns before an
+    /// update fails for lack of room. Windows RE kept on the Windows partition itself has nothing to report.
+    /// </summary>
+    private static async Task CheckWinReSpaceAsync(BootabilityAuditReport report, string reagentcInfo,
+        IReadOnlyList<PartitionInfo> partitions, char windowsDrive, IProcessRunner runner, IActivityLog log, CancellationToken ct)
+    {
+        if (WinReWorkflowService.ParseLocation(reagentcInfo) is not { } location)
+            return;
+        var windows = partitions.FirstOrDefault(p =>
+            p.DriveLetter is { } letter && char.ToUpperInvariant(letter) == char.ToUpperInvariant(windowsDrive));
+        if (windows is not null && windows.DiskNumber == location.Disk && windows.PartitionNumber == location.Partition)
+            return;
+
+        long size, free;
+        try
+        {
+            var output = await runner.RunPowerShellAsync(BuildRecoverySpaceQuery(location.Disk, location.Partition), log, ct);
+            using var doc = System.Text.Json.JsonDocument.Parse(output.Trim());
+            size = doc.RootElement.GetProperty("Size").GetInt64();
+            free = doc.RootElement.GetProperty("Free").GetInt64();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.Log($"Windows RE partition space couldn't be read: {ex.Message}");
+            return;
+        }
+        if (size <= 0)
+            return;
+
+        var recovery = partitions.FirstOrDefault(p => p.DiskNumber == location.Disk && p.PartitionNumber == location.Partition);
+        report.WinReLocation = location;
+        report.WinReSizeBytes = recovery is { Size: > 0 } ? recovery.Size : size;
+        report.WinReFreeBytes = free;
+        log.Log($"Windows RE partition: Disk {location.Disk} partition {location.Partition}, {SizeUtil.Format(free)} free of {SizeUtil.Format(size)}.");
+
+        if (free >= WinReLowFreeBytes)
+            return;
+        var freeText = SizeUtil.Format(free);
+        report.Issues.Add(new BootabilityAuditIssue
+        {
+            Severity = BootabilityAuditStatus.Warning,
+            Code = "WinReLowFreeSpace",
+            Message = CoreStrings.English("BootAuditWinReLowFree", freeText),
+            MessageDisplay = CoreStrings.Format("BootAuditWinReLowFree", freeText),
+            Remediation = CoreStrings.English("BootAuditWinReLowFreeFix", location.Disk, location.Partition),
+            RemediationDisplay = CoreStrings.Format("BootAuditWinReLowFreeFix", location.Disk, location.Partition)
+        });
     }
 
     /// <summary>

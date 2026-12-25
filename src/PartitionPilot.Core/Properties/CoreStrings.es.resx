@@ -303,4 +303,7 @@
   <data name="MountedDeviceMbr" xml:space="preserve"><value>la partición en el desplazamiento {1} del disco MBR con firma {0}</value></data>
   <data name="OfflineHiveNotOpened" xml:space="preserve"><value>No se pudo abrir la copia del subárbol cargada en HKLM\{0}.</value></data>
   <data name="OfflineHiveNeedsPrivilege" xml:space="preserve"><value>Leer el registro de otro Windows requiere {0}, que solo tiene un administrador con privilegios elevados. Ejecute PartitionPilot como administrador.</value></data>
+  <data name="BootAuditWinReLine" xml:space="preserve"><value>Partición de Windows RE (disco {0}, partición {1}): {2}, {3} libres</value></data>
+  <data name="BootAuditWinReLowFree" xml:space="preserve"><value>La partición de Windows RE solo tiene {0} libres. Windows reconstruye Windows RE al instalar actualizaciones, y esa actualización falla con menos de 250 MB libres en ella.</value></data>
+  <data name="BootAuditWinReLowFreeFix" xml:space="preserve"><value>En la pestaña Particiones, haga clic con el botón derecho en la partición de recuperación (disco {0}, partición {1}) y elija "Hacer espacio para Windows RE". Toma 250 MB de Windows y reconstruye la partición de recuperación con ellos.</value></data>
 </root>

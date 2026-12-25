@@ -303,4 +303,7 @@
   <data name="MountedDeviceMbr" xml:space="preserve"><value>la partition au décalage {1} sur le disque MBR de signature {0}</value></data>
   <data name="OfflineHiveNotOpened" xml:space="preserve"><value>Impossible d'ouvrir la copie de la ruche chargée dans HKLM\{0}.</value></data>
   <data name="OfflineHiveNeedsPrivilege" xml:space="preserve"><value>La lecture du registre d'une autre installation de Windows nécessite {0}, que seul un administrateur avec élévation possède. Exécutez PartitionPilot en tant qu'administrateur.</value></data>
+  <data name="BootAuditWinReLine" xml:space="preserve"><value>Partition Windows RE (disque {0}, partition {1}) : {2}, {3} libres</value></data>
+  <data name="BootAuditWinReLowFree" xml:space="preserve"><value>La partition Windows RE n'a que {0} libres. Windows reconstruit Windows RE lors des mises à jour, et cette mise à jour échoue avec moins de 250 Mo libres sur cette partition.</value></data>
+  <data name="BootAuditWinReLowFreeFix" xml:space="preserve"><value>Dans l'onglet Partitions, faites un clic droit sur la partition de récupération (disque {0}, partition {1}) et choisissez « Faire de la place pour Windows RE ». Cela prend 250 Mo à Windows et reconstruit la partition de récupération avec.</value></data>
 </root>

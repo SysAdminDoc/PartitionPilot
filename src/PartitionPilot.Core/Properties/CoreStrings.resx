@@ -303,4 +303,7 @@
   <data name="MountedDeviceMbr" xml:space="preserve"><value>the partition at byte offset {1} on the MBR disk with signature {0}</value></data>
   <data name="OfflineHiveNotOpened" xml:space="preserve"><value>The hive copy loaded at HKLM\{0} couldn't be opened.</value></data>
   <data name="OfflineHiveNeedsPrivilege" xml:space="preserve"><value>Reading another Windows' registry needs {0}, which only an elevated administrator has. Run PartitionPilot as administrator.</value></data>
+  <data name="BootAuditWinReLine" xml:space="preserve"><value>Windows RE partition (Disk {0}, partition {1}): {2}, {3} free</value></data>
+  <data name="BootAuditWinReLowFree" xml:space="preserve"><value>The Windows RE partition has only {0} free. Windows rebuilds Windows RE when it installs updates, and the update that does it fails with less than 250 MB free there.</value></data>
+  <data name="BootAuditWinReLowFreeFix" xml:space="preserve"><value>On the Partitions tab, right-click the Recovery partition (Disk {0}, partition {1}) and choose "Make room for Windows RE". It takes 250 MB from Windows and rebuilds Recovery with it.</value></data>
 </root>

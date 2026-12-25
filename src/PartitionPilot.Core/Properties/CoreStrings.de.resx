@@ -303,4 +303,7 @@
   <data name="MountedDeviceMbr" xml:space="preserve"><value>die Partition bei Byte-Offset {1} auf dem MBR-Datenträger mit der Signatur {0}</value></data>
   <data name="OfflineHiveNotOpened" xml:space="preserve"><value>Die unter HKLM\{0} geladene Hive-Kopie konnte nicht geöffnet werden.</value></data>
   <data name="OfflineHiveNeedsPrivilege" xml:space="preserve"><value>Zum Lesen der Registrierung einer anderen Windows-Installation ist {0} nötig, das nur ein Administrator mit erhöhten Rechten hat. Starten Sie PartitionPilot als Administrator.</value></data>
+  <data name="BootAuditWinReLine" xml:space="preserve"><value>Windows RE-Partition (Datenträger {0}, Partition {1}): {2}, {3} frei</value></data>
+  <data name="BootAuditWinReLowFree" xml:space="preserve"><value>Die Windows RE-Partition hat nur {0} frei. Windows baut Windows RE bei Updates neu auf, und dieses Update schlägt mit weniger als 250 MB freiem Speicher dort fehl.</value></data>
+  <data name="BootAuditWinReLowFreeFix" xml:space="preserve"><value>Klicken Sie auf der Registerkarte "Partitionen" mit der rechten Maustaste auf die Wiederherstellungspartition (Datenträger {0}, Partition {1}) und wählen Sie "Platz für Windows RE schaffen". Dabei werden 250 MB von Windows genommen und die Wiederherstellungspartition damit neu erstellt.</value></data>
 </root>

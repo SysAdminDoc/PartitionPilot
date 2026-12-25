@@ -303,4 +303,7 @@
   <data name="MountedDeviceMbr" xml:space="preserve"><value>署名 {0} の MBR ディスク上、バイトオフセット {1} のパーティション</value></data>
   <data name="OfflineHiveNotOpened" xml:space="preserve"><value>HKLM\{0} に読み込んだハイブのコピーを開けませんでした。</value></data>
   <data name="OfflineHiveNeedsPrivilege" xml:space="preserve"><value>別の Windows のレジストリを読み取るには {0} が必要で、これは昇格した管理者だけが持っています。PartitionPilot を管理者として実行してください。</value></data>
+  <data name="BootAuditWinReLine" xml:space="preserve"><value>Windows RE パーティション (ディスク {0}、パーティション {1}): {2}、空き {3}</value></data>
+  <data name="BootAuditWinReLowFree" xml:space="preserve"><value>Windows RE パーティションの空きは {0} しかありません。Windows は更新プログラムのインストール時に Windows RE を作り直し、そこに 250 MB 以上の空きがないとその更新は失敗します。</value></data>
+  <data name="BootAuditWinReLowFreeFix" xml:space="preserve"><value>[パーティション] タブで回復パーティション (ディスク {0}、パーティション {1}) を右クリックし、[Windows RE 用の領域を確保] を選びます。Windows から 250 MB を取り、それで回復パーティションを作り直します。</value></data>
 </root>

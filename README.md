@@ -96,7 +96,7 @@ These screens come from the production WPF interface running against PartitionPi
 - Capture volumes to WIM or VHDX from a VSS snapshot.
 - Encrypt image containers with AES-256-GCM.
 - Validate sidecar manifests and image hashes before a target is cleared.
-- Audit Windows bootability after restore or clone work. The audit also reads a copy of the cloned Windows' registry, so it can tell you when the storage driver for the new disk's bus won't load at boot (the usual cause of INACCESSIBLE_BOOT_DEVICE after moving to NVMe) or when C: still points at the old disk, along with the `reg` commands that fix it.
+- Audit Windows bootability after restore or clone work. The audit also reads a copy of the cloned Windows' registry, so it can tell you when the storage driver for the new disk's bus won't load at boot (the usual cause of INACCESSIBLE_BOOT_DEVICE after moving to NVMe) or when C: still points at the old disk, along with the `reg` commands that fix it. For the running Windows it also shows how full the Recovery partition is and warns when Windows RE updates won't have room.
 - Give a cloned disk its own disk ID and rebuild its boot files, so it no longer collides with the original.
 
 ### Diagnose and maintain Windows storage
