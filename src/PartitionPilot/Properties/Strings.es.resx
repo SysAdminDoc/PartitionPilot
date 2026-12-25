@@ -338,7 +338,6 @@
   <data name="ImagePreflightPrompt" xml:space="preserve"><value>Elija un volumen de origen y una ruta de destino para comprobar el espacio libre antes de la captura.</value></data>
   <data name="CloneSelectSource" xml:space="preserve"><value>Seleccione un disco de origen.</value></data>
   <data name="CloneSelectDest" xml:space="preserve"><value>Origen: {0}. Seleccione un disco de destino.</value></data>
-  <data name="CloneDestTooSmall" xml:space="preserve"><value>Origen: {0}, Destino: {1} — destino demasiado pequeño.</value></data>
   <data name="CloneReady" xml:space="preserve"><value>Origen: {0}, Destino: {1} — listo.</value></data>
   <data name="SaveDiskImageTitle" xml:space="preserve"><value>Guardar imagen de disco</value></data>
   <data name="SaveDiskImageFilter" xml:space="preserve"><value>Archivos VHDX (*.vhdx)|*.vhdx|Archivos WIM (*.wim)|*.wim</value></data>
@@ -1092,4 +1091,44 @@
   <data name="TreemapControlType" xml:space="preserve"><value>mapa de árbol del uso del disco</value></data>
   <data name="TreemapName" xml:space="preserve"><value>Mapa de árbol del uso del disco</value></data>
   <data name="TreemapNameSelected" xml:space="preserve"><value>Mapa de árbol del uso del disco, seleccionado: {0} ({1})</value></data>
+  <data name="Xaml_MovePartition" xml:space="preserve"><value>Mover partición</value></data>
+  <data name="Xaml_MovePartitionTitle" xml:space="preserve"><value>Mover partición</value></data>
+  <data name="Xaml_MovePartitionHint" xml:space="preserve"><value>La partición conserva su tamaño y sus archivos. Solo cambia su lugar en el disco, así que el espacio libre queda al otro lado.</value></data>
+  <data name="Xaml_MoveCurrentPlace" xml:space="preserve"><value>Partición</value></data>
+  <data name="Xaml_MoveNewStartMB" xml:space="preserve"><value>Nuevo inicio (MB desde el principio del disco)</value></data>
+  <data name="Xaml_MoveNewStartInMB" xml:space="preserve"><value>Nuevo inicio en megabytes</value></data>
+  <data name="Xaml_Move" xml:space="preserve"><value>Mover</value></data>
+  <data name="Xaml_CancelMove" xml:space="preserve"><value>Cancelar el movimiento de la partición</value></data>
+  <data name="MoveTitle" xml:space="preserve"><value>Mover partición</value></data>
+  <data name="MoveSelectPartition" xml:space="preserve"><value>Seleccione la partición que quiere mover.</value></data>
+  <data name="MoveNoRoom" xml:space="preserve"><value>No hay espacio libre justo antes ni después de esta partición, así que no hay adónde moverla. Reduzca o elimine primero la partición de al lado.</value></data>
+  <data name="MoveDialogInfo" xml:space="preserve"><value>La partición {0} ({1}, {2}) empieza a {3} del principio del disco.</value></data>
+  <data name="MoveDialogRange" xml:space="preserve"><value>Puede empezar en cualquier punto entre {0} MB y {1} MB.</value></data>
+  <data name="MoveDialogOutOfRange" xml:space="preserve"><value>Escriba un número entero de megabytes entre {0} y {1}.</value></data>
+  <data name="OpMovePartition" xml:space="preserve"><value>Mover la partición {0}</value></data>
+  <data name="MovePrompt" xml:space="preserve"><value>¿Mover la partición {0} ({1}, {2}) de {3} a {4} desde el principio del disco?&#10;&#10;Disco:&#10;{5}&#10;&#10;Mantenga el disco conectado y el equipo encendido hasta que termine. El volumen queda cerrado mientras se mueven sus datos.</value></data>
+  <data name="MoveOverlapNote" xml:space="preserve"><value>El nuevo lugar se solapa con el anterior, así que el volumen no se puede abrir hasta que termine el movimiento. Si se detiene, elija Mover de nuevo en este disco para terminarlo.</value></data>
+  <data name="MoveFinishPrompt" xml:space="preserve"><value>Un movimiento de partición en el disco {0} se detuvo tras {1} de {2} bloques. ¿Terminarlo ahora? No puede empezar otro movimiento en este disco hasta que acabe.</value></data>
+  <data name="MoveStarting" xml:space="preserve"><value>Iniciando el movimiento...</value></data>
+  <data name="MoveProgress" xml:space="preserve"><value>Movidos {0} de {1} ({2} %)</value></data>
+  <data name="MoveDone" xml:space="preserve"><value>Movida. La partición empieza ahora a {1} del principio del disco {0}.</value></data>
+  <data name="MoveStopped" xml:space="preserve"><value>Detenido entre bloques. La partición sigue en su lugar anterior. Elija Mover de nuevo en el disco {0} para terminar el movimiento.</value></data>
+  <data name="MoveStoppedOverlap" xml:space="preserve"><value>Detenido entre bloques. El volumen no se puede abrir hasta que termine el movimiento, así que elija Mover de nuevo en el disco {0} para terminarlo.</value></data>
+  <data name="MoveFailed" xml:space="preserve"><value>El movimiento falló: {0}&#10;&#10;Si llegó a empezar, elija Mover de nuevo en el disco {1} para terminarlo.</value></data>
+  <data name="CloneDestSmaller" xml:space="preserve"><value>Origen: {0}, destino: {1}. El destino es más pequeño, así que cada volumen se copia por separado y los que no caben se reducen a lo que ocupan sus archivos.</value></data>
+  <data name="CloneSmallerNoRescue" xml:space="preserve"><value>El modo de rescate copia todos los sectores, así que necesita un destino al menos tan grande como el origen. Desactive el modo de rescate para clonar en este disco más pequeño.</value></data>
+  <data name="CloneSmallerTitle" xml:space="preserve"><value>Clonar en un disco más pequeño</value></data>
+  <data name="CloneSmallerPlanBody" xml:space="preserve"><value>Se sobrescribirá todo el contenido del disco de destino.&#10;&#10;Origen (solo se lee):&#10;{0}&#10;&#10;Destino:&#10;{1}&#10;&#10;Particiones:&#10;{2}&#10;&#10;La copia recibe identificadores de disco y de partición nuevos, así que ambos discos pueden seguir conectados.{3}</value></data>
+  <data name="CloneSmallerPlanBoot" xml:space="preserve"><value> Sus archivos de arranque se vuelven a crear para ella.</value></data>
+  <data name="CloneSmallerPlanLine" xml:space="preserve"><value>  {0}: {1} pasa a {2}, {3}</value></data>
+  <data name="CloneSmallerPartLettered" xml:space="preserve"><value>Partición {0} ({1}:)</value></data>
+  <data name="CloneSmallerPart" xml:space="preserve"><value>Partición {0}</value></data>
+  <data name="CloneModeFiles" xml:space="preserve"><value>copiada archivo por archivo</value></data>
+  <data name="CloneModeUsedClusters" xml:space="preserve"><value>solo se copia el espacio usado</value></data>
+  <data name="CloneModeWhole" xml:space="preserve"><value>copiada entera</value></data>
+  <data name="CloneSmallerFinalBody" xml:space="preserve"><value>CONFIRMACIÓN FINAL: todo el contenido del disco {0} se sobrescribirá para siempre.</value></data>
+  <data name="CloneSmallerCopied" xml:space="preserve"><value>{0} copiados en el disco {1}.</value></data>
+  <data name="CloneSmallerBootFiles" xml:space="preserve"><value>Archivos de arranque recreados en la copia: bcdboot {0}</value></data>
+  <data name="CloneSmallerCompleteBody" xml:space="preserve"><value>Clonación en un disco más pequeño completada.&#10;&#10;Disco {0} -&gt; Disco {1}&#10;{2}&#10;&#10;{3}</value></data>
+  <data name="CloneSmallerStopped" xml:space="preserve"><value>Clonación detenida. El disco {0} está incompleto, así que vuelva a clonar para empezar de nuevo.</value></data>
 </root>

@@ -121,6 +121,7 @@
                                               Command="{Binding PlacementTarget.DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <MenuItem Header="{local:Loc Xaml_FormatPartition}" Click="OnFormat"/>
                                     <MenuItem Header="{local:Loc Xaml_ResizePartition}" Click="OnResize"/>
+                                    <MenuItem Header="{local:Loc Xaml_MovePartition}" Click="OnMove"/>
                                     <MenuItem Header="{local:Loc Xaml_ExtendPartition}"
                                               Command="{Binding PlacementTarget.DataContext.ExtendCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                                     <MenuItem Header="{local:Loc Xaml_SplitPartition}" Click="OnSplit"/>
@@ -384,7 +385,21 @@
                     <ProgressBar Style="{StaticResource BusyProgress}" IsIndeterminate="True"/>
                     <TextBlock Text="{local:Loc Xaml_QueryingDisksOrApplyingTheRequestedPartitionOperation}"
                                Style="{StaticResource CaptionText}"
-                               TextAlignment="Center"/>
+                               TextAlignment="Center"
+                               Visibility="{Binding IsMoving, Converter={StaticResource BoolVisInverse}}"/>
+                    <StackPanel Visibility="{Binding IsMoving, Converter={StaticResource BoolVis}}">
+                        <TextBlock Text="{Binding MoveProgressText}"
+                                   Foreground="{DynamicResource TextBrush}"
+                                   FontSize="13"
+                                   TextAlignment="Center"
+                                   local:LiveRegion.Announce="True"
+                                   local:LiveRegion.Percent="{Binding MoveProgressPercent}"/>
+                        <Button Content="{local:Loc Cancel}"
+                                Command="{Binding CancelMoveCommand}"
+                                Style="{StaticResource ToolbarButton}"
+                                HorizontalAlignment="Center" Margin="0,12,0,0"
+                                AutomationProperties.Name="{local:Loc Xaml_CancelMove}"/>
+                    </StackPanel>
                 </StackPanel>
             </Border>
         </Border>

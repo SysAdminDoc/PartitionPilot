@@ -100,6 +100,17 @@ public partial class PartitionsView : UserControl
             await vm.ExecuteResizeAsync(part.DriveLetter.Value, dlg.NewSizeBytes);
     }
 
+    private async void OnMove(object sender, RoutedEventArgs e)
+    {
+        var title = LocExtension.Get("MoveTitle");
+        if (VM is not { SelectedPartition: { } part } vm) { _dialog.ShowInfo(LocExtension.Get("MoveSelectPartition"), title); return; }
+        if (await vm.OfferToFinishMoveAsync()) return;
+        if (vm.GetSelectedMoveRange() is not { } range) { _dialog.ShowInfo(LocExtension.Get("MoveNoRoom"), title); return; }
+        var dlg = new MovePartitionDialog(part, range) { Owner = Window.GetWindow(this) };
+        if (dlg.ShowDialog() == true)
+            await vm.ExecuteMoveAsync(part, dlg.NewOffset);
+    }
+
     private async void OnSplit(object sender, RoutedEventArgs e)
     {
         if (VM is not { SelectedPartition: { DriveLetter: not null } part } vm) { _dialog.ShowInfo(LocExtension.Get("SplitSelectPartition"), LocExtension.Get("Xaml_SplitPartition")); return; }

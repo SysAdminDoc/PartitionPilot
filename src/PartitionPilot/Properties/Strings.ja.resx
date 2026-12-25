@@ -389,7 +389,6 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="ImagePreflightPrompt" xml:space="preserve"><value>キャプチャ前に空き領域を確認するには、ソース ボリュームと保存先パスを選択してください。</value></data>
   <data name="CloneSelectSource" xml:space="preserve"><value>ソース ディスクを選択してください。</value></data>
   <data name="CloneSelectDest" xml:space="preserve"><value>ソース: {0}。コピー先ディスクを選択してください。</value></data>
-  <data name="CloneDestTooSmall" xml:space="preserve"><value>ソース: {0}、コピー先: {1} — コピー先の容量が不足しています。</value></data>
   <data name="CloneReady" xml:space="preserve"><value>ソース: {0}、コピー先: {1} — 準備完了。</value></data>
   <data name="SaveDiskImageTitle" xml:space="preserve"><value>ディスク イメージの保存</value></data>
   <data name="SaveDiskImageFilter" xml:space="preserve"><value>VHDX ファイル (*.vhdx)|*.vhdx|WIM ファイル (*.wim)|*.wim</value></data>
@@ -1226,4 +1225,44 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="TreemapControlType" xml:space="preserve"><value>ディスク使用量のツリーマップ</value></data>
   <data name="TreemapName" xml:space="preserve"><value>ディスク使用量のツリーマップ</value></data>
   <data name="TreemapNameSelected" xml:space="preserve"><value>ディスク使用量のツリーマップ、選択中: {0} ({1})</value></data>
+  <data name="Xaml_MovePartition" xml:space="preserve"><value>パーティションを移動</value></data>
+  <data name="Xaml_MovePartitionTitle" xml:space="preserve"><value>パーティションの移動</value></data>
+  <data name="Xaml_MovePartitionHint" xml:space="preserve"><value>パーティションのサイズとファイルはそのままです。ディスク上の位置だけが変わり、空き領域は反対側に移ります。</value></data>
+  <data name="Xaml_MoveCurrentPlace" xml:space="preserve"><value>パーティション</value></data>
+  <data name="Xaml_MoveNewStartMB" xml:space="preserve"><value>新しい開始位置 (ディスク先頭からの MB)</value></data>
+  <data name="Xaml_MoveNewStartInMB" xml:space="preserve"><value>新しい開始位置 (MB)</value></data>
+  <data name="Xaml_Move" xml:space="preserve"><value>移動</value></data>
+  <data name="Xaml_CancelMove" xml:space="preserve"><value>パーティションの移動をキャンセル</value></data>
+  <data name="MoveTitle" xml:space="preserve"><value>パーティションの移動</value></data>
+  <data name="MoveSelectPartition" xml:space="preserve"><value>移動するパーティションを選択してください。</value></data>
+  <data name="MoveNoRoom" xml:space="preserve"><value>このパーティションの直前にも直後にも空き領域がないため、移動先がありません。先に隣のパーティションを縮小するか削除してください。</value></data>
+  <data name="MoveDialogInfo" xml:space="preserve"><value>パーティション {0} ({1}、{2}) はディスク先頭から {3} の位置で始まります。</value></data>
+  <data name="MoveDialogRange" xml:space="preserve"><value>{0} MB から {1} MB の間のどこからでも開始できます。</value></data>
+  <data name="MoveDialogOutOfRange" xml:space="preserve"><value>{0} から {1} までの整数を MB 単位で入力してください。</value></data>
+  <data name="OpMovePartition" xml:space="preserve"><value>パーティション {0} を移動</value></data>
+  <data name="MovePrompt" xml:space="preserve"><value>パーティション {0} ({1}、{2}) をディスク先頭から {3} の位置から {4} の位置へ移動しますか?&#10;&#10;ディスク:&#10;{5}&#10;&#10;完了するまでディスクを接続したまま、PC の電源を入れたままにしてください。データの移動中、ボリュームは閉じられます。</value></data>
+  <data name="MoveOverlapNote" xml:space="preserve"><value>新しい位置が元の位置と重なるため、移動が終わるまでボリュームは開けません。途中で止まった場合は、このディスクでもう一度 [移動] を選ぶと完了できます。</value></data>
+  <data name="MoveFinishPrompt" xml:space="preserve"><value>ディスク {0} のパーティション移動が {2} ブロック中 {1} ブロックの時点で止まっています。今すぐ完了しますか? 完了するまで、このディスクでは別の移動を開始できません。</value></data>
+  <data name="MoveStarting" xml:space="preserve"><value>移動を開始しています...</value></data>
+  <data name="MoveProgress" xml:space="preserve"><value>{1} 中 {0} を移動済み ({2}%)</value></data>
+  <data name="MoveDone" xml:space="preserve"><value>移動しました。パーティションはディスク {0} の先頭から {1} の位置で始まるようになりました。</value></data>
+  <data name="MoveStopped" xml:space="preserve"><value>ブロックの区切りで停止しました。パーティションはまだ元の位置にあります。ディスク {0} でもう一度 [移動] を選ぶと移動を完了できます。</value></data>
+  <data name="MoveStoppedOverlap" xml:space="preserve"><value>ブロックの区切りで停止しました。移動が終わるまでボリュームは開けないため、ディスク {0} でもう一度 [移動] を選んで完了してください。</value></data>
+  <data name="MoveFailed" xml:space="preserve"><value>移動に失敗しました: {0}&#10;&#10;途中まで進んでいた場合は、ディスク {1} でもう一度 [移動] を選ぶと完了できます。</value></data>
+  <data name="CloneDestSmaller" xml:space="preserve"><value>ソース: {0}、コピー先: {1}。コピー先のほうが小さいため、ボリュームを 1 つずつコピーし、収まらないボリュームはファイルに必要なサイズまで縮小します。</value></data>
+  <data name="CloneSmallerNoRescue" xml:space="preserve"><value>レスキュー モードはすべてのセクターをコピーするため、ソース以上の容量のコピー先が必要です。この小さいディスクにクローンするには、レスキュー モードをオフにしてください。</value></data>
+  <data name="CloneSmallerTitle" xml:space="preserve"><value>小さいディスクへのクローン</value></data>
+  <data name="CloneSmallerPlanBody" xml:space="preserve"><value>コピー先ディスクの内容はすべて上書きされます。&#10;&#10;ソース (読み取りのみ):&#10;{0}&#10;&#10;コピー先:&#10;{1}&#10;&#10;パーティション:&#10;{2}&#10;&#10;コピーには新しいディスク ID とパーティション ID が付くため、両方のディスクを接続したままにできます。{3}</value></data>
+  <data name="CloneSmallerPlanBoot" xml:space="preserve"><value> ブート ファイルはコピー用に作り直されます。</value></data>
+  <data name="CloneSmallerPlanLine" xml:space="preserve"><value>  {0}: {1} → {2}、{3}</value></data>
+  <data name="CloneSmallerPartLettered" xml:space="preserve"><value>パーティション {0} ({1}:)</value></data>
+  <data name="CloneSmallerPart" xml:space="preserve"><value>パーティション {0}</value></data>
+  <data name="CloneModeFiles" xml:space="preserve"><value>ファイル単位でコピー</value></data>
+  <data name="CloneModeUsedClusters" xml:space="preserve"><value>使用領域のみコピー</value></data>
+  <data name="CloneModeWhole" xml:space="preserve"><value>全体をコピー</value></data>
+  <data name="CloneSmallerFinalBody" xml:space="preserve"><value>最終確認: ディスク {0} の内容はすべて完全に上書きされます。</value></data>
+  <data name="CloneSmallerCopied" xml:space="preserve"><value>ディスク {1} に {0} をコピーしました。</value></data>
+  <data name="CloneSmallerBootFiles" xml:space="preserve"><value>コピーのブート ファイルを作り直しました: bcdboot {0}</value></data>
+  <data name="CloneSmallerCompleteBody" xml:space="preserve"><value>小さいディスクへのクローンが完了しました。&#10;&#10;ディスク {0} -&gt; ディスク {1}&#10;{2}&#10;&#10;{3}</value></data>
+  <data name="CloneSmallerStopped" xml:space="preserve"><value>クローンを停止しました。ディスク {0} は不完全なため、もう一度クローンを実行して最初からやり直してください。</value></data>
 </root>

@@ -338,7 +338,6 @@
   <data name="ImagePreflightPrompt" xml:space="preserve"><value>Wählen Sie ein Quellvolume und einen Zielpfad, um vor der Sicherung den freien Speicherplatz zu prüfen.</value></data>
   <data name="CloneSelectSource" xml:space="preserve"><value>Wählen Sie einen Quelldatenträger.</value></data>
   <data name="CloneSelectDest" xml:space="preserve"><value>Quelle: {0}. Wählen Sie einen Zieldatenträger.</value></data>
-  <data name="CloneDestTooSmall" xml:space="preserve"><value>Quelle: {0}, Ziel: {1} — Ziel zu klein.</value></data>
   <data name="CloneReady" xml:space="preserve"><value>Quelle: {0}, Ziel: {1} — bereit.</value></data>
   <data name="SaveDiskImageTitle" xml:space="preserve"><value>Datenträgerabbild speichern</value></data>
   <data name="SaveDiskImageFilter" xml:space="preserve"><value>VHDX-Dateien (*.vhdx)|*.vhdx|WIM-Dateien (*.wim)|*.wim</value></data>
@@ -1092,4 +1091,44 @@
   <data name="TreemapControlType" xml:space="preserve"><value>Treemap der Speicherbelegung</value></data>
   <data name="TreemapName" xml:space="preserve"><value>Treemap der Speicherbelegung</value></data>
   <data name="TreemapNameSelected" xml:space="preserve"><value>Treemap der Speicherbelegung, ausgewählt: {0} ({1})</value></data>
+  <data name="Xaml_MovePartition" xml:space="preserve"><value>Partition verschieben</value></data>
+  <data name="Xaml_MovePartitionTitle" xml:space="preserve"><value>Partition verschieben</value></data>
+  <data name="Xaml_MovePartitionHint" xml:space="preserve"><value>Die Partition behält ihre Größe und ihre Dateien. Nur ihr Platz auf dem Datenträger ändert sich, sodass der freie Speicher danach auf ihrer anderen Seite liegt.</value></data>
+  <data name="Xaml_MoveCurrentPlace" xml:space="preserve"><value>Partition</value></data>
+  <data name="Xaml_MoveNewStartMB" xml:space="preserve"><value>Neuer Anfang (MB ab Beginn des Datenträgers)</value></data>
+  <data name="Xaml_MoveNewStartInMB" xml:space="preserve"><value>Neuer Anfang in Megabyte</value></data>
+  <data name="Xaml_Move" xml:space="preserve"><value>Verschieben</value></data>
+  <data name="Xaml_CancelMove" xml:space="preserve"><value>Verschieben der Partition abbrechen</value></data>
+  <data name="MoveTitle" xml:space="preserve"><value>Partition verschieben</value></data>
+  <data name="MoveSelectPartition" xml:space="preserve"><value>Wählen Sie eine Partition zum Verschieben aus.</value></data>
+  <data name="MoveNoRoom" xml:space="preserve"><value>Direkt vor oder hinter dieser Partition ist kein freier Speicher, also kann sie nirgendwohin. Verkleinern oder löschen Sie zuerst die Partition daneben.</value></data>
+  <data name="MoveDialogInfo" xml:space="preserve"><value>Partition {0} ({1}, {2}) beginnt {3} nach dem Anfang des Datenträgers.</value></data>
+  <data name="MoveDialogRange" xml:space="preserve"><value>Sie kann irgendwo zwischen {0} MB und {1} MB beginnen.</value></data>
+  <data name="MoveDialogOutOfRange" xml:space="preserve"><value>Geben Sie eine ganze Zahl in Megabyte zwischen {0} und {1} ein.</value></data>
+  <data name="OpMovePartition" xml:space="preserve"><value>Partition {0} verschieben</value></data>
+  <data name="MovePrompt" xml:space="preserve"><value>Partition {0} ({1}, {2}) von {3} nach {4} ab Beginn des Datenträgers verschieben?&#10;&#10;Datenträger:&#10;{5}&#10;&#10;Lassen Sie den Datenträger angeschlossen und den PC eingeschaltet, bis das fertig ist. Das Volume ist geschlossen, solange seine Daten verschoben werden.</value></data>
+  <data name="MoveOverlapNote" xml:space="preserve"><value>Der neue Platz überschneidet sich mit dem alten, daher lässt sich das Volume erst nach dem Verschieben öffnen. Wenn es anhält, wählen Sie auf diesem Datenträger erneut Verschieben, um es abzuschließen.</value></data>
+  <data name="MoveFinishPrompt" xml:space="preserve"><value>Ein Verschieben auf Datenträger {0} hat nach {1} von {2} Abschnitten angehalten. Jetzt abschließen? Bis dahin kann auf diesem Datenträger kein anderes Verschieben beginnen.</value></data>
+  <data name="MoveStarting" xml:space="preserve"><value>Verschieben wird gestartet...</value></data>
+  <data name="MoveProgress" xml:space="preserve"><value>{0} von {1} verschoben ({2} %)</value></data>
+  <data name="MoveDone" xml:space="preserve"><value>Verschoben. Die Partition beginnt jetzt {1} nach dem Anfang von Datenträger {0}.</value></data>
+  <data name="MoveStopped" xml:space="preserve"><value>Zwischen zwei Abschnitten angehalten. Die Partition ist noch an ihrem alten Platz. Wählen Sie auf Datenträger {0} erneut Verschieben, um es abzuschließen.</value></data>
+  <data name="MoveStoppedOverlap" xml:space="preserve"><value>Zwischen zwei Abschnitten angehalten. Das Volume lässt sich erst nach dem Verschieben öffnen. Wählen Sie auf Datenträger {0} erneut Verschieben, um es abzuschließen.</value></data>
+  <data name="MoveFailed" xml:space="preserve"><value>Das Verschieben ist fehlgeschlagen: {0}&#10;&#10;Wenn ein Teil davon gelaufen ist, wählen Sie auf Datenträger {1} erneut Verschieben, um es abzuschließen.</value></data>
+  <data name="CloneDestSmaller" xml:space="preserve"><value>Quelle: {0}, Ziel: {1}. Das Ziel ist kleiner, daher wird jedes Volume einzeln kopiert, und die Volumes, die nicht passen, schrumpfen auf das, was ihre Dateien brauchen.</value></data>
+  <data name="CloneSmallerNoRescue" xml:space="preserve"><value>Der Rettungsmodus kopiert jeden Sektor und braucht daher ein Ziel, das mindestens so groß ist wie die Quelle. Schalten Sie den Rettungsmodus aus, um auf diesen kleineren Datenträger zu klonen.</value></data>
+  <data name="CloneSmallerTitle" xml:space="preserve"><value>Auf einen kleineren Datenträger klonen</value></data>
+  <data name="CloneSmallerPlanBody" xml:space="preserve"><value>Alles auf dem Zieldatenträger wird überschrieben.&#10;&#10;Quelle (wird nur gelesen):&#10;{0}&#10;&#10;Ziel:&#10;{1}&#10;&#10;Partitionen:&#10;{2}&#10;&#10;Die Kopie bekommt neue Datenträger- und Partitions-IDs, sodass beide Datenträger angeschlossen bleiben können.{3}</value></data>
+  <data name="CloneSmallerPlanBoot" xml:space="preserve"><value> Ihre Startdateien werden für sie neu erstellt.</value></data>
+  <data name="CloneSmallerPlanLine" xml:space="preserve"><value>  {0}: aus {1} werden {2}, {3}</value></data>
+  <data name="CloneSmallerPartLettered" xml:space="preserve"><value>Partition {0} ({1}:)</value></data>
+  <data name="CloneSmallerPart" xml:space="preserve"><value>Partition {0}</value></data>
+  <data name="CloneModeFiles" xml:space="preserve"><value>Datei für Datei kopiert</value></data>
+  <data name="CloneModeUsedClusters" xml:space="preserve"><value>nur der belegte Speicher kopiert</value></data>
+  <data name="CloneModeWhole" xml:space="preserve"><value>vollständig kopiert</value></data>
+  <data name="CloneSmallerFinalBody" xml:space="preserve"><value>LETZTE BESTÄTIGUNG: Alles auf Datenträger {0} wird endgültig überschrieben.</value></data>
+  <data name="CloneSmallerCopied" xml:space="preserve"><value>{0} auf Datenträger {1} kopiert.</value></data>
+  <data name="CloneSmallerBootFiles" xml:space="preserve"><value>Startdateien auf der Kopie neu erstellt: bcdboot {0}</value></data>
+  <data name="CloneSmallerCompleteBody" xml:space="preserve"><value>Klonen auf einen kleineren Datenträger abgeschlossen.&#10;&#10;Datenträger {0} -&gt; Datenträger {1}&#10;{2}&#10;&#10;{3}</value></data>
+  <data name="CloneSmallerStopped" xml:space="preserve"><value>Klonen angehalten. Datenträger {0} ist unvollständig, starten Sie das Klonen daher neu.</value></data>
 </root>

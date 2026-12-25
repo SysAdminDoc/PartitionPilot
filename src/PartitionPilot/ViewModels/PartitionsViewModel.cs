@@ -149,6 +149,7 @@ public class PartitionsViewModel : ViewModelBase
     public ICommand ApplyQueueCommand { get; }
     public ICommand ClearQueueCommand { get; }
     public ICommand RemoveQueuedOperationCommand { get; }
+    public ICommand CancelMoveCommand { get; }
 
     // Color map for disk bar segments
     private static readonly Dictionary<string, string> SegmentColors = new(StringComparer.OrdinalIgnoreCase)
@@ -193,6 +194,7 @@ public class PartitionsViewModel : ViewModelBase
         RemoveQueuedOperationCommand = new WpfRelayCommand(
             op => RemoveQueuedOperation(op as PendingOperation),
             op => op is PendingOperation);
+        CancelMoveCommand = new WpfRelayCommand(_ => _moveCts?.Cancel(), _ => IsMoving);
 
         Queue.Pending.CollectionChanged += (_, _) =>
         {
@@ -1062,6 +1064,170 @@ public class PartitionsViewModel : ViewModelBase
         }
     }
 
+    // ──────────────────────── Move Partition ────────────────────────
+
+    private CancellationTokenSource? _moveCts;
+
+    private bool _isMoving;
+    /// <summary>A partition move is running: the busy panel shows its progress and a Cancel button.</summary>
+    public bool IsMoving
+    {
+        get => _isMoving;
+        private set
+        {
+            if (SetProperty(ref _isMoving, value))
+                CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
+    private string _moveProgressText = "";
+    public string MoveProgressText
+    {
+        get => _moveProgressText;
+        private set => SetProperty(ref _moveProgressText, value);
+    }
+
+    private double _moveProgressPercent = double.NaN;
+    /// <summary>The percentage <see cref="MoveProgressText"/> reports, or NaN; screen readers hear it in steps.</summary>
+    public double MoveProgressPercent
+    {
+        get => _moveProgressPercent;
+        private set => SetProperty(ref _moveProgressPercent, value);
+    }
+
+    /// <summary>
+    /// Where <paramref name="partition"/> can start: from the end of the partition before it (or 1 MB into the
+    /// disk) to the last start that still ends before the next one (or 1 MB before the disk's end), in whole
+    /// megabytes. Null when there's no free space on either side. The suggestion is the left edge when there's
+    /// room before the partition, else the right edge. Core checks the exact table limits when the move is planned.
+    /// </summary>
+    internal static PartitionMoveRange? GetMoveRange(DiskInfo disk, IEnumerable<PartitionInfo> partitions, PartitionInfo partition)
+    {
+        const long mb = 1024 * 1024;
+        var end = partition.Offset + partition.Size;
+        // An MBR extended partition holds its logical ones, so it isn't a neighbor of a partition inside it.
+        var others = partitions
+            .Where(p => p.DiskNumber == partition.DiskNumber && p.Size > 0 && p.Offset != partition.Offset
+                        && !(p.Offset <= partition.Offset && p.Offset + p.Size >= end))
+            .ToList();
+        var before = others.Where(p => p.Offset + p.Size <= partition.Offset).Select(p => p.Offset + p.Size).DefaultIfEmpty(mb).Max();
+        var after = others.Where(p => p.Offset >= end).Select(p => p.Offset).DefaultIfEmpty(disk.Size / mb * mb - mb).Min();
+        var min = (before + mb - 1) / mb * mb;
+        var max = (after - partition.Size) / mb * mb;
+        if (max < min || (min >= partition.Offset && max <= partition.Offset))
+            return null;
+        return new PartitionMoveRange(min, max, min < partition.Offset ? min : max);
+    }
+
+    /// <summary>The selected partition's move range, for the Move dialog.</summary>
+    public PartitionMoveRange? GetSelectedMoveRange() =>
+        SelectedDisk is { } disk && SelectedPartition is { } partition ? GetMoveRange(disk, Partitions, partition) : null;
+
+    /// <summary>
+    /// A move that a crash or Cancel stopped leaves its journal behind, and no other move can start on that disk
+    /// until it's finished. Returns true when there is one (finished now, or left for later).
+    /// </summary>
+    public async Task<bool> OfferToFinishMoveAsync()
+    {
+        if (SelectedDisk is not { } disk) return false;
+        PartitionMoveJournal? saved;
+        try
+        {
+            saved = PartitionMoveRunner.JournalFor(disk.Number).Load();
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            _log.Log($"Couldn't read the partition move journal for Disk {disk.Number}: {ex.Message}");
+            return false;
+        }
+
+        if (saved is null) return false;
+        var title = LocExtension.Get("MoveTitle");
+        if (_dialog.ConfirmWarning(LocExtension.Format("MoveFinishPrompt", disk.Number, saved.ChunksDone, saved.ChunkCount), title))
+            await RunMoveAsync(disk, saved, title);
+        return true;
+    }
+
+    public async Task ExecuteMoveAsync(PartitionInfo partition, long newOffset)
+    {
+        if (SelectedDisk is not { } disk) return;
+        var title = LocExtension.Get("MoveTitle");
+        if (!GuardBitLockerMutation(partition, LocExtension.Format("OpMovePartition", partition.PartitionNumber)))
+            return;
+
+        PartitionMoveJournal journal;
+        try
+        {
+            journal = await PartitionMoveRunner.PlanAsync(disk, partition, newOffset, _wmiService);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or UnauthorizedAccessException
+                                       or System.ComponentModel.Win32Exception)
+        {
+            _log.Log($"Move of partition {partition.PartitionNumber} on Disk {disk.Number} refused: {ex.Message}");
+            _dialog.ShowError(ex.Message, title);
+            return;
+        }
+
+        var prompt = LocExtension.Format("MovePrompt", partition.PartitionNumber, partition.LetterDisplay, partition.SizeText,
+            SizeUtil.Format(partition.Offset), SizeUtil.Format(newOffset), disk.ToIdentitySnapshot().ConfirmationSummary);
+        if (journal.Overlaps)
+            prompt += "\n\n" + LocExtension.Get("MoveOverlapNote");
+        if (!_dialog.ConfirmDanger(prompt, title)) return;
+
+        await RunMoveAsync(disk, journal, title);
+    }
+
+    private async Task RunMoveAsync(DiskInfo disk, PartitionMoveJournal journal, string title)
+    {
+        _moveCts?.Dispose();
+        _moveCts = new CancellationTokenSource();
+        var sectorSize = journal.SectorSize;
+        var lastReport = System.Diagnostics.Stopwatch.StartNew();
+        MoveProgressText = LocExtension.Get("MoveStarting");
+        MoveProgressPercent = double.NaN;
+        IsMoving = true;
+        IsBusy = true;
+        try
+        {
+            await PartitionMoveRunner.RunAsync(disk, journal, _wmiService, _backup, _processRunner, _log,
+                (done, total) =>
+                {
+                    // Called after every chunk on the copy thread; a few updates a second are plenty.
+                    if (done < total && lastReport.ElapsedMilliseconds < 250) return;
+                    lastReport.Restart();
+                    var percent = total > 0 ? 100.0 * done / total : 100;
+                    _invokeOnUiThread(() =>
+                    {
+                        MoveProgressText = LocExtension.Format("MoveProgress", SizeUtil.Format(done * sectorSize),
+                            SizeUtil.Format(total * sectorSize), percent.ToString("F1", CultureInfo.CurrentCulture));
+                        MoveProgressPercent = percent;
+                    });
+                },
+                _moveCts.Token);
+            _dialog.ShowInfo(LocExtension.Format("MoveDone", disk.Number, SizeUtil.Format(journal.NewStartLba * sectorSize)), title);
+        }
+        catch (OperationCanceledException)
+        {
+            _log.Log($"Partition move on Disk {disk.Number} stopped between chunks.");
+            _dialog.ShowWarning(LocExtension.Format(journal.Overlaps ? "MoveStoppedOverlap" : "MoveStopped", disk.Number), title);
+        }
+        catch (Exception ex)
+        {
+            _log.Log($"Partition move on Disk {disk.Number} failed: {ex.Message}");
+            _dialog.ShowError(LocExtension.Format("MoveFailed", ex.Message, disk.Number), title);
+        }
+        finally
+        {
+            IsMoving = false;
+            IsBusy = false;
+            MoveProgressText = "";
+            MoveProgressPercent = double.NaN;
+            _moveCts.Dispose();
+            _moveCts = null;
+            await LoadPartitionsAsync();
+        }
+    }
+
     // ──────────────────────── Inline-confirmation Operations ────────────────────────
 
     private async Task ExecuteDeleteAsync()
@@ -1482,3 +1648,6 @@ public class PartitionsViewModel : ViewModelBase
         }
     }
 }
+
+/// <summary>Where a partition can start, in bytes from the start of its disk, in whole megabytes.</summary>
+public readonly record struct PartitionMoveRange(long MinOffset, long MaxOffset, long SuggestedOffset);

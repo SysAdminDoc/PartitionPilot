@@ -164,7 +164,7 @@ public class DiskCloningViewModel : ViewModelBase
                 return LocExtension.Format("CloneSelectDest", SizeUtil.Format(CloneSourceDisk.Size));
 
             return LocExtension.Format(
-                CloneDestDisk.Size < CloneSourceDisk.Size ? "CloneDestTooSmall" : "CloneReady",
+                CloneDestDisk.Size < CloneSourceDisk.Size ? "CloneDestSmaller" : "CloneReady",
                 SizeUtil.Format(CloneSourceDisk.Size), SizeUtil.Format(CloneDestDisk.Size));
         }
     }
@@ -546,9 +546,15 @@ public class DiskCloningViewModel : ViewModelBase
         }
     }
 
-    private async Task SectorCloneAsync()
+    internal async Task SectorCloneAsync()
     {
         if (CloneSourceDisk is null || CloneDestDisk is null) return;
+        if (CloneDestDisk.Size < CloneSourceDisk.Size)
+        {
+            await SmallerCloneAsync(CloneSourceDisk, CloneDestDisk);
+            return;
+        }
+
         var sourceIdentity = CloneSourceDisk.ToIdentitySnapshot();
         var destIdentity = CloneDestDisk.ToIdentitySnapshot();
         var mapPath = CloneRescueMode && !string.IsNullOrWhiteSpace(CloneMapPath) ? CloneMapPath.Trim() : null;
@@ -676,6 +682,143 @@ public class DiskCloningViewModel : ViewModelBase
             _cts?.Dispose();
             _cts = null;
         }
+    }
+
+    /// <summary>
+    /// A destination smaller than the source: the clone copies volume by volume (SmallerDiskCloneService), so
+    /// the plan is shown before anything is confirmed. Rescue mode copies every sector and can't shrink anything.
+    /// </summary>
+    private async Task SmallerCloneAsync(DiskInfo source, DiskInfo destination)
+    {
+        if (CloneRescueMode)
+        {
+            _dialog.ShowError(LocExtension.Get("CloneSmallerNoRescue"), LocExtension.Get("CloneValidationFailedTitle"));
+            return;
+        }
+
+        SmallerDiskClonePlan plan;
+        try
+        {
+            plan = await SmallerDiskCloneService.PlanAsync(source, destination, _wmiService);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException
+                                       or System.ComponentModel.Win32Exception)
+        {
+            _dialog.ShowError(ex.Message, LocExtension.Get("CloneValidationFailedTitle"));
+            return;
+        }
+
+        var protectedTargets = await GetBitLockerProtectedTargetsAsync(destination.Number);
+        if (protectedTargets.Count > 0 &&
+            !_dialog.ConfirmDanger(
+                BitLockerPreflight.BuildDestructiveConfirmation(
+                    LocExtension.Format("OpSectorCloneToDisk", destination.Number), protectedTargets),
+                LocExtension.Get("BitLockerCloneTitle")))
+            return;
+
+        var sourceIdentity = source.ToIdentitySnapshot();
+        var destIdentity = destination.ToIdentitySnapshot();
+        var title = LocExtension.Get("CloneSmallerTitle");
+        if (!DestructiveWorkflowGuard.ConfirmPrompts(
+                [
+                    new WorkflowPrompt(title, DescribeSmallerPlan(plan, sourceIdentity, destIdentity), true),
+                    new WorkflowPrompt(title, LocExtension.Format("CloneSmallerFinalBody", destination.Number), true)
+                ],
+                _dialog))
+            return;
+
+        if (!await DestructiveWorkflowGuard.VerifyDiskIdentityBeforeExecuteAsync(
+                sourceIdentity, LocExtension.Get("CloneSourceChangedTitle"), _wmiService, _log, _dialog))
+            return;
+        if (!await DestructiveWorkflowGuard.VerifyDiskIdentityBeforeExecuteAsync(
+                destIdentity, LocExtension.Get("CloneDestinationChangedTitle"), _wmiService, _log, _dialog))
+            return;
+
+        _cts?.Cancel();
+        _cts?.Dispose();
+        _cts = new CancellationTokenSource();
+        var ct = _cts.Token;
+        IsBusy = true;
+        StatusText = LocExtension.Format("StatusCloning", source.Number, destination.Number);
+        CloneProgressText = LocExtension.Get("CloneStarting");
+        CloneProgressPercent = 0;
+        var dispatcher = Application.Current?.Dispatcher;
+
+        try
+        {
+            var sourceHoldsWindows = await BootabilityAuditService.HoldsWindowsAsync(
+                await _wmiService.GetPartitionsAsync(source.Number), _processRunner, _log, ct);
+
+            // The service reports from its copy thread; the text goes through the dispatcher to the bindings.
+            void Status(string text)
+            {
+                if (dispatcher is null || dispatcher.CheckAccess())
+                    CloneProgressText = text;
+                else
+                    dispatcher.InvokeAsync(() => { CloneProgressText = text; });
+            }
+
+            var result = await SmallerDiskCloneService.RunAsync(
+                plan, _wmiService, _backup, _processRunner, _shadowCopyProvider, _log, Status, ct);
+
+            CloneProgressPercent = 100;
+            StatusText = LocExtension.Get("StatusAuditingClone");
+            var bootAudit = await RunBootabilityAuditAsync(destination.Number, null, ct);
+            var bootAuditReport = bootAudit.FormatReport();
+            _log.Log(bootAuditReport);
+
+            var report = LocExtension.Format("CloneSmallerCopied", SizeUtil.Format(result.BytesCopied), destination.Number);
+            if (result.BootFiles is not null)
+                report += "\n" + LocExtension.Format("CloneSmallerBootFiles", result.BootFiles);
+            CloneProgressText = $"{report}\n\n{bootAuditReport}";
+
+            var summary = CloneWorkflowService.WithSysprepNote(
+                LocExtension.Format("CloneSmallerCompleteBody", source.Number, destination.Number, report, bootAuditReport),
+                sourceHoldsWindows);
+            if (bootAudit.Status == BootabilityAuditStatus.Pass)
+                _dialog.ShowInfo(summary, LocExtension.Get("CloneCompleteTitle"));
+            else
+                _dialog.ShowWarning(summary, LocExtension.Get("CloneCompleteWarningsTitle"));
+        }
+        catch (OperationCanceledException)
+        {
+            _log.Log("Smaller-disk clone cancelled.");
+            CloneProgressText = LocExtension.Format("CloneSmallerStopped", destination.Number);
+        }
+        catch (Exception ex)
+        {
+            _log.Log($"Smaller-disk clone failed: {ex.Message}");
+            _dialog.ShowError(LocExtension.Format("SectorCloneFailed", ex.Message), LocExtension.Get("CloneErrorTitle"));
+            CloneProgressText = LocExtension.Format("CloneFailedShort", ex.Message);
+        }
+        finally
+        {
+            IsBusy = false;
+            StatusText = "";
+            _cts?.Dispose();
+            _cts = null;
+        }
+    }
+
+    /// <summary>The first confirmation of a smaller-disk clone: both disks and where each partition lands.</summary>
+    internal static string DescribeSmallerPlan(
+        SmallerDiskClonePlan plan, DiskIdentitySnapshot source, DiskIdentitySnapshot destination)
+    {
+        var lines = plan.Parts.Select(part => LocExtension.Format("CloneSmallerPlanLine",
+            part.DriveLetter is { } letter
+                ? LocExtension.Format("CloneSmallerPartLettered", part.PartitionNumber, letter)
+                : LocExtension.Format("CloneSmallerPart", part.PartitionNumber),
+            SizeUtil.Format(part.Placement.SourceSize),
+            SizeUtil.Format(part.Placement.Size),
+            LocExtension.Get(part.CopyMode switch
+            {
+                CloneCopyMode.Files => "CloneModeFiles",
+                CloneCopyMode.UsedClusters => "CloneModeUsedClusters",
+                _ => "CloneModeWhole"
+            })));
+        return LocExtension.Format("CloneSmallerPlanBody",
+            source.ConfirmationSummary, destination.ConfirmationSummary, string.Join("\n", lines),
+            plan.Parts.Any(part => part.HoldsWindows) ? LocExtension.Get("CloneSmallerPlanBoot") : "");
     }
 
     /// <summary>A stopped rescue clone says where its map is, so the next start carries on instead of starting over.</summary>

@@ -227,6 +227,39 @@ public class SmallerDiskCloneTests
         Assert.Empty(untouched.Calls);
     }
 
+    [Fact]
+    public async Task CloningTab_OntoASmallerDisk_SaysSoAndRefusesRescueModeBeforeAnyPrompt()
+    {
+        var service = new SimulatedDiskService();
+        var disks = await service.GetDisksAsync();
+        var dialog = new CountingDialog();
+        var viewModel = new DiskCloningViewModel(new RecordingRunner(), service, new ActivityLog(), dialog)
+        {
+            CloneSourceDisk = disks.Single(d => d.Number == 1),
+            CloneDestDisk = disks.Single(d => d.Number == 3),
+            CloneRescueMode = true
+        };
+
+        Assert.Equal(LocExtension.Format("CloneDestSmaller", SizeUtil.Format(1_000_204_886_016), SizeUtil.Format(32_017_047_552)),
+            viewModel.CloneSizeSummary);
+        await viewModel.SectorCloneAsync();
+
+        Assert.Equal(LocExtension.Get("CloneSmallerNoRescue"), Assert.Single(dialog.Errors));
+        Assert.Equal(0, dialog.Confirmations);
+    }
+
+    private sealed class CountingDialog : IDialogService
+    {
+        public List<string> Errors { get; } = [];
+        public int Confirmations { get; private set; }
+        public void ShowInfo(string message, string title) { }
+        public void ShowWarning(string message, string title) { }
+        public void ShowError(string message, string title) => Errors.Add(message);
+        public bool Confirm(string message, string title) { Confirmations++; return false; }
+        public bool ConfirmWarning(string message, string title) { Confirmations++; return false; }
+        public bool ConfirmDanger(string message, string title) { Confirmations++; return false; }
+    }
+
     private sealed class ListLog : IActivityLog
     {
         public List<string> Messages { get; } = new();

@@ -138,6 +138,34 @@ public class PartitionsViewModelTests
             Task.FromResult(new Dictionary<string, (string Health, string Status, bool ReadOnly)>());
     }
 
+    [Fact]
+    public void GetMoveRange_SpansTheFreeSpaceOnEitherSideInWholeMegabytes()
+    {
+        const long mb = 1024 * 1024;
+        var disk = new DiskInfo { Number = 4, Size = 10_240 * mb + 512 };
+        PartitionInfo Part(int number, long offsetMb, long sizeMb) =>
+            new() { DiskNumber = 4, PartitionNumber = number, Offset = offsetMb * mb, Size = sizeMb * mb };
+        var first = Part(1, 1, 100);
+        var middle = Part(2, 300, 1024);
+        var last = Part(3, 2048, 1024);
+        PartitionInfo[] partitions = [first, middle, last];
+
+        // Free space on both sides: it can go back to the end of partition 1 or up to the start of partition 3.
+        Assert.Equal(new PartitionMoveRange(101 * mb, 1024 * mb, 101 * mb), PartitionsViewModel.GetMoveRange(disk, partitions, middle));
+        // The space after the last one runs to 1 MB short of the disk's end.
+        Assert.Equal(new PartitionMoveRange(1324 * mb, 9215 * mb, 1324 * mb), PartitionsViewModel.GetMoveRange(disk, partitions, last));
+        // No space before it, so the suggestion is the far end of the space after it.
+        var packedLeft = Part(7, 1324, 100);
+        Assert.Equal(new PartitionMoveRange(1324 * mb, 10_139 * mb, 10_139 * mb),
+            PartitionsViewModel.GetMoveRange(disk, [first, middle, packedLeft], packedLeft));
+
+        // Packed in on both sides it has nowhere to go; an MBR extended partition around it isn't a neighbor.
+        var extended = Part(5, 1, 3000);
+        var tight = Part(6, 101, 199);
+        Assert.Null(PartitionsViewModel.GetMoveRange(disk, [first, tight, middle], tight));
+        Assert.Equal(1 * mb, PartitionsViewModel.GetMoveRange(disk, [extended, tight], tight)!.Value.MinOffset);
+    }
+
     private sealed class NullDialogService : IDialogService
     {
         public void ShowInfo(string message, string title) { }
