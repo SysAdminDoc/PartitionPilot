@@ -213,7 +213,7 @@ Network access is used for two explicit jobs:
 - Checking GitHub Releases for an app update.
 - Downloading Microsoft's DiskSpd utility when you choose a benchmark and it is not already installed.
 
-Support bundles are created locally and redact user paths plus device serials before export.
+Support bundles are created locally. Before export they redact user paths and device serials, including the disk IDs and device paths that can carry one (UniqueId, Path, Location, EUI and WWN numbers).
 
 ## Build from source
 

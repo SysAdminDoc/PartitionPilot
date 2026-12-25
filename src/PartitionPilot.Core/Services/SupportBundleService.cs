@@ -17,8 +17,16 @@ public static class SupportBundleService
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private static readonly Regex JsonSerialPattern = new("""(?i)("serial(?:number)?"\s*:\s*")[^"]*(")""", RegexOptions.Compiled);
-    private static readonly Regex TextSerialPattern = new("""(?i)(serial(?:number)?\s*[:=]\s*)[^\s,;]+""", RegexOptions.Compiled);
+    private static readonly Regex TextSerialPattern = new("""(?i)((?:serial(?:number)?|unique\s?id)\s*[:=]\s*)[^\s,;]+""", RegexOptions.Compiled);
     private static readonly Regex SupportPathPattern = new("""(?i)[A-Z]:\\[^\r\n'"]+""", RegexOptions.Compiled);
+
+    // UniqueId, device Path and Location often carry the serial or the WWN (a USB instance id, an NVMe EUI).
+    private static readonly Regex JsonIdentityPattern = new("""(?i)("(?:uniqueid|path|location)"\s*:\s*")(?:[^"\\]|\\.)*(")""", RegexOptions.Compiled);
+
+    // Device interface paths such as \\?\usbstor#disk&ven_x&prod_y#<serial>&0#{guid}, raw or JSON-escaped.
+    // \\?\GLOBALROOT and \\?\Volume{guid} paths name no hardware and stay readable.
+    private static readonly Regex DevicePathPattern = new("""(?:\\){2,4}\?(?:\\){1,2}[A-Za-z0-9_]+#[^\s"',;]+""", RegexOptions.Compiled);
+    private static readonly Regex WorldWideIdPattern = new("""(?i)\b(?:eui|naa)\.[0-9a-f]{16,32}\b""", RegexOptions.Compiled);
 
     public static async Task CreateAsync(
         SupportBundleOptions options,
@@ -93,7 +101,10 @@ public static class SupportBundleService
         if (string.IsNullOrEmpty(text))
             return text;
 
-        var redacted = SupportPathPattern.Replace(text, "[path]");
+        var redacted = JsonIdentityPattern.Replace(text, "$1[redacted]$2");
+        redacted = DevicePathPattern.Replace(redacted, "[device path]");
+        redacted = WorldWideIdPattern.Replace(redacted, "[redacted]");
+        redacted = SupportPathPattern.Replace(redacted, "[path]");
         redacted = JsonSerialPattern.Replace(redacted, "$1[redacted]$2");
         redacted = TextSerialPattern.Replace(redacted, "$1[redacted]");
         return redacted;

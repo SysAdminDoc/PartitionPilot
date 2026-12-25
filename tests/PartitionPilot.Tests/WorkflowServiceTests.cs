@@ -154,6 +154,55 @@ public class WorkflowServiceTests
         }
     }
 
+    [Fact]
+    public async Task SupportBundleService_LeavesNoDeviceIdsInTheZip()
+    {
+        const string usbSerial = "4C530001230123456789";
+        const string eui = "0025385B91B04F2C";
+        var devicePath = $@"\\?\usbstor#disk&ven_sandisk&prod_ultra&rev_1.00#{usbSerial}&0#{{53f56307-b6bf-11d0-94f2-00a0c91efb8b}}";
+        var root = CreateTempDir();
+        try
+        {
+            var snapshots = Path.Combine(root, "snapshots");
+            Directory.CreateDirectory(snapshots);
+            var snapshot = new
+            {
+                DiskIdentity = new DiskIdentitySnapshot
+                {
+                    DiskNumber = 1, UniqueId = $"eui.{eui}", Path = devicePath, Location = "PCIROOT(0)#PCI(1D00)#NVME(P00T00L00)"
+                }
+            };
+            File.WriteAllText(Path.Combine(snapshots, "snapshot.json"), System.Text.Json.JsonSerializer.Serialize(snapshot));
+
+            var zipPath = Path.Combine(root, "support.zip");
+            await SupportBundleService.CreateAsync(
+                new SupportBundleOptions(
+                    zipPath,
+                    "PartitionPilot v1.2.3",
+                    "Administrator",
+                    $"Opened {devicePath}\nUniqueId: eui.{eui}\nWinRE at \\\\?\\GLOBALROOT\\device\\harddisk0\\partition4\\Recovery\\WindowsRE",
+                    snapshots,
+                    IsAdmin: true,
+                    new DateTimeOffset(2026, 6, 30, 12, 0, 0, TimeSpan.Zero)),
+                new FakeWmiDiskService(),
+                TestContext.Current.CancellationToken);
+
+            using var archive = ZipFile.OpenRead(zipPath);
+            foreach (var entry in archive.Entries)
+            {
+                var text = ReadEntry(archive, entry.FullName);
+                Assert.DoesNotContain(usbSerial, text, StringComparison.OrdinalIgnoreCase);
+                Assert.DoesNotContain(eui, text, StringComparison.OrdinalIgnoreCase);
+                Assert.DoesNotContain("PCIROOT", text, StringComparison.OrdinalIgnoreCase);
+            }
+            Assert.Contains(@"\\?\GLOBALROOT\device\harddisk0\partition4", ReadEntry(archive, "activity-log.txt"));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     private static string ReadEntry(ZipArchive archive, string name)
     {
         var entry = archive.GetEntry(name) ?? throw new InvalidOperationException($"Missing {name}");
