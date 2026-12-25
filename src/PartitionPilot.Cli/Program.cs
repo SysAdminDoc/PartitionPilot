@@ -55,6 +55,7 @@ try
         "clone" => await CloneAsync(),
         "wipe" => await WipeAsync(),
         "surface-scan" => await SurfaceScanAsync(),
+        "capacity-check" => await CapacityCheckAsync(),
         "release-manifest" => await ReleaseManifestAsync(),
         "rescue-profile" => await RescueProfileAsync(),
         "version" => ShowVersion(),
@@ -108,6 +109,9 @@ int PrintUsage()
     Console.WriteLine("                            --report saves a JSON erase report and an HTML copy beside it");
     Console.WriteLine("  surface-scan --disk N | --volume X [--slow-ms 500]");
     Console.WriteLine("                            Read every block and list unreadable sectors and slow reads (read-only)");
+    Console.WriteLine("  capacity-check --disk N   Check whether a USB stick or memory card holds what it reports (add --apply)");
+    Console.WriteLine("  capacity-check --disk N --restore FILE");
+    Console.WriteLine("                            Put back the blocks an interrupted check saved (add --apply)");
     Console.WriteLine("  release-manifest --artifacts DIR [--cert-thumbprint THUMB]");
     Console.WriteLine("                            Create SHA256SUMS and signing status manifest");
     Console.WriteLine("  rescue-profile --output DIR [--source DIR]");
@@ -312,7 +316,7 @@ async Task<int> ShowSmartAsync()
         }
         else
         {
-            Console.WriteLine($"  Health:             {smart.Health} — {smart.HealthReason}");
+            Console.WriteLine($"  Health:             {smart.Health} ({smart.HealthReason})");
             Console.WriteLine($"  SMART metadata:     {smart.MetadataVersion}");
             if (smart.Temperature.HasValue) Console.WriteLine($"  Temperature:        {smart.Temperature} C");
             if (smart.Wear.HasValue) Console.WriteLine($"  Wear:               {smart.Wear}%");
@@ -509,7 +513,7 @@ async Task<int> PlanOperationAsync()
 
     if (!apply)
     {
-        Console.Error.WriteLine("\nDry run — add --apply to execute.");
+        Console.Error.WriteLine("\nDry run. Add --apply to execute.");
         return 0;
     }
 
@@ -923,7 +927,7 @@ async Task<int> RunBenchmarkAsync()
     }
     else
     {
-        Console.WriteLine($"Benchmark Results — {letter}: ({result.DriveModel})");
+        Console.WriteLine($"Benchmark results for {letter}: ({result.DriveModel})");
         Console.WriteLine(new string('-', 50));
         Console.WriteLine($"  SEQ1M     Read:  {result.SeqReadMBps,8:F1} MB/s   Write: {result.SeqWriteMBps,8:F1} MB/s");
         Console.WriteLine($"  RND4K     Read:  {result.Rnd4kReadMBps,8:F1} MB/s   Write: {result.Rnd4kWriteMBps,8:F1} MB/s");
@@ -957,7 +961,7 @@ async Task<int> ShowSmartHistoryAsync()
         return 0;
     }
 
-    Console.WriteLine($"SMART History — Disk {diskNum.Value} ({readings.Count} readings)");
+    Console.WriteLine($"SMART history for Disk {diskNum.Value} ({readings.Count} readings)");
     Console.WriteLine($"{"Timestamp",-22} {"Temp",-6} {"Wear",-6} {"Realloc",-8} {"Pending",-8} {"POH",-8} Written");
     Console.WriteLine(new string('-', 76));
     foreach (var r in readings)
@@ -996,7 +1000,7 @@ async Task<int> ShowSmartTrendsAsync()
         return 0;
     }
 
-    Console.WriteLine($"SMART Trends — Disk {diskNum.Value}");
+    Console.WriteLine($"SMART trends for Disk {diskNum.Value}");
     Console.WriteLine($"{"Severity",-10} {"Attribute",-24} {"Direction",-12} Message");
     Console.WriteLine(new string('-', 76));
     foreach (var t in trends)
@@ -1093,7 +1097,7 @@ async Task<int> ApplyLayoutAsync()
 
     if (!apply)
     {
-        Console.Error.WriteLine("\nDry run — add --apply to execute.");
+        Console.Error.WriteLine("\nDry run. Add --apply to execute.");
         return 0;
     }
 
@@ -1196,7 +1200,7 @@ async Task<int> RestoreSnapshotAsync()
 
     if (!apply)
     {
-        Console.Error.WriteLine("\nDry run — add --apply to execute.");
+        Console.Error.WriteLine("\nDry run. Add --apply to execute.");
         return 0;
     }
 
@@ -1303,7 +1307,7 @@ async Task<int> CloneAsync()
 
     if (!apply)
     {
-        Console.Error.WriteLine("\nDry run — add --apply to execute.");
+        Console.Error.WriteLine("\nDry run. Add --apply to execute.");
         return 0;
     }
 
@@ -1435,7 +1439,7 @@ async Task<int> WipeAsync()
 
     if (!apply)
     {
-        Console.Error.WriteLine("\nDry run — add --apply to execute.");
+        Console.Error.WriteLine("\nDry run. Add --apply to execute.");
         return 0;
     }
 
@@ -1543,7 +1547,7 @@ async Task<int> SanitizeDiskAsync(
 
     if (!apply)
     {
-        Console.Error.WriteLine("\nDry run — add --apply to execute.");
+        Console.Error.WriteLine("\nDry run. Add --apply to execute.");
         return 0;
     }
 
@@ -1666,6 +1670,104 @@ async Task<int> SurfaceScanAsync()
 
     if (report.Stopped) return 130;
     return report.Clean ? CliExit.Success : CliExit.CompletedWithWarnings;
+}
+
+async Task<int> CapacityCheckAsync()
+{
+    var diskNum = ParseDiskArg();
+    var apply = args.Contains("--apply", StringComparer.OrdinalIgnoreCase);
+    var restorePath = ParseStringArg("--restore");
+    if (!diskNum.HasValue) return CliError.Usage(json, "--disk N required.");
+
+    var disk = (await wmi.GetDisksAsync()).FirstOrDefault(d => d.Number == diskNum.Value);
+    if (disk is null) return CliError.NotFound(json, $"Disk {diskNum.Value} not found.");
+    if (restorePath is not null && !File.Exists(restorePath))
+        return CliError.NotFound(json, $"Recovery file not found: {restorePath}");
+    if (restorePath is null &&
+        CapacityCheckService.GetRefusal(disk, await wmi.GetPartitionsAsync(disk.Number)) is { } refusal)
+        return CliError.Blocked(json, refusal);
+
+    if (!json)
+    {
+        PrintTargetIdentity(disk);
+        Console.WriteLine(restorePath is null
+            ? $"Writes test data to about {CapacityCheckService.BlocksPerPass} spots across the disk, reads it back and puts the original data back."
+            : $"Writes the blocks saved in {restorePath} back to the disk.");
+    }
+
+    if (!apply)
+    {
+        Console.Error.WriteLine("\nDry run. Add --apply to run it.");
+        return CliExit.Success;
+    }
+
+    Console.Error.Write($"\nDon't unplug Disk {disk.Number} until this finishes. Type YES to confirm: ");
+    if (!string.Equals(Console.ReadLine()?.Trim(), "YES", StringComparison.Ordinal))
+        return CliError.Cancelled(json);
+
+    // Ctrl+C asks the check to stop rather than ending the process, so the blocks written so far are
+    // put back before it exits.
+    using var cts = new CancellationTokenSource();
+    ConsoleCancelEventHandler cancelHandler = (_, e) =>
+    {
+        e.Cancel = true;
+        cts.Cancel();
+    };
+    var progress = json
+        ? null
+        : new Progress<CapacityCheckProgress>(p => Console.Error.Write(
+            $"\rPass {p.Pass}: {p.Step.ToString().ToLowerInvariant()} ({p.PercentComplete:F0}%)      "));
+
+    var backup = new PartitionTableBackup(wmi, log);
+    Console.CancelKeyPress += cancelHandler;
+    try
+    {
+        if (restorePath is not null)
+        {
+            var count = await CapacityCheckService.RestoreFromFileAsync(restorePath, disk, wmi, backup, log, cts.Token);
+            if (json)
+                Console.WriteLine(JsonSerializer.Serialize(new { Disk = disk.Number, RestoredBlocks = count, File = restorePath }));
+            else
+                Console.WriteLine($"Put {count} saved block(s) back on Disk {disk.Number}.");
+            return CliExit.Success;
+        }
+
+        var result = await CapacityCheckService.CheckDiskAsync(disk, wmi, backup, log, progress, cts.Token);
+        if (json)
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                Disk = disk.Number,
+                result.ReportedBytes,
+                result.RealBytes,
+                result.FirstBadOffset,
+                result.BlocksTested,
+                result.Passes,
+                result.Genuine
+            }, new JsonSerializerOptions { WriteIndented = true }));
+        else
+        {
+            Console.Error.WriteLine();
+            Console.WriteLine(result.Summary(disk.Number));
+        }
+        return result.Genuine ? CliExit.Success : CliExit.CompletedWithWarnings;
+    }
+    catch (OperationCanceledException)
+    {
+        Console.Error.WriteLine("\nStopped. The blocks written so far were put back.");
+        return 130;
+    }
+    catch (InvalidOperationException ex)
+    {
+        return CliError.Blocked(json, ex.Message);
+    }
+    catch (Exception ex)
+    {
+        return CliError.Failed(json, $"Capacity check failed: {ex.Message}");
+    }
+    finally
+    {
+        Console.CancelKeyPress -= cancelHandler;
+    }
 }
 
 static IProgress<DiskWipeProgress> CliWipeProgress() =>

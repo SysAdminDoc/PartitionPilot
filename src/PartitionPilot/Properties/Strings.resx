@@ -1057,4 +1057,20 @@
   <data name="LostRootCount" xml:space="preserve"><value>Files in its root folder ({0})</value></data>
   <data name="LostRootFailed" xml:space="preserve"><value>Its root folder couldn't be read: {0}</value></data>
   <data name="QueueDescRestoreLost" xml:space="preserve"><value>Restore lost {0} partition at {1} ({2}) on Disk {3}, no format</value></data>
+  <data name="Xaml_CapacityCheck" xml:space="preserve"><value>Capacity check</value></data>
+  <data name="Xaml_CapacityCheckCaption" xml:space="preserve"><value>Finds out whether a USB stick or memory card really holds what it reports. It writes test data to about 600 spots across the disk for a few seconds, then puts the original data back. Don't unplug the disk while it runs.</value></data>
+  <data name="Xaml_CapacityCheckDiskSelector" xml:space="preserve"><value>Disk to check for fake capacity</value></data>
+  <data name="Xaml_RunCapacityCheck" xml:space="preserve"><value>Check capacity</value></data>
+  <data name="Xaml_CapacityCheckResults" xml:space="preserve"><value>Capacity check results</value></data>
+  <data name="CapacityCheckNoDisks" xml:space="preserve"><value>No USB disk or memory card is connected.</value></data>
+  <data name="StatusCapacityCheck" xml:space="preserve"><value>Checking the capacity of Disk {0}...</value></data>
+  <data name="StatusCapacityCheckProgress" xml:space="preserve"><value>Capacity check of Disk {0}, pass {1}: {2}%...</value></data>
+  <data name="CapacityCheckConfirm" xml:space="preserve"><value>PartitionPilot will write test data to about 600 spots on Disk {0} ({1}) and put the original data back right after. Its volumes are dismounted while that happens.&#10;&#10;Don't unplug the disk until the check finishes. If it's cut off part way, the saved data stays on this PC so it can be put back.</value></data>
+  <data name="CapacityCheckConfirmTitle" xml:space="preserve"><value>Check capacity</value></data>
+  <data name="CapacityCheckRunning" xml:space="preserve"><value>Checking...</value></data>
+  <data name="CapacityCheckCompleteTitle" xml:space="preserve"><value>Capacity check complete</value></data>
+  <data name="CapacityCheckFakeTitle" xml:space="preserve"><value>This disk holds less than it reports</value></data>
+  <data name="CapacityCheckFailed" xml:space="preserve"><value>The capacity check failed: {0}</value></data>
+  <data name="CapacityCheckErrorTitle" xml:space="preserve"><value>Capacity check failed</value></data>
+  <data name="CapacityCheckCancelled" xml:space="preserve"><value>Stopped. The blocks written so far were put back.</value></data>
 </root>

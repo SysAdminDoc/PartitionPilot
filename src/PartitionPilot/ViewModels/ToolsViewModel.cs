@@ -354,6 +354,29 @@ public class ToolsViewModel : ViewModelBase
         set => SetProperty(ref _surfaceTestResults, value);
     }
 
+    // ──────────────────────── Capacity Check ────────────────────────
+
+    /// <summary>USB disks and memory cards: the only disks the capacity check runs on.</summary>
+    public ObservableCollection<DiskInfo> CapacityCheckDisks { get; } = new();
+
+    private DiskInfo? _selectedCapacityCheckDisk;
+    public DiskInfo? SelectedCapacityCheckDisk
+    {
+        get => _selectedCapacityCheckDisk;
+        set
+        {
+            if (SetProperty(ref _selectedCapacityCheckDisk, value))
+                CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
+    private string _capacityCheckResults = "";
+    public string CapacityCheckResults
+    {
+        get => _capacityCheckResults;
+        set => SetProperty(ref _capacityCheckResults, value);
+    }
+
     // ──────────────────────── Dev Drive ────────────────────────
 
     private async Task CreateDevDriveAsync()
@@ -519,6 +542,7 @@ public class ToolsViewModel : ViewModelBase
     public ICommand RunBootRepairCommand { get; }
     public ICommand RunBenchmarkCommand { get; }
     public ICommand RunSurfaceTestCommand { get; }
+    public ICommand RunCapacityCheckCommand { get; }
     public ICommand CreateDevDriveCommand { get; }
     public ICommand ExportBenchmarkCommand { get; }
     public ICommand RefreshCommand { get; }
@@ -544,6 +568,7 @@ public class ToolsViewModel : ViewModelBase
         RunBootRepairCommand = new AsyncRelayCommand(_ => RunBootRepairAsync(), _ => SelectedBootDrive != default);
         RunBenchmarkCommand = new AsyncRelayCommand(_ => RunBenchmarkAsync(SelectedBenchDrive), _ => SelectedBenchDrive != default);
         RunSurfaceTestCommand = new AsyncRelayCommand(_ => RunSurfaceTestAsync(), _ => SelectedSurfaceTestVolume != default);
+        RunCapacityCheckCommand = new AsyncRelayCommand(_ => RunCapacityCheckAsync(), _ => SelectedCapacityCheckDisk is not null);
         CreateDevDriveCommand = new AsyncRelayCommand(_ => CreateDevDriveAsync(), _ => IsDevDriveSupported && SelectedDevDriveLetter != default);
         ExportBenchmarkCommand = new WpfRelayCommand(_ => ExportBenchmarkResult(), _ => _lastBenchmarkResult is not null);
         RefreshCommand = new AsyncRelayCommand(_ => RefreshDriveListsAsync());
@@ -636,6 +661,15 @@ public class ToolsViewModel : ViewModelBase
                 foreach (var d in disks)
                     AllDisks.Add(d);
 
+                CapacityCheckDisks.Clear();
+                foreach (var d in disks.Where(d => FilesystemCapabilityService.IsRemovableBus(d.BusType)))
+                    CapacityCheckDisks.Add(d);
+                var noDisks = LocExtension.Get("CapacityCheckNoDisks");
+                if (CapacityCheckDisks.Count == 0)
+                    CapacityCheckResults = noDisks;
+                else if (CapacityCheckResults == noDisks)
+                    CapacityCheckResults = "";
+
                 WipeVolumes.Clear();
                 foreach (var v in volumes.Where(v => v.DriveLetter.HasValue).OrderBy(v => v.DriveLetter))
                     WipeVolumes.Add(v);
@@ -654,6 +688,7 @@ public class ToolsViewModel : ViewModelBase
                 SelectedOptVolume = PickDriveSelection(DriveLetters, SelectedOptVolume, autoSelect: true);
                 SelectedWindowsInstall = PickDriveSelection(DriveLetters, SelectedWindowsInstall, autoSelect: false);
                 SelectedSurfaceTestVolume = PickDriveSelection(DriveLetters, SelectedSurfaceTestVolume, autoSelect: true);
+                SelectedCapacityCheckDisk = PickDiskSelection(CapacityCheckDisks, SelectedCapacityCheckDisk, autoSelect: true);
                 SelectedBenchDrive = PickDriveSelection(DriveLetters, SelectedBenchDrive, autoSelect: true);
                 SelectedDevDriveLetter = PickDriveSelection(DriveLetters, SelectedDevDriveLetter, autoSelect: false);
                 SelectedWipeVolume = PickVolumeSelection(WipeVolumes, SelectedWipeVolume, autoSelect: true);
@@ -1488,6 +1523,60 @@ public class ToolsViewModel : ViewModelBase
             _dialog.ShowError(
                 LocExtension.Format("SurfaceTestFailed", ex.Message),
                 LocExtension.Get("SurfaceTestErrorTitle"));
+        }
+        finally
+        {
+            EndOperation();
+        }
+    }
+
+    // ──────────────────────── Capacity Check ────────────────────────
+
+    private async Task RunCapacityCheckAsync()
+    {
+        if (SelectedCapacityCheckDisk is not { } disk) return;
+
+        if (CapacityCheckService.GetRefusal(disk, await _wmiService.GetPartitionsAsync(disk.Number)) is { } refusal)
+        {
+            _dialog.ShowError(refusal, LocExtension.Get("CapacityCheckErrorTitle"));
+            return;
+        }
+
+        // The markers sit on the disk for a few seconds, and an unplug in that window damages files, so
+        // this one write gets a warning first.
+        if (!_dialog.ConfirmDanger(
+                LocExtension.Format("CapacityCheckConfirm", disk.Number, disk.FriendlyName),
+                LocExtension.Get("CapacityCheckConfirmTitle")))
+            return;
+
+        var ct = BeginOperation(LocExtension.Format("StatusCapacityCheck", disk.Number));
+        CapacityCheckResults = LocExtension.Get("CapacityCheckRunning");
+        try
+        {
+            var progress = new Progress<CapacityCheckProgress>(p =>
+                SetProgressStatus(LocExtension.Format("StatusCapacityCheckProgress", disk.Number, p.Pass,
+                    Math.Floor(p.PercentComplete)), p.PercentComplete));
+            var result = await CapacityCheckService.CheckDiskAsync(disk, _wmiService, _backup, _log, progress, ct);
+
+            var summary = result.Summary(disk.Number);
+            CapacityCheckResults = summary;
+            if (result.Genuine)
+                _dialog.ShowInfo(summary, LocExtension.Get("CapacityCheckCompleteTitle"));
+            else
+                _dialog.ShowWarning(summary, LocExtension.Get("CapacityCheckFakeTitle"));
+        }
+        catch (OperationCanceledException)
+        {
+            _log.Log("Capacity check cancelled.");
+            CapacityCheckResults = LocExtension.Get("CapacityCheckCancelled");
+        }
+        catch (Exception ex)
+        {
+            _log.Log($"Capacity check failed: {ex.Message}");
+            CapacityCheckResults = LocExtension.Format("CloneFailedShort", ex.Message);
+            _dialog.ShowError(
+                LocExtension.Format("CapacityCheckFailed", ex.Message),
+                LocExtension.Get("CapacityCheckErrorTitle"));
         }
         finally
         {

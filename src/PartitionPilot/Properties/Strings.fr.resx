@@ -1057,4 +1057,20 @@
   <data name="LostRootCount" xml:space="preserve"><value>Fichiers de son dossier racine ({0})</value></data>
   <data name="LostRootFailed" xml:space="preserve"><value>Impossible de lire son dossier racine : {0}</value></data>
   <data name="QueueDescRestoreLost" xml:space="preserve"><value>Remettre la partition {0} perdue à {1} ({2}) sur le disque {3}, sans formatage</value></data>
+  <data name="Xaml_CapacityCheck" xml:space="preserve"><value>Vérification de capacité</value></data>
+  <data name="Xaml_CapacityCheckCaption" xml:space="preserve"><value>Vérifie si une clé USB ou une carte mémoire contient vraiment ce qu'elle annonce. Des données de test sont écrites à environ 600 endroits du disque pendant quelques secondes, puis les données d'origine sont remises en place. Ne débranchez pas le disque pendant l'opération.</value></data>
+  <data name="Xaml_CapacityCheckDiskSelector" xml:space="preserve"><value>Disque dont vérifier la fausse capacité</value></data>
+  <data name="Xaml_RunCapacityCheck" xml:space="preserve"><value>Vérifier la capacité</value></data>
+  <data name="Xaml_CapacityCheckResults" xml:space="preserve"><value>Résultats de la vérification de capacité</value></data>
+  <data name="CapacityCheckNoDisks" xml:space="preserve"><value>Aucun disque USB ni aucune carte mémoire n'est connecté.</value></data>
+  <data name="StatusCapacityCheck" xml:space="preserve"><value>Vérification de la capacité du disque {0}...</value></data>
+  <data name="StatusCapacityCheckProgress" xml:space="preserve"><value>Vérification de capacité du disque {0}, passe {1} : {2} %...</value></data>
+  <data name="CapacityCheckConfirm" xml:space="preserve"><value>PartitionPilot va écrire des données de test à environ 600 endroits du disque {0} ({1}) et remettre les données d'origine juste après. Ses volumes sont démontés pendant ce temps.&#10;&#10;Ne débranchez pas le disque avant la fin de la vérification. Si elle est interrompue, les données sauvegardées restent sur ce PC pour pouvoir être remises en place.</value></data>
+  <data name="CapacityCheckConfirmTitle" xml:space="preserve"><value>Vérifier la capacité</value></data>
+  <data name="CapacityCheckRunning" xml:space="preserve"><value>Vérification...</value></data>
+  <data name="CapacityCheckCompleteTitle" xml:space="preserve"><value>Vérification de capacité terminée</value></data>
+  <data name="CapacityCheckFakeTitle" xml:space="preserve"><value>Ce disque contient moins que ce qu'il annonce</value></data>
+  <data name="CapacityCheckFailed" xml:space="preserve"><value>La vérification de capacité a échoué : {0}</value></data>
+  <data name="CapacityCheckErrorTitle" xml:space="preserve"><value>Échec de la vérification de capacité</value></data>
+  <data name="CapacityCheckCancelled" xml:space="preserve"><value>Arrêté. Les blocs écrits jusqu'ici ont été remis en place.</value></data>
 </root>

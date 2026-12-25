@@ -292,6 +292,34 @@
                         </StackPanel>
                     </GroupBox>
 
+                    <GroupBox Header="{local:Loc Xaml_CapacityCheck}" Style="{StaticResource ToolGroup}">
+                        <StackPanel>
+                            <TextBlock Text="{local:Loc Xaml_CapacityCheckCaption}"
+                                       Style="{StaticResource CaptionText}"
+                                       Margin="0,0,0,10"/>
+                            <TextBlock Text="{local:Loc Xaml_Disk}" Style="{StaticResource FieldLabelText}" Margin="0,0,0,4"/>
+                            <ComboBox ItemsSource="{Binding CapacityCheckDisks}"
+                                      SelectedItem="{Binding SelectedCapacityCheckDisk}"
+                                      Height="34"
+                                      Margin="0,0,0,10"
+                                      AutomationProperties.Name="{local:Loc Xaml_CapacityCheckDiskSelector}"/>
+                            <Button Content="{local:Loc Xaml_RunCapacityCheck}"
+                                    Style="{StaticResource PrimaryButton}"
+                                    Command="{Binding RunCapacityCheckCommand}"
+                                    HorizontalAlignment="Left"
+                                    Margin="0,0,0,10"
+                                    AutomationProperties.Name="{local:Loc Xaml_RunCapacityCheck}"/>
+                            <TextBox Text="{Binding CapacityCheckResults, Mode=OneWay}"
+                                     IsReadOnly="True"
+                                     FontFamily="Consolas"
+                                     FontSize="12"
+                                     Height="80"
+                                     VerticalScrollBarVisibility="Auto"
+                                     TextWrapping="Wrap"
+                                     AutomationProperties.Name="{local:Loc Xaml_CapacityCheckResults}"/>
+                        </StackPanel>
+                    </GroupBox>
+
                     <GroupBox Header="{local:Loc Xaml_DevDriveReFS}" Style="{StaticResource ToolGroup}"
                               IsEnabled="{Binding IsDevDriveSupported}"
                               ToolTip="{local:Loc Xaml_RequiresWindows1123H2OrNewerWithDevDriveSupport}"

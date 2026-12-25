@@ -1191,4 +1191,20 @@ Dev Drive は ReFS を使用して I/O パフォーマンスを最適化し、�
   <data name="LostRootCount" xml:space="preserve"><value>ルート フォルダーのファイル ({0} 件)</value></data>
   <data name="LostRootFailed" xml:space="preserve"><value>ルート フォルダーを読み取れませんでした: {0}</value></data>
   <data name="QueueDescRestoreLost" xml:space="preserve"><value>ディスク {3} の {1} ({2}) にある失われた {0} パーティションを戻す (フォーマットなし)</value></data>
+  <data name="Xaml_CapacityCheck" xml:space="preserve"><value>容量チェック</value></data>
+  <data name="Xaml_CapacityCheckCaption" xml:space="preserve"><value>USB メモリやメモリ カードが報告どおりの容量を本当に保持できるかを調べます。数秒間ディスク上の約 600 か所にテスト データを書き込み、その後元のデータを書き戻します。実行中はディスクを取り外さないでください。</value></data>
+  <data name="Xaml_CapacityCheckDiskSelector" xml:space="preserve"><value>偽装容量をチェックするディスク</value></data>
+  <data name="Xaml_RunCapacityCheck" xml:space="preserve"><value>容量をチェック</value></data>
+  <data name="Xaml_CapacityCheckResults" xml:space="preserve"><value>容量チェックの結果</value></data>
+  <data name="CapacityCheckNoDisks" xml:space="preserve"><value>USB ディスクもメモリ カードも接続されていません。</value></data>
+  <data name="StatusCapacityCheck" xml:space="preserve"><value>ディスク {0} の容量をチェックしています...</value></data>
+  <data name="StatusCapacityCheckProgress" xml:space="preserve"><value>ディスク {0} の容量チェック、パス {1}: {2}%...</value></data>
+  <data name="CapacityCheckConfirm" xml:space="preserve"><value>PartitionPilot はディスク {0} ({1}) の約 600 か所にテスト データを書き込み、直後に元のデータを書き戻します。その間、ボリュームはマウント解除されます。&#10;&#10;チェックが終わるまでディスクを取り外さないでください。途中で中断された場合も、保存したデータはこの PC に残るため書き戻せます。</value></data>
+  <data name="CapacityCheckConfirmTitle" xml:space="preserve"><value>容量をチェック</value></data>
+  <data name="CapacityCheckRunning" xml:space="preserve"><value>チェックしています...</value></data>
+  <data name="CapacityCheckCompleteTitle" xml:space="preserve"><value>容量チェックが完了しました</value></data>
+  <data name="CapacityCheckFakeTitle" xml:space="preserve"><value>このディスクは報告より少ない容量しか保持できません</value></data>
+  <data name="CapacityCheckFailed" xml:space="preserve"><value>容量チェックに失敗しました: {0}</value></data>
+  <data name="CapacityCheckErrorTitle" xml:space="preserve"><value>容量チェックに失敗しました</value></data>
+  <data name="CapacityCheckCancelled" xml:space="preserve"><value>停止しました。ここまでに書き込んだブロックは元に戻しました。</value></data>
 </root>

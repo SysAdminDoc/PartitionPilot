@@ -320,4 +320,15 @@
   <data name="LostRestoreMisplaced" xml:space="preserve"><value>Windows a placé la partition à l'octet {0}, longue de {1} octets, au lieu de l'octet {2}, longue de {3} octets. L'entrée a été retirée, la table est donc inchangée.</value></data>
   <data name="LostRestoreAlreadyThere" xml:space="preserve"><value>Il s'agit de la partition {0}, déjà présente dans la table de partitions.</value></data>
   <data name="WindowsCopyOnePcOrSysprep" xml:space="preserve"><value>Ceci est une copie de Windows. Utilisez-la sur un seul PC, ou exécutez Sysprep avant de l'utiliser sur d'autres PC. À partir de Windows 11 24H2, les copies sans Sysprep échouent aux connexions réseau entre elles (KB5070568).</value></data>
+  <data name="CapacityCheckGenuine" xml:space="preserve"><value>Le disque {0} conserve les données sur la totalité de ses {1}. Les {2} blocs de test sont revenus tels qu'ils ont été écrits, et leur contenu d'origine est remis en place.</value></data>
+  <data name="CapacityCheckFake" xml:space="preserve"><value>Le disque {0} annonce {1}, mais seuls les premiers {2} conservent les données. Les fichiers écrits au-delà sont perdus ou écrasent des fichiers plus anciens. {3} blocs ont été testés, et leur contenu d'origine est remis en place.</value></data>
+  <data name="CapacityCheckNotRemovable" xml:space="preserve"><value>Le disque {0} est sur le bus {1}. La vérification de capacité ne s'exécute que sur les disques USB et les cartes mémoire.</value></data>
+  <data name="CapacityCheckRunsWindows" xml:space="preserve"><value>Le disque {0} contient le Windows en cours d'exécution, il ne peut donc pas être vérifié.</value></data>
+  <data name="CapacityCheckNoSize" xml:space="preserve"><value>Le disque {0} n'indique aucune taille utilisable.</value></data>
+  <data name="CapacityCheckSectorSize" xml:space="preserve"><value>Ce disque utilise des secteurs de {0} octets, que la vérification de capacité ne peut pas tester par blocs de 4 Ko.</value></data>
+  <data name="CapacityCheckWriteRefused" xml:space="preserve"><value>Windows a refusé une écriture à l'octet {0} parce qu'un volume de ce disque est encore monté. Attribuez une lettre de lecteur à chaque partition du disque, fermez ce qui l'utilise et réessayez.</value></data>
+  <data name="CapacityCheckRestoreMismatch" xml:space="preserve"><value>Le bloc à l'octet {0} ne se relit pas tel qu'il a été sauvegardé.</value></data>
+  <data name="CapacityCheckRestoreFailed" xml:space="preserve"><value>La remise en place des données sauvegardées a échoué à l'octet {0} : {1} Les blocs sauvegardés sont dans {2}. Rebranchez le disque et exécutez pp capacity-check --disk &lt;numéro&gt; --restore avec ce fichier et --apply pour les remettre en place.</value></data>
+  <data name="CapacityRestoreWrongDisk" xml:space="preserve"><value>Ce fichier de récupération a été enregistré depuis un autre disque que le disque {0} : {1}</value></data>
+  <data name="CapacityRestoreNotAFile" xml:space="preserve"><value>{0} n'est pas un fichier de récupération de la vérification de capacité.</value></data>
 </root>

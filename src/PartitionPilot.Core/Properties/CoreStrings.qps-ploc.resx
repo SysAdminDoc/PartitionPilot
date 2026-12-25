@@ -320,4 +320,15 @@
   <data name="LostRestoreMisplaced" xml:space="preserve"><value>[Windows put the partition at byte {0}, {1} bytes long, instead of byte {2}, {3} bytes long. The entry was removed again, so the table is as it was.!!!!!!!!]</value></data>
   <data name="LostRestoreAlreadyThere" xml:space="preserve"><value>[This is partition {0}, which is already in the partition table.!!!!]</value></data>
   <data name="WindowsCopyOnePcOrSysprep" xml:space="preserve"><value>[This is a copy of Windows. Use it on one PC only, or run Sysprep on it before using it on other PCs. On Windows 11 24H2 and later, copies that weren't Sysprepped fail network sign-ins with each other (KB5070568).!!!!!!!!!!!]</value></data>
+  <data name="CapacityCheckGenuine" xml:space="preserve"><value>[Disk {0} keeps data across its full {1}. All {2} test blocks came back as written, and their original contents are back in place.!!!!!!!]</value></data>
+  <data name="CapacityCheckFake" xml:space="preserve"><value>[Disk {0} reports {1}, but only the first {2} keeps data. Files written past that point are lost or overwrite earlier ones. {3} blocks were tested, and their original contents are back in place.!!!!!!!!!!]</value></data>
+  <data name="CapacityCheckNotRemovable" xml:space="preserve"><value>[Disk {0} is on the {1} bus. The capacity check only runs on USB disks and memory cards.!!!!!]</value></data>
+  <data name="CapacityCheckRunsWindows" xml:space="preserve"><value>[Disk {0} holds the running Windows, so it can't be checked.!!!]</value></data>
+  <data name="CapacityCheckNoSize" xml:space="preserve"><value>[Disk {0} reports no usable size.!!]</value></data>
+  <data name="CapacityCheckSectorSize" xml:space="preserve"><value>[This disk uses {0}-byte sectors, which the capacity check can't test in 4 KB blocks.!!!!!]</value></data>
+  <data name="CapacityCheckWriteRefused" xml:space="preserve"><value>[Windows refused a write at byte {0} because a volume on this disk is still mounted. Give every partition on the disk a drive letter, close whatever is using it, and try again.!!!!!!!!!]</value></data>
+  <data name="CapacityCheckRestoreMismatch" xml:space="preserve"><value>[The block at byte {0} doesn't read back the way it was saved.!!!!]</value></data>
+  <data name="CapacityCheckRestoreFailed" xml:space="preserve"><value>[Putting the saved data back failed at byte {0}: {1} The saved blocks are in {2}. Reconnect the disk and run pp capacity-check --disk &lt;number&gt; --restore with that file and --apply to put them back.!!!!!!!!!!]</value></data>
+  <data name="CapacityRestoreWrongDisk" xml:space="preserve"><value>[That recovery file was saved from a different disk than Disk {0}: {1}!!!!]</value></data>
+  <data name="CapacityRestoreNotAFile" xml:space="preserve"><value>[{0} isn't a capacity check recovery file.!!!]</value></data>
 </root>

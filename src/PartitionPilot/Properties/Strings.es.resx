@@ -1057,4 +1057,20 @@
   <data name="LostRootCount" xml:space="preserve"><value>Archivos de su carpeta raíz ({0})</value></data>
   <data name="LostRootFailed" xml:space="preserve"><value>No se pudo leer su carpeta raíz: {0}</value></data>
   <data name="QueueDescRestoreLost" xml:space="preserve"><value>Restaurar la partición {0} perdida en {1} ({2}) del disco {3}, sin formatear</value></data>
+  <data name="Xaml_CapacityCheck" xml:space="preserve"><value>Comprobación de capacidad</value></data>
+  <data name="Xaml_CapacityCheckCaption" xml:space="preserve"><value>Comprueba si una memoria USB o una tarjeta de memoria guarda realmente lo que indica. Escribe datos de prueba en unos 600 puntos del disco durante unos segundos y después vuelve a poner los datos originales. No desconecte el disco mientras se ejecuta.</value></data>
+  <data name="Xaml_CapacityCheckDiskSelector" xml:space="preserve"><value>Disco en el que comprobar la capacidad falsa</value></data>
+  <data name="Xaml_RunCapacityCheck" xml:space="preserve"><value>Comprobar capacidad</value></data>
+  <data name="Xaml_CapacityCheckResults" xml:space="preserve"><value>Resultados de la comprobación de capacidad</value></data>
+  <data name="CapacityCheckNoDisks" xml:space="preserve"><value>No hay ningún disco USB ni tarjeta de memoria conectados.</value></data>
+  <data name="StatusCapacityCheck" xml:space="preserve"><value>Comprobando la capacidad del disco {0}...</value></data>
+  <data name="StatusCapacityCheckProgress" xml:space="preserve"><value>Comprobación de capacidad del disco {0}, pasada {1}: {2} %...</value></data>
+  <data name="CapacityCheckConfirm" xml:space="preserve"><value>PartitionPilot escribirá datos de prueba en unos 600 puntos del disco {0} ({1}) y volverá a poner los datos originales justo después. Sus volúmenes se desmontan mientras tanto.&#10;&#10;No desconecte el disco hasta que termine la comprobación. Si se interrumpe, los datos guardados se quedan en este equipo para poder restaurarlos.</value></data>
+  <data name="CapacityCheckConfirmTitle" xml:space="preserve"><value>Comprobar capacidad</value></data>
+  <data name="CapacityCheckRunning" xml:space="preserve"><value>Comprobando...</value></data>
+  <data name="CapacityCheckCompleteTitle" xml:space="preserve"><value>Comprobación de capacidad completada</value></data>
+  <data name="CapacityCheckFakeTitle" xml:space="preserve"><value>Este disco guarda menos de lo que indica</value></data>
+  <data name="CapacityCheckFailed" xml:space="preserve"><value>La comprobación de capacidad falló: {0}</value></data>
+  <data name="CapacityCheckErrorTitle" xml:space="preserve"><value>La comprobación de capacidad falló</value></data>
+  <data name="CapacityCheckCancelled" xml:space="preserve"><value>Detenido. Los bloques escritos hasta ahora se volvieron a dejar como estaban.</value></data>
 </root>

@@ -1057,4 +1057,20 @@
   <data name="LostRootCount" xml:space="preserve"><value>Dateien im Stammordner ({0})</value></data>
   <data name="LostRootFailed" xml:space="preserve"><value>Der Stammordner konnte nicht gelesen werden: {0}</value></data>
   <data name="QueueDescRestoreLost" xml:space="preserve"><value>Verlorene {0}-Partition bei {1} ({2}) auf Datenträger {3} wiederherstellen, ohne Formatierung</value></data>
+  <data name="Xaml_CapacityCheck" xml:space="preserve"><value>Kapazitätsprüfung</value></data>
+  <data name="Xaml_CapacityCheckCaption" xml:space="preserve"><value>Prüft, ob ein USB-Stick oder eine Speicherkarte wirklich so viel speichert, wie gemeldet wird. Für einige Sekunden werden Testdaten an etwa 600 Stellen des Datenträgers geschrieben, danach werden die ursprünglichen Daten zurückgeschrieben. Trennen Sie den Datenträger währenddessen nicht.</value></data>
+  <data name="Xaml_CapacityCheckDiskSelector" xml:space="preserve"><value>Auf gefälschte Kapazität zu prüfender Datenträger</value></data>
+  <data name="Xaml_RunCapacityCheck" xml:space="preserve"><value>Kapazität prüfen</value></data>
+  <data name="Xaml_CapacityCheckResults" xml:space="preserve"><value>Ergebnisse der Kapazitätsprüfung</value></data>
+  <data name="CapacityCheckNoDisks" xml:space="preserve"><value>Es ist kein USB-Datenträger und keine Speicherkarte angeschlossen.</value></data>
+  <data name="StatusCapacityCheck" xml:space="preserve"><value>Kapazität von Datenträger {0} wird geprüft...</value></data>
+  <data name="StatusCapacityCheckProgress" xml:space="preserve"><value>Kapazitätsprüfung von Datenträger {0}, Durchgang {1}: {2} %...</value></data>
+  <data name="CapacityCheckConfirm" xml:space="preserve"><value>PartitionPilot schreibt Testdaten an etwa 600 Stellen auf Datenträger {0} ({1}) und schreibt die ursprünglichen Daten gleich danach zurück. Seine Volumes werden währenddessen ausgehängt.&#10;&#10;Trennen Sie den Datenträger nicht, bevor die Prüfung fertig ist. Wird sie unterbrochen, bleiben die gesicherten Daten auf diesem PC, damit sie zurückgeschrieben werden können.</value></data>
+  <data name="CapacityCheckConfirmTitle" xml:space="preserve"><value>Kapazität prüfen</value></data>
+  <data name="CapacityCheckRunning" xml:space="preserve"><value>Wird geprüft...</value></data>
+  <data name="CapacityCheckCompleteTitle" xml:space="preserve"><value>Kapazitätsprüfung abgeschlossen</value></data>
+  <data name="CapacityCheckFakeTitle" xml:space="preserve"><value>Dieser Datenträger speichert weniger als gemeldet</value></data>
+  <data name="CapacityCheckFailed" xml:space="preserve"><value>Die Kapazitätsprüfung ist fehlgeschlagen: {0}</value></data>
+  <data name="CapacityCheckErrorTitle" xml:space="preserve"><value>Kapazitätsprüfung fehlgeschlagen</value></data>
+  <data name="CapacityCheckCancelled" xml:space="preserve"><value>Angehalten. Die bisher geschriebenen Blöcke wurden zurückgeschrieben.</value></data>
 </root>

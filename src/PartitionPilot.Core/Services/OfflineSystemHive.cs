@@ -2,8 +2,6 @@ using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
-using System.Security.AccessControl;
-using System.Security.Principal;
 using System.Text;
 using Microsoft.Win32;
 using Microsoft.Win32.SafeHandles;
@@ -189,25 +187,10 @@ public sealed class OfflineSystemHiveReader : IOfflineSystemHiveReader
         }
     }
 
-    private static string CreateAdminOnlyFolder()
-    {
-        var security = new DirectorySecurity();
-        security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
-        foreach (var sid in new[] { WellKnownSidType.BuiltinAdministratorsSid, WellKnownSidType.LocalSystemSid })
-        {
-            security.AddAccessRule(new FileSystemAccessRule(
-                new SecurityIdentifier(sid, null), FileSystemRights.FullControl,
-                InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None,
-                AccessControlType.Allow));
-        }
-
-        var parent = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "PartitionPilot");
-        Directory.CreateDirectory(parent);
-        var folder = Path.Combine(parent, "hive-" + Guid.NewGuid().ToString("N"));
-        security.CreateDirectory(folder);
-        return folder;
-    }
+    private static string CreateAdminOnlyFolder() =>
+        AdminOnlyDirectory.Ensure(Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "PartitionPilot",
+            "hive-" + Guid.NewGuid().ToString("N")));
 }
 
 /// <summary>Reads and describes MountedDevices values for the two partition styles Windows writes them for.</summary>

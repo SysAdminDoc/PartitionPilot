@@ -104,6 +104,7 @@ These screens come from the production WPF interface running against PartitionPi
 
 - Explain the file that is holding back a volume shrink.
 - Convert MBR to GPT, repair a file system, send TRIM, or run a surface test.
+- Check whether a USB stick or memory card really holds what it says. Fake-capacity flash reports a size it can't store, and files written past the real end vanish or overwrite older ones. The check tests about 600 spots spread across the disk in a few seconds instead of filling it, then puts the original data back.
 - Create Dev Drives and run DiskSpd-backed benchmarks.
 - Export a support bundle that redacts serial numbers and user paths.
 
@@ -168,9 +169,12 @@ pp restore-snapshot --file .\snapshot.json --disk 2
 pp apply-layout --file .\layout.json --disk 2
 pp wipe --disk 2 --passes 1 --report .\reports\
 pp clone --source 2 --dest 3 --rescue --map D:\rescue\disk2.map
+pp capacity-check --disk 4
 ```
 
 These are dry runs. Applying a plan requires `--apply`, then a typed confirmation.
+
+`pp capacity-check` only runs on USB disks and memory cards. Each pass saves the blocks it's about to test to a recovery file under `C:\ProgramData\PartitionPilot\capacity-check`, writes its markers, reads them back in random order and puts the saved data back, and Ctrl+C stops it only after that. If the stick is pulled out part way, plug it back in and run `pp capacity-check --disk N --restore <file> --apply` with the file the error names. It exits with 0 for a genuine disk and 2 for one that holds less than it reports.
 
 A rescue clone with `--map` (or a map file picked on the Disk Cloning tab) keeps a GNU ddrescue map of what it has read. If the failing disk drops off or you stop the copy, run it again with the same map and it carries on from there, then rereads the blocks that failed one sector at a time. `ddrescueview` can open the map, and a map made by ddrescue itself works too. Keep it on a third disk: the app refuses a map on the source or the destination.
 

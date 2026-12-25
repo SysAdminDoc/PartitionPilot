@@ -320,4 +320,15 @@
   <data name="LostRestoreMisplaced" xml:space="preserve"><value>Windows はパーティションをバイト {2} ({3} バイト) ではなくバイト {0} ({1} バイト) に作成しました。エントリは削除したため、テーブルは元のままです。</value></data>
   <data name="LostRestoreAlreadyThere" xml:space="preserve"><value>これはパーティション {0} で、すでにパーティション テーブルにあります。</value></data>
   <data name="WindowsCopyOnePcOrSysprep" xml:space="preserve"><value>これは Windows のコピーです。1 台の PC でのみ使用するか、他の PC で使用する前に Sysprep を実行してください。Windows 11 24H2 以降では、Sysprep していないコピー同士のネットワーク サインインが失敗します (KB5070568)。</value></data>
+  <data name="CapacityCheckGenuine" xml:space="preserve"><value>ディスク {0} は {1} 全体でデータを保持しています。{2} 個のテスト ブロックはすべて書き込んだとおりに読み戻され、元の内容も復元されました。</value></data>
+  <data name="CapacityCheckFake" xml:space="preserve"><value>ディスク {0} は {1} と報告していますが、データを保持できるのは先頭の {2} だけです。それより先に書き込んだファイルは失われるか、前のファイルを上書きします。{3} 個のブロックをテストし、元の内容は復元されました。</value></data>
+  <data name="CapacityCheckNotRemovable" xml:space="preserve"><value>ディスク {0} は {1} バス上にあります。容量チェックは USB ディスクとメモリ カードでのみ実行できます。</value></data>
+  <data name="CapacityCheckRunsWindows" xml:space="preserve"><value>ディスク {0} には実行中の Windows があるため、チェックできません。</value></data>
+  <data name="CapacityCheckNoSize" xml:space="preserve"><value>ディスク {0} は使用可能なサイズを報告していません。</value></data>
+  <data name="CapacityCheckSectorSize" xml:space="preserve"><value>このディスクは {0} バイトのセクターを使用しており、容量チェックでは 4 KB ブロックでテストできません。</value></data>
+  <data name="CapacityCheckWriteRefused" xml:space="preserve"><value>このディスク上のボリュームがまだマウントされているため、Windows はバイト {0} への書き込みを拒否しました。ディスク上のすべてのパーティションにドライブ文字を割り当て、使用中のものを閉じてから、もう一度お試しください。</value></data>
+  <data name="CapacityCheckRestoreMismatch" xml:space="preserve"><value>バイト {0} のブロックが、保存したときの内容と同じに読み戻せません。</value></data>
+  <data name="CapacityCheckRestoreFailed" xml:space="preserve"><value>保存したデータをバイト {0} で書き戻せませんでした: {1} 保存したブロックは {2} にあります。ディスクを接続し直し、pp capacity-check --disk &lt;番号&gt; --restore にそのファイルと --apply を付けて実行すると書き戻せます。</value></data>
+  <data name="CapacityRestoreWrongDisk" xml:space="preserve"><value>この復元ファイルはディスク {0} とは別のディスクから保存されたものです: {1}</value></data>
+  <data name="CapacityRestoreNotAFile" xml:space="preserve"><value>{0} は容量チェックの復元ファイルではありません。</value></data>
 </root>

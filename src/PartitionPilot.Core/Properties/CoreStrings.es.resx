@@ -320,4 +320,15 @@
   <data name="LostRestoreMisplaced" xml:space="preserve"><value>Windows creó la partición en el byte {0}, con {1} bytes, en lugar del byte {2}, con {3} bytes. La entrada se quitó de nuevo, así que la tabla quedó como estaba.</value></data>
   <data name="LostRestoreAlreadyThere" xml:space="preserve"><value>Es la partición {0}, que ya está en la tabla de particiones.</value></data>
   <data name="WindowsCopyOnePcOrSysprep" xml:space="preserve"><value>Esta es una copia de Windows. Úsela solo en un equipo o ejecute Sysprep antes de usarla en otros equipos. A partir de Windows 11 24H2, las copias sin Sysprep no pueden iniciar sesión en red entre sí (KB5070568).</value></data>
+  <data name="CapacityCheckGenuine" xml:space="preserve"><value>El disco {0} conserva los datos en sus {1} completos. Los {2} bloques de prueba volvieron tal como se escribieron y su contenido original está de nuevo en su sitio.</value></data>
+  <data name="CapacityCheckFake" xml:space="preserve"><value>El disco {0} indica {1}, pero solo los primeros {2} conservan datos. Los archivos escritos más allá de ese punto se pierden o sobrescriben a otros anteriores. Se probaron {3} bloques y su contenido original está de nuevo en su sitio.</value></data>
+  <data name="CapacityCheckNotRemovable" xml:space="preserve"><value>El disco {0} está en el bus {1}. La comprobación de capacidad solo se ejecuta en discos USB y tarjetas de memoria.</value></data>
+  <data name="CapacityCheckRunsWindows" xml:space="preserve"><value>El disco {0} contiene el Windows en ejecución, así que no se puede comprobar.</value></data>
+  <data name="CapacityCheckNoSize" xml:space="preserve"><value>El disco {0} no indica un tamaño utilizable.</value></data>
+  <data name="CapacityCheckSectorSize" xml:space="preserve"><value>Este disco usa sectores de {0} bytes, que la comprobación de capacidad no puede probar en bloques de 4 KB.</value></data>
+  <data name="CapacityCheckWriteRefused" xml:space="preserve"><value>Windows rechazó una escritura en el byte {0} porque un volumen de este disco sigue montado. Asigne una letra de unidad a cada partición del disco, cierre lo que la esté usando e inténtelo de nuevo.</value></data>
+  <data name="CapacityCheckRestoreMismatch" xml:space="preserve"><value>El bloque del byte {0} no se lee igual que cuando se guardó.</value></data>
+  <data name="CapacityCheckRestoreFailed" xml:space="preserve"><value>No se pudieron volver a escribir los datos guardados en el byte {0}: {1} Los bloques guardados están en {2}. Vuelva a conectar el disco y ejecute pp capacity-check --disk &lt;número&gt; --restore con ese archivo y --apply para restaurarlos.</value></data>
+  <data name="CapacityRestoreWrongDisk" xml:space="preserve"><value>Ese archivo de recuperación se guardó desde un disco distinto del disco {0}: {1}</value></data>
+  <data name="CapacityRestoreNotAFile" xml:space="preserve"><value>{0} no es un archivo de recuperación de la comprobación de capacidad.</value></data>
 </root>

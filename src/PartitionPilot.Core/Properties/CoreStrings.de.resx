@@ -320,4 +320,15 @@
   <data name="LostRestoreMisplaced" xml:space="preserve"><value>Windows hat die Partition bei Byte {0} mit {1} Byte Länge angelegt statt bei Byte {2} mit {3} Byte. Der Eintrag wurde wieder entfernt, die Tabelle ist unverändert.</value></data>
   <data name="LostRestoreAlreadyThere" xml:space="preserve"><value>Das ist Partition {0}, die bereits in der Partitionstabelle steht.</value></data>
   <data name="WindowsCopyOnePcOrSysprep" xml:space="preserve"><value>Dies ist eine Kopie von Windows. Verwenden Sie sie nur auf einem PC, oder führen Sie Sysprep aus, bevor Sie sie auf weiteren PCs verwenden. Ab Windows 11 24H2 schlagen Netzwerkanmeldungen zwischen Kopien ohne Sysprep fehl (KB5070568).</value></data>
+  <data name="CapacityCheckGenuine" xml:space="preserve"><value>Datenträger {0} speichert Daten über die vollen {1}. Alle {2} Testblöcke kamen so zurück, wie sie geschrieben wurden, und ihr ursprünglicher Inhalt ist wiederhergestellt.</value></data>
+  <data name="CapacityCheckFake" xml:space="preserve"><value>Datenträger {0} meldet {1}, aber nur die ersten {2} speichern Daten. Dateien, die darüber hinaus geschrieben werden, gehen verloren oder überschreiben frühere. {3} Blöcke wurden getestet, und ihr ursprünglicher Inhalt ist wiederhergestellt.</value></data>
+  <data name="CapacityCheckNotRemovable" xml:space="preserve"><value>Datenträger {0} hängt am Bus {1}. Die Kapazitätsprüfung läuft nur auf USB-Datenträgern und Speicherkarten.</value></data>
+  <data name="CapacityCheckRunsWindows" xml:space="preserve"><value>Auf Datenträger {0} läuft Windows, daher kann er nicht geprüft werden.</value></data>
+  <data name="CapacityCheckNoSize" xml:space="preserve"><value>Datenträger {0} meldet keine nutzbare Größe.</value></data>
+  <data name="CapacityCheckSectorSize" xml:space="preserve"><value>Dieser Datenträger verwendet Sektoren mit {0} Byte, die die Kapazitätsprüfung nicht in 4-KB-Blöcken testen kann.</value></data>
+  <data name="CapacityCheckWriteRefused" xml:space="preserve"><value>Windows hat einen Schreibvorgang bei Byte {0} abgelehnt, weil ein Volume auf diesem Datenträger noch eingebunden ist. Geben Sie jeder Partition auf dem Datenträger einen Laufwerksbuchstaben, schließen Sie alles, was sie verwendet, und versuchen Sie es erneut.</value></data>
+  <data name="CapacityCheckRestoreMismatch" xml:space="preserve"><value>Der Block bei Byte {0} liest sich nicht so zurück, wie er gesichert wurde.</value></data>
+  <data name="CapacityCheckRestoreFailed" xml:space="preserve"><value>Das Zurückschreiben der gesicherten Daten ist bei Byte {0} fehlgeschlagen: {1} Die gesicherten Blöcke liegen in {2}. Schließen Sie den Datenträger wieder an und führen Sie pp capacity-check --disk &lt;Nummer&gt; --restore mit dieser Datei und --apply aus, um sie zurückzuschreiben.</value></data>
+  <data name="CapacityRestoreWrongDisk" xml:space="preserve"><value>Diese Wiederherstellungsdatei wurde von einem anderen Datenträger als Datenträger {0} gesichert: {1}</value></data>
+  <data name="CapacityRestoreNotAFile" xml:space="preserve"><value>{0} ist keine Wiederherstellungsdatei der Kapazitätsprüfung.</value></data>
 </root>
