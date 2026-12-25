@@ -976,10 +976,11 @@
   <data name="CheckForUpdatesLabel" xml:space="preserve"><value>Check for updates</value></data>
   <data name="CheckForUpdatesTooltip" xml:space="preserve"><value>Ask GitHub for a newer release each time PartitionPilot starts</value></data>
   <data name="CheckForUpdatesPolicyTooltip" xml:space="preserve"><value>Set by your administrator through Group Policy</value></data>
-  <data name="UpdateNoticeText" xml:space="preserve"><value>Should PartitionPilot ask GitHub for a newer release each time it starts? Installed copies download it from there. Nothing about your PC or its disks is sent.</value></data>
+  <data name="UpdateNoticeText" xml:space="preserve"><value>Should PartitionPilot ask GitHub for a newer release each time it starts? If there is one, it's downloaded from there. Nothing about your PC or its disks is sent.</value></data>
   <data name="UpdateNoticeKeep" xml:space="preserve"><value>Check for updates</value></data>
   <data name="UpdateNoticeTurnOff" xml:space="preserve"><value>Don't check</value></data>
   <data name="UpdateNoticeAutomationName" xml:space="preserve"><value>Update check privacy notice</value></data>
+  <data name="UpdateChoiceNotSaved" xml:space="preserve"><value>Your update check choice couldn't be saved, so PartitionPilot will ask again the next time it starts.</value></data>
   <data name="HexCannotOpenDisk" xml:space="preserve"><value>Cannot open disk {0}</value></data>
   <data name="HexSeekFailed" xml:space="preserve"><value>Couldn't move to that sector</value></data>
   <data name="HexNoData" xml:space="preserve"><value>The disk returned no data</value></data>

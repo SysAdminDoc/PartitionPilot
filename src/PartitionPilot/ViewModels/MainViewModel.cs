@@ -127,8 +127,9 @@ public partial class MainViewModel : ViewModelBase
         DiskCloning = new DiskCloningViewModel(_processRunner, _wmiService, Log, _dialog);
         HexViewer = new HexViewerViewModel(_wmiService, Log);
         Updates = new UpdateCheckViewModel(
-            UpdateCheckSettings.Current(ShellSettingsService.Load().CheckForUpdates),
-            App.IsSimulationMode, Log, CheckForUpdateAsync);
+            UpdateCheckSettings.Current(),
+            App.IsSimulationMode, Log, CheckForUpdateAsync,
+            warn: message => SetStatus(message, StatusSeverity.Warning));
 
         TabChangedCommand = new AsyncRelayCommand(OnTabChangedAsync);
         ExportLogCommand = new WpfRelayCommand(_ => ExportLog());
@@ -156,8 +157,8 @@ public partial class MainViewModel : ViewModelBase
                 StatusText = LocExtension.Format("StatusUpdateAvailable", veloUpdate.TargetFullRelease.Version);
                 try
                 {
-                    await UpdateService.DownloadAndApplyAsync(veloUpdate, Log);
-                    SetStatus(LocExtension.Format("StatusUpdateReady", veloUpdate.TargetFullRelease.Version));
+                    if (await UpdateService.DownloadAndApplyAsync(veloUpdate, Log))
+                        SetStatus(LocExtension.Format("StatusUpdateReady", veloUpdate.TargetFullRelease.Version));
                 }
                 catch
                 {
@@ -168,7 +169,7 @@ public partial class MainViewModel : ViewModelBase
                 return;
             }
 
-            var result = await UpdateService.CheckForUpdateAsync();
+            var result = await UpdateService.CheckForUpdateAsync(Log);
             if (result is { available: true } update)
             {
                 Log.Log($"Update available: v{update.version} - {update.url} ({update.verificationStatus}: {update.verificationDetail})");

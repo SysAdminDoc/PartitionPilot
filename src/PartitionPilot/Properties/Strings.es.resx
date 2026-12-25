@@ -976,10 +976,11 @@
   <data name="CheckForUpdatesLabel" xml:space="preserve"><value>Buscar actualizaciones</value></data>
   <data name="CheckForUpdatesTooltip" xml:space="preserve"><value>Preguntar a GitHub por una versión más reciente cada vez que se inicia PartitionPilot</value></data>
   <data name="CheckForUpdatesPolicyTooltip" xml:space="preserve"><value>Establecido por su administrador mediante una directiva de grupo</value></data>
-  <data name="UpdateNoticeText" xml:space="preserve"><value>¿Quiere que PartitionPilot pregunte a GitHub por una versión más reciente cada vez que se inicie? Las copias instaladas la descargan desde allí. No se envía nada sobre su PC ni sus discos.</value></data>
+  <data name="UpdateNoticeText" xml:space="preserve"><value>¿Quiere que PartitionPilot pregunte a GitHub por una versión más reciente cada vez que se inicie? Si la hay, se descarga desde allí. No se envía nada sobre su PC ni sus discos.</value></data>
   <data name="UpdateNoticeKeep" xml:space="preserve"><value>Buscar actualizaciones</value></data>
   <data name="UpdateNoticeTurnOff" xml:space="preserve"><value>No buscar</value></data>
   <data name="UpdateNoticeAutomationName" xml:space="preserve"><value>Aviso de privacidad de la búsqueda de actualizaciones</value></data>
+  <data name="UpdateChoiceNotSaved" xml:space="preserve"><value>No se pudo guardar su elección sobre la búsqueda de actualizaciones. PartitionPilot volverá a preguntar la próxima vez que se inicie.</value></data>
   <data name="HexCannotOpenDisk" xml:space="preserve"><value>No se puede abrir el disco {0}</value></data>
   <data name="HexSeekFailed" xml:space="preserve"><value>No se pudo ir a ese sector</value></data>
   <data name="HexNoData" xml:space="preserve"><value>El disco no devolvió datos</value></data>

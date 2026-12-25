@@ -5,22 +5,30 @@ namespace PartitionPilot;
 /// <summary>
 /// The "Check for updates" switch in the top bar and the one-time privacy bar that asks before the first
 /// check. Nothing goes online until the switch is on: a stored "off", an off policy value or an unanswered
-/// privacy bar all keep the check from starting.
+/// privacy bar all keep the check from starting, and <see cref="UpdateService.NetworkAllowed"/> stays shut
+/// so no other caller can reach GitHub either.
 /// </summary>
 public sealed class UpdateCheckViewModel : ViewModelBase
 {
     private readonly bool _isSimulation;
     private readonly IActivityLog _log;
     private readonly Func<Task> _runCheck;
+    private readonly Action<string>? _warn;
+    private readonly Func<bool, IActivityLog, bool> _saveChoice;
     private UpdateCheckState _state;
     private bool _started;
 
-    public UpdateCheckViewModel(UpdateCheckState state, bool isSimulation, IActivityLog log, Func<Task> runCheck)
+    /// <param name="warn">Shows a warning in the window, used when the choice couldn't be saved.</param>
+    /// <param name="saveChoice">Stores the choice for this user; <see cref="UpdateChoiceStore.Save"/> unless a test replaces it.</param>
+    public UpdateCheckViewModel(UpdateCheckState state, bool isSimulation, IActivityLog log, Func<Task> runCheck,
+        Action<string>? warn = null, Func<bool, IActivityLog, bool>? saveChoice = null)
     {
         _state = state;
         _isSimulation = isSimulation;
         _log = log;
         _runCheck = runCheck;
+        _warn = warn;
+        _saveChoice = saveChoice ?? ((enabled, l) => UpdateChoiceStore.Save(enabled, l));
         KeepCommand = new WpfRelayCommand(_ => Choose(true));
         TurnOffCommand = new WpfRelayCommand(_ => Choose(false));
     }
@@ -66,8 +74,15 @@ public sealed class UpdateCheckViewModel : ViewModelBase
         }
 
         _state = new UpdateCheckState(enabled, SetByPolicy: false, NeedsChoice: false);
-        ShellSettingsService.Update(settings => settings.CheckForUpdates = enabled, _log);
+        if (!enabled)
+            UpdateService.NetworkAllowed = false; // a check that's already running can't go on to download
+
+        // The switch follows the answer for this session either way; a failed save only means the next
+        // start asks again, which the user should know about.
+        var saved = _saveChoice(enabled, _log);
         _log.Log(enabled ? "Update check turned on." : "Update check turned off.");
+        if (!saved)
+            _warn?.Invoke(LocExtension.Get("UpdateChoiceNotSaved"));
         OnPropertyChanged(nameof(IsOn));
         OnPropertyChanged(nameof(ShowNotice));
 
@@ -79,6 +94,7 @@ public sealed class UpdateCheckViewModel : ViewModelBase
 
     private void RunOnce()
     {
+        UpdateService.NetworkAllowed = true;
         if (_started)
             return;
         _started = true;

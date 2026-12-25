@@ -44,15 +44,20 @@ public static class UpdateCheckSettings
         if (!args.Contains(DisableArgument, StringComparer.OrdinalIgnoreCase))
             return false;
 
-        ShellSettingsService.Update(settings => settings.CheckForUpdates = false, log);
+        UpdateChoiceStore.Save(false, log);
         return true;
     }
 
-    public static UpdateCheckState Current(bool? storedChoice) =>
+    /// <summary>The state for this user: the policy values, then their stored choice.</summary>
+    public static UpdateCheckState Current() =>
+        Current(UpdateChoiceStore.Load(), hive => ReadPolicy(hive, PolicySubKey));
+
+    /// <summary>Reads the machine's policy before the user's. Tests pass their own policy reader.</summary>
+    internal static UpdateCheckState Current(bool? storedChoice, Func<RegistryHive, bool?> readPolicy) =>
         Resolve(
             storedChoice,
-            ReadPolicy(RegistryHive.LocalMachine, PolicySubKey),
-            ReadPolicy(RegistryHive.CurrentUser, PolicySubKey));
+            readPolicy(RegistryHive.LocalMachine),
+            readPolicy(RegistryHive.CurrentUser));
 
     /// <summary>The policy value under <paramref name="subKey"/>, or null when it's missing or unreadable.</summary>
     internal static bool? ReadPolicy(RegistryHive hive, string subKey)

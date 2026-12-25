@@ -20,12 +20,6 @@ public sealed class ShellSettings
     /// chosen, in which case the operating system's language is used.
     /// </summary>
     public string? Language { get; set; }
-
-    /// <summary>
-    /// The user's answer to "check for updates when PartitionPilot starts". Null means they haven't
-    /// answered yet. A CheckForUpdates policy value overrides it (<see cref="UpdateCheckSettings"/>).
-    /// </summary>
-    public bool? CheckForUpdates { get; set; }
 }
 
 /// <summary>

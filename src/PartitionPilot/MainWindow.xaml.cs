@@ -141,7 +141,7 @@ public partial class MainWindow : Window
 
         var collapsed = rowActivityLog.Height.Value <= 0;
 
-        // Update, not Save: the file also holds the update-check choice, which the window doesn't own.
+        // Update, not Save: the file also holds the language choice, which the window doesn't own.
         ShellSettingsService.Update(settings =>
         {
             settings.WindowLeft = bounds.Left;

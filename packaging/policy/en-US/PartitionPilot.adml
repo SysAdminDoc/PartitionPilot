@@ -7,7 +7,7 @@
     <stringTable>
       <string id="PartitionPilot">PartitionPilot</string>
       <string id="CheckForUpdates">Check for updates when PartitionPilot starts</string>
-      <string id="CheckForUpdates_Help">When PartitionPilot opens, it asks GitHub whether a newer release is out and, for installed copies, downloads it to apply on the next restart.
+      <string id="CheckForUpdates_Help">When PartitionPilot opens, it asks GitHub whether a newer release is out and, if there is one, downloads it to install on the next restart. Installed copies and the portable ZIP both do this.
 
 Enabled: the check always runs, and users can't turn it off.
 Disabled: the check never runs, and users can't turn it on.

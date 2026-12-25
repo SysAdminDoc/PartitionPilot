@@ -16,6 +16,25 @@ public static class UpdateService
     private static readonly string LatestReleaseApiUrl = BuildLatestReleaseApiUrl(RepoUrl);
 
     /// <summary>
+    /// Shut until the update-check switch opens it for this session, and shut again when the user turns
+    /// the switch off. Every call here that reaches GitHub checks it first, so a caller that forgets the
+    /// switch still stays offline. A simulated session never goes online either.
+    /// </summary>
+    public static bool NetworkAllowed { get; set; }
+
+    /// <summary>Replaces the HTTP handler for the release check, for tests.</summary>
+    internal static HttpMessageHandler? HandlerOverride { get; set; }
+
+    private static bool MayGoOnline(IActivityLog? log, string what)
+    {
+        if (NetworkAllowed && !SimulationGuard.IsActive)
+            return true;
+
+        log?.Log($"{what} skipped: the update check is off.");
+        return false;
+    }
+
+    /// <summary>
     /// Public half of the release signing key, compiled into the client so it never travels with a
     /// release. Empty until a signing key is adopted: an empty key reports the channel as unsigned rather
     /// than rejecting every update, so turning signing on cannot strand existing installs.
@@ -51,6 +70,9 @@ public static class UpdateService
 
     public static async Task<UpdateInfo?> CheckForVelopackUpdateAsync(IActivityLog? log = null)
     {
+        if (!MayGoOnline(log, "Velopack update check"))
+            return null;
+
         try
         {
             var mgr = new UpdateManager(new GithubSource(RepoUrl, null, false));
@@ -68,8 +90,15 @@ public static class UpdateService
         }
     }
 
-    public static async Task DownloadAndApplyAsync(UpdateInfo update, IActivityLog? log = null)
+    /// <summary>
+    /// Downloads the update to apply on the next restart. Returns false, without downloading, when the
+    /// update check was turned off after the check found the update.
+    /// </summary>
+    public static async Task<bool> DownloadAndApplyAsync(UpdateInfo update, IActivityLog? log = null)
     {
+        if (!MayGoOnline(log, "Update download"))
+            return false;
+
         try
         {
             var mgr = new UpdateManager(new GithubSource(RepoUrl, null, false));
@@ -83,6 +112,7 @@ public static class UpdateService
                 ? "SHA1 checksum verified by Velopack; SHA256 unavailable in release metadata."
                 : "SHA256 checksum verified by Velopack.";
             log?.Log($"Update downloaded. {hashStatus} Applying on next restart.");
+            return true;
         }
         catch (Exception ex)
         {
@@ -106,12 +136,17 @@ public static class UpdateService
         }
     }
 
-    public static async Task<(bool available, string version, string url, string verificationStatus, string verificationDetail)?> CheckForUpdateAsync()
+    public static async Task<(bool available, string version, string url, string verificationStatus, string verificationDetail)?> CheckForUpdateAsync(IActivityLog? log = null)
     {
+        if (!MayGoOnline(log, "Release check"))
+            return null;
+
         try
         {
             var currentVersion = GetCurrentVersion();
-            using var client = new System.Net.Http.HttpClient();
+            using var client = HandlerOverride is { } handler
+                ? new HttpClient(handler, disposeHandler: false)
+                : new HttpClient();
             client.DefaultRequestHeaders.UserAgent.ParseAdd("PartitionPilot/" + currentVersion);
             client.Timeout = TimeSpan.FromSeconds(10);
 

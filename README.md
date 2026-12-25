@@ -126,9 +126,9 @@ Signing is being set up, so releases stay unsigned until the first signed one sh
 
 ### Privacy
 
-PartitionPilot doesn't collect telemetry or analytics, and it never gives your PC an ID. Only two things in it go online:
+PartitionPilot doesn't collect telemetry or analytics, and nothing it sends identifies your PC. Only two things in it go online:
 
-- When the desktop app opens, it asks GitHub whether a newer release is out. An installed copy then downloads the new version from GitHub and applies it the next time it restarts. A portable copy only says that an update exists. The first time you open it, a bar at the top asks whether to do this at all, and nothing goes out until you answer.
+- When the desktop app opens, it asks GitHub whether a newer release is out. If there is one, it downloads it from GitHub and installs it the next time the app restarts. That goes for the portable ZIP as much as an installed copy. The first time you open it, a bar at the top asks whether to do this at all, and nothing goes out until you answer. Each Windows user gets asked once, and the answer is kept for that user only, under `HKCU\Software\SysAdminDoc\PartitionPilot`.
 - The first benchmark, in the app or with `pp benchmark`, downloads Microsoft's DiskSpd from its GitHub release page.
 
 Neither request carries anything about your PC or its disks. Logs and support bundles stay on your PC as files you can share yourself, and the `pp` command-line tool never checks for updates.
