@@ -118,7 +118,7 @@ PartitionPilot supports 64-bit Windows 11 (24H2 or later, or 23H2 in the Enterpr
    - The `-AllUsers.msi` file installs once for everyone on the PC, under `C:\Program Files\PartitionPilot`, and needs admin rights to install. Pick it on shared or managed PCs and wherever Administrator Protection is on. The app runs elevated for disk work, and only administrators can change files under Program Files, while any program you run can change files in your own profile. It deploys through Group Policy or Intune like any other MSI.
    - The portable ZIP runs from any folder without installing.
 
-   Install with Setup or the MSI, not both. Either one updates itself the same way.
+   Install with Setup or the MSI, not both. Either one updates itself the same way. If an update gets cut off while it's being applied (a crash or a power cut) and the Start menu shortcut stops opening the app, run the latest Setup again. It finishes the job, and your settings stay as they were.
 3. Start in the standard read-only session for inspection. Use **Run as admin** only when a write operation needs elevation.
 
 The current release is not Authenticode-signed yet (see the [code signing policy](#code-signing-policy)). Windows may show SmartScreen the first time it runs. Each release publishes GitHub's server-side digest, and the project also produces SHA-256 manifests during local packaging.
