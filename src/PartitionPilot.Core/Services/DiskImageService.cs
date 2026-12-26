@@ -135,6 +135,7 @@ public static class DiskImageService
             await RobocopyAsync(runner, log, ct,
                 privileged => CloneWorkflowService.BuildVhdxCaptureArguments(copySource, mountedLetter, privileged),
                 "audit entries will not be captured.");
+            ReparsePointCopier.CopyLinks(copySource, $"{mountedLetter}:\\", CloneWorkflowService.VhdxCaptureExcludedDirectories, log);
 
             if (folderCleanup is not null)
             {
@@ -244,6 +245,7 @@ public static class DiskImageService
                 await RobocopyAsync(runner, log, token,
                     privileged => CloneWorkflowService.BuildVhdxRestoreArguments(sourceLetter, destinationLetter, privileged),
                     "audit entries will not be restored.");
+                ReparsePointCopier.CopyLinks($"{sourceLetter}:\\", $"{destinationLetter}:\\", CloneWorkflowService.VhdxCaptureExcludedDirectories, log);
                 windowsDrive = destinationLetter;
 
                 await runner.RunPowerShellAsync(unmountCommand, log, token);
