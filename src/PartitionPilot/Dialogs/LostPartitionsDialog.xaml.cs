@@ -47,17 +47,7 @@ public partial class LostPartitionsDialog : Window
             : LocExtension.Get("LostReady");
     }
 
-    private bool HasDeepResumeState()
-    {
-        try
-        {
-            return File.Exists(PartitionRecoveryScanner.GetDefaultResumeStatePath(_disk.Number));
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return false;
-        }
-    }
+    private bool HasDeepResumeState() => PartitionRecoveryScanner.HasResumeState(_disk.Number, _disk.Size);
 
     private async void OnScan(object sender, RoutedEventArgs e)
     {

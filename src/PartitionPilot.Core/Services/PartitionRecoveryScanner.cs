@@ -154,6 +154,27 @@ public static class PartitionRecoveryScanner
     public static string GetDefaultResumeStatePath(int diskNumber, string? exeDirectory = null) =>
         Path.Combine(AppDataPaths.Folder("recovery", exeDirectory), $"recovery-scan-disk{diskNumber}.json");
 
+    /// <summary>
+    /// Whether a deep scan of this disk would carry on from a saved state: one for a disk of the same size that
+    /// stopped before the end. The start-of-disk check runs when the scan does.
+    /// </summary>
+    public static bool HasResumeState(int diskNumber, long diskSize, string? statePath = null)
+    {
+        var path = ResolveResumeStatePath(diskNumber, statePath);
+        try
+        {
+            if (!File.Exists(path))
+                return false;
+            var state = JsonSerializer.Deserialize<RecoveryScanResumeState>(File.ReadAllText(path), JsonOpts);
+            return state is not null && state.DiskNumber == diskNumber && state.DiskSize == diskSize &&
+                   state.NextOffset > 0 && state.NextOffset < diskSize;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return false;
+        }
+    }
+
     public static IReadOnlyList<long> BuildFastProbeOffsets(long diskSize)
     {
         var offsets = new List<long>();
@@ -265,8 +286,26 @@ public static class PartitionRecoveryScanner
     internal static List<CandidatePartition> ScanImage(byte[] image, RecoveryScanMode mode, IActivityLog log) =>
         ScanImageWork(image, mode, log).Candidates;
 
-    internal static ScanWorkResult ScanImageWork(byte[] image, RecoveryScanMode mode, IActivityLog log) =>
-        Scan(ImageReader(image), 0, image.LongLength, log, new RecoveryScanOptions { Mode = mode }, null, null, CancellationToken.None);
+    /// <summary>Scans a disk image held in memory; a deep scan keeps resume state only when <paramref name="statePath"/> is given.</summary>
+    internal static ScanWorkResult ScanImageWork(byte[] image, RecoveryScanMode mode, IActivityLog log, string? statePath = null) =>
+        Scan(ImageReader(image), 0, image.LongLength, log, new RecoveryScanOptions { Mode = mode }, statePath, null, CancellationToken.None);
+
+    /// <summary>
+    /// A hash of the disk's first 16 KB: the boot sector, the GPT header and the first partition entries. A saved deep
+    /// scan is only resumed when these still match, so a disk that was wiped, repartitioned or swapped since starts over.
+    /// </summary>
+    internal static string DiskFingerprint(SectorReader read)
+    {
+        using var sha = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+        var buffer = new byte[BUFFER_SIZE];
+        for (long offset = 0; offset < 4 * BUFFER_SIZE; offset += BUFFER_SIZE)
+        {
+            if (!read(offset, buffer, BUFFER_SIZE, out var bytesRead) || bytesRead <= 0)
+                break;
+            sha.AppendData(buffer, 0, bytesRead);
+        }
+        return Convert.ToHexString(sha.GetHashAndReset());
+    }
 
     private static ScanWorkResult ScanFast(SectorReader read, long diskSize,
         IActivityLog log, IProgress<double>? progress, CancellationToken ct)
@@ -321,7 +360,8 @@ public static class PartitionRecoveryScanner
     private static ScanWorkResult ScanDeep(SectorReader read, int diskNumber, long diskSize,
         IActivityLog log, RecoveryScanOptions options, string? statePath, IProgress<double>? progress, CancellationToken ct)
     {
-        var state = LoadResumeState(statePath, diskNumber, diskSize, log);
+        var fingerprint = string.IsNullOrWhiteSpace(statePath) ? null : DiskFingerprint(read);
+        var state = LoadResumeState(statePath, diskNumber, diskSize, fingerprint, log);
         var candidates = state?.Candidates ?? new List<CandidatePartition>();
         var buffer = new byte[BUFFER_SIZE];
         var offset = Math.Max(0, state?.NextOffset ?? 0);
@@ -343,7 +383,7 @@ public static class PartitionRecoveryScanner
                 if (!read(offset, buffer, BUFFER_SIZE, out var bytesRead) || bytesRead < SECTOR_SIZE)
                 {
                     log.Log($"Read stopped at {SizeUtil.Format(offset)}; resume state saved for follow-up.");
-                    SaveResumeState(statePath, diskNumber, diskSize, offset, checkedOffsets, candidates);
+                    SaveResumeState(statePath, diskNumber, diskSize, fingerprint, offset, checkedOffsets, candidates);
                     return new ScanWorkResult
                     {
                         Candidates = ResolveCandidates(candidates, read, diskSize, log),
@@ -362,14 +402,14 @@ public static class PartitionRecoveryScanner
                 if (offset - lastCheckpointOffset >= checkpointInterval)
                 {
                     progress?.Report((double)offset / diskSize * 100);
-                    SaveResumeState(statePath, diskNumber, diskSize, offset, checkedOffsets, candidates);
+                    SaveResumeState(statePath, diskNumber, diskSize, fingerprint, offset, checkedOffsets, candidates);
                     lastCheckpointOffset = offset;
                 }
             }
         }
         catch (OperationCanceledException)
         {
-            SaveResumeState(statePath, diskNumber, diskSize, offset, checkedOffsets, candidates);
+            SaveResumeState(statePath, diskNumber, diskSize, fingerprint, offset, checkedOffsets, candidates);
             throw;
         }
 
@@ -566,7 +606,7 @@ public static class PartitionRecoveryScanner
         return null;
     }
 
-    private static RecoveryScanResumeState? LoadResumeState(string? path, int diskNumber, long diskSize, IActivityLog log)
+    private static RecoveryScanResumeState? LoadResumeState(string? path, int diskNumber, long diskSize, string? fingerprint, IActivityLog log)
     {
         if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
             return null;
@@ -577,9 +617,24 @@ public static class PartitionRecoveryScanner
             if (state is null ||
                 state.DiskNumber != diskNumber ||
                 state.DiskSize != diskSize ||
+                state.NextOffset < 0 ||
                 !string.Equals(state.ScanMode, RecoveryScanMode.Deep.ToString(), StringComparison.OrdinalIgnoreCase))
             {
                 log.Log($"Ignoring incompatible recovery resume state: {path}");
+                return null;
+            }
+
+            // A state at the end of the disk is a scan that finished but was stopped before it could clear its state.
+            // Carrying on from it would read nothing and hand back that old scan's results as new ones.
+            if (state.NextOffset >= diskSize)
+            {
+                log.Log($"Starting a new scan: the one saved in {path} had already reached the end of the disk.");
+                return null;
+            }
+
+            if (!string.Equals(state.Fingerprint, fingerprint, StringComparison.OrdinalIgnoreCase))
+            {
+                log.Log($"Starting a new scan: the start of the disk has changed since the scan saved in {path}.");
                 return null;
             }
 
@@ -593,7 +648,7 @@ public static class PartitionRecoveryScanner
         }
     }
 
-    private static void SaveResumeState(string? path, int diskNumber, long diskSize, long nextOffset,
+    private static void SaveResumeState(string? path, int diskNumber, long diskSize, string? fingerprint, long nextOffset,
         long checkedOffsetCount, List<CandidatePartition> candidates)
     {
         if (string.IsNullOrWhiteSpace(path))
@@ -607,6 +662,7 @@ public static class PartitionRecoveryScanner
         {
             DiskNumber = diskNumber,
             DiskSize = diskSize,
+            Fingerprint = fingerprint,
             ScanMode = RecoveryScanMode.Deep.ToString(),
             NextOffset = nextOffset,
             CheckedOffsetCount = checkedOffsetCount,
@@ -951,6 +1007,7 @@ public static class PartitionRecoveryScanner
     {
         public int DiskNumber { get; set; }
         public long DiskSize { get; set; }
+        public string? Fingerprint { get; set; }
         public string ScanMode { get; set; } = RecoveryScanMode.Deep.ToString();
         public long NextOffset { get; set; }
         public long CheckedOffsetCount { get; set; }

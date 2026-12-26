@@ -128,6 +128,65 @@ public class PartitionRecoveryScannerTests
         Assert.Equal(image.LongLength / 512, work.CheckedOffsetCount);
     }
 
+    [Fact]
+    public void DeepScan_CarriesOnOnlyFromAStateThatStillFitsTheDisk()
+    {
+        // A finished scan that was stopped before it cleared its state left one at the end of the disk, and the next
+        // deep scan "resumed" from there: it read nothing, took 0 seconds and reported the old scan's partitions.
+        const long mib = 1024L * 1024;
+        var image = new byte[2 * mib];
+        image[0] = 0x33;
+        var fingerprint = PartitionRecoveryScanner.DiskFingerprint(PartitionRecoveryScanner.ImageReader(image));
+        var statePath = Path.Combine(Path.GetTempPath(), $"pp-resume-{Guid.NewGuid():N}.json");
+
+        (PartitionRecoveryScanner.ScanWorkResult Work, string Log) Run(long nextOffset, string savedFingerprint)
+        {
+            File.WriteAllText(statePath, JsonSerializer.Serialize(new
+            {
+                DiskNumber = 0,
+                DiskSize = image.LongLength,
+                Fingerprint = savedFingerprint,
+                ScanMode = "Deep",
+                NextOffset = nextOffset,
+                CheckedOffsetCount = nextOffset / 512,
+                Candidates = new[] { new { Offset = 1536 * 1024L, EstimatedSize = 256 * 1024L, FileSystem = "FAT32", SignatureType = "old", Confidence = 60.0 } }
+            }));
+            var log = new ListLog();
+            var work = PartitionRecoveryScanner.ScanImageWork(image, RecoveryScanMode.Deep, log, statePath);
+            return (work, string.Join("\n", log.Lines));
+        }
+
+        try
+        {
+            var resumed = Run(mib, fingerprint);
+            Assert.Contains("Resuming deep recovery scan from 1", resumed.Log);
+            Assert.Single(resumed.Work.Candidates);
+            Assert.True(PartitionRecoveryScanner.HasResumeState(0, image.LongLength, statePath));
+
+            var finished = Run(image.LongLength, fingerprint);
+            Assert.DoesNotContain("Resuming", finished.Log);
+            Assert.Contains("already reached the end of the disk", finished.Log);
+            Assert.Empty(finished.Work.Candidates);
+            Assert.False(PartitionRecoveryScanner.HasResumeState(0, image.LongLength, statePath));
+
+            var rewritten = Run(mib, "00");
+            Assert.DoesNotContain("Resuming", rewritten.Log);
+            Assert.Contains("start of the disk has changed", rewritten.Log);
+            Assert.Empty(rewritten.Work.Candidates);
+            Assert.True(rewritten.Work.IsComplete);
+        }
+        finally
+        {
+            File.Delete(statePath);
+        }
+    }
+
+    private sealed class ListLog : IActivityLog
+    {
+        public List<string> Lines { get; } = new();
+        public void Log(string message) => Lines.Add(message);
+    }
+
     private sealed class NullLog : IActivityLog
     {
         public void Log(string message) { }
