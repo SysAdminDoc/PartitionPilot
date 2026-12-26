@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Management;
 
 namespace PartitionPilot;
 
@@ -80,6 +81,62 @@ public static class SmallerDiskCloneService
     /// </summary>
     internal static long FileCopyMinimum(long usedBytes) => usedBytes + usedBytes / 10 + 2L * 1024 * 1024 * 1024;
 
+    /// <summary>Files in a volume's root that wimlib leaves out of a copy.</summary>
+    internal static readonly string[] FilesLeftOut = ["pagefile.sys", "hiberfil.sys", "swapfile.sys"];
+
+    /// <summary>
+    /// The part of a volume's used space a file copy moves. Windows counts the page file, the hibernation
+    /// file, the swap file and the shadow copy storage on the volume as used, and wimlib copies none of them;
+    /// with System Restore and hibernation on, that's easily 10 to 30 GB the destination doesn't need.
+    /// </summary>
+    internal static long FileCopyBytes(long volumeUsed, long shadowStorage, IEnumerable<long> filesLeftOut) =>
+        Math.Max(0, volumeUsed - shadowStorage - filesLeftOut.Sum());
+
+    private static IEnumerable<long> LeftOutFileSizes(char letter)
+    {
+        foreach (var name in FilesLeftOut)
+        {
+            long size;
+            try
+            {
+                // FileInfo reads the size from the directory when the file is in use, as these always are.
+                var file = new FileInfo($@"{letter}:\{name}");
+                size = file.Exists ? file.Length : 0;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                size = 0;
+            }
+
+            yield return size;
+        }
+    }
+
+    /// <summary>Shadow copy storage kept on the volume at <paramref name="letter"/>, or 0 when Windows won't say.</summary>
+    private static long ShadowStorageOn(char letter)
+    {
+        try
+        {
+            using var volumes = new ManagementObjectSearcher($"SELECT DeviceID FROM Win32_Volume WHERE DriveLetter = '{letter}:'");
+            var deviceId = volumes.Get().Cast<ManagementObject>().Select(volume => volume["DeviceID"] as string).FirstOrDefault();
+            var start = deviceId?.IndexOf("Volume{", StringComparison.OrdinalIgnoreCase) ?? -1;
+            if (start < 0)
+                return 0;
+            var volumeName = deviceId![start..].TrimEnd('\\');
+
+            // DiffVolume is a WMI reference with every backslash doubled; the Volume{guid} part is enough.
+            using var storage = new ManagementObjectSearcher("SELECT DiffVolume, UsedSpace FROM Win32_ShadowStorage");
+            return storage.Get().Cast<ManagementObject>()
+                .Where(area => (area["DiffVolume"] as string)?.Contains(volumeName, StringComparison.OrdinalIgnoreCase) == true)
+                .Sum(area => Convert.ToInt64(area["UsedSpace"], CultureInfo.InvariantCulture));
+        }
+        catch (Exception ex) when (ex is ManagementException or System.Runtime.InteropServices.COMException or UnauthorizedAccessException)
+        {
+            // The plan then counts the storage as copied: a larger minimum, never a destination that's too small.
+            return 0;
+        }
+    }
+
     public static async Task<SmallerDiskClonePlan> PlanAsync(DiskInfo source, DiskInfo destination, IWmiDiskService wmi)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -116,7 +173,7 @@ public static class SmallerDiskCloneService
         WmiDiskService.EnrichPartitionsWithVolumes(partitions, volumes);
 
         var sources = new List<ClonePartitionSource>();
-        var found = new List<(GptPartitionEntry Entry, PartitionInfo? Info, long Used)>();
+        var found = new List<(GptPartitionEntry Entry, PartitionInfo? Info, long Used, long FileCopy)>();
         for (var index = 0; index < layout.Entries.Count; index++)
         {
             var entry = layout.Entries[index];
@@ -125,20 +182,25 @@ public static class SmallerDiskCloneService
             var used = volume is { Size: > 0 } ? Math.Max(0, volume.Size - volume.SizeRemaining) : 0;
             var resizable = info is { DriveLetter: not null } && volume is { Size: > 0 }
                             && info.FileSystem.Equals("NTFS", StringComparison.OrdinalIgnoreCase);
+            var fileCopy = resizable
+                ? FileCopyBytes(used, ShadowStorageOn(info!.DriveLetter!.Value), LeftOutFileSizes(info.DriveLetter.Value))
+                : used;
 
             sources.Add(new ClonePartitionSource(index, entry.FirstLba * sectorSize, entry.SectorCount * sectorSize,
-                resizable, resizable ? FileCopyMinimum(used) : 0));
-            found.Add((entry, info, used));
+                resizable, resizable ? FileCopyMinimum(fileCopy) : 0));
+            found.Add((entry, info, used, fileCopy));
         }
 
         var placements = SmallerDiskClonePlanner.Plan(sources, destination.Size, sectorSize);
         var parts = placements
             .Select(placement =>
             {
-                var (entry, info, used) = found[placement.Number];
+                var (entry, info, used, fileCopy) = found[placement.Number];
                 var holdsWindows = info?.DriveLetter is { } letter && File.Exists($@"{letter}:\Windows\System32\winload.efi");
-                return new SmallerClonePart(placement.Number, entry, info?.PartitionNumber ?? placement.Number + 1,
+                var part = new SmallerClonePart(placement.Number, entry, info?.PartitionNumber ?? placement.Number + 1,
                     info?.DriveLetter, info?.FileSystem ?? "", info?.Label ?? "", used, holdsWindows, placement);
+                // A file copy's progress counts what wimlib moves, not the space Windows reports as used.
+                return part.CopyMode == CloneCopyMode.Files ? part with { UsedBytes = fileCopy } : part;
             })
             .ToList();
 

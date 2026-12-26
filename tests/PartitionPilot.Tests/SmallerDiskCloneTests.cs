@@ -199,6 +199,19 @@ public class SmallerDiskCloneTests
     }
 
     [Fact]
+    public void FileCopy_IsSizedByWhatWimlibCopies()
+    {
+        // A 40 GB-used C: with 7.5 GB of shadow copy storage, a 1.5 GB page file, a 6 GB hibernation file and
+        // a 16 MB swap file holds 25 GB less 16 MB of files, and the destination volume is planned from that.
+        const long Gb = 1024L * 1024 * 1024;
+        var copied = SmallerDiskCloneService.FileCopyBytes(40 * Gb, 15 * Gb / 2, [3 * Gb / 2, 6 * Gb, 16 * Mb]);
+
+        Assert.Equal(25 * Gb - 16 * Mb, copied);
+        Assert.Equal(copied + copied / 10 + 2 * Gb, SmallerDiskCloneService.FileCopyMinimum(copied));
+        Assert.Equal(0, SmallerDiskCloneService.FileCopyBytes(Gb, 2 * Gb, []));
+    }
+
+    [Fact]
     public async Task WimlibPump_KeepsDrainingTheCaptureSideAfterApplyExits()
     {
         // wimlib's apply exits once every file is written and leaves the trailing blob table unread; the pump
