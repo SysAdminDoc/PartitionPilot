@@ -140,6 +140,7 @@ public sealed class PhysicalDisk : IRawDisk
         out uint lpBytesReturned, nint lpOverlapped);
 
     private const uint FSCTL_GET_VOLUME_BITMAP = 0x0009006F;
+    private const uint FSCTL_ALLOW_EXTENDED_DASD_IO = 0x00090083;
     private const int ERROR_MORE_DATA = 234;
 
     private readonly SafeFileHandle _handle;
@@ -172,7 +173,15 @@ public sealed class PhysicalDisk : IRawDisk
         if (letter is < 'A' or > 'Z')
             throw new ArgumentOutOfRangeException(nameof(driveLetter));
 
-        return OpenPath($@"\\.\{letter}:", writable, "RawVolumeCannotOpen", "RawVolumeNoLength", $"{letter}:");
+        var volume = OpenPath($@"\\.\{letter}:", writable, "RawVolumeCannotOpen", "RawVolumeNoLength", $"{letter}:");
+
+        // A mounted NTFS volume refuses reads past the size its file system reports, and that stops one
+        // sector short of the length the handle reports (NTFS keeps its backup boot sector there), so a
+        // whole-volume read ended in a "Reached the end of the file" error. This lets the handle read up to
+        // the partition's end. Only a read-only handle asks for it, so nothing can be written past the file system.
+        if (!writable)
+            DeviceIoControl(volume._handle, FSCTL_ALLOW_EXTENDED_DASD_IO, 0, 0, 0, 0, out _, 0);
+        return volume;
     }
 
     /// <summary>
