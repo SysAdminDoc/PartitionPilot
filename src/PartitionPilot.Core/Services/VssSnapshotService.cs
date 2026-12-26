@@ -17,6 +17,36 @@ public interface IShadowCopyProvider
 {
     Task<ShadowCopyCreateResult> CreateAsync(char volumeLetter, CancellationToken ct = default);
     Task DeleteAsync(string shadowCopyId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Makes a shadow copy readable as an ordinary folder and returns that folder's path (with a trailing
+    /// backslash). Robocopy can't open a <c>\\?\GLOBALROOT\Device\...</c> path as a source (ERROR 53, "The
+    /// network path was not found"), so it reads through a directory symbolic link that points at the copy.
+    /// </summary>
+    string ExposeAsFolder(string deviceObject) => ShadowCopyFolder.Create(deviceObject);
+
+    /// <summary>Removes a folder <see cref="ExposeAsFolder"/> made: the link only, never what it points at.</summary>
+    void RemoveFolder(string folder) => ShadowCopyFolder.Remove(folder);
+}
+
+/// <summary>A directory symbolic link under the temp folder that opens a shadow copy's root.</summary>
+public static class ShadowCopyFolder
+{
+    public static string Create(string deviceObject)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(deviceObject);
+        var link = Path.Combine(Path.GetTempPath(), $"PartitionPilot-shadow-{Guid.NewGuid():N}");
+        // The target keeps its trailing backslash: without it the link opens the volume device, not its root.
+        Directory.CreateSymbolicLink(link, deviceObject.TrimEnd('\\') + '\\');
+        return link + '\\';
+    }
+
+    public static void Remove(string folder)
+    {
+        // RemoveDirectory on a symbolic link deletes the link, and works after the shadow copy is gone too.
+        try { Directory.Delete(folder.TrimEnd('\\'), recursive: false); }
+        catch (DirectoryNotFoundException) { }
+    }
 }
 
 /// <summary>

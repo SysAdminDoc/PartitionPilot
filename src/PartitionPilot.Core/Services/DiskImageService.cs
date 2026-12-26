@@ -118,9 +118,29 @@ public static class DiskImageService
             var letterCommand = $"(Get-Disk | Where-Object {{ $_.Location -like ('*' + {safeFileName} + '*') }} | Get-Partition | Where-Object {{ $_.DriveLetter }} | Select-Object -First 1).DriveLetter";
             var mountedLetter = RequireDriveLetter(await runner.RunPowerShellAsync(letterCommand, log, ct), "mounted VHDX target");
 
+            // Robocopy can't read a \\?\GLOBALROOT shadow copy path, so it copies from a folder link to it.
+            var copySource = captureSource;
+            OperationCleanupScope.CleanupRegistration? folderCleanup = null;
+            if (snapshot is not null)
+            {
+                copySource = shadowCopies.ExposeAsFolder(snapshot.ShadowCopyPath);
+                var folder = copySource;
+                folderCleanup = cleanup.Register(
+                    $"Remove the shadow copy folder link {folder}",
+                    () => { shadowCopies.RemoveFolder(folder); return Task.CompletedTask; },
+                    $"Delete the folder link {folder} (rmdir, not del /s).");
+                log.Log($"Reading the shadow copy through {folder}");
+            }
+
             await RobocopyAsync(runner, log, ct,
-                privileged => CloneWorkflowService.BuildVhdxCaptureArguments(captureSource, mountedLetter, privileged),
+                privileged => CloneWorkflowService.BuildVhdxCaptureArguments(copySource, mountedLetter, privileged),
                 "audit entries will not be captured.");
+
+            if (folderCleanup is not null)
+            {
+                shadowCopies.RemoveFolder(copySource);
+                folderCleanup.Complete();
+            }
 
             await runner.RunDiskpartAsync(detachScript, log, ct);
             detachCleanup.Complete();

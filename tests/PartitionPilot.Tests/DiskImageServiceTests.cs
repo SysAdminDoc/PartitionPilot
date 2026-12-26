@@ -55,7 +55,12 @@ public sealed class DiskImageServiceTests : IDisposable
             "format fs=ntfs quick label=\"PartitionPilot\"\nassign",
             steps[2].Replace("\r\n", "\n"));
         Assert.StartsWith("ps (Get-Disk | Where-Object { $_.Location -like ('*' + 'backup.vhdx' + '*') }", steps[3]);
-        Assert.StartsWith($"exe robocopy \"{ShadowDevice}\" \"V:\\\\\" /MIR", steps[4]);
+        // Robocopy can't open the \\?\GLOBALROOT path itself (ERROR 53), so it reads a folder link to the shadow
+        // copy, which is removed once the copy is done.
+        Assert.Equal([ShadowDevice + "\\"], shadows.Exposed);
+        Assert.StartsWith($"exe robocopy \"{FakeShadowCopies.Folder.TrimEnd('\\')}\" \"V:\\\\\" /MIR", steps[4]);
+        Assert.DoesNotContain("GLOBALROOT", steps[4], StringComparison.Ordinal);
+        Assert.Equal([FakeShadowCopies.Folder], shadows.Removed);
         Assert.Equal($"diskpart select vdisk file=\"{image}\"\ndetach vdisk", steps[5].Replace("\r\n", "\n"));
         Assert.True(File.Exists(DiskImageManifestService.GetManifestPath(image)));
     }
@@ -126,8 +131,19 @@ public sealed class DiskImageServiceTests : IDisposable
 
     private sealed class FakeShadowCopies : IShadowCopyProvider
     {
+        public const string Folder = @"C:\Temp\PartitionPilot-shadow-test\";
         public List<char> Created { get; } = new();
         public List<string> Deleted { get; } = new();
+        public List<string> Exposed { get; } = new();
+        public List<string> Removed { get; } = new();
+
+        public string ExposeAsFolder(string deviceObject)
+        {
+            Exposed.Add(deviceObject);
+            return Folder;
+        }
+
+        public void RemoveFolder(string folder) => Removed.Add(folder);
 
         public Task<ShadowCopyCreateResult> CreateAsync(char volumeLetter, CancellationToken ct = default)
         {
