@@ -661,9 +661,22 @@ public class WmiDiskService : IWmiDiskService
                 }
             }
         }
+        catch (ManagementException ex) when (ex.ErrorCode == ManagementStatus.AccessDenied)
+        {
+            // Windows opens the BitLocker namespace to administrators only, so the standard read-only session
+            // lands here on every refresh. That's expected, not a failure: one note per session, worded so the
+            // activity log files it as Info.
+            if (!_bitLockerNeedsAdminNoted)
+            {
+                _bitLockerNeedsAdminNoted = true;
+                _log.Log("BitLocker state shows only in an administrator session. Use Run as admin to see it.");
+            }
+        }
         catch (Exception ex) { LogWmiFailure("Read BitLocker protection status", @"\\.\root\CIMV2\Security\MicrosoftVolumeEncryption", "Win32_EncryptableVolume", ex); }
         return result;
     });
+
+    private bool _bitLockerNeedsAdminNoted;
 
     // ──────────────── Storage Pools ────────────────────────
 

@@ -13,6 +13,30 @@ public class WmiDiskServiceTests
     }
 
     [Fact]
+    public async Task BitLockerStatus_LogsNoFailureInAReadOnlySession()
+    {
+        // Real WMI: without admin rights Windows answers Access denied for the BitLocker namespace, which the
+        // read-only session hits on every refresh. It gets one note, never an Error line; with admin rights
+        // the query itself has to work.
+        var log = new ListLog();
+        var wmi = new WmiDiskService(new ProcessRunner(), log);
+
+        await wmi.GetBitLockerStatusAsync();
+        await wmi.GetBitLockerStatusAsync();
+
+        Assert.DoesNotContain(log.Messages, message => message.Contains("failed", StringComparison.OrdinalIgnoreCase));
+        var elevated = new System.Security.Principal.WindowsPrincipal(System.Security.Principal.WindowsIdentity.GetCurrent())
+            .IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
+        Assert.Equal(elevated ? 0 : 1, log.Messages.Count(message => message.Contains("administrator session")));
+    }
+
+    private sealed class ListLog : IActivityLog
+    {
+        public List<string> Messages { get; } = new();
+        public void Log(string message) => Messages.Add(message);
+    }
+
+    [Fact]
     public void WqlStringLiteral_RejectsNull()
     {
         Assert.Throws<ArgumentNullException>(() => WmiDiskService.WqlStringLiteral(null!));
