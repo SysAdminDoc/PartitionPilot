@@ -24,6 +24,20 @@ public sealed class SectorCloneSourceGuardTests : IDisposable
     }
 
     [Fact]
+    public async Task TheRunningWindowsRefusal_ComesBeforeTheSizeCheck()
+    {
+        // In the test VM an 80 GB system disk onto a 10 GB disk got "smaller than source", which would only
+        // send someone to buy a disk that's then refused for holding the running Windows.
+        var bigSource = new DiskInfo { Number = 1, FriendlyName = "Stub Disk 1", Size = 80 * OneGb, PartitionStyle = "GPT", SerialNumber = "SN-STUB-1", UniqueId = "UID-STUB-1" };
+        var wmi = new TwoDiskService { SourcePartitions = [new PartitionInfo { PartitionNumber = 3, DriveLetter = 'C', IsBoot = true }] };
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => SectorCloneService.ValidateCloneAsync(bigSource, Destination, wmi));
+
+        Assert.Equal(CoreStrings.Format("CloneSourceRunsWindows", 1), error.Message);
+    }
+
+    [Fact]
     public async Task ADiskWithAPageFile_IsRefusedAsACloneSource()
     {
         var wmi = new TwoDiskService

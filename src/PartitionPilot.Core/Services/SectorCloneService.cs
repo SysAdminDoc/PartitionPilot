@@ -132,8 +132,8 @@ public static class SectorCloneService
     public static async Task ValidateCloneAsync(DiskInfo source, DiskInfo destination, IWmiDiskService wmiService,
         string? mapPath = null)
     {
-        ValidateClone(source, destination);
-
+        // The running-Windows and page file refusals come before the size check: they hold whatever the
+        // destination is, so "too small" would only send someone off to buy a disk that still gets refused.
         var partitions = await wmiService.GetPartitionsAsync(source.Number);
         if (partitions.Any(partition => partition.IsBoot || partition.IsSystem))
             throw new InvalidOperationException(CoreStrings.Format("CloneSourceRunsWindows", source.Number));
@@ -145,6 +145,8 @@ public static class SectorCloneService
                 throw new InvalidOperationException(
                     CoreStrings.Format("CloneSourceHasPageFile", source.Number, char.ToUpperInvariant(letter)));
         }
+
+        ValidateClone(source, destination);
 
         // The copy overwrites the destination and the source may die under it, so a map kept on either is
         // lost exactly when it's needed.
