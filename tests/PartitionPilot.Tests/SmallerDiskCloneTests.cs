@@ -212,6 +212,40 @@ public class SmallerDiskCloneTests
     }
 
     [Fact]
+    public void FileCopy_KeepsACompactOsInstallCompressed()
+    {
+        // wimlib reads through System Compression, so a Compact OS C: copied without --compact came out about 6 GB
+        // bigger than the source in the test VM. Most DLLs compressed means Compact OS; one compressed file doesn't.
+        var folder = Directory.CreateTempSubdirectory("pp-compact-").FullName;
+        try
+        {
+            var text = System.Text.Encoding.ASCII.GetBytes(string.Concat(Enumerable.Repeat("PartitionPilot compact test line. ", 4000)));
+            for (var i = 0; i < 4; i++)
+                File.WriteAllBytes(Path.Combine(folder, $"lib{i}.dll"), text);
+
+            void Compress(string pattern)
+            {
+                using var compact = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("compact.exe", $"/c /exe:lzx \"{Path.Combine(folder, pattern)}\"")
+                    { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true })!;
+                compact.StandardOutput.ReadToEnd();
+                compact.WaitForExit();
+            }
+
+            Compress("lib0.dll");
+            Assert.Null(WimlibTool.DetectSystemCompression(folder));
+
+            Compress("*.dll");
+            Assert.Equal("lzx", WimlibTool.DetectSystemCompression(folder));
+            Assert.Equal(["apply", "-", "1", @"E:\", "--compact=lzx"], WimlibTool.ApplyArguments('e', "lzx"));
+            Assert.Equal(["apply", "-", "1", @"E:\"], WimlibTool.ApplyArguments('e'));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task WimlibPump_KeepsDrainingTheCaptureSideAfterApplyExits()
     {
         // wimlib's apply exits once every file is written and leaves the trailing blob table unread; the pump

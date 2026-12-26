@@ -47,8 +47,75 @@ public static class WimlibTool
     internal static IReadOnlyList<string> CaptureArguments(char sourceLetter) =>
         ["capture", $"{ProcessRunner.ValidateDriveLetter(sourceLetter)}:\\", "-", "PartitionPilot clone", "--snapshot", "--compress=none"];
 
-    internal static IReadOnlyList<string> ApplyArguments(char targetLetter) =>
-        ["apply", "-", "1", $"{ProcessRunner.ValidateDriveLetter(targetLetter)}:\\"];
+    /// <summary>
+    /// Apply the piped image onto the target volume. <paramref name="compactFormat"/> (xpress4k, xpress8k, xpress16k
+    /// or lzx) compresses the copy with System Compression the way Compact OS does; wimlib leaves the files the boot
+    /// loader has to read uncompressed.
+    /// </summary>
+    internal static IReadOnlyList<string> ApplyArguments(char targetLetter, string? compactFormat = null)
+    {
+        var arguments = new List<string> { "apply", "-", "1", $"{ProcessRunner.ValidateDriveLetter(targetLetter)}:\\" };
+        if (compactFormat is not null)
+        {
+            if (!CompactFormats.Contains(compactFormat))
+                throw new ArgumentOutOfRangeException(nameof(compactFormat), compactFormat, null);
+            arguments.Add($"--compact={compactFormat}");
+        }
+        return arguments;
+    }
+
+    private static readonly string[] CompactFormats = ["xpress4k", "lzx", "xpress8k", "xpress16k"];
+
+    [System.Runtime.InteropServices.DllImport("wofutil.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern int WofIsExternalFile(string filePath, out int isExternalFile, out uint provider,
+        out FileProviderExternalInfo info, ref uint bufferLength);
+
+    // What WofIsExternalFile hands back for a System Compression file: 8 bytes, the algorithm first (checked on
+    // Windows 11 26300 with xpress4k, lzx and xpress16k files), not the versioned struct FSCTL_GET_EXTERNAL_BACKING uses.
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct FileProviderExternalInfo
+    {
+        public uint Algorithm;
+        public uint Flags;
+    }
+
+    private const uint WOF_PROVIDER_FILE = 2;
+
+    /// <summary>
+    /// The System Compression format Windows on <paramref name="letter"/> keeps its files in (Compact OS), or null when
+    /// it isn't compressed. wimlib reads every file through the compression, so without this the copy of a Compact OS
+    /// install is written out in full and needs several GB more than the source uses. It samples System32's DLLs: on a
+    /// Compact OS install nearly all of them are compressed, while a few compressed files elsewhere don't count.
+    /// </summary>
+    internal static string? DetectCompactOs(char letter) =>
+        DetectSystemCompression($"{ProcessRunner.ValidateDriveLetter(letter)}:\\Windows\\System32");
+
+    /// <summary>The System Compression format most of the DLLs in <paramref name="system32"/> carry, or null when fewer than half are compressed.</summary>
+    internal static string? DetectSystemCompression(string system32, int sample = 64)
+    {
+        try
+        {
+            if (!Directory.Exists(system32))
+                return null;
+            var formats = new List<uint>();
+            var looked = 0;
+            foreach (var file in Directory.EnumerateFiles(system32, "*.dll").Take(sample))
+            {
+                looked++;
+                uint length = (uint)System.Runtime.InteropServices.Marshal.SizeOf<FileProviderExternalInfo>();
+                if (WofIsExternalFile(file, out var external, out var provider, out var info, ref length) == 0 &&
+                    external != 0 && provider == WOF_PROVIDER_FILE && info.Algorithm < CompactFormats.Length)
+                    formats.Add(info.Algorithm);
+            }
+            if (looked == 0 || formats.Count * 2 < looked)
+                return null;
+            return CompactFormats[formats.GroupBy(f => f).OrderByDescending(g => g.Count()).First().Key];
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or DllNotFoundException or EntryPointNotFoundException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>
     /// Copies every file of the volume at <paramref name="sourceLetter"/> onto the empty NTFS volume at
@@ -63,9 +130,12 @@ public static class WimlibTool
     {
         SimulationGuard.ThrowIfActive();
         log.Log($"Copying the files of {sourceLetter}: to {targetLetter}: with wimlib {Version}. It reads every file once to hash it before the first byte crosses the pipe, so expect a quiet stretch first.");
+        var compact = DetectCompactOs(sourceLetter);
+        if (compact is not null)
+            log.Log($"Windows on {sourceLetter}: is in the Compact OS state, so the copy is compressed the same way ({compact}).");
 
         using var capture = Start(exe, CaptureArguments(sourceLetter), redirectInput: false);
-        using var apply = Start(exe, ApplyArguments(targetLetter), redirectInput: true);
+        using var apply = Start(exe, ApplyArguments(targetLetter, compact), redirectInput: true);
         await using var stop = ct.Register(() =>
         {
             Kill(capture);
