@@ -199,6 +199,43 @@ public class SmallerDiskCloneTests
     }
 
     [Fact]
+    public async Task WimlibPump_KeepsDrainingTheCaptureSideAfterApplyExits()
+    {
+        // wimlib's apply exits once every file is written and leaves the trailing blob table unread; the pump
+        // must keep reading the capture side to its end, or the capture blocks on a full pipe and the clone hangs.
+        var source = new MemoryStream(new byte[5 * 1024 * 1024 + 123]);
+        var target = new BreaksAfterStream(3 * 1024 * 1024);
+        long lastProgress = 0;
+
+        var copied = await WimlibTool.PumpAsync(source, target, done => lastProgress = done, TestContext.Current.CancellationToken);
+
+        Assert.Equal(source.Length, source.Position);
+        Assert.Equal(3 * 1024 * 1024, copied);
+        Assert.Equal(copied, lastProgress);
+    }
+
+    /// <summary>A pipe whose reader leaves after <c>limit</c> bytes: every write past that fails like a broken pipe.</summary>
+    private sealed class BreaksAfterStream(long limit) : Stream
+    {
+        private long _written;
+        public override bool CanRead => false;
+        public override bool CanSeek => false;
+        public override bool CanWrite => true;
+        public override long Length => _written;
+        public override long Position { get => _written; set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            if (_written + count > limit)
+                throw new IOException("The pipe is being closed.");
+            _written += count;
+        }
+    }
+
+    [Fact]
     public async Task RemapSystemDrive_PointsTheCopysCAtItsOwnPartitionOnly()
     {
         var source = Guid.Parse("{a1b2c3d4-0000-0000-0000-000000000001}");

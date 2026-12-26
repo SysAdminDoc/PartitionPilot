@@ -76,25 +76,10 @@ public static class WimlibTool
         var applyErrors = TailAsync(apply.StandardError);
         var applyOutput = TailAsync(apply.StandardOutput);
 
-        long copied = 0;
-        Exception? pipeFailure = null;
+        long copied;
         try
         {
-            var buffer = new byte[1024 * 1024];
-            var source = capture.StandardOutput.BaseStream;
-            var target = apply.StandardInput.BaseStream;
-            int read;
-            while ((read = await source.ReadAsync(buffer, ct)) > 0)
-            {
-                await target.WriteAsync(buffer.AsMemory(0, read), ct);
-                copied += read;
-                progress?.Invoke(copied);
-            }
-        }
-        catch (IOException ex)
-        {
-            // One side stopped early; its exit code and messages below say why.
-            pipeFailure = ex;
+            copied = await PumpAsync(capture.StandardOutput.BaseStream, apply.StandardInput.BaseStream, progress, ct);
         }
         finally
         {
@@ -106,16 +91,57 @@ public static class WimlibTool
         var captureTail = await captureErrors;
         var applyTail = (await applyErrors + "\n" + await applyOutput).Trim();
 
-        if (capture.ExitCode != 0 || apply.ExitCode != 0 || pipeFailure is not null)
+        // The exit codes decide, not the pipe: apply leaves early on success too (see PumpAsync), and since the
+        // capture side is always drained, a capture failure is its own and an apply failure is the apply's.
+        if (capture.ExitCode != 0 || apply.ExitCode != 0)
         {
             var detail = capture.ExitCode != 0 ? captureTail : applyTail;
             if (string.IsNullOrWhiteSpace(detail))
-                detail = pipeFailure?.Message ?? $"exit codes {capture.ExitCode} and {apply.ExitCode}";
+                detail = $"exit codes {capture.ExitCode} and {apply.ExitCode}";
             log.Log($"wimlib capture exited {capture.ExitCode}, apply exited {apply.ExitCode}: {detail}");
             throw new InvalidOperationException(CoreStrings.Format("CloneSmallerFileCopyFailed", $"{sourceLetter}:", LastLines(detail, 3)));
         }
 
         log.Log($"wimlib finished {sourceLetter}: -> {targetLetter}: ({SizeUtil.Format(copied)} through the pipe). {LastLines(applyTail, 2)}");
+        return copied;
+    }
+
+    /// <summary>
+    /// Moves the capture side's output into the apply side's input until the capture side ends, and returns the
+    /// bytes the apply side took. wimlib's apply exits as soon as every file is written, without reading the blob
+    /// table and XML the capture side still sends after the file data, so a write can fail on a clone that worked.
+    /// From then on the rest is read and dropped: a capture side left with nobody reading its pipe blocks forever,
+    /// and so would the wait for it to exit.
+    /// </summary>
+    internal static async Task<long> PumpAsync(Stream source, Stream target, Action<long>? progress, CancellationToken ct)
+    {
+        var buffer = new byte[1024 * 1024];
+        long copied = 0;
+        var targetOpen = true;
+        try
+        {
+            int read;
+            while ((read = await source.ReadAsync(buffer, ct)) > 0)
+            {
+                if (!targetOpen)
+                    continue;
+                try
+                {
+                    await target.WriteAsync(buffer.AsMemory(0, read), ct);
+                    copied += read;
+                    progress?.Invoke(copied);
+                }
+                catch (IOException)
+                {
+                    targetOpen = false;
+                }
+            }
+        }
+        catch (IOException)
+        {
+            // The capture side went away; its exit code says why.
+        }
+
         return copied;
     }
 
