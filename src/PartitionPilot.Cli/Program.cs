@@ -1454,6 +1454,18 @@ async Task<int> CloneAsync()
         return CliError.Cancelled(json);
 
     var backup = new PartitionTableBackup(wmi, log);
+    // Without a handler Ctrl+C ended the process on the spot: the source volumes were never handed back in order
+    // and a rescue map lost everything copied since its last save.
+    using var cts = new CancellationTokenSource();
+    ConsoleCancelEventHandler cancelHandler = (_, e) =>
+    {
+        e.Cancel = true;
+        cts.Cancel();
+        Console.Error.WriteLine("\nStopping the clone...");
+    };
+    IProgress<SectorCloneProgress>? progress = json ? null
+        : new Progress<SectorCloneProgress>(p => Console.Error.Write($"\r{p.ProgressText}   "));
+    Console.CancelKeyPress += cancelHandler;
     try
     {
         SectorCloneResult? result = null;
@@ -1465,18 +1477,32 @@ async Task<int> CloneAsync()
             async token => result = await SectorCloneService.CloneAsync(
                 sourceDisk.Number, destDisk.Number, sourceDisk.Size,
                 destDisk.Size, destDisk.LogicalSectorSize,
-                log, progress: null, ct: token, rescue: rescue, verify: !skipVerify, map: mapOptions));
+                log, progress: progress, ct: token, rescue: rescue, verify: !skipVerify, map: mapOptions),
+            cts.Token);
 
+        if (progress is not null)
+            Console.Error.WriteLine();
         Console.WriteLine(CloneWorkflowService.WithSysprepNote(result!.FormatReport(), sourceHoldsWindows));
         return result.HasBadSectors || (!skipVerify && !result.VerificationPassed)
             ? CliExit.CompletedWithWarnings
             : CliExit.Success;
+    }
+    catch (OperationCanceledException)
+    {
+        Console.Error.WriteLine(mapOptions is not null && File.Exists(mapOptions.Path)
+            ? CoreStrings.Format("RescueMapCarryOn", mapOptions.Path)
+            : $"Clone stopped. Disk {destDisk.Number} is incomplete; run the clone again to start over.");
+        return 130;
     }
     catch (Exception ex)
     {
         if (mapOptions is not null && File.Exists(mapOptions.Path))
             Console.Error.WriteLine(CoreStrings.Format("RescueMapCarryOn", mapOptions.Path));
         return CliError.Failed(json, $"Clone failed: {ex.Message}");
+    }
+    finally
+    {
+        Console.CancelKeyPress -= cancelHandler;
     }
 }
 
