@@ -634,8 +634,10 @@ public class WmiDiskService : IWmiDiskService
             var scope = GetScope(BitLockerScope);
             using var searcher = new ManagementObjectSearcher(scope,
                 // LockStatus isn't a property of this class (asking for it makes the whole query invalid);
-                // it comes from the GetLockStatus method, read below for encrypted volumes only.
-                new ObjectQuery("SELECT DriveLetter, ProtectionStatus, ConversionStatus, EncryptionMethod FROM Win32_EncryptableVolume"));
+                // it comes from the GetLockStatus method, read below for encrypted volumes only. That call needs
+                // the object's path, which WMI only builds when the key (DeviceID) is selected; without it every
+                // encrypted volume threw InvalidOperationException and the whole map came back empty.
+                new ObjectQuery("SELECT DeviceID, DriveLetter, ProtectionStatus, ConversionStatus, EncryptionMethod FROM Win32_EncryptableVolume"));
 
             foreach (ManagementObject obj in searcher.Get())
             {
@@ -857,8 +859,9 @@ public class WmiDiskService : IWmiDiskService
                 ? Convert.ToInt32(value)
                 : null;
         }
-        catch (ManagementException)
+        catch (Exception ex) when (ex is ManagementException or InvalidOperationException)
         {
+            // One volume whose lock state can't be read keeps its other values; it doesn't end the whole read.
             return null;
         }
     }
