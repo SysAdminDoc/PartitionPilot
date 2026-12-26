@@ -156,6 +156,10 @@ public static class WinReWorkflowService
     public static string SupportedSizeQuery(int diskNumber, int partitionNumber) =>
         $"$s = Get-PartitionSupportedSize -DiskNumber {diskNumber} -PartitionNumber {partitionNumber}; \"$($s.SizeMin)|$($s.SizeMax)\"";
 
+    /// <summary>Prints "SizeRemaining|Size" for the partition's volume (works without a drive letter).</summary>
+    public static string VolumeFreeQuery(int diskNumber, int partitionNumber) =>
+        $"$v = Get-Partition -DiskNumber {diskNumber} -PartitionNumber {partitionNumber} | Get-Volume; \"$($v.SizeRemaining)|$($v.Size)\"";
+
     /// <summary>Prints "Offset|Size" for the partition.</summary>
     public static string ExtentQuery(int diskNumber, int partitionNumber) =>
         $"$p = Get-Partition -DiskNumber {diskNumber} -PartitionNumber {partitionNumber}; \"$($p.Offset)|$($p.Size)\"";
@@ -182,6 +186,13 @@ public static class WinReWorkflowService
         long growBytes = 0;
         if (action == WinReAction.MakeRoom)
         {
+            // KB5028997 is for a Recovery partition with less than 250 MB free. Running it on one that already
+            // has room would take another 250 MB from Windows each time for nothing.
+            if (location is not null &&
+                await TryReadFreeAsync(runner, VolumeFreeQuery(disk, layout.Recovery.PartitionNumber), log, ct) is { } free &&
+                free >= MakeRoomBytes)
+                throw new InvalidOperationException(CoreStrings.Format("WinReAlreadyHasRoom", SizeUtil.Format(free)));
+
             var (sizeMin, _) = await ReadPairAsync(runner, SupportedSizeQuery(disk, windows), log, ct);
             var spare = layout.Windows.Size - sizeMin;
             if (spare < MakeRoomBytes)
@@ -264,6 +275,14 @@ public static class WinReWorkflowService
 
     private static async Task<bool> FileExistsAsync(IProcessRunner runner, string path, IActivityLog log, CancellationToken ct) =>
         (await runner.RunPowerShellAsync(FileExistsQuery(path), log, ct)).Trim().Equals("true", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The volume's free bytes, or null when Windows doesn't report them (the check is skipped then).</summary>
+    private static async Task<long?> TryReadFreeAsync(IProcessRunner runner, string query, IActivityLog log, CancellationToken ct)
+    {
+        var output = (await runner.RunPowerShellAsync(query, log, ct)).Trim();
+        var first = output.Split('|')[0].Trim();
+        return long.TryParse(first, NumberStyles.Integer, CultureInfo.InvariantCulture, out var free) ? free : null;
+    }
 
     private static async Task<(long First, long Second)> ReadPairAsync(IProcessRunner runner, string query, IActivityLog log, CancellationToken ct)
     {

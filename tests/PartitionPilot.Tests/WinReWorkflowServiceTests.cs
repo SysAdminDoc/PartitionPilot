@@ -20,6 +20,7 @@ public class WinReWorkflowServiceTests
         var shrunkWindowsEnd = WindowsOffset + WindowsSize - 250 * Mib;
         var runner = new ScriptedRunner(new()
         {
+            [WinReWorkflowService.VolumeFreeQuery(0, 4)] = $"{80 * Mib}|{RecoverySize}",
             [WinReWorkflowService.SupportedSizeQuery(0, 3)] = $"{WindowsSize - 10L * 1024 * Mib}|{WindowsSize}",
             [WinReWorkflowService.FileExistsQuery(@"C:\Windows\System32\Recovery\Winre.wim")] = "true",
             [WinReWorkflowService.ExtentQuery(0, 3)] = $"{WindowsOffset}|{WindowsSize - 250 * Mib}",
@@ -31,6 +32,7 @@ public class WinReWorkflowServiceTests
         Assert.Equal(
         [
             "reagentc /info",
+            "ps " + WinReWorkflowService.VolumeFreeQuery(0, 4),
             "ps " + WinReWorkflowService.SupportedSizeQuery(0, 3),
             "reagentc /disable",
             "ps " + WinReWorkflowService.FileExistsQuery(@"C:\Windows\System32\Recovery\Winre.wim"),
@@ -85,6 +87,7 @@ public class WinReWorkflowServiceTests
     {
         var runner = new ScriptedRunner(new()
         {
+            [WinReWorkflowService.VolumeFreeQuery(0, 4)] = $"{80 * Mib}|{RecoverySize}",
             [WinReWorkflowService.SupportedSizeQuery(0, 3)] = $"{WindowsSize - 10L * 1024 * Mib}|{WindowsSize}",
             [WinReWorkflowService.FileExistsQuery(@"C:\Windows\System32\Recovery\Winre.wim")] = "true"
         })
@@ -95,6 +98,21 @@ public class WinReWorkflowServiceTests
 
         Assert.Contains("shrink failed", ex.Message);
         Assert.Equal("reagentc /enable", runner.Calls[^1]);
+    }
+
+    [Fact]
+    public async Task MakeRoom_LeavesARecoveryPartitionThatAlreadyHasRoomAlone()
+    {
+        var runner = new ScriptedRunner(new()
+        {
+            [WinReWorkflowService.VolumeFreeQuery(0, 4)] = $"{645 * Mib}|{RecoverySize}"
+        });
+
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => WinReWorkflowService.RunAsync(WinReAction.MakeRoom, Layout(isGpt: true), runner, new NullLog()));
+
+        Assert.Contains(SizeUtil.Format(645 * Mib), ex.Message);
+        Assert.Equal(["reagentc /info", "ps " + WinReWorkflowService.VolumeFreeQuery(0, 4)], runner.Calls);
     }
 
     [Theory]

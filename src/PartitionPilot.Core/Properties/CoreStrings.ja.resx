@@ -248,6 +248,7 @@
   <data name="WinReImageMissing" xml:space="preserve"><value>Windows RE が無効で、イメージが {0} にありません。何も変更していません。reagentc /enable で Windows RE を有効にしてから、もう一度試してください。</value></data>
   <data name="WinReImageNotCopied" xml:space="preserve"><value>Windows RE を無効にしても、イメージが {0} に戻りませんでした。何も変更せず、Windows RE を再び有効にしました。</value></data>
   <data name="WinReNoRoomToShrink" xml:space="preserve"><value>{0}: から確保できるのは {1} だけですが、Windows RE には 250 MB 必要です。{0}: の空き領域を増やしてから、もう一度試してください。</value></data>
+  <data name="WinReAlreadyHasRoom" xml:space="preserve"><value>回復パーティションには既に {0} の空きがあり、Windows RE の更新に必要な 250 MB を超えているため、何も変更していません。</value></data>
   <data name="WinReNoSpaceAfterRecovery" xml:space="preserve"><value>回復パーティションの後ろに空き領域がないため、移動しても {0}: の容量は増えません。</value></data>
   <data name="WinReStepFailed" xml:space="preserve"><value>パーティション操作の手順が失敗しました: {0}</value></data>
   <data name="WinReUnreadableSize" xml:space="preserve"><value>Windows が報告したパーティション サイズを PartitionPilot で読み取れませんでした: {0}</value></data>

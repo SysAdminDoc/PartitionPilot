@@ -248,6 +248,7 @@
   <data name="WinReImageMissing" xml:space="preserve"><value>Windows RE está desactivado y su imagen no está en {0}, así que no se cambió nada. Actívelo con reagentc /enable y vuelva a intentarlo.</value></data>
   <data name="WinReImageNotCopied" xml:space="preserve"><value>Al desactivar Windows RE, su imagen no volvió a {0}, así que no se cambió nada y Windows RE se volvió a activar.</value></data>
   <data name="WinReNoRoomToShrink" xml:space="preserve"><value>{0}: solo puede ceder {1} y Windows RE necesita 250 MB. Libere espacio en {0}: y vuelva a intentarlo.</value></data>
+  <data name="WinReAlreadyHasRoom" xml:space="preserve"><value>La partición de recuperación ya tiene {0} libres, más de los 250 MB que necesitan las actualizaciones de Windows RE, así que no se ha cambiado nada.</value></data>
   <data name="WinReNoSpaceAfterRecovery" xml:space="preserve"><value>No hay espacio libre después de la partición de recuperación, así que moverla no le daría espacio a {0}:.</value></data>
   <data name="WinReStepFailed" xml:space="preserve"><value>Falló un paso de partición: {0}</value></data>
   <data name="WinReUnreadableSize" xml:space="preserve"><value>Windows informó un tamaño de partición que PartitionPilot no pudo leer: {0}</value></data>
