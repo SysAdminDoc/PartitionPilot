@@ -220,26 +220,53 @@ public static class PartitionRecoveryScanner
         return body(Read);
     }
 
-    /// <summary>Reads a disk image held in memory the way a disk is read.</summary>
+    /// <summary>
+    /// Reads a disk image held in memory the way a disk is read: a read that runs past the last sector fails
+    /// outright, as ReadFile does on a physical drive, rather than returning the bytes that are left.
+    /// </summary>
     internal static SectorReader ImageReader(byte[] image) =>
         (long offset, byte[] buffer, int length, out int bytesRead) =>
         {
             Array.Clear(buffer);
-            bytesRead = (int)Math.Clamp(image.LongLength - offset, 0, length);
-            Array.Copy(image, offset, buffer, 0, bytesRead);
-            return bytesRead > 0;
+            bytesRead = 0;
+            if (offset < 0 || length <= 0 || offset + length > image.LongLength)
+                return false;
+            Array.Copy(image, offset, buffer, 0, length);
+            bytesRead = length;
+            return true;
+        };
+
+    /// <summary>
+    /// Cuts every read off at the end of the disk. A physical drive fails a read that crosses its last sector, so
+    /// without this the deep scan's final reads failed and every deep scan ended as a partial one.
+    /// </summary>
+    internal static SectorReader ClampToDisk(SectorReader read, long diskSize) =>
+        (long offset, byte[] buffer, int length, out int bytesRead) =>
+        {
+            if (offset < 0 || offset >= diskSize)
+            {
+                Array.Clear(buffer);
+                bytesRead = 0;
+                return false;
+            }
+            return read(offset, buffer, (int)Math.Min(length, diskSize - offset), out bytesRead);
         };
 
     private static ScanWorkResult Scan(SectorReader read, int diskNumber, long diskSize, IActivityLog log,
-        RecoveryScanOptions options, string? statePath, IProgress<double>? progress, CancellationToken ct) =>
-        options.Mode == RecoveryScanMode.Deep
-            ? ScanDeep(read, diskNumber, diskSize, log, options, statePath, progress, ct)
-            : ScanFast(read, diskSize, log, progress, ct);
+        RecoveryScanOptions options, string? statePath, IProgress<double>? progress, CancellationToken ct)
+    {
+        var clamped = ClampToDisk(read, diskSize);
+        return options.Mode == RecoveryScanMode.Deep
+            ? ScanDeep(clamped, diskNumber, diskSize, log, options, statePath, progress, ct)
+            : ScanFast(clamped, diskSize, log, progress, ct);
+    }
 
     /// <summary>Scans a disk image held in memory, the same way a disk is scanned. No resume state is kept.</summary>
     internal static List<CandidatePartition> ScanImage(byte[] image, RecoveryScanMode mode, IActivityLog log) =>
-        Scan(ImageReader(image), 0, image.LongLength, log, new RecoveryScanOptions { Mode = mode }, null, null, CancellationToken.None)
-            .Candidates;
+        ScanImageWork(image, mode, log).Candidates;
+
+    internal static ScanWorkResult ScanImageWork(byte[] image, RecoveryScanMode mode, IActivityLog log) =>
+        Scan(ImageReader(image), 0, image.LongLength, log, new RecoveryScanOptions { Mode = mode }, null, null, CancellationToken.None);
 
     private static ScanWorkResult ScanFast(SectorReader read, long diskSize,
         IActivityLog log, IProgress<double>? progress, CancellationToken ct)
@@ -931,7 +958,7 @@ public static class PartitionRecoveryScanner
         public List<CandidatePartition> Candidates { get; set; } = new();
     }
 
-    private sealed class ScanWorkResult
+    internal sealed class ScanWorkResult
     {
         public List<CandidatePartition> Candidates { get; init; } = new();
         public long CheckedOffsetCount { get; init; }

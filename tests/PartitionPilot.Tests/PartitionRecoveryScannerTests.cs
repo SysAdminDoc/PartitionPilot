@@ -113,6 +113,21 @@ public class PartitionRecoveryScannerTests
         Assert.Equal(95, intact.Confidence);
     }
 
+    [Fact]
+    public void DeepScan_ReadsToTheLastSectorAndFinishes()
+    {
+        // A disk fails any read that crosses its last sector, and so does ImageReader. The deep scan reads 4 KB at
+        // every sector, so its last few reads cross the end; it used to stop there and call every deep scan partial.
+        const long mib = 1024L * 1024;
+        var image = new byte[2 * mib];
+
+        var work = PartitionRecoveryScanner.ScanImageWork(image, RecoveryScanMode.Deep, new NullLog());
+
+        Assert.True(work.IsComplete);
+        Assert.Equal(image.LongLength, work.CoverageBytes);
+        Assert.Equal(image.LongLength / 512, work.CheckedOffsetCount);
+    }
+
     private sealed class NullLog : IActivityLog
     {
         public void Log(string message) { }
