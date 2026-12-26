@@ -300,6 +300,9 @@ public static class SmallerDiskCloneService
                         if (part.CopyMode == CloneCopyMode.Files)
                         {
                             var used = part.UsedBytes;
+                            // A pipable WIM needs every file's hash before its first byte, so wimlib reads the
+                            // whole volume once with nothing to show for it; say so instead of sitting at 0%.
+                            status?.Invoke($"Checking the files of {part.DriveLetter}: first. The copy shows no progress until wimlib has read every file once.");
                             copied += await WimlibTool.StreamVolumeAsync(wimlib!, part.DriveLetter!.Value, letter, log,
                                 status is null ? null : done => Report(status, $"Copying the files of {part.DriveLetter}:", done, used),
                                 token);

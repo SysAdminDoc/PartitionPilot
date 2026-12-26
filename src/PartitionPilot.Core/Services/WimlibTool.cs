@@ -62,7 +62,7 @@ public static class WimlibTool
         Action<long>? progress = null, CancellationToken ct = default)
     {
         SimulationGuard.ThrowIfActive();
-        log.Log($"Copying the files of {sourceLetter}: to {targetLetter}: with wimlib {Version}...");
+        log.Log($"Copying the files of {sourceLetter}: to {targetLetter}: with wimlib {Version}. It reads every file once to hash it before the first byte crosses the pipe, so expect a quiet stretch first.");
 
         using var capture = Start(exe, CaptureArguments(sourceLetter), redirectInput: false);
         using var apply = Start(exe, ApplyArguments(targetLetter), redirectInput: true);
